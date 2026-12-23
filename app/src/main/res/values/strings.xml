@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Sacred Light</string>
+    <string name="app_tagline">Peace, Wisdom &amp; Family Grace</string>
+    <string name="auth_welcome_title">Welcome to Sacred Light</string>
+    <string name="auth_welcome_subtitle">A peaceful companion rooted in scripture, the teachings of Jesus, the tenderness of Holy Mother Mary, and the wisdom of the saints—welcoming every person with love, dignity, and care for our shared earth.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_converse">Converse</string>
+    <string name="nav_treasury">Treasury</string>
+    <string name="nav_kids">Kids</string>
+    <string name="nav_journal">Journal</string>
+    <string name="kids_mode_on">Kids Mode On</string>
+    <string name="kids_mode_off">Kids Mode</string>
+    <string name="sign_out">Sign out</string>
+    <string name="listen_audio">Listen</string>
+    <string name="stop_audio">Stop Audio</string>
+    <string name="speak_voice">Speak with voice</string>
+    <string name="listening_voice">Listening… speak freely</string>
+    <string name="mic_permission_needed">Microphone access lets you speak casually with Jesus and Mother Mary.</string>
+    <string name="save_entry">Save Entry</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="retry">Try Again</string>
+</resources>

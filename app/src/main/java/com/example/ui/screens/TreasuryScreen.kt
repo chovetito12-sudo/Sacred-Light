@@ -1,0 +1,955 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.data.model.BibleTranslation
+import com.example.data.model.BookmarkType
+import com.example.data.model.MarianApparition
+import com.example.data.model.SaintBiography
+import com.example.data.model.SaintVoiceCatalog
+import com.example.data.model.SavedBookmark
+import com.example.data.model.ScripturePassage
+import com.example.data.model.ScriptureTheme
+import com.example.data.model.UserPreferencesState
+import com.example.data.offline.AppStrings
+import com.example.data.offline.OfflineScriptureData
+import com.example.data.offline.OfflineSpanishTraditionData
+import com.example.data.offline.OfflineTranslationsData
+import com.example.media.VoiceProfile
+import com.example.ui.components.CatechismAndAdultQuizContent
+import com.example.ui.components.ClassicalAnimatedStoriesContent
+import com.example.ui.components.ExternalResourcesContent
+import com.example.ui.components.LocalChurchesSection
+import com.example.ui.components.PrayersRosaryNovenaContent
+
+private sealed interface TreasuryReaderItem {
+    data class Scripture(val item: ScripturePassage) : TreasuryReaderItem
+    data class Saint(val item: SaintBiography) : TreasuryReaderItem
+    data class Apparition(val item: MarianApparition) : TreasuryReaderItem
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TreasuryScreen(
+    bookmarks: List<SavedBookmark>,
+    prefs: UserPreferencesState,
+    strings: AppStrings,
+    speakingId: String?,
+    onSelectTranslation: (BibleTranslation) -> Unit,
+    onOpenStudio: () -> Unit,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
+    onAskCompanion: (String) -> Unit,
+    onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit,
+    requestedTab: Int? = null,
+    onConsumeRequestedTab: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedTheme by remember { mutableStateOf(ScriptureTheme.ALL) }
+    var readerItem by remember { mutableStateOf<TreasuryReaderItem?>(null) }
+
+    LaunchedEffect(requestedTab) {
+        if (requestedTab != null) {
+            selectedTab = requestedTab.coerceIn(0, 7)
+            onConsumeRequestedTab()
+        }
+    }
+
+    val availableTranslations = remember(prefs.language) {
+        BibleTranslation.forLanguage(prefs.language)
+    }
+
+    val savedKeys = remember(bookmarks) {
+        bookmarks.map { "${it.itemType}:${it.itemId}" }.toSet()
+    }
+
+    val filteredScriptures = remember(searchQuery, selectedTheme, prefs.language, prefs.activeTranslation) {
+        OfflineScriptureData.offlineScriptures.filter { passage ->
+            val matchesTheme = selectedTheme == ScriptureTheme.ALL || passage.theme == selectedTheme
+            val q = searchQuery.trim()
+            val locTitle = OfflineTranslationsData.localizedTitle(passage, prefs.language)
+            val locRef = OfflineTranslationsData.localizedReference(passage, prefs.language)
+            val locText = OfflineTranslationsData.localizedPassageText(passage, prefs.activeTranslation)
+            val matchesQuery = q.isEmpty() ||
+                locTitle.contains(q, ignoreCase = true) ||
+                locRef.contains(q, ignoreCase = true) ||
+                locText.contains(q, ignoreCase = true)
+            matchesTheme && matchesQuery
+        }
+    }
+
+    val filteredSaints = remember(searchQuery, prefs.language) {
+        val q = searchQuery.trim()
+        OfflineSpanishTraditionData.saintsFor(prefs.language).filter { saint ->
+            q.isEmpty() ||
+                saint.name.contains(q, ignoreCase = true) ||
+                saint.title.contains(q, ignoreCase = true) ||
+                saint.biography.contains(q, ignoreCase = true) ||
+                saint.virtues.any { it.contains(q, ignoreCase = true) }
+        }
+    }
+
+    val filteredApparitions = remember(searchQuery, prefs.language) {
+        val q = searchQuery.trim()
+        OfflineSpanishTraditionData.apparitionsFor(prefs.language).filter { app ->
+            q.isEmpty() ||
+                app.title.contains(q, ignoreCase = true) ||
+                app.locationAndYear.contains(q, ignoreCase = true) ||
+                app.messageOfMary.contains(q, ignoreCase = true)
+        }
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 720.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = strings.treasuryTitle,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = strings.treasurySubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(
+                        onClick = onOpenStudio,
+                        modifier = Modifier.testTag("treasury_studio_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = strings.studioAndAccess,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                if (selectedTab in 4..6) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text(strings.searchTreasuryHint) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = if (strings.isEs) "Limpiar búsqueda" else "Clear search"
+                                    )
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("treasury_search_input")
+                    )
+                }
+            }
+
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selectedTab,
+                edgePadding = 12.dp
+            ) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text(if (strings.isEs) "Historias Clásicas" else "Classical Stories") },
+                    modifier = Modifier.testTag("treasury_tab_classical_stories")
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text(if (strings.isEs) "Rosario y Oraciones" else "Rosary & Prayers") },
+                    modifier = Modifier.testTag("treasury_tab_prayers_rosary")
+                )
+                Tab(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    text = { Text(if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz") },
+                    modifier = Modifier.testTag("treasury_tab_catechism")
+                )
+                Tab(
+                    selected = selectedTab == 3,
+                    onClick = { selectedTab = 3 },
+                    text = { Text(if (strings.isEs) "Iglesias Locales" else "Local Churches") },
+                    modifier = Modifier.testTag("treasury_tab_local_churches")
+                )
+                Tab(
+                    selected = selectedTab == 4,
+                    onClick = { selectedTab = 4 },
+                    text = { Text(strings.tabScriptures) },
+                    modifier = Modifier.testTag("treasury_tab_scriptures")
+                )
+                Tab(
+                    selected = selectedTab == 5,
+                    onClick = { selectedTab = 5 },
+                    text = { Text(strings.tabSaints) },
+                    modifier = Modifier.testTag("treasury_tab_saints")
+                )
+                Tab(
+                    selected = selectedTab == 6,
+                    onClick = { selectedTab = 6 },
+                    text = { Text(strings.tabApparitions) },
+                    modifier = Modifier.testTag("treasury_tab_apparitions")
+                )
+                Tab(
+                    selected = selectedTab == 7,
+                    onClick = { selectedTab = 7 },
+                    text = { Text(if (strings.isEs) "Enlaces y Videos" else "Links & Videos") },
+                    modifier = Modifier.testTag("treasury_tab_resources")
+                )
+            }
+
+            if (selectedTab == 4) {
+                // Quick Bible Version Switcher right inside Scriptures tab
+                LazyRow(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(availableTranslations) { translation ->
+                        FilterChip(
+                            selected = prefs.activeTranslation == translation,
+                            onClick = { onSelectTranslation(translation) },
+                            label = { Text("${translation.shortCode} • ${translation.displayName.substringBefore(" (")}") },
+                            modifier = Modifier.testTag("treasury_version_${translation.shortCode.lowercase()}")
+                        )
+                    }
+                }
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(ScriptureTheme.entries) { theme ->
+                        FilterChip(
+                            selected = selectedTheme == theme,
+                            onClick = { selectedTheme = theme },
+                            label = { Text(strings.scriptureThemeLabel(theme)) }
+                        )
+                    }
+                }
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 12.dp,
+                    bottom = 110.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                when (selectedTab) {
+                    0 -> {
+                        item {
+                            ClassicalAnimatedStoriesContent(
+                                prefs = prefs,
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    1 -> {
+                        item {
+                            PrayersRosaryNovenaContent(
+                                prefs = prefs,
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak
+                            )
+                        }
+                    }
+
+                    2 -> {
+                        item {
+                            CatechismAndAdultQuizContent(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak
+                            )
+                        }
+                    }
+
+                    3 -> {
+                        item {
+                            LocalChurchesSection(isEs = strings.isEs)
+                        }
+                    }
+
+                    4 -> {
+                        if (filteredScriptures.isEmpty()) {
+                            item {
+                                Text(
+                                    text = if (strings.isEs) {
+                                        "Ningún pasaje coincidió con tu búsqueda. Prueba otra palabra o tema."
+                                    } else {
+                                        "No passages matched your search. Try another word or theme."
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        } else {
+                            items(filteredScriptures, key = { it.id }) { passage ->
+                                val isSaved = savedKeys.contains("${BookmarkType.SCRIPTURE.name}:${passage.id}")
+                                val locTitle = OfflineTranslationsData.localizedTitle(passage, prefs.language)
+                                val locRef = OfflineTranslationsData.localizedReference(passage, prefs.language)
+                                val locText = OfflineTranslationsData.localizedPassageText(passage, prefs.activeTranslation)
+                                TreasuryCard(
+                                    badge = "${strings.scriptureThemeLabel(passage.theme)} • ${prefs.activeTranslation.shortCode}",
+                                    title = locTitle,
+                                    subtitle = locRef,
+                                    preview = locText,
+                                    voiceNote = null,
+                                    isSaved = isSaved,
+                                    strings = strings,
+                                    onBookmarkClick = {
+                                        onToggleBookmark(
+                                            passage.id,
+                                            BookmarkType.SCRIPTURE,
+                                            locTitle,
+                                            "$locRef (${prefs.activeTranslation.shortCode})"
+                                        )
+                                    },
+                                    onClick = { readerItem = TreasuryReaderItem.Scripture(passage) }
+                                )
+                            }
+                        }
+                    }
+
+                    5 -> {
+                        items(filteredSaints, key = { it.id }) { saint ->
+                            val isSaved = savedKeys.contains("${BookmarkType.SAINT.name}:${saint.id}")
+                            val voiceSig = SaintVoiceCatalog.forSaint(saint.id)
+                            val voiceLabel = if (strings.isEs) voiceSig.voiceLabelEs else voiceSig.voiceLabelEn
+                            TreasuryCard(
+                                badge = if (strings.isEs) "Fiesta: ${saint.feastDay}" else "Feast: ${saint.feastDay}",
+                                title = saint.name,
+                                subtitle = saint.title,
+                                preview = saint.biography,
+                                voiceNote = voiceLabel,
+                                isSaved = isSaved,
+                                strings = strings,
+                                onBookmarkClick = {
+                                    onToggleBookmark(
+                                        saint.id,
+                                        BookmarkType.SAINT,
+                                        saint.name,
+                                        saint.title
+                                    )
+                                },
+                                onClick = { readerItem = TreasuryReaderItem.Saint(saint) }
+                            )
+                        }
+                    }
+
+                    6 -> {
+                        items(filteredApparitions, key = { it.id }) { app ->
+                            val isSaved = savedKeys.contains("${BookmarkType.APPARITION.name}:${app.id}")
+                            TreasuryCard(
+                                badge = app.locationAndYear,
+                                title = app.title,
+                                subtitle = if (strings.isEs) "Vidente: ${app.visionary}" else "Visionary: ${app.visionary}",
+                                preview = app.summary,
+                                voiceNote = if (strings.isEs) prefs.maryVoice.labelEs else prefs.maryVoice.labelEn,
+                                isSaved = isSaved,
+                                strings = strings,
+                                onBookmarkClick = {
+                                    onToggleBookmark(
+                                        app.id,
+                                        BookmarkType.APPARITION,
+                                        app.title,
+                                        app.locationAndYear
+                                    )
+                                },
+                                onClick = { readerItem = TreasuryReaderItem.Apparition(app) }
+                            )
+                        }
+                    }
+
+                    7 -> {
+                        item {
+                            ExternalResourcesContent(isEs = strings.isEs)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val activeItem = readerItem
+    if (activeItem != null) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { readerItem = null },
+            sheetState = sheetState
+        ) {
+            TreasuryReaderSheetContent(
+                item = activeItem,
+                prefs = prefs,
+                strings = strings,
+                availableTranslations = availableTranslations,
+                speakingId = speakingId,
+                onSelectTranslation = onSelectTranslation,
+                onOpenStudio = {
+                    readerItem = null
+                    onOpenStudio()
+                },
+                onSpeak = onSpeak,
+                onAskCompanion = { question ->
+                    readerItem = null
+                    onAskCompanion(question)
+                },
+                onReflectInJournal = { ref, title ->
+                    readerItem = null
+                    onReflectInJournal(ref, title)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TreasuryCard(
+    badge: String,
+    title: String,
+    subtitle: String,
+    preview: String,
+    voiceNote: String?,
+    isSaved: Boolean,
+    strings: AppStrings,
+    onBookmarkClick: () -> Unit,
+    onClick: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                IconButton(onClick = onBookmarkClick) {
+                    Icon(
+                        imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                        contentDescription = if (isSaved) {
+                            if (strings.isEs) "Quitar guardado" else "Remove bookmark"
+                        } else {
+                            if (strings.isEs) "Guardar" else "Save bookmark"
+                        },
+                        tint = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (!voiceNote.isNullOrBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RecordVoiceOver,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = voiceNote,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
+            Text(
+                text = preview,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun TreasuryReaderSheetContent(
+    item: TreasuryReaderItem,
+    prefs: UserPreferencesState,
+    strings: AppStrings,
+    availableTranslations: List<BibleTranslation>,
+    speakingId: String?,
+    onSelectTranslation: (BibleTranslation) -> Unit,
+    onOpenStudio: () -> Unit,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    onAskCompanion: (String) -> Unit,
+    onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        when (item) {
+            is TreasuryReaderItem.Scripture -> {
+                val p = item.item
+                val locTitle = OfflineTranslationsData.localizedTitle(p, prefs.language)
+                val locRef = OfflineTranslationsData.localizedReference(p, prefs.language)
+                val locText = OfflineTranslationsData.localizedPassageText(p, prefs.activeTranslation)
+                val locInsight = OfflineTranslationsData.localizedInsight(p, prefs.language)
+                val locFamily = OfflineTranslationsData.localizedFamilyApplication(p, prefs.language)
+                val lensNote = OfflineTranslationsData.interpretationNote(prefs.interpretationLens, prefs.language)
+                val audioId = "reader_${p.id}_${prefs.activeTranslation.name}"
+                val isSpeaking = speakingId == audioId
+
+                ReaderHeaderRow(
+                    title = locTitle,
+                    subtitle = "$locRef • ${prefs.activeTranslation.displayName}",
+                    isSpeaking = isSpeaking,
+                    strings = strings,
+                    onToggleAudio = {
+                        onSpeak(
+                            audioId,
+                            "$locTitle, $locRef. $locText $locInsight",
+                            VoiceProfile.Narrator
+                        )
+                    }
+                )
+
+                // Live multi-translation switcher right inside reader
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = if (strings.isEs) "Comparar Traducciones:" else "Compare Translations:",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(availableTranslations) { translation ->
+                            FilterChip(
+                                selected = prefs.activeTranslation == translation,
+                                onClick = { onSelectTranslation(translation) },
+                                label = { Text(translation.shortCode) }
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = locText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontStyle = FontStyle.Italic,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "${prefs.activeTranslation.displayName} — ${if (strings.isEs) prefs.activeTranslation.styleDescriptionEs else prefs.activeTranslation.styleDescriptionEn}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
+
+                // Active Interpretation Perspective card
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (strings.isEs) prefs.interpretationLens.labelEs else prefs.interpretationLens.labelEn,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            TextButton(onClick = onOpenStudio) {
+                                Text(if (strings.isEs) "Cambiar" else "Change")
+                            }
+                        }
+                        Text(
+                            text = lensNote,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                ReaderSection(if (strings.isEs) "Sabiduría Espiritual" else "Spiritual Insight", locInsight)
+                ReaderSection(if (strings.isEs) "Para la Familia y el Día a Día" else "For Family & Daily Life", locFamily)
+                ReaderActionsRow(
+                    strings = strings,
+                    onAsk = {
+                        val prompt = if (strings.isEs) {
+                            "¿Pueden Jesús y Madre María ayudarme a comprender $locTitle ($locRef) en la versión ${prefs.activeTranslation.displayName} con una perspectiva ${prefs.interpretationLens.labelEs}?"
+                        } else {
+                            "Can Jesus and Mother Mary help me understand $locTitle ($locRef) in the ${prefs.activeTranslation.displayName} style through a ${prefs.interpretationLens.labelEn} lens?"
+                        }
+                        onAskCompanion(prompt)
+                    },
+                    onJournal = { onReflectInJournal(locRef, locTitle) }
+                )
+            }
+
+            is TreasuryReaderItem.Saint -> {
+                val s = item.item
+                val voiceSig = SaintVoiceCatalog.forSaint(s.id)
+                val voiceProfile = VoiceProfile.Saint(voiceSig, s.name)
+                val voiceLabel = if (strings.isEs) voiceSig.voiceLabelEs else voiceSig.voiceLabelEn
+                val audioId = "reader_${s.id}"
+                val isSpeaking = speakingId == audioId
+
+                ReaderHeaderRow(
+                    title = s.name,
+                    subtitle = "${s.title} • ${s.eraAndPlace}",
+                    isSpeaking = isSpeaking,
+                    strings = strings,
+                    onToggleAudio = {
+                        val narration = if (strings.isEs) {
+                            "Soy ${s.name}. ${s.biography} Visión espiritual: ${s.visionOrMysticalInsight} ${s.quote}"
+                        } else {
+                            "I am ${s.name}. ${s.biography} Vision and mystical insight: ${s.visionOrMysticalInsight} ${s.quote}"
+                        }
+                        onSpeak(audioId, narration, voiceProfile)
+                    }
+                )
+
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.RecordVoiceOver,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = if (strings.isEs) {
+                                "Voz propia del santo: $voiceLabel"
+                            } else {
+                                "Distinct saint voice: $voiceLabel"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(s.virtues) { virtue ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = virtue,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
+                ReaderSection(if (strings.isEs) "Vida y Testimonio" else "Life & Witness", s.biography)
+                ReaderSection(if (strings.isEs) "Visión e Inspiración Mística" else "Vision & Mystical Insight", s.visionOrMysticalInsight)
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "“${s.quote}”",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontStyle = FontStyle.Italic,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+                ReaderSection(if (strings.isEs) "Enseñanza Universal" else "Universal Lesson for All", s.universalLesson)
+                ReaderActionsRow(
+                    strings = strings,
+                    onAsk = {
+                        val prompt = if (strings.isEs) {
+                            "Cuéntenme más sobre ${s.name} y cómo nuestra familia puede vivir sus virtudes hoy."
+                        } else {
+                            "Tell me more about ${s.name} and how our family can live their virtues today."
+                        }
+                        onAskCompanion(prompt)
+                    },
+                    onJournal = {
+                        val title = if (strings.isEs) "Inspirado por ${s.name}" else "Inspired by ${s.name}"
+                        onReflectInJournal(s.name, title)
+                    }
+                )
+            }
+
+            is TreasuryReaderItem.Apparition -> {
+                val a = item.item
+                val audioId = "reader_${a.id}"
+                val isSpeaking = speakingId == audioId
+                ReaderHeaderRow(
+                    title = a.title,
+                    subtitle = "${a.locationAndYear} • ${a.visionary}",
+                    isSpeaking = isSpeaking,
+                    strings = strings,
+                    onToggleAudio = {
+                        val narration = if (strings.isEs) {
+                            "${a.title}, ${a.locationAndYear}. ${a.summary} Mensaje de la Santísima Madre María: ${a.messageOfMary} ${a.keyQuote}"
+                        } else {
+                            "${a.title}, ${a.locationAndYear}. ${a.summary} Message of Holy Mother Mary: ${a.messageOfMary} ${a.keyQuote}"
+                        }
+                        onSpeak(audioId, narration, VoiceProfile.Mary(prefs.maryVoice))
+                    }
+                )
+                ReaderSection(if (strings.isEs) "El Encuentro" else "The Encounter", a.summary)
+                ReaderSection(if (strings.isEs) "Mensaje de la Santísima Madre María" else "Message of Holy Mother Mary", a.messageOfMary)
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "“${a.keyQuote}”",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontStyle = FontStyle.Italic,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+                ReaderSection(if (strings.isEs) "Vivir Esta Gracia Hoy" else "Living This Grace Today", a.livingVirtue)
+                ReaderActionsRow(
+                    strings = strings,
+                    onAsk = {
+                        val prompt = if (strings.isEs) {
+                            "Santísima Madre María y Jesús, compartan conmigo el corazón de ${a.title} y su mensaje de paz."
+                        } else {
+                            "Holy Mother Mary and Jesus, share with me the heart of ${a.title} and its message of peace."
+                        }
+                        onAskCompanion(prompt)
+                    },
+                    onJournal = {
+                        val title = if (strings.isEs) "Reflexión sobre ${a.title}" else "Reflection on ${a.title}"
+                        onReflectInJournal(a.title, title)
+                    }
+                )
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun ReaderHeaderRow(
+    title: String,
+    subtitle: String,
+    isSpeaking: Boolean,
+    strings: AppStrings,
+    onToggleAudio: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        FilledTonalButton(onClick = onToggleAudio) {
+            Icon(
+                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(if (isSpeaking) strings.stop else strings.listen)
+        }
+    }
+}
+
+@Composable
+private fun ReaderSection(heading: String, body: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = heading,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.secondary
+        )
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun ReaderActionsRow(
+    strings: AppStrings,
+    onAsk: () -> Unit,
+    onJournal: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Button(
+            onClick = onAsk,
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(strings.discussWithAi)
+        }
+        FilledTonalButton(
+            onClick = onJournal,
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(strings.navJournal)
+        }
+    }
+}

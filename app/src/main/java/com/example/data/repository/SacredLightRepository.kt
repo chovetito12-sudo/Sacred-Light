@@ -1,0 +1,478 @@
+package com.example.data.repository
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.R
+import com.example.data.model.AppLanguage
+import com.example.data.model.BibleTranslation
+import com.example.data.model.BookmarkType
+import com.example.data.model.ChatMessageRecord
+import com.example.data.model.CompanionMode
+import com.example.data.model.InterpretationLens
+import com.example.data.model.JesusVoicePreset
+import com.example.data.model.JournalCategory
+import com.example.data.model.JournalEntry
+import com.example.data.model.JournalMood
+import com.example.data.model.MaryVoicePreset
+import com.example.data.model.MessageSender
+import com.example.data.model.SavedBookmark
+import com.example.data.model.UserAgeGroup
+import com.example.data.model.UserPreferencesState
+import com.example.firebase.OperationType
+import com.example.firebase.handleFirestoreError
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+
+private val Context.sacredPrefsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "sacred_light_preferences"
+)
+
+class PreferencesRepository(private val context: Context) {
+    private val kidsModeKey = booleanPreferencesKey("kids_mode_enabled")
+    private val autoSpeakKey = booleanPreferencesKey("auto_speak_replies")
+    private val languageKey = stringPreferencesKey("app_language")
+    private val englishTranslationKey = stringPreferencesKey("english_bible_translation")
+    private val spanishTranslationKey = stringPreferencesKey("spanish_bible_translation")
+    private val interpretationKey = stringPreferencesKey("interpretation_lens")
+    private val jesusVoiceKey = stringPreferencesKey("jesus_voice_preset")
+    private val maryVoiceKey = stringPreferencesKey("mary_voice_preset")
+    private val subtitlesKey = booleanPreferencesKey("subtitles_enabled")
+    private val signLanguageKey = booleanPreferencesKey("sign_language_enabled")
+    private val continuousListeningKey = booleanPreferencesKey("continuous_listening_enabled")
+    private val kidsOnlyModeKey = booleanPreferencesKey("kids_only_mode_enabled")
+    private val userAgeGroupKey = stringPreferencesKey("user_age_group")
+    private val onboardingCompletedKey = booleanPreferencesKey("onboarding_completed")
+    private val dailyReminderEnabledKey = booleanPreferencesKey("daily_reminder_enabled")
+    private val dailyReminderHourKey = intPreferencesKey("daily_reminder_hour")
+    private val dailyReminderMinuteKey = intPreferencesKey("daily_reminder_minute")
+
+    val preferencesFlow: Flow<UserPreferencesState> =
+        context.applicationContext.sacredPrefsDataStore.data.map { prefs ->
+            UserPreferencesState(
+                kidsMode = prefs[kidsModeKey] ?: false,
+                kidsOnlyMode = prefs[kidsOnlyModeKey] ?: false,
+                userAgeGroup = UserAgeGroup.fromName(prefs[userAgeGroupKey]),
+                onboardingCompleted = prefs[onboardingCompletedKey] ?: false,
+                autoSpeakReplies = prefs[autoSpeakKey] ?: false,
+                language = AppLanguage.fromCode(prefs[languageKey]),
+                englishTranslation = BibleTranslation.fromName(
+                    prefs[englishTranslationKey],
+                    AppLanguage.ENGLISH
+                ),
+                spanishTranslation = BibleTranslation.fromName(
+                    prefs[spanishTranslationKey],
+                    AppLanguage.SPANISH
+                ),
+                interpretationLens = InterpretationLens.fromName(prefs[interpretationKey]),
+                jesusVoice = JesusVoicePreset.fromName(prefs[jesusVoiceKey]),
+                maryVoice = MaryVoicePreset.fromName(prefs[maryVoiceKey]),
+                subtitlesEnabled = prefs[subtitlesKey] ?: true,
+                signLanguageEnabled = prefs[signLanguageKey] ?: false,
+                continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
+                dailyReminderEnabled = prefs[dailyReminderEnabledKey] ?: false,
+                dailyReminderHour = prefs[dailyReminderHourKey] ?: 8,
+                dailyReminderMinute = prefs[dailyReminderMinuteKey] ?: 0
+            )
+        }
+
+    suspend fun setKidsMode(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[kidsModeKey] = enabled }
+    }
+
+    suspend fun setKidsOnlyMode(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[kidsOnlyModeKey] = enabled
+            if (enabled) {
+                prefs[kidsModeKey] = true
+            }
+        }
+    }
+
+    suspend fun setUserAgeGroup(ageGroup: UserAgeGroup) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[userAgeGroupKey] = ageGroup.name
+            if (ageGroup == UserAgeGroup.KIDS_UNDER_12) {
+                prefs[kidsModeKey] = true
+            }
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[onboardingCompletedKey] = completed
+        }
+    }
+
+    suspend fun setDailyReminder(enabled: Boolean, hour: Int, minute: Int) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[dailyReminderEnabledKey] = enabled
+            prefs[dailyReminderHourKey] = hour.coerceIn(0, 23)
+            prefs[dailyReminderMinuteKey] = minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun setAutoSpeak(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[autoSpeakKey] = enabled }
+    }
+
+    suspend fun setLanguage(language: AppLanguage) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[languageKey] = language.code }
+    }
+
+    suspend fun setTranslation(translation: BibleTranslation) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            if (translation.language == AppLanguage.SPANISH) {
+                prefs[spanishTranslationKey] = translation.name
+            } else {
+                prefs[englishTranslationKey] = translation.name
+            }
+        }
+    }
+
+    suspend fun setInterpretationLens(lens: InterpretationLens) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[interpretationKey] = lens.name }
+    }
+
+    suspend fun setJesusVoice(preset: JesusVoicePreset) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[jesusVoiceKey] = preset.name }
+    }
+
+    suspend fun setMaryVoice(preset: MaryVoicePreset) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[maryVoiceKey] = preset.name }
+    }
+
+    suspend fun setSubtitlesEnabled(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[subtitlesKey] = enabled }
+    }
+
+    suspend fun setSignLanguageEnabled(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[signLanguageKey] = enabled }
+    }
+
+    suspend fun setContinuousListeningEnabled(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[continuousListeningKey] = enabled }
+    }
+}
+
+class SacredLightRepository(
+    private val db: FirebaseFirestore,
+    private val auth: FirebaseAuth = Firebase.auth
+) {
+    constructor(context: Context) : this(
+        FirebaseFirestore.getInstance(
+            context.applicationContext.getString(R.string.firestore_database_id)
+        )
+    )
+
+    private fun requireUserId(expectedUserId: String): String {
+        val uid = auth.currentUser?.uid
+            ?: throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
+        check(uid == expectedUserId) { "Signed-in user changed; refusing cross-user access." }
+        return uid
+    }
+
+    // --- JOURNAL ENTRIES ---
+
+    fun observeJournalEntries(userId: String): Flow<List<JournalEntry>> = flow {
+        val uid = requireUserId(userId)
+        val path = "users/$uid/journalEntries"
+        emitAll(
+            db.collection("users").document(uid).collection("journalEntries")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .snapshots()
+                .map { snapshot ->
+                    snapshot.toObjects(
+                        JournalEntry::class.java,
+                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                    )
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, uid, path)
+                    throw error
+                }
+        )
+    }
+
+    suspend fun addJournalEntry(
+        userId: String,
+        title: String,
+        content: String,
+        category: JournalCategory,
+        mood: JournalMood,
+        scriptureRef: String?,
+        familyShared: Boolean
+    ): Result<Unit> {
+        var docPath = "users/$userId/journalEntries"
+        return try {
+            val uid = requireUserId(userId)
+            val cleanTitle = title.trim().take(120)
+            val cleanContent = content.trim().take(5000)
+            require(cleanTitle.isNotEmpty()) { "Please enter a title for your journal entry." }
+            require(cleanContent.isNotEmpty()) { "Please write a few words for your reflection." }
+            val cleanRef = scriptureRef?.trim()?.take(120)?.takeIf { it.isNotEmpty() }
+
+            val docRef = db.collection("users").document(uid).collection("journalEntries").document()
+            docPath = docRef.path
+
+            val payload = mutableMapOf<String, Any?>(
+                "userId" to uid,
+                "title" to cleanTitle,
+                "content" to cleanContent,
+                "category" to category.name,
+                "mood" to mood.name,
+                "scriptureRef" to cleanRef,
+                "familyShared" to familyShared,
+                "createdAt" to FieldValue.serverTimestamp(),
+                "updatedAt" to FieldValue.serverTimestamp()
+            ).filterValues { it != null }
+
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateJournalEntry(
+        userId: String,
+        entryId: String,
+        title: String,
+        content: String,
+        category: JournalCategory,
+        mood: JournalMood,
+        scriptureRef: String?,
+        familyShared: Boolean
+    ): Result<Unit> {
+        val docPath = "users/$userId/journalEntries/$entryId"
+        return try {
+            val uid = requireUserId(userId)
+            require(entryId.isNotBlank()) { "Journal entry ID is required for update." }
+            val cleanTitle = title.trim().take(120)
+            val cleanContent = content.trim().take(5000)
+            require(cleanTitle.isNotEmpty()) { "Please enter a title for your journal entry." }
+            require(cleanContent.isNotEmpty()) { "Please write a few words for your reflection." }
+            val cleanRef = scriptureRef?.trim()?.take(120)
+
+            val docRef = db.collection("users").document(uid)
+                .collection("journalEntries").document(entryId)
+
+            val updatePayload = mutableMapOf<String, Any>(
+                "title" to cleanTitle,
+                "content" to cleanContent,
+                "category" to category.name,
+                "mood" to mood.name,
+                "familyShared" to familyShared,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (cleanRef.isNullOrEmpty()) {
+                updatePayload["scriptureRef"] = FieldValue.delete()
+            } else {
+                updatePayload["scriptureRef"] = cleanRef
+            }
+
+            docRef.update(updatePayload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteJournalEntry(userId: String, entryId: String): Result<Unit> {
+        val docPath = "users/$userId/journalEntries/$entryId"
+        return try {
+            val uid = requireUserId(userId)
+            require(entryId.isNotBlank()) { "Journal entry ID is required for deletion." }
+            db.collection("users").document(uid)
+                .collection("journalEntries").document(entryId)
+                .delete()
+                .await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    // --- CHAT MESSAGES ---
+
+    fun observeChatMessages(userId: String): Flow<List<ChatMessageRecord>> = flow {
+        val uid = requireUserId(userId)
+        val path = "users/$uid/chatMessages"
+        emitAll(
+            db.collection("users").document(uid).collection("chatMessages")
+                .orderBy("createdAt", Query.Direction.ASCENDING)
+                .snapshots()
+                .map { snapshot ->
+                    snapshot.toObjects(
+                        ChatMessageRecord::class.java,
+                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                    )
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, uid, path)
+                    throw error
+                }
+        )
+    }
+
+    suspend fun addChatMessage(
+        userId: String,
+        sender: MessageSender,
+        text: String,
+        mode: CompanionMode,
+        scriptureRef: String?,
+        kidsFriendly: Boolean
+    ): Result<Unit> {
+        var docPath = "users/$userId/chatMessages"
+        return try {
+            val uid = requireUserId(userId)
+            val cleanText = text.trim().take(6000)
+            require(cleanText.isNotEmpty()) { "Message text cannot be empty." }
+            val cleanRef = scriptureRef?.trim()?.take(160)?.takeIf { it.isNotEmpty() }
+
+            val docRef = db.collection("users").document(uid).collection("chatMessages").document()
+            docPath = docRef.path
+
+            val payload = mutableMapOf<String, Any?>(
+                "userId" to uid,
+                "sender" to sender.name,
+                "text" to cleanText,
+                "conversationMode" to mode.name,
+                "scriptureRef" to cleanRef,
+                "kidsFriendly" to kidsFriendly,
+                "createdAt" to FieldValue.serverTimestamp()
+            ).filterValues { it != null }
+
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearChatHistory(userId: String): Result<Unit> {
+        val path = "users/$userId/chatMessages"
+        return try {
+            val uid = requireUserId(userId)
+            val docs = db.collection("users").document(uid)
+                .collection("chatMessages")
+                .get()
+                .await()
+            if (docs.isEmpty) return Result.success(Unit)
+            val batch = db.batch()
+            docs.documents.forEach { doc -> batch.delete(doc.reference) }
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    // --- SAVED BOOKMARKS ---
+
+    fun observeBookmarks(userId: String): Flow<List<SavedBookmark>> = flow {
+        val uid = requireUserId(userId)
+        val path = "users/$uid/savedBookmarks"
+        emitAll(
+            db.collection("users").document(uid).collection("savedBookmarks")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .snapshots()
+                .map { snapshot ->
+                    snapshot.toObjects(
+                        SavedBookmark::class.java,
+                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                    )
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, uid, path)
+                    throw error
+                }
+        )
+    }
+
+    suspend fun toggleBookmark(
+        userId: String,
+        itemId: String,
+        itemType: BookmarkType,
+        title: String,
+        subtitle: String,
+        currentlySaved: Boolean
+    ): Result<Unit> {
+        val safeDocId = "${itemType.name.lowercase()}_${itemId.replace(Regex("[^a-zA-Z0-9_\\-]"), "_")}".take(100)
+        val docPath = "users/$userId/savedBookmarks/$safeDocId"
+        return try {
+            val uid = requireUserId(userId)
+            val docRef = db.collection("users").document(uid)
+                .collection("savedBookmarks").document(safeDocId)
+
+            if (currentlySaved) {
+                docRef.delete().await()
+            } else {
+                val payload = mapOf(
+                    "userId" to uid,
+                    "itemId" to itemId.take(100),
+                    "itemType" to itemType.name,
+                    "title" to title.trim().take(160).ifEmpty { "Saved Item" },
+                    "subtitle" to subtitle.trim().take(240),
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(
+                e,
+                if (currentlySaved) OperationType.DELETE else OperationType.CREATE,
+                docPath
+            )
+            Result.failure(e)
+        }
+    }
+
+    private fun logStreamErrorIfActive(error: Throwable, uid: String, path: String) {
+        val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && error is CancellationException) throw error
+        val exceptionToLog = firestoreError ?: (error as? Exception)
+        if (exceptionToLog != null && auth.currentUser?.uid == uid) {
+            handleFirestoreError(exceptionToLog, OperationType.LIST, path)
+        }
+    }
+}

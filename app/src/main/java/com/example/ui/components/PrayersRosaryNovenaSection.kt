@@ -1,0 +1,535 @@
+package com.example.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.data.model.PrayerCategory
+import com.example.data.model.RosaryMysterySet
+import com.example.data.model.UserPreferencesState
+import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.media.VoiceProfile
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldLight
+import com.example.ui.theme.RoseMary
+import com.example.ui.theme.RoseMarySoft
+
+@Composable
+fun PrayersRosaryNovenaContent(
+    prefs: UserPreferencesState,
+    isEs: Boolean,
+    speakingId: String?,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var subMode by remember { mutableIntStateOf(0) } // 0 = Rosary, 1 = Novenas, 2 = Prayers
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = subMode == 0,
+                    onClick = { subMode = 0 },
+                    label = { Text(if (isEs) "Santo Rosario" else "Holy Rosary") },
+                    leadingIcon = { Icon(Icons.Rounded.Spa, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_rosary")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = subMode == 1,
+                    onClick = { subMode = 1 },
+                    label = { Text(if (isEs) "Novenas (9 Días)" else "9-Day Novenas") },
+                    leadingIcon = { Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_novenas")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = subMode == 2,
+                    onClick = { subMode = 2 },
+                    label = { Text(if (isEs) "Oraciones Católicas y Cristianas" else "Catholic & Christian Prayers") },
+                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_prayers")
+                )
+            }
+        }
+
+        when (subMode) {
+            0 -> InteractiveRosaryCompanion(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            1 -> InteractiveNovenasList(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            else -> PrayersLibraryList(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+        }
+    }
+}
+
+@Composable
+private fun InteractiveRosaryCompanion(
+    prefs: UserPreferencesState,
+    isEs: Boolean,
+    speakingId: String?,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
+) {
+    var selectedSet by remember { mutableStateOf(RosaryMysterySet.JOYFUL) }
+    var decadeIndex by remember(selectedSet) { mutableIntStateOf(0) } // 0..4
+    var beadStep by remember(selectedSet, decadeIndex) { mutableIntStateOf(0) } // 0=Our Father, 1..10=Hail Mary, 11=Glory Be
+
+    val mysteries = remember(selectedSet) {
+        OfflinePrayersAndRosaryData.rosaryMysteries.filter { it.set == selectedSet }
+    }
+    val currentMystery = mysteries[decadeIndex]
+    val mysteryTitle = if (isEs) currentMystery.titleEs else currentMystery.titleEn
+    val fruitLabel = if (isEs) currentMystery.fruitEs else currentMystery.fruitEn
+    val reflection = if (isEs) currentMystery.reflectionEs else currentMystery.reflectionEn
+
+    val ourFather = OfflinePrayersAndRosaryData.prayers.first { it.id == "pr_our_father" }
+    val hailMary = OfflinePrayersAndRosaryData.prayers.first { it.id == "pr_hail_mary" }
+    val gloryBe = OfflinePrayersAndRosaryData.prayers.first { it.id == "pr_glory_be" }
+
+    val activeBeadTitle = when (beadStep) {
+        0 -> if (isEs) "Padre Nuestro (Cuenta Grande)" else "Our Father (Opening Bead)"
+        in 1..10 -> if (isEs) "Ave María $beadStep de 10" else "Hail Mary $beadStep of 10"
+        else -> if (isEs) "Gloria al Padre" else "Glory Be"
+    }
+    val activePrayerBody = when (beadStep) {
+        0 -> if (isEs) ourFather.bodyEs else ourFather.bodyEn
+        in 1..10 -> if (isEs) hailMary.bodyEs else hailMary.bodyEn
+        else -> if (isEs) gloryBe.bodyEs else gloryBe.bodyEn
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(RosaryMysterySet.entries) { set ->
+                FilterChip(
+                    selected = selectedSet == set,
+                    onClick = { selectedSet = set },
+                    label = { Text(if (isEs) set.titleEs else set.titleEn) },
+                    modifier = Modifier.testTag("rosary_set_${set.name.lowercase()}")
+                )
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${if (isEs) selectedSet.titleEs else selectedSet.titleEn} • ${if (isEs) selectedSet.daysEs else selectedSet.daysEn}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = RoseMary
+                        )
+                        Text(
+                            text = "${decadeIndex + 1}. $mysteryTitle",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "${currentMystery.scriptureRef} • ${if (isEs) "Fruto: $fruitLabel" else "Fruit: $fruitLabel"}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    val audioId = "rosary_${selectedSet.name}_$decadeIndex"
+                    val isSpeaking = speakingId == audioId
+                    IconButton(
+                        onClick = {
+                            val full = "$mysteryTitle. $reflection $activePrayerBody"
+                            onSpeak(audioId, full, VoiceProfile.Mary(prefs.maryVoice))
+                        },
+                        modifier = Modifier.testTag("rosary_listen_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = if (isSpeaking) "Stop" else "Listen",
+                            tint = RoseMary
+                        )
+                    }
+                }
+
+                // Decade Selector (1 to 5)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    mysteries.forEachIndexed { idx, _ ->
+                        val active = idx == decadeIndex
+                        Surface(
+                            color = if (active) RoseMary else RoseMarySoft,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .minimumInteractiveComponentSize()
+                                .clickable { decadeIndex = idx }
+                        ) {
+                            Text(
+                                text = "${idx + 1}",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                color = if (active) MaterialTheme.colorScheme.onPrimary else RoseMary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp)
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = reflection,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                // Interactive Visual Rosary Decade Beads (1 Our Father + 10 Hail Marys + 1 Glory Be)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = activeBeadTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        items((0..11).toList()) { step ->
+                            val isLarge = step == 0 || step == 11
+                            val isCompleted = step < beadStep
+                            val isCurrent = step == beadStep
+                            val beadColor = when {
+                                isCurrent -> RoseMary
+                                isCompleted -> CandleGold
+                                isLarge -> MaterialTheme.colorScheme.primaryContainer
+                                else -> MaterialTheme.colorScheme.surfaceVariant
+                            }
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .size(if (isLarge) 34.dp else 28.dp)
+                                    .clip(CircleShape)
+                                    .background(beadColor)
+                                    .clickable { beadStep = step }
+                            ) {
+                                Text(
+                                    text = when (step) {
+                                        0 -> if (isEs) "P" else "F"
+                                        11 -> "G"
+                                        else -> "$step"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isCurrent || isCompleted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Surface(
+                    color = CandleGoldLight.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = activePrayerBody,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { beadStep = 0 },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (isEs) "Reiniciar Decena" else "Reset Decade")
+                    }
+                    Button(
+                        onClick = {
+                            if (beadStep < 11) {
+                                beadStep += 1
+                            } else {
+                                beadStep = 0
+                                decadeIndex = (decadeIndex + 1) % mysteries.size
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("rosary_next_bead_button")
+                    ) {
+                        Text(
+                            if (beadStep < 11) {
+                                if (isEs) "Siguiente Cuenta" else "Next Bead"
+                            } else {
+                                if (isEs) "Siguiente Misterio" else "Next Mystery"
+                            }
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InteractiveNovenasList(
+    prefs: UserPreferencesState,
+    isEs: Boolean,
+    speakingId: String?,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OfflinePrayersAndRosaryData.novenas.forEach { novena ->
+            var selectedDay by remember(novena.id) { mutableIntStateOf(0) } // 0..8
+            val title = if (isEs) novena.titleEs else novena.titleEn
+            val patron = if (isEs) novena.patronEs else novena.patronEn
+            val overview = if (isEs) novena.overviewEs else novena.overviewEn
+            val intentions = if (isEs) novena.dailyIntentionsEs else novena.dailyIntentionsEn
+            val closing = if (isEs) novena.closingPrayerEs else novena.closingPrayerEn
+            val audioId = "novena_${novena.id}_$selectedDay"
+            val isSpeaking = speakingId == audioId
+
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = patron.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                val profile = if (novena.id == "nov_guadalupe") {
+                                    VoiceProfile.Mary(prefs.maryVoice)
+                                } else {
+                                    VoiceProfile.Narrator
+                                }
+                                onSpeak(audioId, "$title. ${intentions[selectedDay]} $closing", profile)
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Orar" else "Pray"))
+                        }
+                    }
+
+                    Text(
+                        text = overview,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items((0 until 9).toList()) { dayIdx ->
+                            FilterChip(
+                                selected = selectedDay == dayIdx,
+                                onClick = { selectedDay = dayIdx },
+                                label = { Text(if (isEs) "Día ${dayIdx + 1}" else "Day ${dayIdx + 1}") }
+                            )
+                        }
+                    }
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = intentions[selectedDay],
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = closing,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrayersLibraryList(
+    isEs: Boolean,
+    speakingId: String?,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
+) {
+    var selectedCategory by remember { mutableStateOf<PrayerCategory?>(null) }
+    val filtered = remember(selectedCategory) {
+        OfflinePrayersAndRosaryData.prayers.filter { selectedCategory == null || it.category == selectedCategory }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text(if (isEs) "Todas" else "All") }
+                )
+            }
+            items(PrayerCategory.entries) { cat ->
+                FilterChip(
+                    selected = selectedCategory == cat,
+                    onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
+                    label = { Text(if (isEs) cat.labelEs else cat.labelEn) }
+                )
+            }
+        }
+
+        filtered.forEach { prayer ->
+            val title = if (isEs) prayer.titleEs else prayer.titleEn
+            val origin = if (isEs) prayer.originEs else prayer.originEn
+            val body = if (isEs) prayer.bodyEs else prayer.bodyEn
+            val audioId = "prayer_${prayer.id}"
+            val isSpeaking = speakingId == audioId
+
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = origin,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                        IconButton(
+                            onClick = { onSpeak(audioId, "$title. $body", VoiceProfile.Narrator) }
+                        ) {
+                            Icon(
+                                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = if (isSpeaking) "Stop" else "Listen",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    Text(
+                        text = body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}

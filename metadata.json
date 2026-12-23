@@ -1,0 +1,6 @@
+{
+  "name": "Sacred Light",
+  "description": "A peaceful spiritual companion featuring conversational AI guidance inspired by Jesus and Holy Mother Mary, daily devotionals, offline scriptures, saint biographies, Marian apparitions, kids Bible stories, audio readings, voice chat, and a personal family journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

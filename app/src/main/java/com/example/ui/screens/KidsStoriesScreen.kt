@@ -1,0 +1,810 @@
+package com.example.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.model.BookmarkType
+import com.example.data.model.InteractiveKidsStory
+import com.example.data.model.PanDirection
+import com.example.data.model.SavedBookmark
+import com.example.data.model.StoryChoice
+import com.example.data.model.UserPreferencesState
+import com.example.data.offline.AppStrings
+import com.example.data.offline.OfflineKidsGardenData
+import com.example.media.VoiceProfile
+import com.example.ui.components.AnimatedArtStage
+import com.example.ui.components.GardenFriendsAndAngelsStrip
+import com.example.ui.components.InteractiveQuizCard
+import com.example.ui.components.KidsBibleLessonCard
+import com.example.ui.components.VirtueMatchMemoryGame
+
+@Composable
+fun KidsStoriesScreen(
+    prefs: UserPreferencesState,
+    strings: AppStrings,
+    earnedVirtues: Set<String>,
+    bookmarks: List<SavedBookmark>,
+    speakingId: String?,
+    onToggleKidsMode: (Boolean) -> Unit,
+    onEarnVirtue: (String) -> Unit,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
+    onAskCompanion: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isEs = strings.isEs
+    val stories = remember(prefs.language) {
+        OfflineKidsGardenData.allKidsStoriesFor(prefs.language)
+    }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var activeStoryId by remember { mutableStateOf<String?>(null) }
+    val currentStory = remember(activeStoryId, stories) {
+        stories.firstOrNull { it.id == activeStoryId }
+    }
+
+    val savedKeys = remember(bookmarks) {
+        bookmarks.map { "${it.itemType}:${it.itemId}" }.toSet()
+    }
+
+    if (currentStory != null) {
+        BackHandler { activeStoryId = null }
+        InteractiveStoryPlayer(
+            story = currentStory,
+            strings = strings,
+            speakingId = speakingId,
+            onBack = { activeStoryId = null },
+            onEarnVirtue = onEarnVirtue,
+            onSpeak = onSpeak,
+            onAskCompanion = { prompt ->
+                activeStoryId = null
+                onAskCompanion(prompt)
+            },
+            modifier = modifier
+        )
+    } else {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 720.dp)
+            ) {
+                PrimaryTabRow(selectedTabIndex = selectedTab) {
+                    Tab(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        text = { Text(if (isEs) "Historias" else "Stories") },
+                        modifier = Modifier.testTag("garden_tab_stories")
+                    )
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        text = { Text(if (isEs) "Juegos y Quiz" else "Games & Quiz") },
+                        modifier = Modifier.testTag("garden_tab_games")
+                    )
+                    Tab(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2 },
+                        text = { Text(if (isEs) "Biblia y Ángeles" else "Bible & Angels") },
+                        modifier = Modifier.testTag("garden_tab_lessons")
+                    )
+                }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Saint Juan Diego's Kids Garden Hero Banner
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(206.dp)
+                                .clip(RoundedCornerShape(26.dp))
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.img_juan_diego_garden_1798037980907),
+                                contentDescription = "Saint Juan Diego holding roses with diverse children, cherubim, and seraphim angels in a sunlit garden",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(Color(0x14000000), Color(0xCC162B47))
+                                        )
+                                    )
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "Jardín Infantil de San Juan Diego" else "Saint Juan Diego's Kids Garden",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = if (isEs) {
+                                        "Historias animadas, juegos, ángeles, Serafines, Querubines y amigos del mundo."
+                                    } else {
+                                        "Interactive animated stories, Bible games, Cherubim, Seraphim, angels & garden friends!"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFFF6E7C8)
+                                )
+                                val welcomeId = "juan_diego_garden_welcome"
+                                val isWelcoming = speakingId == welcomeId
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    FilledTonalButton(
+                                        onClick = {
+                                            val juan = OfflineKidsGardenData.gardenCompanions.first()
+                                            onSpeak(
+                                                welcomeId,
+                                                if (isEs) juan.greetingEs else juan.greetingEn,
+                                                OfflineKidsGardenData.juanDiegoVoice
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("juan_diego_welcome_voice_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isWelcoming) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            if (isWelcoming) {
+                                                strings.stop
+                                            } else if (isEs) {
+                                                "Escuchar"
+                                            } else {
+                                                "Hear Voice"
+                                            }
+                                        )
+                                    }
+                                    FilledTonalButton(
+                                        onClick = {
+                                            val prompt = if (isEs) {
+                                                "¡Hola, San Juan Diego! ¡Por favor recíbenos en el Jardín Infantil con nuestros amigos y los ángeles!"
+                                            } else {
+                                                "Hola, Saint Juan Diego! Please welcome us into Saint Juan Diego's Kids Garden with our friends and the angels!"
+                                            }
+                                            onAskCompanion(prompt)
+                                        },
+                                        modifier = Modifier.testTag("juan_diego_chat_live_button")
+                                    ) {
+                                        Text(if (isEs) "Hablar en Vivo" else "Chat Live")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Interactive Cast Strip (St. Juan Diego, Seraphim, Cherubim, Archangels, Guardian Angel & Kid Friends)
+                    item {
+                        GardenFriendsAndAngelsStrip(
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
+                    }
+
+                    if (earnedVirtues.isNotEmpty()) {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = strings.virtueStarsEarned,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(earnedVirtues.toList()) { virtue ->
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                                            shape = RoundedCornerShape(50)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Star,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.secondary,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Text(
+                                                    text = virtue,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    when (selectedTab) {
+                        0 -> {
+                            item {
+                                Card(
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = strings.kidsModeAcrossApp,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                            Text(
+                                                text = strings.kidsModeAcrossDesc,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        }
+                                        Switch(
+                                            checked = prefs.kidsMode,
+                                            onCheckedChange = onToggleKidsMode,
+                                            modifier = Modifier.testTag("kids_mode_switch")
+                                        )
+                                    }
+                                }
+                            }
+
+                            items(stories, key = { it.id }) { story ->
+                                val isSaved = savedKeys.contains("${BookmarkType.KIDS_STORY.name}:${story.id}")
+                                val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
+                                Card(
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { activeStoryId = story.id }
+                                        .testTag("kids_story_card_${story.id}")
+                                ) {
+                                    Column {
+                                        Image(
+                                            painter = painterResource(id = artRes),
+                                            contentDescription = story.title,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(132.dp)
+                                        )
+                                        Column(
+                                            modifier = Modifier.padding(16.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                    Surface(
+                                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                                        shape = RoundedCornerShape(50)
+                                                    ) {
+                                                        Text(
+                                                            text = story.ageTag,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                        )
+                                                    }
+                                                    Surface(
+                                                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                                                        shape = RoundedCornerShape(50)
+                                                    ) {
+                                                        Text(
+                                                            text = story.virtueFocus,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                        )
+                                                    }
+                                                }
+                                                IconButton(
+                                                    onClick = {
+                                                        onToggleBookmark(
+                                                            story.id,
+                                                            BookmarkType.KIDS_STORY,
+                                                            story.title,
+                                                            story.scriptureOrSaintRef
+                                                        )
+                                                    }
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                                        contentDescription = if (isSaved) "Remove bookmark" else "Save story",
+                                                        tint = MaterialTheme.colorScheme.secondary
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = story.title,
+                                                style = MaterialTheme.typography.headlineSmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = story.subtitle,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text(
+                                                    text = story.scriptureOrSaintRef,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                                FilledTonalButton(onClick = { activeStoryId = story.id }) {
+                                                    Text(strings.readAndPlay)
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Icon(
+                                                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        1 -> {
+                            item {
+                                VirtueMatchMemoryGame(
+                                    isEs = isEs,
+                                    onWinVirtueStar = onEarnVirtue,
+                                    onSpeak = onSpeak
+                                )
+                            }
+                            item {
+                                InteractiveQuizCard(
+                                    title = if (isEs) "Reto Bíblico del Jardín" else "Kids Bible Adventure Quiz",
+                                    subtitle = if (isEs) {
+                                        "Juega con San Juan Diego, Lumi el Querubín y Mateo"
+                                    } else {
+                                        "Play along with St. Juan Diego, Lumi the Cherub & Mateo"
+                                    },
+                                    questions = OfflineKidsGardenData.kidsQuizQuestions,
+                                    isEs = isEs,
+                                    hostVoice = OfflineKidsGardenData.juanDiegoVoice,
+                                    onSpeak = onSpeak,
+                                    onCompleteAward = {
+                                        onEarnVirtue(if (isEs) "Explorador Bíblico" else "Bible Quiz Explorer")
+                                    },
+                                    testTagPrefix = "kids_quiz"
+                                )
+                            }
+                        }
+
+                        2 -> {
+                            items(OfflineKidsGardenData.kidsBibleLessons, key = { it.id }) { lesson ->
+                                KidsBibleLessonCard(
+                                    lesson = lesson,
+                                    isEs = isEs,
+                                    speakingId = speakingId,
+                                    onSpeak = onSpeak
+                                )
+                            }
+                        }
+                    }
+
+                    item { Spacer(Modifier.height(100.dp)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InteractiveStoryPlayer(
+    story: InteractiveKidsStory,
+    strings: AppStrings,
+    speakingId: String?,
+    onBack: () -> Unit,
+    onEarnVirtue: (String) -> Unit,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    onAskCompanion: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var sceneIndex by remember(story.id) { mutableIntStateOf(0) }
+    var chosenOption by remember(story.id, sceneIndex) { mutableStateOf<StoryChoice?>(null) }
+
+    val scene = story.scenes[sceneIndex]
+    val progress = (sceneIndex + 1).toFloat() / story.scenes.size.toFloat()
+    val audioId = "kids_${story.id}_$sceneIndex"
+    val isSpeaking = speakingId == audioId
+    val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
+    val pan = when (sceneIndex % 3) {
+        0 -> PanDirection.ZOOM_IN_CENTER
+        1 -> PanDirection.PAN_LEFT_TO_RIGHT
+        else -> PanDirection.PAN_UP_TO_LIGHT
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 720.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.testTag("kids_story_back_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = if (strings.isEs) "Volver al Jardín" else "Back to Kids Garden"
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = story.title,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = if (strings.isEs) {
+                            "Escena ${sceneIndex + 1} de ${story.scenes.size} • San Juan Diego"
+                        } else {
+                            "Scene ${sceneIndex + 1} of ${story.scenes.size} • St. Juan Diego"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        val readText = "${scene.heading}. ${scene.narration} ${scene.speakerNote}"
+                        onSpeak(audioId, readText, OfflineKidsGardenData.juanDiegoVoice)
+                    },
+                    modifier = Modifier.testTag("kids_story_audio_button")
+                ) {
+                    Icon(
+                        imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                        contentDescription = if (isSpeaking) strings.stop else strings.listen,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(50))
+            )
+
+            // Animated Kid-Friendly Storybook Stage
+            AnimatedArtStage(
+                artworkRes = artRes,
+                contentDescription = story.title,
+                panDirection = pan,
+                isKidsStyle = true,
+                badgeLabel = story.scriptureOrSaintRef
+            )
+
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = scene.heading,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = scene.narration,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = scene.speakerNote,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(14.dp)
+                        )
+                    }
+                }
+            }
+
+            if (scene.choices.isNotEmpty()) {
+                Text(
+                    text = strings.whatKindChoice,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                scene.choices.forEachIndexed { idx, choice ->
+                    val isSelected = chosenOption == choice
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isSelected) {
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            }
+                        ),
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.tertiary
+                            } else {
+                                MaterialTheme.colorScheme.outline
+                            }
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                chosenOption = choice
+                                onEarnVirtue(choice.virtueAwarded)
+                            }
+                            .testTag("story_choice_$idx")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.Star,
+                                contentDescription = null,
+                                tint = if (isSelected) {
+                                    MaterialTheme.colorScheme.tertiary
+                                } else {
+                                    MaterialTheme.colorScheme.secondary
+                                }
+                            )
+                            Text(
+                                text = choice.label,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+
+                AnimatedVisibility(visible = chosenOption != null) {
+                    val picked = chosenOption
+                    if (picked != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.75f),
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) {
+                                        "Estrella de Virtud Ganada: ${picked.virtueAwarded}"
+                                    } else {
+                                        "Virtue Star Earned: ${picked.virtueAwarded}"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                                Text(
+                                    text = picked.response,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (sceneIndex == story.scenes.lastIndex) {
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FamilyRestroom,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = strings.familyQuestionTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Text(
+                            text = story.familyDiscussionQuestion,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        FilledTonalButton(
+                            onClick = {
+                                val prompt = if (strings.isEs) {
+                                    "¡Acabamos de leer '${story.title}' en el Jardín Infantil de San Juan Diego! Jesús y Madre María, ¿pueden compartir un mensaje alegre sobre ${story.virtueFocus}?"
+                                } else {
+                                    "We just read '${story.title}' in Saint Juan Diego's Kids Garden! Jesus and Mother Mary, can you share a joyful thought about ${story.virtueFocus}?"
+                                }
+                                onAskCompanion(prompt)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (strings.isEs) {
+                                    "Preguntar a Jesús y María Sobre Esta Historia"
+                                } else {
+                                    "Ask Jesus & Mary About This Story"
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (sceneIndex > 0) {
+                    OutlinedButton(
+                        onClick = { sceneIndex -= 1 },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(strings.prevPage)
+                    }
+                }
+                Button(
+                    onClick = {
+                        if (sceneIndex < story.scenes.lastIndex) {
+                            sceneIndex += 1
+                        } else {
+                            onBack()
+                        }
+                    },
+                    enabled = scene.choices.isEmpty() || chosenOption != null,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("story_next_button")
+                ) {
+                    Text(if (sceneIndex < story.scenes.lastIndex) strings.nextPage else strings.finishStory)
+                }
+            }
+            Spacer(Modifier.height(96.dp))
+        }
+    }
+}

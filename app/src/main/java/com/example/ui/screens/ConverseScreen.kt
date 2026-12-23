@@ -1,0 +1,985 @@
+package com.example.ui.screens
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Hearing
+import androidx.compose.material.icons.rounded.LocalFlorist
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.example.data.model.ChatMessageRecord
+import com.example.data.model.CompanionMode
+import com.example.data.model.MessageSender
+import com.example.data.model.SaintVoiceCatalog
+import com.example.data.model.UserPreferencesState
+import com.example.data.offline.AppStrings
+import com.example.media.VoiceProfile
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldLight
+import com.example.ui.theme.OliveSage
+import com.example.ui.theme.OliveSageSoft
+import com.example.ui.theme.RoseMary
+import com.example.ui.theme.RoseMarySoft
+import com.example.viewmodel.DataUiState
+
+private val adultStartersEn = listOf(
+    "Jesus and Mary, what was everyday family life in Nazareth like?",
+    "How can we love and respect neighbors of different beliefs?",
+    "Share a comforting message from Our Lady of Guadalupe.",
+    "What did St. Francis teach about caring for the earth and animals?",
+    "I feel overwhelmed today—can you sit with me and share peace?"
+)
+
+private val adultStartersEs = listOf(
+    "Jesús y Madre María, ¿cómo era la vida cotidiana en familia en Nazaret?",
+    "¿Cómo podemos amar y respetar a vecinos con creencias diferentes?",
+    "Compártenos un mensaje de consuelo de Nuestra Señora de Guadalupe.",
+    "¿Qué enseñó San Francisco sobre cuidar la tierra y los animales?",
+    "Hoy me siento cansado—¿pueden acompañarme y regalarme paz?"
+)
+
+private val kidsStartersEn = listOf(
+    "Jesus, how can I be a really good friend at school?",
+    "Mother Mary, tell me a sweet story about when Jesus was a kid!",
+    "How can my family take care of birds, trees, and our planet?",
+    "Why is it good to forgive someone when they make a mistake?"
+)
+
+private val kidsStartersEs = listOf(
+    "Jesús, ¿cómo puedo ser un muy buen amigo en la escuela?",
+    "Madre María, ¡cuéntame una historia bonita de cuando Jesús era niño!",
+    "¿Cómo puede mi familia cuidar los pajaritos, los árboles y nuestro planeta?",
+    "¿Por qué es bueno perdonar cuando alguien se equivoca?"
+)
+
+private data class RespectfulSummonPrompt(
+    val mode: CompanionMode,
+    val labelEn: String,
+    val labelEs: String,
+    val promptEn: String,
+    val promptEs: String
+)
+
+private val respectfulSummonPrompts = listOf(
+    RespectfulSummonPrompt(
+        mode = CompanionMode.JESUS,
+        labelEn = "Call Jesus",
+        labelEs = "Llamar a Jesús",
+        promptEn = "Peace be with You, Lord Jesus — thank You and Our Heavenly Father for today. May I talk with You?",
+        promptEs = "La paz sea contigo, Señor Jesús — gracias a Ti y a Nuestro Padre Celestial por hoy. ¿Puedo hablar contigo?"
+    ),
+    RespectfulSummonPrompt(
+        mode = CompanionMode.MARY,
+        labelEn = "Call Holy Mother Mary",
+        labelEs = "Llamar a Madre María",
+        promptEn = "Hail Mary, full of grace — dear Holy Mother Mary, please sit with me in love and peace.",
+        promptEs = "Dios te salve, Madre María llena de gracia — acompáñame hoy con tu amor y tu paz."
+    ),
+    RespectfulSummonPrompt(
+        mode = CompanionMode.BOTH,
+        labelEn = "Jesus & Mary Together",
+        labelEs = "Jesús y María Juntos",
+        promptEn = "Peace to You, Lord Jesus and Holy Mother Mary — join our home with the joy of the Holy Spirit!",
+        promptEs = "Paz a ustedes, Señor Jesús y Santísima Madre María — ¡acompañen nuestro hogar con la alegría del Espíritu Santo!"
+    ),
+    RespectfulSummonPrompt(
+        mode = CompanionMode.JUAN_DIEGO,
+        labelEn = "St. Juan Diego (Kids Garden)",
+        labelEs = "San Juan Diego (Jardín)",
+        promptEn = "Hola, Saint Juan Diego! Please welcome us into Saint Juan Diego's Kids Garden with our friends and the angels!",
+        promptEs = "¡Hola, San Juan Diego! ¡Por favor recíbenos en el Jardín Infantil con nuestros amigos y los ángeles!"
+    )
+)
+
+@Composable
+fun ConverseScreen(
+    messagesState: DataUiState<List<ChatMessageRecord>>,
+    companionMode: CompanionMode,
+    prefs: UserPreferencesState,
+    strings: AppStrings,
+    isAiResponding: Boolean,
+    chatError: String?,
+    speakingId: String?,
+    isListeningVoice: Boolean,
+    partialTranscript: String,
+    voiceError: String?,
+    onSelectMode: (CompanionMode) -> Unit,
+    onToggleAutoSpeak: (Boolean) -> Unit,
+    onToggleContinuousListening: (Boolean) -> Unit,
+    onSendMessage: (String) -> Unit,
+    onClearConversation: () -> Unit,
+    onClearChatError: () -> Unit,
+    onSpeakMessage: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    onStartVoiceInput: ((String) -> Unit) -> Unit,
+    onStopVoiceInput: () -> Unit,
+    onClearVoiceError: () -> Unit,
+    onOpenStudio: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var inputText by remember { mutableStateOf("") }
+    var showClearDialog by remember { mutableStateOf(false) }
+    var showSummonGuide by remember { mutableStateOf(false) }
+    var micPermissionNotice by remember { mutableStateOf<String?>(null) }
+    val listState = rememberLazyListState()
+    val kidsMode = prefs.kidsMode
+    val autoSpeakReplies = prefs.autoSpeakReplies
+    val continuousListening = prefs.continuousListeningEnabled
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            micPermissionNotice = null
+            onStartVoiceInput { spokenText ->
+                inputText = ""
+                onSendMessage(spokenText)
+            }
+        } else {
+            micPermissionNotice = if (strings.isEs) {
+                "Se necesita permiso de micrófono para hablar con voz. También puedes escribir tu mensaje."
+            } else {
+                "Microphone permission is needed to speak with voice recognition. You can also type anytime."
+            }
+        }
+    }
+
+    val handsFreePermissionsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val micOk = results[Manifest.permission.RECORD_AUDIO] == true ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (micOk) {
+            micPermissionNotice = null
+            onToggleContinuousListening(true)
+        } else {
+            micPermissionNotice = if (strings.isEs) {
+                "Se necesita permiso de micrófono para activar la escucha continua manos libres."
+            } else {
+                "Microphone permission is required to enable Hands-Free continuous listening."
+            }
+        }
+    }
+
+    val messages = (messagesState as? DataUiState.Success)?.data.orEmpty()
+
+    LaunchedEffect(messages.size, isAiResponding) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.lastIndex)
+        }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = {
+                Text(
+                    if (strings.isEs) "¿Iniciar una conversación nueva?" else "Start a fresh conversation?"
+                )
+            },
+            text = {
+                Text(
+                    if (strings.isEs) {
+                        "Esto borrará el historial de mensajes para comenzar un diálogo nuevo con Jesús y Madre María."
+                    } else {
+                        "This clears your saved chat history so you can begin a new conversation with Jesus and Mother Mary."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                        onClearConversation()
+                    }
+                ) {
+                    Text(if (strings.isEs) "Limpiar" else "Clear")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 720.dp)
+        ) {
+            // Companion Selector & Voice/Translation Controls
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 1.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (kidsMode) strings.companionHeaderKids else strings.companionHeaderAdult,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = strings.modeSubtitle(companionMode),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = onOpenStudio,
+                                modifier = Modifier.testTag("converse_voice_studio_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.RecordVoiceOver,
+                                    contentDescription = strings.studioAndAccess,
+                                    tint = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                            IconButton(
+                                onClick = { onToggleAutoSpeak(!autoSpeakReplies) },
+                                modifier = Modifier.testTag("toggle_auto_speak_button")
+                            ) {
+                                Icon(
+                                    imageVector = if (autoSpeakReplies) {
+                                        Icons.AutoMirrored.Rounded.VolumeUp
+                                    } else {
+                                        Icons.AutoMirrored.Rounded.VolumeOff
+                                    },
+                                    contentDescription = if (autoSpeakReplies) {
+                                        if (strings.isEs) "Desactivar voz automática" else "Disable automatic audio replies"
+                                    } else {
+                                        if (strings.isEs) "Activar voz automática" else "Enable automatic audio replies"
+                                    },
+                                    tint = if (autoSpeakReplies) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
+                            if (messages.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { showClearDialog = true },
+                                    modifier = Modifier.testTag("clear_chat_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.DeleteOutline,
+                                        contentDescription = if (strings.isEs) "Limpiar conversación" else "Clear conversation",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(CompanionMode.entries) { mode ->
+                            FilterChip(
+                                selected = companionMode == mode,
+                                onClick = { onSelectMode(mode) },
+                                label = { Text(strings.modeLabel(mode)) },
+                                leadingIcon = {
+                                    val icon = when (mode) {
+                                        CompanionMode.BOTH -> Icons.Rounded.AutoAwesome
+                                        CompanionMode.JESUS -> Icons.Rounded.WbSunny
+                                        CompanionMode.MARY -> Icons.Rounded.Spa
+                                        CompanionMode.JUAN_DIEGO -> Icons.Rounded.LocalFlorist
+                                    }
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                modifier = Modifier.testTag("mode_chip_${mode.name.lowercase()}")
+                            )
+                        }
+                    }
+
+                    // Hands-Free Background Listening & Respectful Invocation Prompts Strip
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            FilterChip(
+                                selected = continuousListening,
+                                onClick = {
+                                    if (continuousListening) {
+                                        onToggleContinuousListening(false)
+                                    } else {
+                                        val needed = mutableListOf<String>()
+                                        if (ContextCompat.checkSelfPermission(
+                                                context,
+                                                Manifest.permission.RECORD_AUDIO
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            needed.add(Manifest.permission.RECORD_AUDIO)
+                                        }
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                            ContextCompat.checkSelfPermission(
+                                                context,
+                                                Manifest.permission.POST_NOTIFICATIONS
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                        if (needed.isEmpty()) {
+                                            onToggleContinuousListening(true)
+                                        } else {
+                                            handsFreePermissionsLauncher.launch(needed.toTypedArray())
+                                        }
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        if (continuousListening) {
+                                            if (strings.isEs) "Manos Libres: Activo" else "Hands-Free: Listening"
+                                        } else {
+                                            if (strings.isEs) "Escucha Continua" else "Hands-Free Mode"
+                                        }
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Hearing,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                modifier = Modifier.testTag("converse_hands_free_chip")
+                            )
+                        }
+                        item {
+                            FilterChip(
+                                selected = showSummonGuide,
+                                onClick = { showSummonGuide = !showSummonGuide },
+                                label = {
+                                    Text(if (strings.isEs) "Frases para Llamarlos" else "Greeting Prompts")
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                modifier = Modifier.testTag("converse_summon_guide_chip")
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = showSummonGuide) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) {
+                                        "Di o toca una frase respetuosa para llamar a quien desees:"
+                                    } else {
+                                        "Say or tap a respectful greeting to invite them anytime:"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                                respectfulSummonPrompts.forEach { sp ->
+                                    AssistChip(
+                                        onClick = {
+                                            onSelectMode(sp.mode)
+                                            showSummonGuide = false
+                                            onSendMessage(if (strings.isEs) sp.promptEs else sp.promptEn)
+                                        },
+                                        label = {
+                                            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                                Text(
+                                                    text = if (strings.isEs) sp.labelEs else sp.labelEn,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                                Text(
+                                                    text = "“${if (strings.isEs) sp.promptEs else sp.promptEn}”",
+                                                    style = MaterialTheme.typography.bodySmall
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Messages Stream
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (messagesState) {
+                    is DataUiState.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    is DataUiState.Error -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = messagesState.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+
+                    is DataUiState.Success -> {
+                        if (messages.isEmpty() && !isAiResponding) {
+                            EmptyConverseWelcome(
+                                kidsMode = kidsMode,
+                                strings = strings,
+                                onSelectPrompt = { prompt -> onSendMessage(prompt) }
+                            )
+                        } else {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 16.dp,
+                                    bottom = 96.dp
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(
+                                    items = messages,
+                                    key = { it.id.ifBlank { "${it.sender}_${it.text.hashCode()}" } }
+                                ) { msg ->
+                                    ChatBubbleCard(
+                                        message = msg,
+                                        prefs = prefs,
+                                        strings = strings,
+                                        speakingId = speakingId,
+                                        onSpeak = onSpeakMessage
+                                    )
+                                }
+
+                                if (isAiResponding) {
+                                    item(key = "ai_thinking") {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                                            shape = RoundedCornerShape(20.dp),
+                                            modifier = Modifier.fillMaxWidth(0.85f)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(14.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(18.dp),
+                                                    strokeWidth = 2.dp
+                                                )
+                                                Text(
+                                                    text = when (companionMode) {
+                                                        CompanionMode.BOTH -> if (strings.isEs) "Jesús y Madre María conversan contigo…" else "Jesus & Mother Mary are conversing with you…"
+                                                        CompanionMode.JESUS -> if (strings.isEs) "Jesús está reflexionando contigo…" else "Jesus is reflecting with you…"
+                                                        CompanionMode.MARY -> if (strings.isEs) "La Santísima Madre María reflexiona contigo…" else "Holy Mother Mary is reflecting with you…"
+                                                        CompanionMode.JUAN_DIEGO -> if (strings.isEs) "San Juan Diego te sonríe y prepara su respuesta…" else "Saint Juan Diego smiles and is replying to you…"
+                                                    },
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Status banners (voice listening / errors)
+            AnimatedVisibility(visible = isListeningVoice) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.GraphicEq,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (partialTranscript.isBlank()) {
+                                strings.listeningVoice
+                            } else {
+                                "“$partialTranscript”"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = onStopVoiceInput) {
+                            Text(strings.done)
+                        }
+                    }
+                }
+            }
+
+            val bannerError = chatError ?: voiceError ?: micPermissionNotice
+            AnimatedVisibility(visible = bannerError != null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = bannerError.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = {
+                                onClearChatError()
+                                onClearVoiceError()
+                                micPermissionNotice = null
+                            }
+                        ) {
+                            Text(strings.dismiss)
+                        }
+                    }
+                }
+            }
+
+            // Input & Voice Recognition Bar
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 3.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            if (isListeningVoice) {
+                                onStopVoiceInput()
+                            } else {
+                                val hasMic = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (hasMic) {
+                                    onStartVoiceInput { spokenText ->
+                                        inputText = ""
+                                        onSendMessage(spokenText)
+                                    }
+                                } else {
+                                    micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            }
+                        },
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = if (isListeningVoice) {
+                                MaterialTheme.colorScheme.errorContainer
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            },
+                            contentColor = if (isListeningVoice) {
+                                MaterialTheme.colorScheme.onErrorContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            }
+                        ),
+                        modifier = Modifier.testTag("voice_mic_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isListeningVoice) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                            contentDescription = if (isListeningVoice) {
+                                if (strings.isEs) "Detener voz" else "Stop voice recognition"
+                            } else {
+                                if (strings.isEs) "Hablar por micrófono" else "Speak by voice"
+                            }
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = inputText,
+                        onValueChange = { inputText = it },
+                        placeholder = {
+                            Text(
+                                text = if (kidsMode) strings.askPlaceholderKids else strings.askPlaceholderAdult,
+                                maxLines = 1
+                            )
+                        },
+                        maxLines = 4,
+                        shape = RoundedCornerShape(22.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("chat_message_input")
+                    )
+
+                    IconButton(
+                        onClick = {
+                            val toSend = inputText.trim()
+                            if (toSend.isNotEmpty()) {
+                                inputText = ""
+                                onSendMessage(toSend)
+                            }
+                        },
+                        enabled = inputText.isNotBlank() && !isAiResponding,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        modifier = Modifier.testTag("send_chat_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Send,
+                            contentDescription = if (strings.isEs) "Enviar mensaje" else "Send message"
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyConverseWelcome(
+    kidsMode: Boolean,
+    strings: AppStrings,
+    onSelectPrompt: (String) -> Unit
+) {
+    val prompts = when {
+        kidsMode && strings.isEs -> kidsStartersEs
+        kidsMode -> kidsStartersEn
+        strings.isEs -> adultStartersEs
+        else -> adultStartersEn
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (kidsMode) strings.emptyChatTitleKids else strings.emptyChatTitleAdult,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (kidsMode) strings.emptyChatBodyKids else strings.emptyChatBodyAdult,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = strings.tryAsking,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        items(prompts) { prompt ->
+            AssistChip(
+                onClick = { onSelectPrompt(prompt) },
+                label = {
+                    Text(
+                        text = prompt,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 6.dp)
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        item { Spacer(Modifier.height(72.dp)) }
+    }
+}
+
+@Composable
+private fun ChatBubbleCard(
+    message: ChatMessageRecord,
+    prefs: UserPreferencesState,
+    strings: AppStrings,
+    speakingId: String?,
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
+) {
+    val sender = MessageSender.fromName(message.sender)
+    val isUser = sender == MessageSender.USER
+    val isMary = sender == MessageSender.MARY
+    val isJuanDiego = sender == MessageSender.JUAN_DIEGO
+    val audioId = "chat_${message.id.ifBlank { message.text.hashCode().toString() }}"
+    val isSpeaking = speakingId == audioId
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
+    ) {
+        if (isUser) {
+            Surface(
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(
+                    topStart = 22.dp,
+                    topEnd = 22.dp,
+                    bottomStart = 22.dp,
+                    bottomEnd = 6.dp
+                ),
+                modifier = Modifier.widthIn(max = 320.dp)
+            ) {
+                Text(
+                    text = message.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
+        } else {
+            val accentColor = when {
+                isMary -> RoseMary
+                isJuanDiego -> OliveSage
+                else -> CandleGold
+            }
+            val badgeBg = when {
+                isMary -> RoseMarySoft
+                isJuanDiego -> OliveSageSoft
+                else -> CandleGoldLight
+            }
+            val voiceProfile: VoiceProfile = when {
+                isMary -> VoiceProfile.Mary(prefs.maryVoice)
+                isJuanDiego -> VoiceProfile.Saint(
+                    signature = SaintVoiceCatalog.forSaint("saint_juan_diego"),
+                    saintName = if (strings.isEs) "San Juan Diego" else "Saint Juan Diego"
+                )
+                else -> VoiceProfile.Jesus(prefs.jesusVoice)
+            }
+            val voiceTag = if (strings.isEs) voiceProfile.voiceTagEs else voiceProfile.voiceTagEn
+
+            Card(
+                shape = RoundedCornerShape(
+                    topStart = 6.dp,
+                    topEnd = 22.dp,
+                    bottomStart = 22.dp,
+                    bottomEnd = 22.dp
+                ),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                modifier = Modifier.fillMaxWidth(0.92f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .background(badgeBg),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = when {
+                                        isMary -> Icons.Rounded.Spa
+                                        isJuanDiego -> Icons.Rounded.LocalFlorist
+                                        else -> Icons.Rounded.WbSunny
+                                    },
+                                    contentDescription = null,
+                                    tint = accentColor,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Column {
+                                Text(
+                                    text = strings.senderName(sender),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = accentColor
+                                )
+                                Text(
+                                    text = voiceTag,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = { onSpeak(audioId, message.text, voiceProfile) }
+                        ) {
+                            Icon(
+                                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = if (isSpeaking) strings.stop else strings.listen,
+                                tint = accentColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = message.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    if (!message.scriptureRef.isNullOrBlank()) {
+                        Surface(
+                            color = badgeBg.copy(alpha = 0.65f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = message.scriptureRef,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = accentColor,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

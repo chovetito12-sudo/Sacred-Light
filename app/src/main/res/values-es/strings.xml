@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Luz Sagrada</string>
+    <string name="nav_today">Hoy</string>
+    <string name="nav_converse">Dialogar</string>
+    <string name="nav_treasury">Tesoro</string>
+    <string name="nav_kids">Niños</string>
+    <string name="nav_journal">Diario</string>
+    <string name="kids_mode_on">Niños</string>
+    <string name="kids_mode_off">Niños</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="listen_audio">Escuchar</string>
+    <string name="stop_audio">Detener</string>
+    <string name="speak_voice">Hablar por voz</string>
+    <string name="listening_voice">Escuchando… habla con libertad</string>
+    <string name="mic_permission_needed">Se necesita permiso de micrófono para hablar con voz. También puedes escribir tu mensaje.</string>
+    <string name="save_entry">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
+</resources>

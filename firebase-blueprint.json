@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "A personal or family spiritual reflection, prayer, or gratitude journal entry owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title for the journal reflection (1 to 120 characters)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Main journal reflection or prayer text (1 to 5000 characters)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["GRATITUDE", "PRAYER", "FAMILY", "EARTH_CARE", "VIRTUE", "REFLECTION"],
+          "description": "Spiritual growth theme of the journal entry."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["PEACEFUL", "GRATEFUL", "HOPEFUL", "SEEKING", "JOYFUL"],
+          "description": "Heart posture or spiritual mood."
+        },
+        "scriptureRef": {
+          "type": "string",
+          "description": "Optional scripture reference linked to this reflection (up to 120 characters)."
+        },
+        "familyShared": {
+          "type": "boolean",
+          "description": "Whether this entry is marked for family circle reading."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation and updates."
+        }
+      },
+      "required": ["userId", "title", "content", "category", "mood", "familyShared", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A persisted spiritual conversation turn between the user and Jesus or Holy Mother Mary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the conversation owner."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["USER", "JESUS", "MARY"],
+          "description": "Speaker of the chat turn."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content (1 to 6000 characters)."
+        },
+        "conversationMode": {
+          "type": "string",
+          "enum": ["BOTH", "JESUS", "MARY"],
+          "description": "Companion mode active when the message was created."
+        },
+        "scriptureRef": {
+          "type": "string",
+          "description": "Optional scripture, saint, or apparition reference cited in the response."
+        },
+        "kidsFriendly": {
+          "type": "boolean",
+          "description": "Whether the turn was generated in Kids Mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "sender", "text", "conversationMode", "kidsFriendly", "createdAt"]
+    },
+    "SavedBookmark": {
+      "title": "SavedBookmark",
+      "description": "A bookmarked offline scripture, saint biography, Marian apparition, devotional, or kids story.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the bookmark owner."
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Identifier of the offline content item."
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["SCRIPTURE", "SAINT", "APPARITION", "DEVOTIONAL", "KIDS_STORY"],
+          "description": "Type of bookmarked content."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the bookmarked item."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short reference or subtitle for quick scanning."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "itemId", "itemType", "title", "subtitle", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User-scoped personal and family spiritual growth journal entries."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User-scoped spiritual companion chat messages with Jesus and Holy Mother Mary."
+    },
+    "/users/{userId}/savedBookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/SavedBookmark" },
+      "description": "User-scoped favorite scriptures, saints, apparitions, devotionals, and kids stories."
+    }
+  }
+}

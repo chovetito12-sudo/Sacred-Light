@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidJournalCategory(cat) {
+      return cat in ['GRATITUDE', 'PRAYER', 'FAMILY', 'EARTH_CARE', 'VIRTUE', 'REFLECTION'];
+    }
+
+    function isValidJournalMood(mood) {
+      return mood in ['PEACEFUL', 'GRATEFUL', 'HOPEFUL', 'SEEKING', 'JOYFUL'];
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 5000 &&
+             data.category is string &&
+             isValidJournalCategory(data.category) &&
+             data.mood is string &&
+             isValidJournalMood(data.mood) &&
+             data.familyShared is bool &&
+             (!('scriptureRef' in data) || (data.scriptureRef is string && data.scriptureRef.size() <= 120)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.sender is string &&
+             data.sender in ['USER', 'JESUS', 'MARY', 'JUAN_DIEGO'] &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 6000 &&
+             data.conversationMode is string &&
+             data.conversationMode in ['BOTH', 'JESUS', 'MARY', 'JUAN_DIEGO'] &&
+             data.kidsFriendly is bool &&
+             (!('scriptureRef' in data) || (data.scriptureRef is string && data.scriptureRef.size() <= 160)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSavedBookmark(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.itemId is string &&
+             data.itemId.size() >= 1 &&
+             data.itemId.size() <= 100 &&
+             data.itemType is string &&
+             data.itemType in ['SCRIPTURE', 'SAINT', 'APPARITION', 'DEVOTIONAL', 'KIDS_STORY'] &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 160 &&
+             data.subtitle is string &&
+             data.subtitle.size() <= 240 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- USER-SCOPED SUBCOLLECTIONS ---
+
+    match /users/{userId}/journalEntries/{entryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(entryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'content', 'category', 'mood', 'familyShared', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'content', 'category', 'mood', 'scriptureRef', 'familyShared', 'createdAt', 'updatedAt']) &&
+                       isValidJournalEntry(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidJournalEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'mood', 'scriptureRef', 'familyShared', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/chatMessages/{messageId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(messageId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll(['userId', 'sender', 'text', 'conversationMode', 'kidsFriendly', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'sender', 'text', 'conversationMode', 'scriptureRef', 'kidsFriendly', 'createdAt']) &&
+                       isValidChatMessage(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(messageId);
+    }
+
+    match /users/{userId}/savedBookmarks/{bookmarkId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookmarkId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       incoming().keys().hasAll(['userId', 'itemId', 'itemType', 'title', 'subtitle', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'itemId', 'itemType', 'title', 'subtitle', 'createdAt']) &&
+                       isValidSavedBookmark(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+  }
+}
