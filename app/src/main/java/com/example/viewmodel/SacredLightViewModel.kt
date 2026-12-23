@@ -23,7 +23,7 @@ import com.example.data.model.UserPreferencesState
 import com.example.data.offline.OfflineScriptureData
 import com.example.data.offline.OfflineTranslationsData
 import com.example.data.repository.PreferencesRepository
-import com.example.data.repository.SacredLightRepository
+import com.example.data.repository.SacredDataRepository
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -46,7 +46,7 @@ sealed interface DataUiState<out T> {
 }
 
 class SacredLightViewModel(
-    private val repository: SacredLightRepository,
+    private val repository: SacredDataRepository,
     private val preferencesRepository: PreferencesRepository,
     private val aiService: SpiritualAiService,
     private val currentUserId: String

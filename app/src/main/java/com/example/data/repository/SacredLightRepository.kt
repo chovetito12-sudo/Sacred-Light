@@ -205,7 +205,7 @@ class PreferencesRepository(private val context: Context) {
 class SacredLightRepository(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth = Firebase.auth
-) {
+) : SacredDataRepository {
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
             context.applicationContext.getString(R.string.firestore_database_id)
@@ -221,7 +221,7 @@ class SacredLightRepository(
 
     // --- JOURNAL ENTRIES ---
 
-    fun observeJournalEntries(userId: String): Flow<List<JournalEntry>> = flow {
+    override fun observeJournalEntries(userId: String): Flow<List<JournalEntry>> = flow {
         val uid = requireUserId(userId)
         val path = "users/$uid/journalEntries"
         emitAll(
@@ -241,7 +241,7 @@ class SacredLightRepository(
         )
     }
 
-    suspend fun addJournalEntry(
+    override suspend fun addJournalEntry(
         userId: String,
         title: String,
         content: String,
@@ -284,7 +284,7 @@ class SacredLightRepository(
         }
     }
 
-    suspend fun updateJournalEntry(
+    override suspend fun updateJournalEntry(
         userId: String,
         entryId: String,
         title: String,
@@ -331,7 +331,7 @@ class SacredLightRepository(
         }
     }
 
-    suspend fun deleteJournalEntry(userId: String, entryId: String): Result<Unit> {
+    override suspend fun deleteJournalEntry(userId: String, entryId: String): Result<Unit> {
         val docPath = "users/$userId/journalEntries/$entryId"
         return try {
             val uid = requireUserId(userId)
@@ -351,7 +351,7 @@ class SacredLightRepository(
 
     // --- CHAT MESSAGES ---
 
-    fun observeChatMessages(userId: String): Flow<List<ChatMessageRecord>> = flow {
+    override fun observeChatMessages(userId: String): Flow<List<ChatMessageRecord>> = flow {
         val uid = requireUserId(userId)
         val path = "users/$uid/chatMessages"
         emitAll(
@@ -371,7 +371,7 @@ class SacredLightRepository(
         )
     }
 
-    suspend fun addChatMessage(
+    override suspend fun addChatMessage(
         userId: String,
         sender: MessageSender,
         text: String,
@@ -409,7 +409,7 @@ class SacredLightRepository(
         }
     }
 
-    suspend fun clearChatHistory(userId: String): Result<Unit> {
+    override suspend fun clearChatHistory(userId: String): Result<Unit> {
         val path = "users/$userId/chatMessages"
         return try {
             val uid = requireUserId(userId)
@@ -432,7 +432,7 @@ class SacredLightRepository(
 
     // --- SAVED BOOKMARKS ---
 
-    fun observeBookmarks(userId: String): Flow<List<SavedBookmark>> = flow {
+    override fun observeBookmarks(userId: String): Flow<List<SavedBookmark>> = flow {
         val uid = requireUserId(userId)
         val path = "users/$uid/savedBookmarks"
         emitAll(
@@ -452,7 +452,7 @@ class SacredLightRepository(
         )
     }
 
-    suspend fun toggleBookmark(
+    override suspend fun toggleBookmark(
         userId: String,
         itemId: String,
         itemType: BookmarkType,

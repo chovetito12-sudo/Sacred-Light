@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Tune
@@ -75,6 +76,7 @@ import com.example.data.model.AppLanguage
 import com.example.data.model.BookmarkType
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
+import com.example.data.repository.LocalSacredLightRepository
 import com.example.data.repository.PreferencesRepository
 import com.example.data.repository.SacredLightRepository
 import com.example.media.AudioCompanionManager
@@ -133,30 +135,40 @@ fun SacredLightApp() {
     }
 
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    var showOptionalAuthScreen by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
+            if (auth.currentUser != null) {
+                showOptionalAuthScreen = false
+            }
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        val user = currentUser
-        if (user == null) {
-            AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
-        } else {
-            val uid = user.uid
-            key(uid) {
-                AuthenticatedSacredLightShell(
-                    currentUserId = uid,
-                    onSignedOut = { currentUser = null }
-                )
-            }
+        val sessionKey = currentUser?.uid ?: "local_guest"
+        key(sessionKey) {
+            AuthenticatedSacredLightShell(
+                currentUserId = currentUser?.uid,
+                onSignedOut = { currentUser = null },
+                onRequestSignIn = { showOptionalAuthScreen = true }
+            )
         }
 
-        // Show initial installation welcome tutorial immediately upon first launch (before sign-in!)
+        if (showOptionalAuthScreen && currentUser == null) {
+            AuthScreen(
+                onAuthSuccess = {
+                    currentUser = Firebase.auth.currentUser
+                    showOptionalAuthScreen = false
+                },
+                onContinueWithoutSignIn = { showOptionalAuthScreen = false }
+            )
+        }
+
+        // Show initial installation welcome tutorial immediately upon first launch
         if (rootPrefsLoaded && rootPrefs.shouldShowInitialTutorial) {
             OnboardingTutorialOverlay(
                 initialPrefs = rootPrefs,
@@ -182,27 +194,34 @@ fun SacredLightApp() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AuthenticatedSacredLightShell(
-    currentUserId: String,
-    onSignedOut: () -> Unit
+    currentUserId: String?,
+    onSignedOut: () -> Unit,
+    onRequestSignIn: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+    val sessionKey = currentUserId ?: "local_guest"
 
     val viewModel: SacredLightViewModel = viewModel(
-        key = currentUserId,
+        key = sessionKey,
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
+                val repo = if (currentUserId != null) {
+                    val databaseId = app.getString(R.string.firestore_database_id)
+                    val db = FirebaseFirestore.getInstance(databaseId)
+                    SacredLightRepository(db)
+                } else {
+                    LocalSacredLightRepository(app)
+                }
                 SacredLightViewModel(
-                    repository = SacredLightRepository(db),
+                    repository = repo,
                     preferencesRepository = PreferencesRepository(app),
                     aiService = SpiritualAiService(),
-                    currentUserId = currentUserId
+                    currentUserId = sessionKey
                 )
             }
         }
@@ -531,15 +550,28 @@ private fun AuthenticatedSacredLightShell(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                        IconButton(
-                            onClick = { showSignOutDialog = true },
-                            modifier = Modifier.testTag("sign_out_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.Logout,
-                                contentDescription = strings.signOut,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        if (currentUserId != null) {
+                            IconButton(
+                                onClick = { showSignOutDialog = true },
+                                modifier = Modifier.testTag("sign_out_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                    contentDescription = strings.signOut,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            IconButton(
+                                onClick = onRequestSignIn,
+                                modifier = Modifier.testTag("optional_sign_in_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CloudUpload,
+                                    contentDescription = if (strings.isEs) "Respaldo opcional en la nube" else "Optional cloud sync sign-in",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
