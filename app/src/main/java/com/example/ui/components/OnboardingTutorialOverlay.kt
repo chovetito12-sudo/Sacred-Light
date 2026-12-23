@@ -76,10 +76,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.AppLanguage
 import com.example.data.model.UserAgeGroup
 import com.example.data.model.UserPreferencesState
+import com.example.data.offline.OfflineApparitionsCompendiumData
+import com.example.data.offline.OfflineLifeMomentsScriptureData
+import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.data.offline.OfflineSaintsCompendium
 import com.example.notifications.DailyReminderScheduler
 
 private val reminderTimePresets = listOf(
@@ -355,6 +360,21 @@ private fun WelcomeStepContent(
                     )
                 )
         )
+        Surface(
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+            shape = RoundedCornerShape(50),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(14.dp)
+                .testTag("onboarding_version_badge")
+        ) {
+            Text(
+                text = "v${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            )
+        }
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -603,13 +623,18 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
         }
     )
 
+    val saintsCount = OfflineSaintsCompendium.allSaints.size
+    val apparitionsCount = OfflineApparitionsCompendiumData.allApparitions.size
+    val prayersCount = OfflinePrayersAndRosaryData.prayers.size
+    val momentsCount = OfflineLifeMomentsScriptureData.entries.size
+
     FeatureHighlightCard(
         icon = Icons.Rounded.MenuBook,
-        title = if (isEs) "11 Biblias, Arte Clásico, Rosario y Catecismo" else "11 Offline Bibles, Classical Art, Rosary & Catechism",
+        title = if (isEs) "Santoral ($saintsCount Santos), Salmos y $prayersCount Oraciones" else "Santoral ($saintsCount Saints), Psalms & $prayersCount Prayers",
         body = if (isEs) {
-            "Lee y escucha Escrituras en inglés y español, pinturas clásicas animadas, Santo Rosario, Novenas de 9 días, vidas de 8 Santos y quizzes."
+            "Calendario Santoral de 365 días, $apparitionsCount apariciones, $momentsCount Salmos y Proverbios según cómo te sientes, 11 Biblias, Rosario, Novenas y pinturas animadas."
         } else {
-            "Read & listen to English and Spanish Bible translations, animated classical paintings, Holy Rosary, 9-Day Novenas, 8 Saint biographies, and quizzes."
+            "Full 365-day Santoral calendar, $apparitionsCount apparitions, $momentsCount Psalms & Proverbs for every feeling, 11 Bibles, Rosary, 9-Day Novenas, and animated masterworks."
         }
     )
 

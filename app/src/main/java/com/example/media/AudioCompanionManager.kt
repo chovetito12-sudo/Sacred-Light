@@ -27,6 +27,14 @@ import java.util.UUID
 
 private const val TAG = "AudioCompanion"
 
+data class InstalledTtsVoice(
+    val id: String,
+    val displayLabelEn: String,
+    val displayLabelEs: String,
+    val isFemale: Boolean?,
+    val isOfflineReady: Boolean
+)
+
 sealed interface VoiceProfile {
     val pitch: Float
     val rate: Float
@@ -35,6 +43,10 @@ sealed interface VoiceProfile {
     val speakerLabelEs: String
     val voiceTagEn: String
     val voiceTagEs: String
+    val voiceSlotSeed: Int
+        get() = speakerLabelEn.hashCode()
+    val characterOverrideKey: String?
+        get() = null
 
     data object Narrator : VoiceProfile {
         override val pitch = 1.0f
@@ -44,6 +56,7 @@ sealed interface VoiceProfile {
         override val speakerLabelEs = "Narrador"
         override val voiceTagEn = "Peaceful Reading"
         override val voiceTagEs = "Lectura Serena"
+        override val voiceSlotSeed = 0
     }
 
     data class Jesus(val preset: JesusVoicePreset = JesusVoicePreset.WARM_SHEPHERD) : VoiceProfile {
@@ -54,6 +67,8 @@ sealed interface VoiceProfile {
         override val speakerLabelEs = "Jesús"
         override val voiceTagEn = preset.labelEn
         override val voiceTagEs = preset.labelEs
+        override val voiceSlotSeed = preset.ordinal
+        override val characterOverrideKey = "jesus"
     }
 
     data class Mary(val preset: MaryVoicePreset = MaryVoicePreset.TENDER_MOTHER) : VoiceProfile {
@@ -64,6 +79,8 @@ sealed interface VoiceProfile {
         override val speakerLabelEs = "Santísima Madre María"
         override val voiceTagEn = preset.labelEn
         override val voiceTagEs = preset.labelEs
+        override val voiceSlotSeed = preset.ordinal
+        override val characterOverrideKey = "mary"
     }
 
     data class Saint(
@@ -77,6 +94,8 @@ sealed interface VoiceProfile {
         override val speakerLabelEs = saintName
         override val voiceTagEn = signature.voiceLabelEn
         override val voiceTagEs = signature.voiceLabelEs
+        override val voiceSlotSeed = signature.saintId.hashCode()
+        override val characterOverrideKey = if (signature.saintId == "saint_juan_diego") "juan_diego" else null
     }
 
     data class Character(
@@ -125,6 +144,7 @@ class AudioCompanionManager(context: Context) {
     private var currentLanguage: AppLanguage = AppLanguage.ENGLISH
     private val utteranceMeta = mutableMapOf<String, QueuedUtteranceMeta>()
     private val pendingTurnQueue = ArrayDeque<PendingSpokenTurn>()
+    private var customVoiceOverrides: Map<String, String> = emptyMap()
 
     private var continuousListeningActive = false
     private var continuousTranscriptCallback: ((String) -> Unit)? = null
@@ -231,6 +251,78 @@ class AudioCompanionManager(context: Context) {
         }
     }
 
+    fun updateCustomVoiceOverrides(overrides: Map<String, String>) {
+        customVoiceOverrides = overrides
+    }
+
+    fun availableVoicesFor(language: AppLanguage): List<InstalledTtsVoice> {
+        val engine = tts ?: return emptyList()
+        val langPrefix = language.code
+        val online = isDeviceOnline()
+        val voices = try {
+            engine.voices
+                ?.filter { v ->
+                    v.locale?.language.equals(langPrefix, ignoreCase = true) &&
+                        (!v.isNetworkConnectionRequired || online)
+                }
+                ?.sortedWith(
+                    compareByDescending<Voice> { it.quality }
+                        .thenBy { it.isNetworkConnectionRequired }
+                        .thenBy { it.name }
+                )
+                ?.distinctBy { v ->
+                    v.name.lowercase(Locale.ROOT)
+                        .substringBeforeLast("-local")
+                        .substringBeforeLast("-network")
+                }
+                .orEmpty()
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+        var maleIdx = 0
+        var femaleIdx = 0
+        var neutralIdx = 0
+        return voices.take(12).map { voice ->
+            val gender = classifyVoiceGender(voice)
+            val region = voice.locale?.country?.takeIf { it.isNotBlank() } ?: langPrefix.uppercase(Locale.ROOT)
+            val offlineTagEn = if (!voice.isNetworkConnectionRequired) " • Offline" else ""
+            val offlineTagEs = if (!voice.isNetworkConnectionRequired) " • Sin internet" else ""
+            when (gender) {
+                VoiceGender.MALE -> {
+                    maleIdx++
+                    InstalledTtsVoice(
+                        id = voice.name,
+                        displayLabelEn = "Male $maleIdx ($region)$offlineTagEn",
+                        displayLabelEs = "Voz Masculina $maleIdx ($region)$offlineTagEs",
+                        isFemale = false,
+                        isOfflineReady = !voice.isNetworkConnectionRequired
+                    )
+                }
+                VoiceGender.FEMALE -> {
+                    femaleIdx++
+                    InstalledTtsVoice(
+                        id = voice.name,
+                        displayLabelEn = "Female $femaleIdx ($region)$offlineTagEn",
+                        displayLabelEs = "Voz Femenina $femaleIdx ($region)$offlineTagEs",
+                        isFemale = true,
+                        isOfflineReady = !voice.isNetworkConnectionRequired
+                    )
+                }
+                VoiceGender.UNKNOWN -> {
+                    neutralIdx++
+                    InstalledTtsVoice(
+                        id = voice.name,
+                        displayLabelEn = "Voice $neutralIdx ($region)$offlineTagEn",
+                        displayLabelEs = "Voz $neutralIdx ($region)$offlineTagEs",
+                        isFemale = null,
+                        isOfflineReady = !voice.isNetworkConnectionRequired
+                    )
+                }
+            }
+        }
+    }
+
     private fun applyLanguageLocale(language: AppLanguage) {
         val locale = Locale.forLanguageTag(language.localeTag)
         val result = tts?.setLanguage(locale)
@@ -243,9 +335,13 @@ class AudioCompanionManager(context: Context) {
     private enum class VoiceGender { MALE, FEMALE, UNKNOWN }
 
     /**
-     * Accurately classifies Google TTS & Android device voice genders across English and Spanish
-     * voice IDs (e.g., en-us-x-iol/iom/tpd = male; en-us-x-sfg/sfb/tpf/tpc/iob/iog = female;
-     * es-us-x-esd/esf = male; es-us-x-sfb = female; es-es-x-eed/eef = male; es-es-x-eea/eec = female).
+     * Accurately classifies Google TTS, Samsung TTS & Android voice genders across English and Spanish.
+     * Verified Google Android Speech Services Spanish codes:
+     *   FEMALE: es-us-x-sfb, es-us-x-esf, es-es-x-eea, es-es-x-eec, es-es-x-eed
+     *   MALE:   es-us-x-esd, es-es-x-eef, es-es-x-eee
+     * Verified English codes:
+     *   FEMALE: en-us-x-sfg, sfb, tpf, tpc, iob, iog, en-gb-x-gba, gbc, en-au-x-aua, auc
+     *   MALE:   en-us-x-iol, iom, tpd, en-gb-x-gbb, gbd, rjs, fis, en-au-x-aub, aud
      */
     private fun classifyVoiceGender(voice: Voice): VoiceGender {
         val name = voice.name.lowercase(Locale.ROOT)
@@ -255,23 +351,44 @@ class AudioCompanionManager(context: Context) {
             ""
         }
 
-        // Explicit gender markers in name or features
-        if (name.contains("female") || features.contains("female")) return VoiceGender.FEMALE
-        if (name.contains("male") || features.contains("male")) return VoiceGender.MALE
+        // Check female BEFORE male because "female" contains the substring "male"!
+        if (name.contains("female") || features.contains("female") ||
+            name.contains("mujer") || name.contains("femenin") ||
+            name.contains("-f-") || name.contains("_f_")
+        ) {
+            return VoiceGender.FEMALE
+        }
+        if (name.contains("male") || features.contains("male") ||
+            name.contains("hombre") || name.contains("masculin") ||
+            name.contains("-m-") || name.contains("_m_")
+        ) {
+            return VoiceGender.MALE
+        }
 
-        // Official Google TTS English & Spanish voice code classification
-        val maleCodes = listOf(
-            "-iol-", "-iom-", "-tpd-", "-gbb-", "-gbd-", "-rjs-", "-fis-",
-            "-aub-", "-aud-", "-enc-", "-ene-",
-            "-esd-", "-esf-", "-eed-", "-eef-", "-eee-", "-mxa-", "-mxb-", "-usm-"
-        )
         val femaleCodes = listOf(
-            "-sfg-", "-sfb-", "-tpf-", "-tpc-", "-iob-", "-iog-", "-gba-", "-gbc-",
-            "-aua-", "-auc-", "-ena-", "-end-",
-            "-eea-", "-eec-", "-esg-", "-mxc-", "-mxd-", "-usf-"
+            // English Google TTS female voices
+            "-sfg-", "-sfb-", "-tpf-", "-tpc-", "-iob-", "-iog-",
+            "-gba-", "-gbc-", "-aua-", "-auc-", "-ena-", "-end-", "-usf-",
+            // Spanish Google TTS female voices (es-us-x-sfb, es-us-x-esf, es-es-x-eea/eec/eed)
+            "-esf-", "-eea-", "-eec-", "-eed-", "-esg-", "-mxc-", "-mxd-",
+            // Common OEM / Samsung / Polly / Azure female voice names
+            "elena", "monica", "paulina", "lucia", "sofia", "marisol", "conchita",
+            "penelope", "lupe", "dalia", "paloma", "samantha", "victoria", "karen",
+            "joanna", "salli", "kendra", "jenny"
         )
-        if (maleCodes.any { name.contains(it) }) return VoiceGender.MALE
+        val maleCodes = listOf(
+            // English Google TTS male voices
+            "-iol-", "-iom-", "-tpd-", "-gbb-", "-gbd-", "-rjs-", "-fis-",
+            "-aub-", "-aud-", "-enc-", "-ene-", "-usm-",
+            // Spanish Google TTS male voices (es-us-x-esd, es-es-x-eef/eee)
+            "-esd-", "-eef-", "-eee-", "-mxa-", "-mxb-",
+            // Common OEM / Samsung / Polly / Azure male voice names
+            "jorge", "carlos", "diego", "enrique", "miguel", "andres", "alvaro",
+            "sergio", "tomas", "matthew", "joey", "justin", "daniel", "arthur", "alex"
+        )
+
         if (femaleCodes.any { name.contains(it) }) return VoiceGender.FEMALE
+        if (maleCodes.any { name.contains(it) }) return VoiceGender.MALE
 
         return VoiceGender.UNKNOWN
     }
@@ -311,7 +428,7 @@ class AudioCompanionManager(context: Context) {
                 }
                 ?.sortedWith(
                     compareByDescending<Voice> { it.quality }
-                        .thenBy { it.isNetworkConnectionRequired } // prefer fast offline-ready local neural voice at same quality
+                        .thenBy { it.isNetworkConnectionRequired }
                         .thenBy { it.latency }
                 )
                 .orEmpty()
@@ -320,54 +437,78 @@ class AudioCompanionManager(context: Context) {
         }
 
         var matchedRequestedGender = false
-        if (allLangVoices.isNotEmpty()) {
+        var chosen: Voice? = null
+
+        // 1. Honor explicit user-picked custom voice override for this character & language (EN or ES)
+        val overrideKey = profile.characterOverrideKey?.let { "${it}_${language.code}" }
+        val customVoiceId = overrideKey?.let { customVoiceOverrides[it] }
+        if (!customVoiceId.isNullOrBlank()) {
+            chosen = allLangVoices.firstOrNull { it.name == customVoiceId }
+            if (chosen != null) {
+                matchedRequestedGender = true
+            }
+        }
+
+        // 2. Otherwise strictly match requested gender first across all voices of the target language
+        if (chosen == null && allLangVoices.isNotEmpty()) {
             val desiredGender = when (profile.preferFemale) {
                 true -> VoiceGender.FEMALE
                 false -> VoiceGender.MALE
                 null -> VoiceGender.UNKNOWN
             }
 
-            // Prefer regional match (US for English, MX for Saint Juan Diego in Spanish) while strictly honoring gender first!
             val genderPool = if (desiredGender != VoiceGender.UNKNOWN) {
                 allLangVoices.filter { classifyVoiceGender(it) == desiredGender }
             } else {
                 allLangVoices
             }
 
-            val chosen: Voice? = if (genderPool.isNotEmpty()) {
+            if (genderPool.isNotEmpty()) {
                 matchedRequestedGender = true
+                // Deduplicate Google TTS "-local" vs "-network" pairs of the SAME speaker so different presets
+                // pick genuinely distinct voice actors instead of clones of the same voice.
+                val distinctSpeakers = genderPool.distinctBy { voice ->
+                    voice.name
+                        .lowercase(Locale.ROOT)
+                        .replace("-local", "")
+                        .replace("-network", "")
+                }
                 val preferredCountry = when {
                     wantsGentleSpanishAccent && language == AppLanguage.SPANISH -> "MX"
                     language == AppLanguage.ENGLISH -> "US"
-                    else -> "US"
+                    else -> null
                 }
-                val countryPool = genderPool.filter {
-                    it.locale?.country.equals(preferredCountry, ignoreCase = true)
-                }.ifEmpty { genderPool }
-
-                // Give distinct characters of the same gender slightly different voices when multiple exist
-                val slot = kotlin.math.abs(profile.speakerLabelEn.hashCode()) % countryPool.size
-                countryPool[slot]
+                val regionalPool = if (preferredCountry != null) {
+                    distinctSpeakers.filter { it.locale?.country.equals(preferredCountry, ignoreCase = true) }
+                        .ifEmpty { distinctSpeakers }
+                } else {
+                    distinctSpeakers
+                }
+                // Use all distinct matching-gender speakers across regions (e.g. en-US/GB/AU or es-US/ES/MX)
+                // whenever the single region has fewer than 3 distinct voices so every preset sounds distinct!
+                val selectionPool = if (regionalPool.size >= 3) regionalPool else distinctSpeakers
+                val slot = kotlin.math.abs(profile.voiceSlotSeed) % selectionPool.size
+                chosen = selectionPool[slot]
             } else {
-                allLangVoices.firstOrNull()
-            }
-
-            if (chosen != null) {
-                try {
-                    engine.voice = chosen
-                } catch (_: Exception) {
-                }
+                chosen = allLangVoices.firstOrNull()
             }
         }
 
-        // Keep pitch warm, fluid, and natural; if a device has NO male voice installed at all and
-        // a male speaker is requested, smoothly lower pitch so he clearly sounds masculine rather than female.
+        if (chosen != null) {
+            try {
+                engine.voice = chosen
+            } catch (_: Exception) {
+            }
+        }
+
+        // Preserve clearly audible pitch & pace differences across all character presets while
+        // still enforcing unmistakable male/female differentiation when a gender voice pack is missing.
         val effectivePitch = when {
-            profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.80f).coerceIn(0.72f, 0.84f)
-            profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.08f).coerceIn(1.02f, 1.12f)
-            else -> profile.pitch.coerceIn(0.84f, 1.15f)
+            profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.78f).coerceIn(0.68f, 0.84f)
+            profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.12f).coerceIn(1.06f, 1.22f)
+            else -> profile.pitch.coerceIn(0.72f, 1.22f)
         }
-        val effectiveRate = profile.rate.coerceIn(0.88f, 1.04f)
+        val effectiveRate = profile.rate.coerceIn(0.76f, 1.14f)
         engine.setPitch(effectivePitch)
         engine.setSpeechRate(effectiveRate)
     }

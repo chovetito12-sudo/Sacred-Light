@@ -164,6 +164,12 @@ class SacredLightViewModel(
         viewModelScope.launch { preferencesRepository.setMaryVoice(preset) }
     }
 
+    fun setCustomVoiceOverride(characterKey: String, language: AppLanguage, voiceId: String?) {
+        viewModelScope.launch {
+            preferencesRepository.setCustomVoiceOverride(characterKey, language, voiceId)
+        }
+    }
+
     fun toggleSubtitles(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setSubtitlesEnabled(enabled) }
     }

@@ -166,10 +166,10 @@ enum class JesusVoicePreset(
     val rate: Float,
     val preferDeepVoice: Boolean
 ) {
-    WARM_SHEPHERD("Warm Shepherd", "Pastor Cálido", 0.94f, 0.95f, true),
-    GENTLE_TEACHER("Charismatic Teacher", "Maestro Carismático", 0.97f, 0.97f, true),
-    PEACEFUL_CONTEMPLATIVE("Quiet Contemplative", "Voz Contemplativa", 0.90f, 0.92f, true),
-    JOYFUL_STORYTELLER("Joyful Storyteller", "Narrador Alegre", 1.00f, 0.99f, false);
+    WARM_SHEPHERD("Warm Deep Shepherd", "Pastor Cálido y Profundo", 0.88f, 0.93f, true),
+    GENTLE_TEACHER("Bright Charismatic Teacher", "Maestro Carismático", 1.02f, 1.03f, false),
+    PEACEFUL_CONTEMPLATIVE("Slow Contemplative Baritone", "Barítono Contemplativo Pausado", 0.78f, 0.82f, true),
+    JOYFUL_STORYTELLER("Lively Joyful Storyteller", "Narrador Alegre y Vivo", 1.10f, 1.10f, false);
 
     companion object {
         fun fromName(name: String?): JesusVoicePreset =
@@ -184,10 +184,10 @@ enum class MaryVoicePreset(
     val rate: Float,
     val preferBrightVoice: Boolean
 ) {
-    TENDER_MOTHER("Tender & Joyful Mother", "Madre Tierna y Alegre", 1.01f, 0.95f, true),
-    NAZARETH_HEARTH("Nazareth Warmth", "Calidez de Nazaret", 0.98f, 0.94f, false),
-    LUMINOUS_GRACE("Luminous Grace", "Gracia Luminosa", 1.04f, 0.96f, true),
-    GENTLE_LULLABY("Gentle Lullaby", "Arrullo Suave", 0.99f, 0.91f, true);
+    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna y Cálida", 1.02f, 0.95f, true),
+    NAZARETH_HEARTH("Deep Soothing Alto", "Contralto Serena de Nazaret", 0.88f, 0.89f, false),
+    LUMINOUS_GRACE("Bright Radiant Soprano", "Soprano Luminosa y Alegre", 1.16f, 1.05f, true),
+    GENTLE_LULLABY("Slow Gentle Lullaby", "Arrullo Suave y Pausado", 0.95f, 0.80f, true);
 
     companion object {
         fun fromName(name: String?): MaryVoicePreset =
@@ -334,6 +334,7 @@ data class UserPreferencesState(
     val kidsOnlyMode: Boolean = false,
     val userAgeGroup: UserAgeGroup = UserAgeGroup.ADULT,
     val onboardingCompleted: Boolean = false,
+    val tutorialVersionSeen: Int = 0,
     val autoSpeakReplies: Boolean = false,
     val language: AppLanguage = AppLanguage.ENGLISH,
     val englishTranslation: BibleTranslation = BibleTranslation.WEB,
@@ -341,6 +342,7 @@ data class UserPreferencesState(
     val interpretationLens: InterpretationLens = InterpretationLens.ECUMENICAL,
     val jesusVoice: JesusVoicePreset = JesusVoicePreset.WARM_SHEPHERD,
     val maryVoice: MaryVoicePreset = MaryVoicePreset.TENDER_MOTHER,
+    val customVoiceOverrides: Map<String, String> = emptyMap(),
     val subtitlesEnabled: Boolean = true,
     val signLanguageEnabled: Boolean = false,
     val continuousListeningEnabled: Boolean = false,
@@ -350,4 +352,14 @@ data class UserPreferencesState(
 ) {
     val activeTranslation: BibleTranslation
         get() = if (language == AppLanguage.SPANISH) spanishTranslation else englishTranslation
+
+    val shouldShowInitialTutorial: Boolean
+        get() = !onboardingCompleted || tutorialVersionSeen < CURRENT_TUTORIAL_VERSION
+
+    fun voiceOverrideFor(characterKey: String, lang: AppLanguage = language): String? =
+        customVoiceOverrides["${characterKey}_${lang.code}"]?.takeIf { it.isNotBlank() }
+
+    companion object {
+        const val CURRENT_TUTORIAL_VERSION = 2
+    }
 }

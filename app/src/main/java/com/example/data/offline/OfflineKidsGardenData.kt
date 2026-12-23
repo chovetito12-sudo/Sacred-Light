@@ -212,7 +212,12 @@ object OfflineKidsGardenData {
     fun storyArtworkFor(storyId: String): Int = when (storyId) {
         "kids_noah_rainbow" -> R.drawable.img_kids_ark_wonder_1798037955431
         "kids_juan_diego_roses" -> R.drawable.img_juan_diego_garden_1798037980907
-        "kids_francis_wolf" -> R.drawable.img_earth_garden_1798035484558
+        "kids_francis_wolf", "kids_francis_birds" -> R.drawable.img_earth_garden_1798035484558
+        "kids_baby_jesus_angels" -> R.drawable.img_kids_angels_chorus_1798052168993
+        "kids_david_harp" -> R.drawable.img_classical_good_shepherd_1798037955611
+        "kids_daniel_lions" -> R.drawable.img_hero_sanctuary_1798035482719
+        "kids_st_nicholas_gold" -> R.drawable.img_sacred_hearth_1798035481162
+        "kids_st_martin_cloak" -> R.drawable.img_classical_saints_communion_1798052165971
         else -> R.drawable.img_kids_stories_banner_1798035484369
     }
 
@@ -376,9 +381,9 @@ object OfflineKidsGardenData {
 
     fun allKidsStoriesFor(language: AppLanguage): List<InteractiveKidsStory> =
         if (language == AppLanguage.SPANISH) {
-            extraGardenStoriesEs + OfflineSpanishTraditionData.kidsStoriesEs
+            extraGardenStoriesEs + OfflineExtendedStoriesData.extraKidsStoriesEs + OfflineSpanishTraditionData.kidsStoriesEs
         } else {
-            extraGardenStoriesEn + OfflineTraditionData.kidsStories
+            extraGardenStoriesEn + OfflineExtendedStoriesData.extraKidsStoriesEn + OfflineTraditionData.kidsStories
         }
 
     val kidsBibleLessons: List<KidsBibleLesson> = listOf(

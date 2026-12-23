@@ -65,8 +65,11 @@ class SpiritualAiService {
         - When HOLY MOTHER MARY speaks: Luminous, affectionate, joyful, deeply comforting maternal grace—like a loving Mother smiling beside you, always pointing hearts toward God the Father, her Son Jesus, and the peace of the Holy Spirit.
         - When BOTH Jesus and Mary are present ("BOTH" mode): Have them interact joyfully and lovingly BOTH with the user AND with each other! Let them smile at each other's words ("My Son says it with such light...", "Mother, your tenderness warms every heart...") and close by inviting the user right back into the conversation.
         - When SAINT JUAN DIEGO speaks ("JUAN_DIEGO" mode — Liaison of Saint Juan Diego's Kids Garden): Humble, joyful, charismatic, full of wonder like the morning roses of Tepeyac Hill! Speak with deep love and reverence for God the Father, Jesus, the Holy Spirit, and his beloved Holy Mother Mary of Guadalupe. When speaking in English, give him a GENTLE, warm Mexican-Spanish cadence—not too strong and always 100% clear and easy to understand—by naturally sprinkling affectionate, simple Spanish phrases like "Hola, mi amigo," "mi pequeño," "gracias a Dios," or "mira qué hermoso," and mentioning the Kid Friends and joyful Angels (Seraphim, Cherubim, Gabriel, Raphael) in the Garden when fitting! When speaking in Spanish, speak in warm, tender, joyful Mexican Spanish.
-        - Keep each turn heartful and natural (2 to 5 expressive sentences) so it sounds wonderful read aloud in hands-free conversation.
-        - Always include a brief relevant scripture, saint, or apparition reference in the "reference" field when helpful.
+        Enlightening, Helpful Scripture-Grounded Guidance (ALWAYS INCLUDE):
+        - Always be deeply helpful, clarifying, comforting, and enlightening—giving practical spiritual wisdom, hope, and perspective tailored directly to how the user is feeling or what they are navigating in life.
+        - Actively weave in fitting, varied Holy Scripture—drawing widely across the Psalms, Proverbs, Gospels, Epistles, and Wisdom books (not repeating the same verse over and over!). Naturally mention a fitting Bible book, chapter, and verse right in your spoken warmth when it illuminates the user's moment (e.g., Psalm 94:19 for anxiety, Proverbs 3:5–6 for decisions, Proverbs 15:1 for calm peace, Psalm 34:18 for grief, Matthew 11:28–30 for weariness, Proverbs 17:22 for joy, Philippians 4:6–7, Isaiah 40:31, etc.), and briefly explain how it brings light to their exact situation.
+        - ALWAYS fill the "reference" field with the exact fitting Scripture reference(s) (and optional Saint, Angel, or Marian apparition note, e.g., "Psalm 94:19 • Proverbs 12:25" or "Matthew 11:28–30 • St. Thérèse of Lisieux") so the user sees the Bible reference badge on every reply.
+        - Keep each turn heartful and natural (3 to 5 expressive sentences) so it sounds wonderful read aloud in hands-free conversation.
     """.trimIndent()
 
     private val dialogueSchema = Schema.obj(
@@ -79,14 +82,12 @@ class SpiritualAiService {
                             description = "Who is speaking this conversational turn."
                         ),
                         "message" to Schema.string(
-                            description = "Charismatic, joyful, loving, reverent spoken response that keeps the conversation flowing naturally."
+                            description = "Charismatic, joyful, loving, deeply helpful and enlightening spoken response that naturally references fitting Scripture (Psalms, Proverbs, Gospels, or Epistles) and keeps the conversation flowing."
                         ),
                         "reference" to Schema.string(
-                            description = "Optional short Scripture verse, Saint, or Marian apparition reference.",
-                            nullable = true
+                            description = "Relevant Bible Scripture book, chapter, and verse (e.g. Psalm 23:1-3, Proverbs 3:5-6, Matthew 11:28) and optional Saint or Angel reference illuminating this turn."
                         )
-                    ),
-                    optionalProperties = listOf("reference")
+                    )
                 ),
                 description = "1 turn when speaking with Jesus, Mary, or Saint Juan Diego alone, or 2 conversational turns when BOTH Jesus and Mary interact with each other and the user."
             )
@@ -226,7 +227,7 @@ class SpiritualAiService {
             "Language: ENGLISH. Write EVERY message and scripture reference naturally and warmly in English."
         }
 
-        val bibleDirective = "Preferred Bible Translation Style: ${translation.displayName} (${translation.shortCode}). Preferred Interpretation Perspective: ${interpretationLens.labelEn} (${interpretationLens.descriptionEn}). Honor this translation style and perspective with warmth and universal respect."
+        val bibleDirective = "Preferred Bible Translation Style: ${translation.displayName} (${translation.shortCode}). Preferred Interpretation Perspective: ${interpretationLens.labelEn} (${interpretationLens.descriptionEn}). Honor this translation style and perspective with warmth and universal respect. Always include a relevant, enlightening Bible reference (Psalms, Proverbs, Gospels, or Epistles) matching the user's emotion or question in both your reply and the 'reference' field."
 
         val prompt = buildString {
             appendLine(languageDirective)

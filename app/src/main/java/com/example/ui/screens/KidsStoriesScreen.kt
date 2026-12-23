@@ -475,6 +475,18 @@ fun KidsStoriesScreen(
                         }
 
                         2 -> {
+                            item {
+                                AnimatedArtStage(
+                                    artworkRes = R.drawable.img_kids_angels_chorus_1798052168993,
+                                    contentDescription = if (isEs) "Querubines, Serafines y Ángeles con niños en el Jardín" else "Cherubim, Seraphim and Angels celebrating with children in the garden",
+                                    panDirection = PanDirection.PAN_UP_TO_LIGHT,
+                                    isKidsStyle = true,
+                                    badgeLabel = if (isEs) "Querubines, Serafines y Clases Bíblicas" else "Cherubim, Seraphim & Kids Bible Lessons",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(176.dp)
+                                )
+                            }
                             items(OfflineKidsGardenData.kidsBibleLessons, key = { it.id }) { lesson ->
                                 KidsBibleLessonCard(
                                     lesson = lesson,

@@ -71,15 +71,24 @@ import com.example.data.model.ScripturePassage
 import com.example.data.model.ScriptureTheme
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
+import com.example.data.offline.OfflineApparitionsCompendiumData
+import com.example.data.offline.OfflineCatechismAndStoriesData
+import com.example.data.offline.OfflineLifeMomentsScriptureData
+import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.data.offline.OfflineSaintsCompendium
 import com.example.data.offline.OfflineScriptureData
 import com.example.data.offline.OfflineSpanishTraditionData
 import com.example.data.offline.OfflineTranslationsData
 import com.example.media.VoiceProfile
+import com.example.ui.components.ApparitionsCompendiumSection
 import com.example.ui.components.CatechismAndAdultQuizContent
 import com.example.ui.components.ClassicalAnimatedStoriesContent
+import com.example.ui.components.DailyMassMissalAndResearchSection
 import com.example.ui.components.ExternalResourcesContent
+import com.example.ui.components.LifeMomentsScriptureSection
 import com.example.ui.components.LocalChurchesSection
 import com.example.ui.components.PrayersRosaryNovenaContent
+import com.example.ui.components.SaintsCompendiumAndSantoralSection
 
 private sealed interface TreasuryReaderItem {
     data class Scripture(val item: ScripturePassage) : TreasuryReaderItem
@@ -111,7 +120,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 7)
+            selectedTab = requestedTab.coerceIn(0, 9)
             onConsumeRequestedTab()
         }
     }
@@ -185,7 +194,11 @@ fun TreasuryScreen(
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = strings.treasurySubtitle,
+                            text = if (strings.isEs) {
+                                "${OfflineSaintsCompendium.allSaints.size} Santos • ${OfflineLifeMomentsScriptureData.entries.size} Salmos/Proverbios • ${OfflineApparitionsCompendiumData.allApparitions.size} Apariciones • ${OfflinePrayersAndRosaryData.prayers.size} Oraciones"
+                            } else {
+                                "${OfflineSaintsCompendium.allSaints.size} Saints • ${OfflineLifeMomentsScriptureData.entries.size} Psalms/Proverbs • ${OfflineApparitionsCompendiumData.allApparitions.size} Apparitions • ${OfflinePrayersAndRosaryData.prayers.size} Prayers"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -202,7 +215,7 @@ fun TreasuryScreen(
                     }
                 }
 
-                if (selectedTab in 4..6) {
+                if (selectedTab == 6) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
@@ -234,54 +247,91 @@ fun TreasuryScreen(
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text(if (strings.isEs) "Historias Clásicas" else "Classical Stories") },
-                    modifier = Modifier.testTag("treasury_tab_classical_stories")
+                    text = {
+                        Text(
+                            if (strings.isEs) "Santoral y Santos (${OfflineSaintsCompendium.allSaints.size})"
+                            else "Santoral & Saints (${OfflineSaintsCompendium.allSaints.size})"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_saints")
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text(if (strings.isEs) "Rosario y Oraciones" else "Rosary & Prayers") },
-                    modifier = Modifier.testTag("treasury_tab_prayers_rosary")
+                    text = {
+                        Text(
+                            if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})"
+                            else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_life_moments")
                 )
                 Tab(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    text = { Text(if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz") },
-                    modifier = Modifier.testTag("treasury_tab_catechism")
+                    text = {
+                        Text(
+                            if (strings.isEs) "Apariciones (${OfflineApparitionsCompendiumData.allApparitions.size})"
+                            else "Apparitions (${OfflineApparitionsCompendiumData.allApparitions.size})"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_apparitions")
                 )
                 Tab(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
-                    text = { Text(if (strings.isEs) "Iglesias Locales" else "Local Churches") },
-                    modifier = Modifier.testTag("treasury_tab_local_churches")
+                    text = {
+                        Text(
+                            if (strings.isEs) "Oraciones y Rosario (${OfflinePrayersAndRosaryData.prayers.size})"
+                            else "Prayers & Rosary (${OfflinePrayersAndRosaryData.prayers.size})"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_prayers_rosary")
                 )
                 Tab(
                     selected = selectedTab == 4,
                     onClick = { selectedTab = 4 },
-                    text = { Text(strings.tabScriptures) },
-                    modifier = Modifier.testTag("treasury_tab_scriptures")
+                    text = {
+                        Text(
+                            if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})"
+                            else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_classical_stories")
                 )
                 Tab(
                     selected = selectedTab == 5,
                     onClick = { selectedTab = 5 },
-                    text = { Text(strings.tabSaints) },
-                    modifier = Modifier.testTag("treasury_tab_saints")
+                    text = { Text(if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF") },
+                    modifier = Modifier.testTag("treasury_tab_missal_downloads")
                 )
                 Tab(
                     selected = selectedTab == 6,
                     onClick = { selectedTab = 6 },
-                    text = { Text(strings.tabApparitions) },
-                    modifier = Modifier.testTag("treasury_tab_apparitions")
+                    text = { Text(strings.tabScriptures) },
+                    modifier = Modifier.testTag("treasury_tab_scriptures")
                 )
                 Tab(
                     selected = selectedTab == 7,
                     onClick = { selectedTab = 7 },
+                    text = { Text(if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz") },
+                    modifier = Modifier.testTag("treasury_tab_catechism")
+                )
+                Tab(
+                    selected = selectedTab == 8,
+                    onClick = { selectedTab = 8 },
+                    text = { Text(if (strings.isEs) "Iglesias Locales" else "Local Churches") },
+                    modifier = Modifier.testTag("treasury_tab_local_churches")
+                )
+                Tab(
+                    selected = selectedTab == 9,
+                    onClick = { selectedTab = 9 },
                     text = { Text(if (strings.isEs) "Enlaces y Videos" else "Links & Videos") },
                     modifier = Modifier.testTag("treasury_tab_resources")
                 )
             }
 
-            if (selectedTab == 4) {
+            if (selectedTab == 6) {
                 // Quick Bible Version Switcher right inside Scriptures tab
                 LazyRow(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp),
@@ -323,17 +373,49 @@ fun TreasuryScreen(
                 when (selectedTab) {
                     0 -> {
                         item {
-                            ClassicalAnimatedStoriesContent(
-                                prefs = prefs,
+                            SaintsCompendiumAndSantoralSection(
                                 isEs = strings.isEs,
+                                savedKeys = savedKeys,
                                 speakingId = speakingId,
                                 onSpeak = onSpeak,
-                                onAskCompanion = onAskCompanion
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion,
+                                onReflectInJournal = onReflectInJournal
                             )
                         }
                     }
 
                     1 -> {
+                        item {
+                            LifeMomentsScriptureSection(
+                                prefs = prefs,
+                                isEs = strings.isEs,
+                                savedKeys = savedKeys,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion,
+                                onReflectInJournal = onReflectInJournal
+                            )
+                        }
+                    }
+
+                    2 -> {
+                        item {
+                            ApparitionsCompendiumSection(
+                                isEs = strings.isEs,
+                                maryVoicePreset = prefs.maryVoice,
+                                savedKeys = savedKeys,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion,
+                                onReflectInJournal = onReflectInJournal
+                            )
+                        }
+                    }
+
+                    3 -> {
                         item {
                             PrayersRosaryNovenaContent(
                                 prefs = prefs,
@@ -344,9 +426,21 @@ fun TreasuryScreen(
                         }
                     }
 
-                    2 -> {
+                    4 -> {
                         item {
-                            CatechismAndAdultQuizContent(
+                            ClassicalAnimatedStoriesContent(
+                                prefs = prefs,
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    5 -> {
+                        item {
+                            DailyMassMissalAndResearchSection(
                                 isEs = strings.isEs,
                                 speakingId = speakingId,
                                 onSpeak = onSpeak
@@ -354,13 +448,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    3 -> {
-                        item {
-                            LocalChurchesSection(isEs = strings.isEs)
-                        }
-                    }
-
-                    4 -> {
+                    6 -> {
                         if (filteredScriptures.isEmpty()) {
                             item {
                                 Text(
@@ -402,57 +490,23 @@ fun TreasuryScreen(
                         }
                     }
 
-                    5 -> {
-                        items(filteredSaints, key = { it.id }) { saint ->
-                            val isSaved = savedKeys.contains("${BookmarkType.SAINT.name}:${saint.id}")
-                            val voiceSig = SaintVoiceCatalog.forSaint(saint.id)
-                            val voiceLabel = if (strings.isEs) voiceSig.voiceLabelEs else voiceSig.voiceLabelEn
-                            TreasuryCard(
-                                badge = if (strings.isEs) "Fiesta: ${saint.feastDay}" else "Feast: ${saint.feastDay}",
-                                title = saint.name,
-                                subtitle = saint.title,
-                                preview = saint.biography,
-                                voiceNote = voiceLabel,
-                                isSaved = isSaved,
-                                strings = strings,
-                                onBookmarkClick = {
-                                    onToggleBookmark(
-                                        saint.id,
-                                        BookmarkType.SAINT,
-                                        saint.name,
-                                        saint.title
-                                    )
-                                },
-                                onClick = { readerItem = TreasuryReaderItem.Saint(saint) }
-                            )
-                        }
-                    }
-
-                    6 -> {
-                        items(filteredApparitions, key = { it.id }) { app ->
-                            val isSaved = savedKeys.contains("${BookmarkType.APPARITION.name}:${app.id}")
-                            TreasuryCard(
-                                badge = app.locationAndYear,
-                                title = app.title,
-                                subtitle = if (strings.isEs) "Vidente: ${app.visionary}" else "Visionary: ${app.visionary}",
-                                preview = app.summary,
-                                voiceNote = if (strings.isEs) prefs.maryVoice.labelEs else prefs.maryVoice.labelEn,
-                                isSaved = isSaved,
-                                strings = strings,
-                                onBookmarkClick = {
-                                    onToggleBookmark(
-                                        app.id,
-                                        BookmarkType.APPARITION,
-                                        app.title,
-                                        app.locationAndYear
-                                    )
-                                },
-                                onClick = { readerItem = TreasuryReaderItem.Apparition(app) }
-                            )
-                        }
-                    }
-
                     7 -> {
+                        item {
+                            CatechismAndAdultQuizContent(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak
+                            )
+                        }
+                    }
+
+                    8 -> {
+                        item {
+                            LocalChurchesSection(isEs = strings.isEs)
+                        }
+                    }
+
+                    9 -> {
                         item {
                             ExternalResourcesContent(isEs = strings.isEs)
                         }

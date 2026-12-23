@@ -28,12 +28,15 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
@@ -65,10 +68,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.DailyDevotional
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
+import com.example.data.offline.OfflineApparitionsCompendiumData
+import com.example.data.offline.OfflineCatechismAndStoriesData
+import com.example.data.offline.OfflineKidsGardenData
+import com.example.data.offline.OfflineLifeMomentsScriptureData
+import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.data.offline.OfflineSaintsCompendium
 import com.example.media.VoiceProfile
 
 private val aiDevotionalThemesEn = listOf(
@@ -159,6 +169,21 @@ fun TodayScreen(
                                 )
                             )
                     )
+                    Surface(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(14.dp)
+                            .testTag("today_hero_version_badge")
+                    ) {
+                        Text(
+                            text = if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Edición Compendio" else "v${BuildConfig.VERSION_NAME} • Compendium",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -190,6 +215,127 @@ fun TodayScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFF3ECE1)
                         )
+                    }
+                }
+            }
+
+            // Today's Saint(s) of the Day — Santoral Spotlight (Front-and-center directly beneath hero!)
+            if (!prefs.kidsOnlyMode) {
+                item {
+                    val todaysSaints = OfflineSaintsCompendium.todaysSaints()
+                    val firstSaint = todaysSaints.firstOrNull()
+                    if (firstSaint != null) {
+                        val todayDateLabel = OfflineSaintsCompendium.formatFeastDate(
+                            firstSaint.month,
+                            firstSaint.day,
+                            strings.isEs
+                        )
+                        Card(
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (strings.isEs) {
+                                                "Santoral de Hoy • $todayDateLabel (${OfflineSaintsCompendium.allSaints.size} Santos)"
+                                            } else {
+                                                "Today's Santoral • $todayDateLabel (${OfflineSaintsCompendium.allSaints.size} Saints)"
+                                            },
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = if (todaysSaints.size > 1) {
+                                                if (strings.isEs) "${todaysSaints.size} Santos Celebrados Hoy" else "${todaysSaints.size} Saints Celebrated Today"
+                                            } else {
+                                                firstSaint.displayName(strings.isEs)
+                                            },
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { onOpenTreasuryTab(0) },
+                                        modifier = Modifier.testTag("today_open_santoral_button")
+                                    ) {
+                                        Text(if (strings.isEs) "Ver Santoral" else "Santoral")
+                                    }
+                                }
+
+                                todaysSaints.forEach { saint ->
+                                    val sAudioId = "today_saint_${saint.id}"
+                                    val sSpeaking = speakingId == sAudioId
+                                    val voiceProf = OfflineSaintsCompendium.voiceProfileFor(saint, strings.isEs)
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surface,
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { onOpenTreasuryTab(0) }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            Image(
+                                                painter = painterResource(id = saint.artworkRes),
+                                                contentDescription = saint.displayName(strings.isEs),
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(54.dp)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                            )
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = saint.displayName(strings.isEs),
+                                                    style = MaterialTheme.typography.titleSmall
+                                                )
+                                                Text(
+                                                    text = saint.displayTitle(strings.isEs),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                                Text(
+                                                    text = saint.displayBio(strings.isEs),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 2
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = {
+                                                    val narration = if (strings.isEs) {
+                                                        "Santo del día, $todayDateLabel: ${saint.nameEs}. ${saint.bioEs} ${saint.quoteEs}"
+                                                    } else {
+                                                        "Saint of the day, $todayDateLabel: ${saint.nameEn}. ${saint.bioEn} ${saint.quoteEn}"
+                                                    }
+                                                    onSpeak(sAudioId, narration, voiceProf)
+                                                }
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (sSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                                    contentDescription = if (strings.isEs) "Escuchar historia del santo" else "Listen to saint story",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -257,30 +403,102 @@ fun TodayScreen(
                         }
                     }
                 } else {
+                    val saintsCount = OfflineSaintsCompendium.allSaints.size
+                    val momentsCount = OfflineLifeMomentsScriptureData.entries.size
+                    val apparitionsCount = OfflineApparitionsCompendiumData.allApparitions.size
+                    val prayersCount = OfflinePrayersAndRosaryData.prayers.size
+                    val novenasCount = OfflinePrayersAndRosaryData.novenas.size
+                    val classicalCount = OfflineCatechismAndStoriesData.classicalAnimatedStories.size
+                    val kidsStoriesCount = OfflineKidsGardenData.allKidsStoriesFor(prefs.language).size
+
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        QuickExploreTile(
+                            title = if (strings.isEs) "Salmos, Proverbios y Emociones ($momentsCount)" else "Psalms, Proverbs & Feelings ($momentsCount)",
+                            subtitle = if (strings.isEs) {
+                                "¿Cómo te sientes hoy? Escritura con comentarios de Jesús, María, San Juan Diego, niños, ángeles y santos"
+                            } else {
+                                "How are you feeling today? Matching Bible verses with reflections by Jesus, Mary, St. Juan Diego, kids, angels & saints"
+                            },
+                            icon = Icons.Rounded.Favorite,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.82f),
+                            onClick = { onOpenTreasuryTab(1) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("today_tile_life_moments")
+                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             QuickExploreTile(
+                                title = if (strings.isEs) "Santoral y Santos" else "Santoral & Saints",
+                                subtitle = if (strings.isEs) "$saintsCount santos y mártires" else "$saintsCount saints & martyrs",
+                                icon = Icons.Rounded.CalendarMonth,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
+                                onClick = { onOpenTreasuryTab(0) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_santoral")
+                            )
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Apariciones" else "Apparitions",
+                                subtitle = if (strings.isEs) "$apparitionsCount oficiales y reportadas" else "$apparitionsCount official & reported",
+                                icon = Icons.Rounded.AutoAwesome,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                                onClick = { onOpenTreasuryTab(2) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_apparitions")
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Oraciones y Rosario" else "Prayers & Rosary",
+                                subtitle = if (strings.isEs) "$prayersCount oraciones • $novenasCount novenas" else "$prayersCount prayers • $novenasCount novenas",
+                                icon = Icons.Rounded.Spa,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                onClick = { onOpenTreasuryTab(3) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_rosary")
+                            )
+                            QuickExploreTile(
                                 title = if (strings.isEs) "Historias Clásicas" else "Classical Stories",
-                                subtitle = if (strings.isEs) "Pinturas animadas" else "Animated masterworks",
+                                subtitle = if (strings.isEs) "$classicalCount pinturas animadas" else "$classicalCount animated masterworks",
                                 icon = Icons.Rounded.Museum,
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(0) },
+                                onClick = { onOpenTreasuryTab(4) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_classical_stories")
                             )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             QuickExploreTile(
-                                title = if (strings.isEs) "Rosario y Novenas" else "Rosary & Novenas",
-                                subtitle = if (strings.isEs) "Oraciones y misterios" else "Beads, novenas & prayers",
-                                icon = Icons.Rounded.Spa,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(1) },
+                                title = if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF",
+                                subtitle = if (strings.isEs) "Misa, Archive y Gutenberg" else "Mass, Archive & Ebooks",
+                                icon = Icons.Rounded.CloudDownload,
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
+                                onClick = { onOpenTreasuryTab(5) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .testTag("today_tile_rosary")
+                                    .testTag("today_tile_missal_downloads")
+                            )
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Jardín San Juan Diego" else "St. Juan Diego Garden",
+                                subtitle = if (strings.isEs) "$kidsStoriesCount cuentos, juegos y ángeles" else "$kidsStoriesCount stories, games & angels",
+                                icon = Icons.Rounded.ChildCare,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                onClick = onOpenKidsStories,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_kids_garden")
                             )
                         }
                         Row(
@@ -291,33 +509,23 @@ fun TodayScreen(
                                 title = if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz",
                                 subtitle = if (strings.isEs) "Formación para adultos" else "Adult study & quizzes",
                                 icon = Icons.Rounded.School,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(2) },
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.62f),
+                                onClick = { onOpenTreasuryTab(7) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_catechism")
                             )
                             QuickExploreTile(
-                                title = if (strings.isEs) "Jardín San Juan Diego" else "St. Juan Diego Garden",
-                                subtitle = if (strings.isEs) "Niños, juegos y ángeles" else "Kids stories, games & angels",
-                                icon = Icons.Rounded.ChildCare,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
-                                onClick = onOpenKidsStories,
+                                title = if (strings.isEs) "Iglesias Locales" else "Local Churches",
+                                subtitle = if (strings.isEs) "Mapas y parroquias cercanas" else "Maps & nearby parishes",
+                                icon = Icons.Rounded.Church,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
+                                onClick = { onOpenTreasuryTab(8) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .testTag("today_tile_kids_garden")
+                                    .testTag("today_tile_local_churches")
                             )
                         }
-                        QuickExploreTile(
-                            title = if (strings.isEs) "Iglesias y Parroquias Locales (Mapas y Enlaces)" else "Local Churches & Parishes (Maps & Links)",
-                            subtitle = if (strings.isEs) "Encuentra parroquias cercanas con mapa, horarios y sitios web" else "Discover nearby churches by location or city with maps & directories",
-                            icon = Icons.Rounded.Church,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                            onClick = { onOpenTreasuryTab(3) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("today_tile_local_churches")
-                        )
                     }
                 }
             }

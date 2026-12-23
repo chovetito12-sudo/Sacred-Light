@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.credentials.CredentialManager
@@ -65,12 +66,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.BuildConfig
 import com.example.R
 import com.example.auth.AuthScreen
 import com.example.auth.signOutUser
 import com.example.data.ai.SpiritualAiService
 import com.example.data.model.AppLanguage
 import com.example.data.model.BookmarkType
+import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
 import com.example.data.repository.PreferencesRepository
 import com.example.data.repository.SacredLightRepository
@@ -92,6 +95,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 
 private enum class SacredDestination(
     val selectedIcon: ImageVector,
@@ -115,6 +119,19 @@ private enum class SacredDestination(
 
 @Composable
 fun SacredLightApp() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val rootPrefsRepo = remember(context) { PreferencesRepository(context.applicationContext) }
+    var rootPrefsLoaded by remember { mutableStateOf(false) }
+    var rootPrefs by remember { mutableStateOf(UserPreferencesState()) }
+
+    LaunchedEffect(rootPrefsRepo) {
+        rootPrefsRepo.preferencesFlow.collect { loaded ->
+            rootPrefs = loaded
+            rootPrefsLoaded = true
+        }
+    }
+
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
     DisposableEffect(Unit) {
@@ -125,15 +142,38 @@ fun SacredLightApp() {
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    val user = currentUser
-    if (user == null) {
-        AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
-    } else {
-        val uid = user.uid
-        key(uid) {
-            AuthenticatedSacredLightShell(
-                currentUserId = uid,
-                onSignedOut = { currentUser = null }
+    Box(modifier = Modifier.fillMaxSize()) {
+        val user = currentUser
+        if (user == null) {
+            AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
+        } else {
+            val uid = user.uid
+            key(uid) {
+                AuthenticatedSacredLightShell(
+                    currentUserId = uid,
+                    onSignedOut = { currentUser = null }
+                )
+            }
+        }
+
+        // Show initial installation welcome tutorial immediately upon first launch (before sign-in!)
+        if (rootPrefsLoaded && rootPrefs.shouldShowInitialTutorial) {
+            OnboardingTutorialOverlay(
+                initialPrefs = rootPrefs,
+                onSkip = {
+                    scope.launch { rootPrefsRepo.setOnboardingCompleted(true) }
+                },
+                onComplete = { lang, ageGroup, kidsOnly, subtitles, signLang, reminderOn, remHour, remMin ->
+                    scope.launch {
+                        rootPrefsRepo.setLanguage(lang)
+                        rootPrefsRepo.setUserAgeGroup(ageGroup)
+                        rootPrefsRepo.setKidsOnlyMode(kidsOnly)
+                        rootPrefsRepo.setSubtitlesEnabled(subtitles)
+                        rootPrefsRepo.setSignLanguageEnabled(signLang)
+                        rootPrefsRepo.setDailyReminder(reminderOn, remHour, remMin)
+                        rootPrefsRepo.setOnboardingCompleted(true)
+                    }
+                }
             )
         }
     }
@@ -231,6 +271,10 @@ private fun AuthenticatedSacredLightShell(
 
     LaunchedEffect(prefs.language) {
         audioManager.setLanguage(prefs.language)
+    }
+
+    LaunchedEffect(prefs.customVoiceOverrides) {
+        audioManager.updateCustomVoiceOverrides(prefs.customVoiceOverrides)
     }
 
     LaunchedEffect(
@@ -378,6 +422,10 @@ private fun AuthenticatedSacredLightShell(
             onSetDailyReminder = { enabled, hour, minute ->
                 viewModel.setDailyReminder(enabled, hour, minute)
             },
+            availableDeviceVoices = audioManager.availableVoicesFor(prefs.language),
+            onSetCustomVoiceOverride = { charKey, lang, voiceId ->
+                viewModel.setCustomVoiceOverride(charKey, lang, voiceId)
+            },
             onReplayTutorial = { showOnboardingReplay = true },
             onPreviewVoice = { id, text, profile, lang ->
                 audioManager.speak(id, text, profile, lang)
@@ -402,18 +450,22 @@ private fun AuthenticatedSacredLightShell(
                         Column {
                             Text(
                                 text = strings.appName,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = if (prefs.kidsOnlyMode) {
-                                    if (strings.isEs) "Solo Niños • Offline Listo" else "Kids-Only Garden • Offline Ready"
+                                    if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Solo Niños" else "v${BuildConfig.VERSION_NAME} • Kids-Only"
                                 } else {
-                                    "${prefs.activeTranslation.shortCode} • ${if (strings.isEs) prefs.interpretationLens.labelEs else prefs.interpretationLens.labelEn}"
+                                    "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.testTag("topbar_version_label")
                             )
                         }
                     },
@@ -730,7 +782,7 @@ private fun AuthenticatedSacredLightShell(
             }
         }
 
-        if ((isPreferencesLoaded && !prefs.onboardingCompleted) || showOnboardingReplay) {
+        if (showOnboardingReplay) {
             OnboardingTutorialOverlay(
                 initialPrefs = prefs,
                 onSkip = {

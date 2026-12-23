@@ -99,7 +99,7 @@ object OfflinePrayersAndRosaryData {
             bodyEn = "Loving Creator, You breathe life into every person of every nation, culture, and spiritual path, and into every forest, ocean, and bird of the sky. Teach us to listen with respect, heal division with kindness, protect our shared Earth, and above all live in radiant love for one another. Amen.",
             bodyEs = "Creador amoroso, Tú das vida a cada ser humano de toda nación, cultura y creencia, y a cada bosque, mar y ave del cielo. Enséñanos a escuchar con respeto, sanar divisiones con ternura, proteger nuestra Tierra común y sobre todo vivir en amor hacia los demás. Amén."
         )
-    )
+    ) + OfflineExtendedPrayersAndMissalData.extendedPrayers + OfflineMassivePrayersAndNovenasData.massiveExtraPrayers
 
     val rosaryMysteries: List<RosaryMystery> = listOf(
         // JOYFUL
@@ -264,5 +264,5 @@ object OfflinePrayersAndRosaryData {
             closingPrayerEn = "Faithful friend St. Jude, walk beside us in challenging hours and point our hearts toward the mercy and hope of Christ. Amen.",
             closingPrayerEs = "Fiel amigo San Judas, acompáñanos en las horas difíciles y guía nuestro corazón hacia la misericordia y esperanza de Cristo. Amén."
         )
-    )
+    ) + OfflineMassivePrayersAndNovenasData.extraNovenas
 }

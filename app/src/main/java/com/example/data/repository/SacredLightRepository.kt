@@ -62,17 +62,30 @@ class PreferencesRepository(private val context: Context) {
     private val kidsOnlyModeKey = booleanPreferencesKey("kids_only_mode_enabled")
     private val userAgeGroupKey = stringPreferencesKey("user_age_group")
     private val onboardingCompletedKey = booleanPreferencesKey("onboarding_completed")
+    private val tutorialVersionSeenKey = intPreferencesKey("tutorial_version_seen")
     private val dailyReminderEnabledKey = booleanPreferencesKey("daily_reminder_enabled")
     private val dailyReminderHourKey = intPreferencesKey("daily_reminder_hour")
     private val dailyReminderMinuteKey = intPreferencesKey("daily_reminder_minute")
+    private val voiceOverrideKeys = listOf(
+        "jesus_en", "jesus_es",
+        "mary_en", "mary_es",
+        "juan_diego_en", "juan_diego_es"
+    ).associateWith { stringPreferencesKey("voice_override_$it") }
 
     val preferencesFlow: Flow<UserPreferencesState> =
         context.applicationContext.sacredPrefsDataStore.data.map { prefs ->
+            val overrides = buildMap {
+                voiceOverrideKeys.forEach { (slot, prefKey) ->
+                    val value = prefs[prefKey]
+                    if (!value.isNullOrBlank()) put(slot, value)
+                }
+            }
             UserPreferencesState(
                 kidsMode = prefs[kidsModeKey] ?: false,
                 kidsOnlyMode = prefs[kidsOnlyModeKey] ?: false,
                 userAgeGroup = UserAgeGroup.fromName(prefs[userAgeGroupKey]),
                 onboardingCompleted = prefs[onboardingCompletedKey] ?: false,
+                tutorialVersionSeen = prefs[tutorialVersionSeenKey] ?: 0,
                 autoSpeakReplies = prefs[autoSpeakKey] ?: false,
                 language = AppLanguage.fromCode(prefs[languageKey]),
                 englishTranslation = BibleTranslation.fromName(
@@ -86,6 +99,7 @@ class PreferencesRepository(private val context: Context) {
                 interpretationLens = InterpretationLens.fromName(prefs[interpretationKey]),
                 jesusVoice = JesusVoicePreset.fromName(prefs[jesusVoiceKey]),
                 maryVoice = MaryVoicePreset.fromName(prefs[maryVoiceKey]),
+                customVoiceOverrides = overrides,
                 subtitlesEnabled = prefs[subtitlesKey] ?: true,
                 signLanguageEnabled = prefs[signLanguageKey] ?: false,
                 continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
@@ -120,6 +134,20 @@ class PreferencesRepository(private val context: Context) {
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.applicationContext.sacredPrefsDataStore.edit {
             it[onboardingCompletedKey] = completed
+            if (completed) {
+                it[tutorialVersionSeenKey] = UserPreferencesState.CURRENT_TUTORIAL_VERSION
+            }
+        }
+    }
+
+    suspend fun setCustomVoiceOverride(characterKey: String, language: AppLanguage, voiceId: String?) {
+        val prefKey = voiceOverrideKeys["${characterKey}_${language.code}"] ?: return
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            if (voiceId.isNullOrBlank()) {
+                prefs.remove(prefKey)
+            } else {
+                prefs[prefKey] = voiceId
+            }
         }
     }
 

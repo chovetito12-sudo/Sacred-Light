@@ -62,6 +62,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.example.BuildConfig
 import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -255,6 +256,21 @@ fun AuthScreen(
                             )
                         )
                 )
+                Surface(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(14.dp)
+                        .testTag("auth_version_badge")
+                ) {
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    )
+                }
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -305,18 +321,18 @@ fun AuthScreen(
                 ) {
                     AuthPillarRow(
                         icon = Icons.Rounded.AutoAwesome,
-                        title = "Heartfelt AI Conversations",
-                        subtitle = "Speak by voice or text with Jesus and Holy Mother Mary—individually or together."
+                        title = "Scripture-Grounded Voice Conversations",
+                        subtitle = "Speak in English or Spanish with Jesus, Holy Mother Mary & St. Juan Diego with distinct natural voices."
                     )
                     AuthPillarRow(
                         icon = Icons.AutoMirrored.Rounded.MenuBook,
-                        title = "Offline Scripture, Saints & Kids Mode",
-                        subtitle = "Audio devotionals, saint visions, Marian apparitions, and interactive family stories."
+                        title = "350+ Saints Santoral, 40+ Apparitions & Psalms",
+                        subtitle = "Full 365-day Santoral, 70+ prayers & novenas, Psalms & Proverbs for every feeling, and animated stories."
                     )
                     AuthPillarRow(
                         icon = Icons.Rounded.Eco,
-                        title = "Family Values & Care for All Life",
-                        subtitle = "Private cloud-synced spiritual journal honoring every neighbor and our earth."
+                        title = "St. Juan Diego's Kids Garden & Private Journal",
+                        subtitle = "Interactive kids stories, angels, sign language avatar, and cloud-synced family journal."
                     )
                 }
             }

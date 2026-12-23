@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.LocalFlorist
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -86,33 +87,33 @@ import com.example.ui.theme.RoseMarySoft
 import com.example.viewmodel.DataUiState
 
 private val adultStartersEn = listOf(
-    "Jesus and Mary, what was everyday family life in Nazareth like?",
+    "I'm feeling anxious today—can you share a Psalm or Proverb and enlighten my heart?",
+    "Jesus and Mary, what Scripture helps when making a big life decision?",
     "How can we love and respect neighbors of different beliefs?",
-    "Share a comforting message from Our Lady of Guadalupe.",
-    "What did St. Francis teach about caring for the earth and animals?",
-    "I feel overwhelmed today—can you sit with me and share peace?"
+    "Share a comforting message from Our Lady of Guadalupe and a matching Bible verse.",
+    "I feel overwhelmed and weary—can you sit with me and share peace from Scripture?"
 )
 
 private val adultStartersEs = listOf(
-    "Jesús y Madre María, ¿cómo era la vida cotidiana en familia en Nazaret?",
+    "Hoy me siento ansioso—¿pueden compartir un Salmo o Proverbio para darme luz y paz?",
+    "Jesús y Madre María, ¿qué pasaje de la Biblia ayuda al tomar una decisión importante?",
     "¿Cómo podemos amar y respetar a vecinos con creencias diferentes?",
-    "Compártenos un mensaje de consuelo de Nuestra Señora de Guadalupe.",
-    "¿Qué enseñó San Francisco sobre cuidar la tierra y los animales?",
-    "Hoy me siento cansado—¿pueden acompañarme y regalarme paz?"
+    "Compártenos un mensaje de consuelo de Nuestra Señora de Guadalupe y un versículo bíblico.",
+    "Hoy me siento cansado—¿pueden acompañarme y compartir paz de las Escrituras?"
 )
 
 private val kidsStartersEn = listOf(
+    "I feel a little nervous today—can you share a Bible verse to help me feel brave?",
     "Jesus, how can I be a really good friend at school?",
     "Mother Mary, tell me a sweet story about when Jesus was a kid!",
-    "How can my family take care of birds, trees, and our planet?",
-    "Why is it good to forgive someone when they make a mistake?"
+    "How can my family take care of birds, trees, and our planet?"
 )
 
 private val kidsStartersEs = listOf(
+    "Hoy siento un poquito de nervios—¿me comparten un versículo de la Biblia para ser valiente?",
     "Jesús, ¿cómo puedo ser un muy buen amigo en la escuela?",
     "Madre María, ¡cuéntame una historia bonita de cuando Jesús era niño!",
-    "¿Cómo puede mi familia cuidar los pajaritos, los árboles y nuestro planeta?",
-    "¿Por qué es bueno perdonar cuando alguien se equivoca?"
+    "¿Cómo puede mi familia cuidar los pajaritos, los árboles y nuestro planeta?"
 )
 
 private data class RespectfulSummonPrompt(
@@ -967,15 +968,26 @@ private fun ChatBubbleCard(
 
                     if (!message.scriptureRef.isNullOrBlank()) {
                         Surface(
-                            color = badgeBg.copy(alpha = 0.65f),
-                            shape = RoundedCornerShape(10.dp)
+                            color = badgeBg.copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(
-                                text = message.scriptureRef,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = accentColor,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MenuBook,
+                                    contentDescription = null,
+                                    tint = accentColor,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = message.scriptureRef,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = accentColor
+                                )
+                            }
                         }
                     }
                 }

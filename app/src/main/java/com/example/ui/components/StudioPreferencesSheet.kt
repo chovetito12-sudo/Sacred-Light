@@ -73,6 +73,7 @@ import com.example.data.model.SaintVoiceCatalog
 import com.example.data.model.UserAgeGroup
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.OfflineSpanishTraditionData
+import com.example.media.InstalledTtsVoice
 import com.example.media.VoiceProfile
 import com.example.notifications.DailyReminderReceiver
 import com.example.notifications.DailyReminderScheduler
@@ -104,6 +105,8 @@ fun StudioPreferencesSheet(
     onToggleKidsOnlyMode: (Boolean) -> Unit,
     onSelectAgeGroup: (UserAgeGroup) -> Unit,
     onSetDailyReminder: (enabled: Boolean, hour: Int, minute: Int) -> Unit,
+    availableDeviceVoices: List<InstalledTtsVoice> = emptyList(),
+    onSetCustomVoiceOverride: (characterKey: String, language: AppLanguage, voiceId: String?) -> Unit = { _, _, _ -> },
     onReplayTutorial: () -> Unit,
     onPreviewVoice: (id: String, text: String, profile: VoiceProfile, language: AppLanguage) -> Unit
 ) {
@@ -327,7 +330,21 @@ fun StudioPreferencesSheet(
                 items(JesusVoicePreset.entries) { preset ->
                     FilterChip(
                         selected = prefs.jesusVoice == preset,
-                        onClick = { onSelectJesusVoice(preset) },
+                        onClick = {
+                            onSetCustomVoiceOverride("jesus", prefs.language, null)
+                            onSelectJesusVoice(preset)
+                            val sample = if (isEs) {
+                                "La paz sea contigo. Esta es mi voz de ${preset.labelEs}."
+                            } else {
+                                "Peace be with you. This is my ${preset.labelEn} voice."
+                            }
+                            onPreviewVoice(
+                                "preview_jesus_${preset.name}",
+                                sample,
+                                VoiceProfile.Jesus(preset),
+                                prefs.language
+                            )
+                        },
                         label = { Text(if (isEs) preset.labelEs else preset.labelEn) },
                         modifier = Modifier.testTag("jesus_voice_${preset.name.lowercase()}")
                     )
@@ -376,14 +393,145 @@ fun StudioPreferencesSheet(
                 items(MaryVoicePreset.entries) { preset ->
                     FilterChip(
                         selected = prefs.maryVoice == preset,
-                        onClick = { onSelectMaryVoice(preset) },
+                        onClick = {
+                            onSetCustomVoiceOverride("mary", prefs.language, null)
+                            onSelectMaryVoice(preset)
+                            val sample = if (isEs) {
+                                "No se turbe tu corazón. Esta es mi voz de ${preset.labelEs}."
+                            } else {
+                                "Do not let your heart be troubled. This is my ${preset.labelEn} voice."
+                            }
+                            onPreviewVoice(
+                                "preview_mary_${preset.name}",
+                                sample,
+                                VoiceProfile.Mary(preset),
+                                prefs.language
+                            )
+                        },
                         label = { Text(if (isEs) preset.labelEs else preset.labelEn) },
                         modifier = Modifier.testTag("mary_voice_${preset.name.lowercase()}")
                     )
                 }
             }
 
-            // Distinct Voices for All 8 Saints
+            // Exact Installed Device Voice Picker for EN & ES (Jesus, Mother Mary, Saint Juan Diego)
+            var showDeviceVoicePicker by remember { mutableStateOf(false) }
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isEs) {
+                                    "Selector de Voz Exacta por Género (${prefs.language.nativeLabel})"
+                                } else {
+                                    "Exact Gender Voice Picker (${prefs.language.nativeLabel})"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = if (isEs) {
+                                    "Asigna voces masculinas/femeninas instaladas para Jesús, Madre María y San Juan Diego"
+                                } else {
+                                    "Assign installed male/female Android voices for Jesus, Mother Mary & St. Juan Diego"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = { showDeviceVoicePicker = !showDeviceVoicePicker },
+                            modifier = Modifier.testTag("toggle_device_voice_picker")
+                        ) {
+                            Text(
+                                if (showDeviceVoicePicker) {
+                                    if (isEs) "Cerrar" else "Hide"
+                                } else {
+                                    if (isEs) "Elegir" else "Choose"
+                                }
+                            )
+                        }
+                    }
+
+                    if (showDeviceVoicePicker) {
+                        val characters = listOf(
+                            Triple("jesus", if (isEs) "Jesús (Voz Masculina)" else "Jesus (Male Voice)", false),
+                            Triple("mary", if (isEs) "Madre María (Voz Femenina)" else "Holy Mother Mary (Female Voice)", true),
+                            Triple("juan_diego", if (isEs) "San Juan Diego (Voz Masculina)" else "Saint Juan Diego (Male Voice)", false)
+                        )
+                        characters.forEach { (charKey, label, preferFem) ->
+                            val currentOverride = prefs.voiceOverrideFor(charKey, prefs.language)
+                            val matchingVoices = availableDeviceVoices.sortedByDescending { v ->
+                                (v.isFemale == preferFem)
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    val previewId = "preview_override_$charKey"
+                                    val isPlaying = speakingId == previewId
+                                    IconButton(
+                                        onClick = {
+                                            val (sample, profile) = when (charKey) {
+                                                "jesus" -> (if (isEs) "La paz sea contigo, amigo mío." else "Peace be with you, my dear friend.") to VoiceProfile.Jesus(prefs.jesusVoice)
+                                                "mary" -> (if (isEs) "No temas, hijo mío, aquí estoy contigo." else "Do not be afraid, my child, I am right here with you.") to VoiceProfile.Mary(prefs.maryVoice)
+                                                else -> (if (isEs) "¡Hola amiguitos! Soy San Juan Diego, bienvenidos al jardín." else "Hola little friends! I am Saint Juan Diego, welcome to our garden.") to VoiceProfile.Saint(SaintVoiceCatalog.forSaint("saint_juan_diego"), if (isEs) "San Juan Diego" else "Saint Juan Diego")
+                                            }
+                                            onPreviewVoice(previewId, sample, profile, prefs.language)
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isPlaying) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                            contentDescription = if (isEs) "Probar voz" else "Preview voice",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    item {
+                                        FilterChip(
+                                            selected = currentOverride == null,
+                                            onClick = { onSetCustomVoiceOverride(charKey, prefs.language, null) },
+                                            label = {
+                                                Text(if (isEs) "Automática (Género)" else "Auto (Gender-Matched)")
+                                            }
+                                        )
+                                    }
+                                    items(matchingVoices.take(8)) { voice ->
+                                        FilterChip(
+                                            selected = currentOverride == voice.id,
+                                            onClick = { onSetCustomVoiceOverride(charKey, prefs.language, voice.id) },
+                                            label = {
+                                                Text(if (isEs) voice.displayLabelEs else voice.displayLabelEn)
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Distinct Voices for Featured Saints
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
                 shape = RoundedCornerShape(16.dp),

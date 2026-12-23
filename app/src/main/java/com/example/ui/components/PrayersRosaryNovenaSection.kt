@@ -22,6 +22,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
@@ -33,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +71,9 @@ fun PrayersRosaryNovenaContent(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var subMode by remember { mutableIntStateOf(0) } // 0 = Rosary, 1 = Novenas, 2 = Prayers
+    var subMode by remember { mutableIntStateOf(0) } // 0 = Prayers Library, 1 = Holy Rosary, 2 = 9-Day Novenas
+    val prayerCount = OfflinePrayersAndRosaryData.prayers.size
+    val novenaCount = OfflinePrayersAndRosaryData.novenas.size
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -79,6 +84,19 @@ fun PrayersRosaryNovenaContent(
                 FilterChip(
                     selected = subMode == 0,
                     onClick = { subMode = 0 },
+                    label = {
+                        Text(
+                            if (isEs) "Oraciones ($prayerCount)" else "Prayers ($prayerCount)"
+                        )
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_prayers")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = subMode == 1,
+                    onClick = { subMode = 1 },
                     label = { Text(if (isEs) "Santo Rosario" else "Holy Rosary") },
                     leadingIcon = { Icon(Icons.Rounded.Spa, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     modifier = Modifier.testTag("prayers_subtab_rosary")
@@ -86,28 +104,19 @@ fun PrayersRosaryNovenaContent(
             }
             item {
                 FilterChip(
-                    selected = subMode == 1,
-                    onClick = { subMode = 1 },
-                    label = { Text(if (isEs) "Novenas (9 Días)" else "9-Day Novenas") },
-                    leadingIcon = { Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                    modifier = Modifier.testTag("prayers_subtab_novenas")
-                )
-            }
-            item {
-                FilterChip(
                     selected = subMode == 2,
                     onClick = { subMode = 2 },
-                    label = { Text(if (isEs) "Oraciones Católicas y Cristianas" else "Catholic & Christian Prayers") },
-                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                    modifier = Modifier.testTag("prayers_subtab_prayers")
+                    label = { Text(if (isEs) "Novenas ($novenaCount)" else "9-Day Novenas ($novenaCount)") },
+                    leadingIcon = { Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_novenas")
                 )
             }
         }
 
         when (subMode) {
-            0 -> InteractiveRosaryCompanion(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
-            1 -> InteractiveNovenasList(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
-            else -> PrayersLibraryList(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            0 -> PrayersLibraryList(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            1 -> InteractiveRosaryCompanion(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            else -> InteractiveNovenasList(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
         }
     }
 }
@@ -456,27 +465,71 @@ private fun PrayersLibraryList(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
 ) {
     var selectedCategory by remember { mutableStateOf<PrayerCategory?>(null) }
-    val filtered = remember(selectedCategory) {
-        OfflinePrayersAndRosaryData.prayers.filter { selectedCategory == null || it.category == selectedCategory }
+    var searchQuery by remember { mutableStateOf("") }
+    val filtered = remember(selectedCategory, searchQuery, isEs) {
+        val q = searchQuery.trim()
+        OfflinePrayersAndRosaryData.prayers.filter { prayer ->
+            val matchesCat = selectedCategory == null || prayer.category == selectedCategory
+            val matchesQ = q.isEmpty() ||
+                prayer.titleEn.contains(q, ignoreCase = true) ||
+                prayer.titleEs.contains(q, ignoreCase = true) ||
+                prayer.originEn.contains(q, ignoreCase = true) ||
+                prayer.originEs.contains(q, ignoreCase = true) ||
+                prayer.bodyEn.contains(q, ignoreCase = true) ||
+                prayer.bodyEs.contains(q, ignoreCase = true)
+            matchesCat && matchesQ
+        }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = {
+                Text(
+                    if (isEs) "Buscar entre ${OfflinePrayersAndRosaryData.prayers.size} oraciones (ej. María, San Miguel, paz, sanación)..."
+                    else "Search ${OfflinePrayersAndRosaryData.prayers.size} prayers (e.g., Mary, St. Michael, peace, healing)..."
+                )
+            },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Rounded.Close, contentDescription = if (isEs) "Limpiar" else "Clear")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("prayers_search_input")
+        )
+
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 FilterChip(
                     selected = selectedCategory == null,
                     onClick = { selectedCategory = null },
-                    label = { Text(if (isEs) "Todas" else "All") }
+                    label = { Text(if (isEs) "Todas (${OfflinePrayersAndRosaryData.prayers.size})" else "All (${OfflinePrayersAndRosaryData.prayers.size})") }
                 )
             }
             items(PrayerCategory.entries) { cat ->
+                val catCount = OfflinePrayersAndRosaryData.prayers.count { it.category == cat }
                 FilterChip(
                     selected = selectedCategory == cat,
                     onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
-                    label = { Text(if (isEs) cat.labelEs else cat.labelEn) }
+                    label = { Text("${if (isEs) cat.labelEs else cat.labelEn} ($catCount)") }
                 )
             }
         }
+
+        Text(
+            text = if (isEs) "Mostrando ${filtered.size} de ${OfflinePrayersAndRosaryData.prayers.size} oraciones sin conexión"
+            else "Showing ${filtered.size} of ${OfflinePrayersAndRosaryData.prayers.size} offline prayers",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.secondary
+        )
 
         filtered.forEach { prayer ->
             val title = if (isEs) prayer.titleEs else prayer.titleEn
