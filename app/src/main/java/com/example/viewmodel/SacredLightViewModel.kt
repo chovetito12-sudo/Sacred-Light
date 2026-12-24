@@ -176,6 +176,18 @@ class SacredLightViewModel(
         }
     }
 
+    fun recordArcadeProgress(gameId: String, pointsEarned: Int, runTotalScore: Int, stageCleared: Int) {
+        viewModelScope.launch {
+            preferencesRepository.recordArcadeProgress(gameId, pointsEarned, runTotalScore, stageCleared)
+        }
+    }
+
+    fun setAutoCheckUpdatesOnline(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setAutoCheckUpdatesOnline(enabled)
+        }
+    }
+
     fun toggleSubtitles(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setSubtitlesEnabled(enabled) }
     }

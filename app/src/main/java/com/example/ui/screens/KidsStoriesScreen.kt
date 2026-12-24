@@ -76,9 +76,12 @@ import com.example.data.offline.AppStrings
 import com.example.data.offline.OfflineKidsGardenData
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
+import com.example.ui.components.ActiveHd2dGame
 import com.example.ui.components.AnimatedArtStage
 import com.example.ui.components.CompactMoodMusicBar
 import com.example.ui.components.GardenFriendsAndAngelsStrip
+import com.example.ui.components.Hd2dSideScrollerGamePlay
+import com.example.ui.components.Hd2dTopDownRpgPlay
 import com.example.ui.components.InteractiveQuizCard
 import com.example.ui.components.KidsBibleLessonCard
 import com.example.ui.components.KidsHd2dArcadeHub
@@ -93,6 +96,7 @@ fun KidsStoriesScreen(
     speakingId: String?,
     onToggleKidsMode: (Boolean) -> Unit,
     onEarnVirtue: (String) -> Unit,
+    onRecordArcadeProgress: (gameId: String, pointsEarned: Int, runTotalScore: Int, stageCleared: Int) -> Unit = { _, _, _, _ -> },
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
     onAskCompanion: (String) -> Unit,
@@ -104,6 +108,7 @@ fun KidsStoriesScreen(
     }
     var selectedTab by remember { mutableIntStateOf(0) }
     var activeStoryId by remember { mutableStateOf<String?>(null) }
+    var activeHd2dGame by remember { mutableStateOf<ActiveHd2dGame?>(null) }
     val currentStory = remember(activeStoryId, stories) {
         stories.firstOrNull { it.id == activeStoryId }
     }
@@ -112,7 +117,33 @@ fun KidsStoriesScreen(
         bookmarks.map { "${it.itemType}:${it.itemId}" }.toSet()
     }
 
-    if (currentStory != null) {
+    if (activeHd2dGame != null) {
+        val currentGame = activeHd2dGame!!
+        BackHandler { activeHd2dGame = null }
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(modifier = Modifier.fillMaxSize().widthIn(max = 720.dp)) {
+                when (currentGame) {
+                    is ActiveHd2dGame.SideScroller -> Hd2dSideScrollerGamePlay(
+                        adventure = currentGame.game,
+                        isEs = isEs,
+                        onStageClearedPoints = onRecordArcadeProgress,
+                        onWinVirtue = onEarnVirtue,
+                        onClose = { activeHd2dGame = null }
+                    )
+                    is ActiveHd2dGame.TopDownRpg -> Hd2dTopDownRpgPlay(
+                        adventure = currentGame.game,
+                        isEs = isEs,
+                        onStageClearedPoints = onRecordArcadeProgress,
+                        onWinVirtue = onEarnVirtue,
+                        onClose = { activeHd2dGame = null }
+                    )
+                }
+            }
+        }
+    } else if (currentStory != null) {
         BackHandler { activeStoryId = null }
         InteractiveStoryPlayer(
             story = currentStory,
@@ -460,7 +491,10 @@ fun KidsStoriesScreen(
                             item {
                                 KidsHd2dArcadeHub(
                                     isEs = isEs,
-                                    onWinVirtueStar = onEarnVirtue
+                                    totalPoints = prefs.arcadeTotalPoints,
+                                    bestScores = prefs.arcadeBestScores,
+                                    highestStages = prefs.arcadeHighestStages,
+                                    onLaunchGame = { game -> activeHd2dGame = game }
                                 )
                             }
                             item {

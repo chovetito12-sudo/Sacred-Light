@@ -144,6 +144,54 @@ enum class SacredMusicTrack(
         melodyMidi = intArrayOf(69, 72, 76, 79, 76, 74, 72, 69, 65, 69, 72, 76, 74, 72, 71, 67, 69, 72, 76, 81, 79, 76, 74, 72, 74, 76, 79, 76, 74, 72, 69, 69),
         bassMidi = intArrayOf(45, 52, 48, 55, 45, 52, 48, 55, 41, 48, 41, 48, 43, 50, 43, 50, 45, 52, 48, 55, 41, 48, 43, 50, 48, 55, 43, 50, 45, 52, 45, 45),
         arpOffsets = intArrayOf(0, 3, 7, 12)
+    ),
+    AMAZING_GRACE_CHORALE(
+        titleEn = "Amazing Grace (Traditional Hymn)",
+        titleEs = "Sublime Gracia (Himno Tradicional)",
+        moodEn = "Classic Christian Hymn • Public Domain",
+        moodEs = "Himno Cristiano Clásico • Dominio Público",
+        bpm = 74,
+        isRetroGame = false,
+        // Traditional New Britain melody in G major
+        melodyMidi = intArrayOf(62, 67, 71, 67, 71, 69, 67, 64, 62, 62, 67, 71, 67, 71, 69, 74, 71, 74, 71, 67, 62, 64, 67, 64, 62, 62, 67, 71, 67, 71, 69, 67),
+        bassMidi = intArrayOf(43, 43, 47, 47, 43, 43, 48, 48, 43, 43, 43, 43, 47, 47, 50, 50, 43, 43, 48, 48, 43, 43, 48, 48, 43, 43, 43, 43, 48, 48, 50, 43),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    BE_THOU_MY_VISION_HARP(
+        titleEn = "Be Thou My Vision (Celtic Slane)",
+        titleEs = "Sé Tú Mi Visión (Arpa Celta)",
+        moodEn = "Ancient Irish Christian Hymn",
+        moodEs = "Antiguo Himno Cristiano Irlandés",
+        bpm = 84,
+        isRetroGame = false,
+        // Traditional Irish Slane melody in D major
+        melodyMidi = intArrayOf(62, 62, 64, 62, 59, 57, 59, 62, 62, 66, 69, 71, 69, 66, 64, 62, 69, 71, 74, 74, 73, 71, 69, 66, 62, 64, 66, 69, 66, 64, 62, 62),
+        bassMidi = intArrayOf(38, 38, 45, 45, 47, 47, 43, 43, 38, 38, 45, 45, 47, 47, 45, 38, 45, 45, 47, 47, 45, 45, 42, 42, 43, 43, 38, 38, 45, 45, 38, 38),
+        arpOffsets = intArrayOf(0, 7, 12, 19)
+    ),
+    JOYFUL_ODE_CREATION(
+        titleEn = "Joyful, Joyful We Adore Thee (Ode)",
+        titleEs = "Himno de la Alegría y Alabanza",
+        moodEn = "Uplifting Christian Praise & Victory",
+        moodEs = "Alabanza Cristiana Alegre",
+        bpm = 108,
+        isRetroGame = false,
+        // Beethoven's public-domain Ode to Joy hymn melody in C major
+        melodyMidi = intArrayOf(64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62, 62, 64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 62, 60, 60, 60),
+        bassMidi = intArrayOf(48, 48, 43, 43, 48, 48, 43, 43, 48, 48, 41, 41, 48, 43, 43, 43, 48, 48, 43, 43, 48, 48, 43, 43, 48, 48, 41, 41, 43, 48, 48, 48),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    SILENT_NIGHT_LULLABY(
+        titleEn = "Silent Night / Noche de Paz",
+        titleEs = "Noche de Paz (Arrullo Sagrado)",
+        moodEn = "Christmas, Bedtime & Quiet Peace",
+        moodEs = "Navidad, Descanso y Paz Nocturna",
+        bpm = 68,
+        isRetroGame = false,
+        // Franz Gruber's 1818 Silent Night melody in C major
+        melodyMidi = intArrayOf(67, 69, 67, 64, 67, 69, 67, 64, 74, 74, 71, 71, 72, 72, 67, 67, 69, 69, 72, 71, 69, 67, 69, 67, 64, 74, 74, 77, 74, 71, 72, 76),
+        bassMidi = intArrayOf(48, 48, 48, 48, 48, 48, 48, 48, 43, 43, 43, 43, 48, 48, 48, 48, 41, 41, 41, 41, 48, 48, 48, 48, 48, 43, 43, 43, 43, 43, 48, 48),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
     );
 
     companion object {

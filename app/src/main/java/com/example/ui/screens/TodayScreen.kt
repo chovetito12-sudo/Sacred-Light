@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.FamilyRestroom
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SignLanguage
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -66,12 +68,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
+import com.example.util.AppUpdateAndSupportHelper
 import com.example.data.model.DailyDevotional
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
@@ -1012,6 +1016,78 @@ fun TodayScreen(
                                     Spacer(Modifier.width(6.dp))
                                     Text(strings.navKids)
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                val context = LocalContext.current
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = if (strings.isEs) {
+                                "Actualizaciones y Contacto • v${BuildConfig.VERSION_NAME}"
+                            } else {
+                                "App Updates & Creator Contact • v${BuildConfig.VERSION_NAME}"
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (strings.isEs) {
+                                "Soporte y sugerencias: ${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}"
+                            } else {
+                                "Support & feedback: ${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    AppUpdateAndSupportHelper.openPlayStoreUpdatePage(context, strings.isEs)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_check_updates_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SystemUpdate,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (strings.isEs) "Actualizar" else "Update App")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    AppUpdateAndSupportHelper.emailDeveloperSupport(context, strings.isEs)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_contact_email_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Email,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (strings.isEs) "Contacto" else "Email Us")
                             }
                         }
                     }

@@ -18,16 +18,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,6 +40,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +73,23 @@ import com.example.R
 import com.example.media.SacredMusicEngine
 import com.example.media.SacredMusicTrack
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
+
+data class SideScrollerStageConfig(
+    val stageNumber: Int,
+    val nameEn: String,
+    val nameEs: String,
+    @DrawableRes val bgArtworkRes: Int,
+    val skyOverlayColor: Color,
+    val groundTopColor: Color,
+    val groundDeepColor: Color,
+    val particleColor: Color,
+    val worldWidth: Float,
+    val obstacleSpeedScale: Float,
+    val movingPlatforms: Boolean,
+    val musicTrack: SacredMusicTrack
+)
 
 enum class SideScrollerAdventure(
     val id: String,
@@ -76,8 +97,6 @@ enum class SideScrollerAdventure(
     val titleEs: String,
     val subtitleEn: String,
     val subtitleEs: String,
-    val storyTagEn: String,
-    val storyTagEs: String,
     val collectibleLabelEn: String,
     val collectibleLabelEs: String,
     val victoryTitleEn: String,
@@ -87,142 +106,250 @@ enum class SideScrollerAdventure(
     val virtueAwardEn: String,
     val virtueAwardEs: String,
     @DrawableRes val bgArtworkRes: Int,
-    val musicTrack: SacredMusicTrack,
-    val groundTopColor: Color,
-    val groundDeepColor: Color,
     val heroRobeColor: Color,
+    val heroMantleColor: Color,
     val heroAccentColor: Color,
-    val collectibleColor: Color
+    val collectibleColor: Color,
+    val stages: List<SideScrollerStageConfig>
 ) {
     TEPEYAC_ROSE_QUEST(
         id = "game_tepeyac_roses",
-        titleEn = "Tepeyac Rose Quest (HD-2D)",
-        titleEs = "Aventura de Rosas del Tepeyac (HD-2D)",
-        subtitleEn = "2D SNES Side-Scroller • Our Lady of Guadalupe & St. Juan Diego",
-        subtitleEs = "Plataformas 2D SNES • Virgen de Guadalupe y San Juan Diego",
-        storyTagEn = "Apparition Adventure",
-        storyTagEs = "Aventura de Aparición",
+        titleEn = "Tepeyac Rose Quest (5-Level HD-2D)",
+        titleEs = "Aventura de Rosas del Tepeyac (5 Niveles)",
+        subtitleEn = "SNES 2D Side-Scroller • 5 Changing Environments, Double-Jump, Shields & Combos!",
+        subtitleEs = "Plataformas 2D SNES • 5 Mundos Cambiantes, Doble Salto, Escudos y Combos",
         collectibleLabelEn = "Roses",
         collectibleLabelEs = "Rosas",
-        victoryTitleEn = "Tilma Full of Winter Roses!",
-        victoryTitleEs = "¡Tilma Llena de Rosas de Invierno!",
-        victoryStoryEn = "You leaped across sunlit Tepeyac Hill with Saint Juan Diego, gathered all the miraculous winter roses, and reached Our Lady of Guadalupe's shining summit!",
-        victoryStoryEs = "¡Saltaste por el soleado cerro del Tepeyac con San Juan Diego, recogiste todas las rosas milagrosas y llegaste a la cima luminosa de la Virgen de Guadalupe!",
-        virtueAwardEn = "Tepeyac Rose Hero",
-        virtueAwardEs = "Héroe de las Rosas",
+        victoryTitleEn = "Grand Champion of Tepeyac!",
+        victoryTitleEs = "¡Gran Campeón del Tepeyac!",
+        victoryStoryEn = "Through all 5 radiant lands—from Tepeyac Dawn to the Cathedral of Roses—you carried winter blooms with Saint Juan Diego and shared Our Lady of Guadalupe's love!",
+        victoryStoryEs = "¡A través de 5 mundos luminosos—del Alba del Tepeyac a la Catedral de Rosas—llevaste flores de invierno con San Juan Diego y compartiste el amor de la Virgen!",
+        virtueAwardEn = "Tepeyac Rose Legend",
+        virtueAwardEs = "Leyenda de las Rosas",
         bgArtworkRes = R.drawable.img_game_hd2d_tepeyac_1798069986898,
-        musicTrack = SacredMusicTrack.SNES_TEPEYAC_QUEST,
-        groundTopColor = Color(0xFF478A4E),
-        groundDeepColor = Color(0xFF6B4C35),
-        heroRobeColor = Color(0xFFF3E5CF),
+        heroRobeColor = Color(0xFFF6E9D2),
+        heroMantleColor = Color(0xFFD6B58B),
         heroAccentColor = Color(0xFFD93F5E),
-        collectibleColor = Color(0xFFE53955)
+        collectibleColor = Color(0xFFE53955),
+        stages = listOf(
+            SideScrollerStageConfig(
+                1, "Stage 1: Tepeyac Sunrise Meadow", "Nivel 1: Pradera del Tepeyac",
+                R.drawable.img_game_hd2d_tepeyac_1798069986898,
+                Color(0x18FFE599), Color(0xFF478A4E), Color(0xFF6B4C35), Color(0xFFFFB6C1),
+                2400f, 1.0f, false, SacredMusicTrack.SNES_TEPEYAC_QUEST
+            ),
+            SideScrollerStageConfig(
+                2, "Stage 2: Garden of Creation Blossoms", "Nivel 2: Jardín de la Creación",
+                R.drawable.img_story_creation_garden_1798067957974,
+                Color(0x1680E0B0), Color(0xFF3E9159), Color(0xFF5A402A), Color(0xFFFFE585),
+                2700f, 1.18f, false, SacredMusicTrack.SNES_TEPEYAC_QUEST
+            ),
+            SideScrollerStageConfig(
+                3, "Stage 3: Golden Rose Ridge (Moving Ledges!)", "Nivel 3: Cumbre de Rosas (¡Plataformas Móviles!)",
+                R.drawable.img_classical_guadalupe_roses_1798052163654,
+                Color(0x22FF9E7A), Color(0xFF8C5A46), Color(0xFF4E3028), Color(0xFFFF85A2),
+                3000f, 1.35f, true, SacredMusicTrack.JOYFUL_ODE_CREATION
+            ),
+            SideScrollerStageConfig(
+                4, "Stage 4: Starlight Bethlehem Valley", "Nivel 4: Valle Estrellado de Belén",
+                R.drawable.img_story_nativity_bethlehem_1798067957102,
+                Color(0x281B2F5E), Color(0xFF4C6A8C), Color(0xFF283754), Color(0xFFFFEC9E),
+                3250f, 1.52f, true, SacredMusicTrack.JOYFUL_ANGELS_CANTICLE
+            ),
+            SideScrollerStageConfig(
+                5, "Stage 5: Summit of Heaven's Angels", "Nivel 5: Cima de los Ángeles Celestiales",
+                R.drawable.img_kids_angels_chorus_1798052168993,
+                Color(0x22FFD775), Color(0xFFC49945), Color(0xFF6E5020), Color(0xFFFFF4B8),
+                3550f, 1.72f, true, SacredMusicTrack.SNES_TEPEYAC_QUEST
+            )
+        )
     ),
     NOAH_JONAH_VOYAGE(
         id = "game_noah_jonah_voyage",
-        titleEn = "Noah's Ark & Jonah's Ocean Voyage",
-        titleEs = "El Arca de Noé y Viaje de Jonás",
-        subtitleEn = "2D SNES Side-Scroller • Rescue Lambs, Doves & Olive Leaves",
-        subtitleEs = "Plataformas 2D SNES • Rescata Corderos, Palomas y Olivos",
-        storyTagEn = "Bible Sea Quest",
-        storyTagEs = "Aventura Bíblica Marina",
+        titleEn = "Noah's Ark & Moses Sea Epic (5-Level)",
+        titleEs = "Arca de Noé y Mar Rojo (5 Niveles)",
+        subtitleEn = "SNES 2D Sea & Red Sea Side-Scroller • 5 Worlds, Whales, Moving Waves & Combos!",
+        subtitleEs = "Plataformas 2D Marinas • 5 Mundos, Ballenas, Olas Móviles y Combos",
         collectibleLabelEn = "Rescued",
         collectibleLabelEs = "Rescatados",
-        victoryTitleEn = "Rainbow Promise Reached!",
-        victoryTitleEs = "¡Arcoíris de la Promesa Alcanzado!",
-        victoryStoryEn = "Across sparkling turquoise waves and leaping friendly whales, you rescued every animal and olive leaf safely to the sunlit rainbow shore!",
-        victoryStoryEs = "¡Sobre olas brillantes y ballenas amigables, rescataste a cada animalito y hojita de olivo hasta la playa soleada del arcoíris!",
-        virtueAwardEn = "Rainbow Voyager",
-        virtueAwardEs = "Navegante del Arcoíris",
+        victoryTitleEn = "Master Navigator of the Rainbow!",
+        victoryTitleEs = "¡Gran Navegante del Arcoíris!",
+        victoryStoryEn = "You sailed across all 5 wondrous seas—guiding Noah's doves, Jonah's friendly whale, Moses's parted waters, and reaching the golden rainbow covenant!",
+        victoryStoryEs = "¡Navegaste los 5 mares maravillosos—guiando las palomas de Noé, la ballena de Jonás y el Mar Rojo hasta el arcoíris dorado de la promesa!",
+        virtueAwardEn = "Rainbow Sea Legend",
+        virtueAwardEs = "Leyenda del Arcoíris",
         bgArtworkRes = R.drawable.img_game_hd2d_ocean_ark_1798070005447,
-        musicTrack = SacredMusicTrack.SNES_OCEAN_VOYAGE,
-        groundTopColor = Color(0xFF2FA8C8),
-        groundDeepColor = Color(0xFF155D82),
         heroRobeColor = Color(0xFF9C6639),
+        heroMantleColor = Color(0xFF2E6B8A),
         heroAccentColor = Color(0xFFFAD166),
-        collectibleColor = Color(0xFFF7D55E)
+        collectibleColor = Color(0xFFF7D55E),
+        stages = listOf(
+            SideScrollerStageConfig(
+                1, "Stage 1: Turquoise Ark Harbor", "Nivel 1: Puerto del Arca",
+                R.drawable.img_game_hd2d_ocean_ark_1798070005447,
+                Color(0x1470E4FF), Color(0xFF2FA8C8), Color(0xFF155D82), Color(0xFFE8FAFF),
+                2400f, 1.0f, false, SacredMusicTrack.SNES_OCEAN_VOYAGE
+            ),
+            SideScrollerStageConfig(
+                2, "Stage 2: Jonah's Friendly Whale Lagoon", "Nivel 2: Laguna de la Ballena de Jonás",
+                R.drawable.img_story_jonah_whale_1798067977668,
+                Color(0x20185B80), Color(0xFF2485B0), Color(0xFF0E3C5C), Color(0xFFB3F0FF),
+                2750f, 1.2f, false, SacredMusicTrack.SNES_OCEAN_VOYAGE
+            ),
+            SideScrollerStageConfig(
+                3, "Stage 3: Moses & The Parted Red Sea", "Nivel 3: Moisés y el Mar Rojo",
+                R.drawable.img_story_red_sea_parting_1798067980189,
+                Color(0x24FF9E59), Color(0xFFC79B58), Color(0xFF7D5829), Color(0xFFFFD885),
+                3050f, 1.38f, true, SacredMusicTrack.HEROIC_RED_SEA
+            ),
+            SideScrollerStageConfig(
+                4, "Stage 4: Galilee Storm & Peace", "Nivel 4: Tormenta y Paz en Galilea",
+                R.drawable.img_classical_calming_storm_1798037956329,
+                Color(0x30132445), Color(0xFF2F5E8C), Color(0xFF122645), Color(0xFF9CD4FF),
+                3300f, 1.56f, true, SacredMusicTrack.SNES_OCEAN_VOYAGE
+            ),
+            SideScrollerStageConfig(
+                5, "Stage 5: Rainbow Covenant Shore", "Nivel 5: Costa del Arcoíris",
+                R.drawable.img_kids_ark_wonder_1798037955431,
+                Color(0x1CFFE98A), Color(0xFF479C6F), Color(0xFF235C44), Color(0xFFFFF1A8),
+                3600f, 1.75f, true, SacredMusicTrack.JOYFUL_ODE_CREATION
+            )
+        )
     )
 }
 
-private data class PlatformBlock(val x: Float, val y: Float, val w: Float)
-private data class CollectibleItem(val x: Float, val y: Float, val collected: Boolean = false)
-private data class CloudObstacle(val baseX: Float, val y: Float, val range: Float, val speed: Float)
+private data class PlatformBlock(
+    val baseX: Float,
+    val baseY: Float,
+    val w: Float,
+    val moveAmpX: Float = 0f,
+    val moveAmpY: Float = 0f,
+    val moveSpeed: Float = 0f,
+    val phase: Float = 0f
+) {
+    fun xAt(t: Float): Float = baseX + sin(t * moveSpeed + phase) * moveAmpX
+    fun yAt(t: Float): Float = baseY + cos(t * moveSpeed + phase) * moveAmpY
+}
+
+private data class CollectibleItem(
+    val x: Float,
+    val y: Float,
+    val isShieldStar: Boolean = false,
+    val collected: Boolean = false
+)
+
+private data class CloudObstacle(
+    val baseX: Float,
+    val y: Float,
+    val range: Float,
+    val speed: Float,
+    val isAerial: Boolean = false
+)
+
+private fun buildSideScrollerLevel(stage: SideScrollerStageConfig): Triple<List<PlatformBlock>, List<CollectibleItem>, List<CloudObstacle>> {
+    val platforms = mutableListOf<PlatformBlock>()
+    val items = mutableListOf<CollectibleItem>()
+    val obstacles = mutableListOf<CloudObstacle>()
+
+    val stepX = 235f - (stage.stageNumber * 8f)
+    var x = 210f
+    var idx = 0
+    while (x < stage.worldWidth - 260f) {
+        val tier = when (idx % 4) {
+            0 -> 0.62f
+            1 -> 0.48f
+            2 -> 0.56f
+            else -> 0.40f
+        }
+        val width = (155f - stage.stageNumber * 6f).coerceAtLeast(112f)
+        val moves = stage.movingPlatforms && idx % 2 == 1
+        platforms += PlatformBlock(
+            baseX = x,
+            baseY = tier,
+            w = width,
+            moveAmpX = if (moves && idx % 4 == 1) 42f else 0f,
+            moveAmpY = if (moves && idx % 4 == 3) 0.055f else 0f,
+            moveSpeed = 1.25f + stage.stageNumber * 0.16f,
+            phase = idx * 0.9f
+        )
+        items += CollectibleItem(
+            x = x + width * 0.5f,
+            y = tier - 0.095f,
+            isShieldStar = idx == 4 || idx == 9
+        )
+        if (idx % 2 == 1) {
+            obstacles += CloudObstacle(
+                baseX = x + width * 0.5f + 75f,
+                y = if (stage.stageNumber >= 3 && idx % 4 == 3) 0.44f else 0.72f,
+                range = 85f + stage.stageNumber * 12f,
+                speed = (1.15f + (idx % 3) * 0.22f) * stage.obstacleSpeedScale,
+                isAerial = stage.stageNumber >= 3 && idx % 4 == 3
+            )
+        }
+        x += stepX
+        idx++
+    }
+    // Bonus golden collectible near finish shrine
+    items += CollectibleItem(stage.worldWidth - 170f, 0.66f, isShieldStar = false)
+    return Triple(platforms, items, obstacles)
+}
 
 @Composable
 fun Hd2dSideScrollerGamePlay(
     adventure: SideScrollerAdventure,
     isEs: Boolean,
+    initialStageIndex: Int = 0,
+    onStageClearedPoints: (gameId: String, pointsEarned: Int, runTotalScore: Int, stageNumber: Int) -> Unit,
     onWinVirtue: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val worldWidth = 2100f
-    val groundY = 0.78f
+    val groundY = 0.79f
+    var stageIndex by remember(adventure) { mutableIntStateOf(initialStageIndex.coerceIn(0, adventure.stages.lastIndex)) }
+    val stage = adventure.stages[stageIndex]
 
-    val platforms = remember(adventure) {
-        listOf(
-            PlatformBlock(220f, 0.62f, 150f),
-            PlatformBlock(450f, 0.50f, 150f),
-            PlatformBlock(700f, 0.60f, 160f),
-            PlatformBlock(940f, 0.46f, 160f),
-            PlatformBlock(1200f, 0.58f, 170f),
-            PlatformBlock(1460f, 0.46f, 150f),
-            PlatformBlock(1720f, 0.56f, 170f)
-        )
-    }
+    val levelData = remember(adventure, stageIndex) { buildSideScrollerLevel(stage) }
+    val platforms = levelData.first
+    val obstacles = levelData.third
 
-    val initialCollectibles = remember(adventure) {
-        listOf(
-            CollectibleItem(280f, 0.53f),
-            CollectibleItem(510f, 0.41f),
-            CollectibleItem(770f, 0.51f),
-            CollectibleItem(1010f, 0.37f),
-            CollectibleItem(1270f, 0.49f),
-            CollectibleItem(1520f, 0.37f),
-            CollectibleItem(1790f, 0.47f),
-            CollectibleItem(1940f, 0.68f)
-        )
-    }
-
-    val obstacles = remember(adventure) {
-        listOf(
-            CloudObstacle(580f, 0.72f, 95f, 1.3f),
-            CloudObstacle(1100f, 0.72f, 105f, 1.55f),
-            CloudObstacle(1620f, 0.72f, 95f, 1.45f)
-        )
-    }
-
-    var playerX by remember(adventure) { mutableFloatStateOf(90f) }
-    var playerY by remember(adventure) { mutableFloatStateOf(groundY) }
-    var velY by remember(adventure) { mutableFloatStateOf(0f) }
-    var facingRight by remember(adventure) { mutableStateOf(true) }
-    var movingLeft by remember(adventure) { mutableStateOf(false) }
-    var movingRight by remember(adventure) { mutableStateOf(false) }
-    var jumpQueued by remember(adventure) { mutableStateOf(false) }
-    var collectibles by remember(adventure) { mutableStateOf(initialCollectibles) }
-    var hearts by remember(adventure) { mutableIntStateOf(3) }
-    var invulnTimer by remember(adventure) { mutableFloatStateOf(0f) }
-    var won by remember(adventure) { mutableStateOf(false) }
-    var elapsedSec by remember(adventure) { mutableFloatStateOf(0f) }
-    var gameKey by remember(adventure) { mutableIntStateOf(0) }
+    var playerX by remember(adventure, stageIndex) { mutableFloatStateOf(90f) }
+    var playerY by remember(adventure, stageIndex) { mutableFloatStateOf(groundY) }
+    var velY by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
+    var jumpsRemaining by remember(adventure, stageIndex) { mutableIntStateOf(2) }
+    var facingRight by remember(adventure, stageIndex) { mutableStateOf(true) }
+    var movingLeft by remember(adventure, stageIndex) { mutableStateOf(false) }
+    var movingRight by remember(adventure, stageIndex) { mutableStateOf(false) }
+    var jumpQueued by remember(adventure, stageIndex) { mutableStateOf(false) }
+    var collectibles by remember(adventure, stageIndex) { mutableStateOf(levelData.second) }
+    var hearts by remember(adventure) { mutableIntStateOf(4) }
+    var shieldTimer by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
+    var invulnTimer by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
+    var stageWon by remember(adventure, stageIndex) { mutableStateOf(false) }
+    var allCleared by remember(adventure) { mutableStateOf(false) }
+    var comboCount by remember(adventure, stageIndex) { mutableIntStateOf(0) }
+    var comboTimer by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
+    var runScore by remember(adventure) { mutableIntStateOf(0) }
+    var lastStageBonus by remember(adventure, stageIndex) { mutableIntStateOf(0) }
+    var elapsedSec by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
+    var restartKey by remember(adventure, stageIndex) { mutableIntStateOf(0) }
 
     val activeMusic by SacredMusicEngine.activeTrack.collectAsStateWithLifecycle()
     val musicPlaying by SacredMusicEngine.isPlaying.collectAsStateWithLifecycle()
-    val playingGameMusic = musicPlaying && activeMusic == adventure.musicTrack
+    val playingGameMusic = musicPlaying && activeMusic == stage.musicTrack
 
-    DisposableEffect(adventure) {
-        SacredMusicEngine.play(adventure.musicTrack)
+    DisposableEffect(adventure, stageIndex) {
+        SacredMusicEngine.play(stage.musicTrack)
         onDispose {
-            if (SacredMusicEngine.activeTrack.value == adventure.musicTrack) {
+            if (SacredMusicEngine.activeTrack.value == stage.musicTrack) {
                 SacredMusicEngine.stop()
             }
         }
     }
 
-    LaunchedEffect(adventure, gameKey, won) {
-        if (won) return@LaunchedEffect
+    LaunchedEffect(adventure, stageIndex, restartKey, stageWon) {
+        if (stageWon) return@LaunchedEffect
         var lastNanos = 0L
-        while (!won) {
+        while (!stageWon) {
             withFrameNanos { now ->
                 if (lastNanos == 0L) {
                     lastNanos = now
@@ -232,488 +359,711 @@ fun Hd2dSideScrollerGamePlay(
                 lastNanos = now
                 elapsedSec += dt
                 if (invulnTimer > 0f) invulnTimer = (invulnTimer - dt).coerceAtLeast(0f)
+                if (shieldTimer > 0f) shieldTimer = (shieldTimer - dt).coerceAtLeast(0f)
+                if (comboTimer > 0f) {
+                    comboTimer = (comboTimer - dt).coerceAtLeast(0f)
+                    if (comboTimer == 0f) comboCount = 0
+                }
 
-                val moveSpeed = 240f
+                val moveSpeed = 255f + stageIndex * 10f
                 if (movingLeft) {
                     playerX = (playerX - moveSpeed * dt).coerceAtLeast(36f)
                     facingRight = false
                 }
                 if (movingRight) {
-                    playerX = (playerX + moveSpeed * dt).coerceAtMost(worldWidth - 40f)
+                    playerX = (playerX + moveSpeed * dt).coerceAtMost(stage.worldWidth - 40f)
                     facingRight = true
                 }
 
-                // Check grounded
                 var floorY = groundY
+                var ridingDx = 0f
                 for (p in platforms) {
-                    if (playerX in (p.x - 16f)..(p.x + p.w + 16f) && playerY <= p.y + 0.03f && velY >= 0f) {
-                        floorY = minOf(floorY, p.y)
+                    val px = p.xAt(elapsedSec)
+                    val py = p.yAt(elapsedSec)
+                    if (playerX in (px - 16f)..(px + p.w + 16f) && playerY <= py + 0.035f && velY >= 0f) {
+                        if (py < floorY) {
+                            floorY = py
+                            val prevPx = p.xAt(elapsedSec - dt)
+                            ridingDx = px - prevPx
+                        }
                     }
                 }
 
-                if (jumpQueued && abs(playerY - floorY) < 0.03f) {
-                    velY = -1.28f
+                val grounded = abs(playerY - floorY) < 0.025f && velY >= 0f
+                if (grounded) {
+                    jumpsRemaining = 2
+                    playerX = (playerX + ridingDx).coerceIn(36f, stage.worldWidth - 40f)
+                }
+
+                if (jumpQueued && jumpsRemaining > 0) {
+                    velY = if (jumpsRemaining == 2) -1.30f else -1.16f
+                    jumpsRemaining -= 1
                     jumpQueued = false
                 } else {
                     jumpQueued = false
                 }
 
-                velY += 2.75f * dt
+                velY += 3.15f * dt
                 playerY += velY * dt
                 if (playerY >= floorY) {
                     playerY = floorY
                     velY = 0f
                 }
 
-                // Collect items
+                // Collect items with combo points & shield stars!
                 var changed = false
                 val updated = collectibles.map { item ->
                     if (!item.collected && abs(playerX - item.x) < 34f && abs(playerY - item.y) < 0.11f) {
                         changed = true
+                        comboCount = (comboCount + 1).coerceAtMost(5)
+                        comboTimer = 3.8f
+                        val pts = if (item.isShieldStar) {
+                            shieldTimer = 6.5f
+                            250 * comboCount
+                        } else {
+                            100 * comboCount
+                        }
+                        runScore += pts
                         item.copy(collected = true)
-                    } else {
-                        item
-                    }
+                    } else item
                 }
                 if (changed) collectibles = updated
 
-                // Gentle obstacles (frost puffs / storm puffs)
+                // Gentle obstacles (shield absorbs safely & awards points!)
                 if (invulnTimer <= 0f) {
                     for (ob in obstacles) {
-                        val ox = ob.baseX + sin(elapsedSec * ob.speed) * ob.range
-                        if (abs(playerX - ox) < 28f && abs(playerY - ob.y) < 0.09f) {
-                            invulnTimer = 1.4f
-                            velY = -0.75f
-                            if (hearts > 1) {
-                                hearts -= 1
+                        val obX = ob.baseX + sin(elapsedSec * ob.speed) * ob.range
+                        if (abs(playerX - obX) < 28f && abs(playerY - ob.y) < 0.085f) {
+                            if (shieldTimer > 0f) {
+                                shieldTimer = 0f
+                                invulnTimer = 1.0f
+                                runScore += 200
                             } else {
-                                // Gentle kids reset to last safe spot without frustrating game-over!
-                                hearts = 3
-                                playerX = (playerX - 180f).coerceAtLeast(60f)
+                                invulnTimer = 1.4f
+                                comboCount = 0
+                                hearts = (hearts - 1).coerceAtLeast(1)
+                                velY = -0.62f
+                                playerX = (playerX - 55f).coerceAtLeast(40f)
                             }
                             break
                         }
                     }
                 }
 
-                // Reach golden goal shrine or collect all 8!
-                val collectedCount = collectibles.count { it.collected }
-                if (playerX >= worldWidth - 110f || collectedCount == collectibles.size) {
-                    won = true
-                    onWinVirtue(if (isEs) adventure.virtueAwardEs else adventure.virtueAwardEn)
+                // Reach golden shrine at right end
+                if (playerX >= stage.worldWidth - 115f) {
+                    val stageBonus = 500 + (stage.stageNumber * 250) + (hearts * 120)
+                    lastStageBonus = stageBonus
+                    runScore += stageBonus
+                    stageWon = true
+                    onStageClearedPoints(adventure.id, stageBonus + 300, runScore, stage.stageNumber)
+                    if (stageIndex == adventure.stages.lastIndex) {
+                        allCleared = true
+                        onWinVirtue(if (isEs) adventure.virtueAwardEs else adventure.virtueAwardEn)
+                    }
                 }
             }
         }
     }
 
     val collectedCount = collectibles.count { it.collected }
-    val cameraRatio = (playerX / worldWidth).coerceIn(0f, 1f)
+    val progressPct = ((playerX / (stage.worldWidth - 115f)) * 100f).toInt().coerceIn(0, 100)
 
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            .testTag("hd2d_sidescroller_${adventure.id}")
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        // Top HUD Header
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            // Top Arcade HUD
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.weight(1f)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    IconButton(onClick = onClose, modifier = Modifier.testTag("arcade_back_button")) {
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.testTag("game_close_button")
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = if (isEs) "Salir del juego" else "Exit game"
+                            contentDescription = if (isEs) "Volver a Juegos" else "Back to Arcade"
                         )
                     }
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isEs) adventure.titleEs else adventure.titleEn,
+                            text = if (isEs) stage.nameEs else stage.nameEn,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "${if (isEs) adventure.collectibleLabelEs else adventure.collectibleLabelEn}: $collectedCount/${collectibles.size}",
-                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    repeat(hearts) {
-                        Icon(
-                            imageVector = Icons.Rounded.Favorite,
-                            contentDescription = null,
-                            tint = Color(0xFFE0485A),
-                            modifier = Modifier.size(16.dp)
+                        Text(
+                            text = if (isEs) {
+                                "Nivel ${stage.stageNumber}/5 • ${adventure.collectibleLabelEs}: $collectedCount/${collectibles.size} • $progressPct%"
+                            } else {
+                                "Level ${stage.stageNumber}/5 • ${adventure.collectibleLabelEn}: $collectedCount/${collectibles.size} • $progressPct%"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(
-                        onClick = { SacredMusicEngine.toggleTrack(adventure.musicTrack) },
-                        modifier = Modifier.testTag("arcade_music_toggle")
-                    ) {
-                        Icon(
-                            imageVector = if (playingGameMusic) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
-                            contentDescription = if (isEs) "Música del juego" else "Game music",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-
-            // HD-2D Viewport with Octopath-style parallax depth & tilt-shift focus
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(238.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF102236))
-            ) {
-                // Parallax lush HD-2D background painting
-                Image(
-                    painter = painterResource(id = adventure.bgArtworkRes),
-                    contentDescription = if (isEs) adventure.titleEs else adventure.titleEn,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = 1.45f
-                            scaleY = 1.18f
-                            translationX = (0.5f - cameraRatio) * 180f
-                        }
-                )
-
-                // Pixel-Art HD-2D Gameplay World Canvas
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val viewW = size.width
-                    val viewH = size.height
-                    val camX = (playerX - viewW * 0.35f).coerceIn(0f, (worldWidth - viewW).coerceAtLeast(1f))
-
-                    // Warm Octopath-style diagonal golden sunbeams
-                    drawRect(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                Color(0x36FFE699),
-                                Color.Transparent,
-                                Color(0x22FFE699),
-                                Color.Transparent
-                            ),
-                            start = Offset(viewW * 0.15f - camX * 0.08f, 0f),
-                            end = Offset(viewW * 0.78f - camX * 0.08f, viewH)
-                        )
-                    )
-
-                    // Lush foreground ground / ocean strip with 16-bit pixel block border
-                    val gY = viewH * groundY
-                    drawRect(
-                        color = adventure.groundDeepColor.copy(alpha = 0.90f),
-                        topLeft = Offset(0f, gY),
-                        size = Size(viewW, viewH - gY)
-                    )
-                    drawRect(
-                        color = adventure.groundTopColor,
-                        topLeft = Offset(0f, gY),
-                        size = Size(viewW, 12.dp.toPx())
-                    )
-                    // Crisp SNES pixel grass/wave teeth
-                    val stepPx = 18.dp.toPx()
-                    val offsetPx = (camX % stepPx)
-                    var gx = -offsetPx
-                    while (gx < viewW + stepPx) {
-                        val bob = if (adventure == SideScrollerAdventure.NOAH_JONAH_VOYAGE) {
-                            sin(elapsedSec * 4f + gx * 0.05f) * 3.dp.toPx()
-                        } else {
-                            0f
-                        }
-                        drawRect(
-                            color = Color(0x55FFFFFF),
-                            topLeft = Offset(gx, gY + 2.dp.toPx() + bob),
-                            size = Size(9.dp.toPx(), 4.dp.toPx())
-                        )
-                        gx += stepPx
-                    }
-
-                    // Terraced HD-2D pixel stone / timber platforms with drop shadows
-                    platforms.forEach { p ->
-                        val sx = p.x - camX
-                        if (sx + p.w > -40f && sx < viewW + 40f) {
-                            val py = viewH * p.y
-                            drawRoundRect(
-                                color = Color(0x55000000),
-                                topLeft = Offset(sx + 4f, py + 6f),
-                                size = Size(p.w, 16.dp.toPx()),
-                                cornerRadius = CornerRadius(6.dp.toPx())
-                            )
-                            drawRoundRect(
-                                color = adventure.groundDeepColor,
-                                topLeft = Offset(sx, py),
-                                size = Size(p.w, 15.dp.toPx()),
-                                cornerRadius = CornerRadius(5.dp.toPx())
-                            )
-                            drawRoundRect(
-                                color = adventure.groundTopColor,
-                                topLeft = Offset(sx, py),
-                                size = Size(p.w, 6.dp.toPx()),
-                                cornerRadius = CornerRadius(4.dp.toPx())
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { SacredMusicEngine.toggleTrack(stage.musicTrack) }) {
+                            Icon(
+                                imageVector = if (playingGameMusic) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
+                                contentDescription = if (isEs) "Música 16-bit" else "Toggle 16-bit music",
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                    }
-
-                    // Sparkling Collectibles (Castilian Roses or Golden Doves/Olive Stars)
-                    collectibles.forEachIndexed { idx, item ->
-                        if (!item.collected) {
-                            val sx = item.x - camX
-                            if (sx in -30f..(viewW + 30f)) {
-                                val bob = sin(elapsedSec * 4.5f + idx) * 5.dp.toPx()
-                                val cy = viewH * item.y + bob
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        listOf(Color(0x99FFF2A6), Color.Transparent),
-                                        center = Offset(sx, cy),
-                                        radius = 18.dp.toPx()
-                                    ),
-                                    radius = 18.dp.toPx(),
-                                    center = Offset(sx, cy)
-                                )
-                                // Pixel flower/dove core
-                                drawRect(
-                                    color = adventure.collectibleColor,
-                                    topLeft = Offset(sx - 7.dp.toPx(), cy - 7.dp.toPx()),
-                                    size = Size(14.dp.toPx(), 14.dp.toPx())
-                                )
-                                drawRect(
-                                    color = Color(0xFFFFF3B0),
-                                    topLeft = Offset(sx - 3.dp.toPx(), cy - 3.dp.toPx()),
-                                    size = Size(6.dp.toPx(), 6.dp.toPx())
-                                )
+                        IconButton(
+                            onClick = {
+                                playerX = 90f
+                                playerY = groundY
+                                velY = 0f
+                                hearts = 4
+                                shieldTimer = 0f
+                                comboCount = 0
+                                collectibles = levelData.second
+                                stageWon = false
+                                restartKey++
                             }
-                        }
-                    }
-
-                    // Moving frost / storm clouds to jump over
-                    obstacles.forEach { ob ->
-                        val ox = ob.baseX + sin(elapsedSec * ob.speed) * ob.range - camX
-                        if (ox in -40f..(viewW + 40f)) {
-                            val oy = viewH * ob.y - 10.dp.toPx()
-                            drawCircle(Color(0xCC5B6E8C), radius = 13.dp.toPx(), center = Offset(ox, oy))
-                            drawCircle(Color(0xDD8EA7C7), radius = 10.dp.toPx(), center = Offset(ox - 8.dp.toPx(), oy + 3.dp.toPx()))
-                            drawCircle(Color(0xDD8EA7C7), radius = 10.dp.toPx(), center = Offset(ox + 8.dp.toPx(), oy + 3.dp.toPx()))
-                        }
-                    }
-
-                    // Golden Goal Shrine at end of level
-                    val goalX = (worldWidth - 90f) - camX
-                    if (goalX < viewW + 60f) {
-                        val gy = viewH * groundY
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                listOf(Color(0xBBFFE588), Color.Transparent),
-                                center = Offset(goalX, gy - 34.dp.toPx()),
-                                radius = 44.dp.toPx()
-                            ),
-                            radius = 44.dp.toPx(),
-                            center = Offset(goalX, gy - 34.dp.toPx())
-                        )
-                        drawRoundRect(
-                            color = Color(0xFFFFD86E),
-                            topLeft = Offset(goalX - 18.dp.toPx(), gy - 54.dp.toPx()),
-                            size = Size(36.dp.toPx(), 54.dp.toPx()),
-                            cornerRadius = CornerRadius(18.dp.toPx())
-                        )
-                        drawCircle(
-                            color = Color(0xFF4EC2B0),
-                            radius = 11.dp.toPx(),
-                            center = Offset(goalX, gy - 30.dp.toPx())
-                        )
-                    }
-
-                    // 16-Bit Pixel-Art Hero Sprite (St. Juan Diego or Noah's Ark Hero) with drop shadow
-                    val px = playerX - camX
-                    val py = viewH * playerY
-                    val blinkHide = invulnTimer > 0f && ((elapsedSec * 14f).toInt() % 2 == 0)
-                    if (!blinkHide) {
-                        val u = 4.dp.toPx()
-                        val stride = if (movingLeft || movingRight) sin(elapsedSec * 14f) * u else 0f
-                        // Ground shadow for 2.5D depth perception
-                        drawOval(
-                            color = Color(0x66000000),
-                            topLeft = Offset(px - 3.5f * u, py - u * 0.6f),
-                            size = Size(7f * u, 2f * u)
-                        )
-                        // Golden halo glow
-                        drawCircle(
-                            color = Color(0x77FFE58A),
-                            radius = 3.5f * u,
-                            center = Offset(px, py - 9.2f * u)
-                        )
-                        // Feet
-                        drawRect(Color(0xFF4E342E), Offset(px - 2.2f * u + stride * 0.4f, py - 2f * u), Size(1.8f * u, 2f * u))
-                        drawRect(Color(0xFF4E342E), Offset(px + 0.4f * u - stride * 0.4f, py - 2f * u), Size(1.8f * u, 2f * u))
-                        // Tunic / Tilma body
-                        drawRect(adventure.heroRobeColor, Offset(px - 2.8f * u, py - 7f * u), Size(5.6f * u, 5.2f * u))
-                        // Accent sash / roses
-                        drawRect(adventure.heroAccentColor, Offset(px - 2.6f * u, py - 5.2f * u), Size(5.2f * u, 1.5f * u))
-                        // Head
-                        drawRect(Color(0xFFD9A37C), Offset(px - 2.2f * u, py - 10.2f * u), Size(4.4f * u, 3.4f * u))
-                        // Hair
-                        drawRect(Color(0xFF3E2723), Offset(px - 2.4f * u, py - 10.6f * u), Size(4.8f * u, 1.4f * u))
-                        // Eye pixel facing direction
-                        val eyeX = if (facingRight) px + 0.7f * u else px - 1.5f * u
-                        drawRect(Color(0xFF1B1B1B), Offset(eyeX, py - 8.8f * u), Size(0.8f * u, 0.9f * u))
-                    }
-
-                    // Octopath Traveler style top & bottom soft depth-of-field lens vignette + fireflies
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color(0x4A0C1B2E), Color.Transparent),
-                            startY = 0f,
-                            endY = viewH * 0.20f
-                        )
-                    )
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0x550C1B2E)),
-                            startY = viewH * 0.84f,
-                            endY = viewH
-                        )
-                    )
-                    for (f in 0 until 10) {
-                        val fx = ((f * 137f + elapsedSec * (18f + f * 3f)) % viewW)
-                        val fy = viewH * (0.14f + (f % 4) * 0.16f) + sin(elapsedSec * 2f + f) * 8f
-                        drawCircle(Color(0xAAFFF3B0), radius = 2.4.dp.toPx(), center = Offset(fx, fy))
-                    }
-                }
-
-                // Victory celebration overlay
-                if (won) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color(0xCC11243A)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Star,
-                                contentDescription = null,
-                                tint = Color(0xFFFFD86E),
-                                modifier = Modifier.size(36.dp)
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = if (isEs) "Reiniciar nivel" else "Restart level"
                             )
-                            Text(
-                                text = if (isEs) adventure.victoryTitleEs else adventure.victoryTitleEn,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Text(
-                                text = if (isEs) adventure.victoryStoryEs else adventure.victoryStoryEn,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFF3E7CE)
-                            )
-                            Button(
-                                onClick = {
-                                    playerX = 90f
-                                    playerY = groundY
-                                    velY = 0f
-                                    hearts = 3
-                                    collectibles = initialCollectibles
-                                    won = false
-                                    gameKey += 1
-                                },
-                                modifier = Modifier.testTag("sidescroller_play_again")
-                            ) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (isEs) "Jugar Otra Vez" else "Play Again")
-                            }
                         }
                     }
                 }
-            }
 
-            // Responsive Arcade Controls (48dp+ tactile SNES gamepad buttons)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ArcadeHoldButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = if (isEs) "Mover a la izquierda" else "Move left",
-                        onHoldChanged = { movingLeft = it },
-                        tag = "arcade_btn_left"
-                    )
-                    ArcadeHoldButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = if (isEs) "Mover a la derecha" else "Move right",
-                        onHoldChanged = { movingRight = it },
-                        tag = "arcade_btn_right"
-                    )
-                }
-                FilledTonalButton(
-                    onClick = { jumpQueued = true },
-                    modifier = Modifier
-                        .height(52.dp)
-                        .testTag("arcade_btn_jump")
+                // Score, Combo, Shield & Hearts Bar
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(Icons.Rounded.ArrowUpward, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (isEs) "SALTAR" else "JUMP", fontWeight = FontWeight.Bold)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = "$runScore pts",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                        if (comboCount > 1) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = Color(0xFFFFE082)
+                            ) {
+                                Text(
+                                    text = "x$comboCount COMBO!",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF4A2C00),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                        if (shieldTimer > 0f) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = Color(0xFF8CE6FF)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Shield, contentDescription = null, tint = Color(0xFF0A3D62), modifier = Modifier.size(13.dp))
+                                    Text(
+                                        text = "${shieldTimer.toInt()}s",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF0A3D62)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        repeat(4) { i ->
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = null,
+                                tint = if (i < hearts) Color(0xFFE53955) else Color(0x44888888),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
+
+        // HD-2D Viewport (Octopath Tilt-Shift Depth + Changing Stage Environment + Detailed Pixel Hero)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(310.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFF102038))
+        ) {
+            val parallaxNorm = (playerX / stage.worldWidth).coerceIn(0f, 1f)
+            Image(
+                painter = painterResource(id = stage.bgArtworkRes),
+                contentDescription = stage.nameEn,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = 1.38f
+                        scaleY = 1.18f
+                        translationX = (0.5f - parallaxNorm) * 165f
+                    }
+            )
+
+            // Changing atmospheric time-of-day tint + HD-2D tilt-shift vignette
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(stage.skyOverlayColor)
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0x440D1B2E),
+                                Color.Transparent,
+                                Color.Transparent,
+                                Color(0x660D1B2E)
+                            )
+                        )
+                    )
+            )
+
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val camX = (playerX - w * 0.34f).coerceIn(0f, (stage.worldWidth - w).coerceAtLeast(0f))
+
+                // Golden Volumetric Sunbeams
+                for (i in 0 until 3) {
+                    val beamX = (w * (0.20f + i * 0.30f)) - (camX * 0.09f % w)
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color(0x2EFFEA9A), Color.Transparent)
+                        ),
+                        topLeft = Offset(beamX, 0f),
+                        size = Size(w * 0.14f, h * 0.80f)
+                    )
+                }
+
+                // Ground Layer with HD-2D beveled grass/waves
+                val gY = h * groundY
+                drawRect(color = stage.groundDeepColor, topLeft = Offset(0f, gY), size = Size(w, h - gY))
+                drawRect(color = stage.groundTopColor, topLeft = Offset(0f, gY), size = Size(w, 12.dp.toPx()))
+                val tileStep = 44f
+                val firstTile = ((camX / tileStep).toInt() - 1) * tileStep
+                var tx = firstTile
+                while (tx < camX + w + tileStep) {
+                    val sx = tx - camX
+                    drawRect(
+                        color = Color(0x28FFFFFF),
+                        topLeft = Offset(sx, gY + 14.dp.toPx()),
+                        size = Size(18f, 7f)
+                    )
+                    tx += tileStep
+                }
+
+                // Platforms (static + moving HD-2D ledges)
+                platforms.forEach { p ->
+                    val px = p.xAt(elapsedSec) - camX
+                    if (px + p.w > -40f && px < w + 40f) {
+                        val py = h * p.yAt(elapsedSec)
+                        val isMoving = p.moveAmpX != 0f || p.moveAmpY != 0f
+                        drawRoundRect(
+                            color = Color(0x50000000),
+                            topLeft = Offset(px + 4f, py + 7f),
+                            size = Size(p.w, 18.dp.toPx()),
+                            cornerRadius = CornerRadius(8f, 8f)
+                        )
+                        drawRoundRect(
+                            color = if (isMoving) Color(0xFF4A7AA8) else stage.groundDeepColor,
+                            topLeft = Offset(px, py),
+                            size = Size(p.w, 17.dp.toPx()),
+                            cornerRadius = CornerRadius(8f, 8f)
+                        )
+                        drawRoundRect(
+                            color = if (isMoving) Color(0xFFFFD86B) else stage.groundTopColor,
+                            topLeft = Offset(px, py),
+                            size = Size(p.w, 6.dp.toPx()),
+                            cornerRadius = CornerRadius(6f, 6f)
+                        )
+                    }
+                }
+
+                // Collectibles & Golden Shield Stars
+                collectibles.forEach { item ->
+                    if (!item.collected) {
+                        val cx = item.x - camX
+                        if (cx > -30f && cx < w + 30f) {
+                            val cy = h * item.y + sin(elapsedSec * 4.5f + item.x * 0.02f) * 6f
+                            if (item.isShieldStar) {
+                                drawCircle(color = Color(0x557EE8FF), radius = 21f, center = Offset(cx, cy))
+                                drawCircle(color = Color(0xFF33C7F2), radius = 12f, center = Offset(cx, cy))
+                                drawCircle(color = Color(0xFFFFF5B8), radius = 6f, center = Offset(cx, cy))
+                            } else {
+                                drawCircle(color = Color(0x44FFE57F), radius = 17f, center = Offset(cx, cy))
+                                drawCircle(color = adventure.collectibleColor, radius = 9.5f, center = Offset(cx, cy))
+                                drawCircle(color = Color(0xFFFFF7D1), radius = 3.5f, center = Offset(cx - 2f, cy - 2f))
+                            }
+                        }
+                    }
+                }
+
+                // Patrol Obstacles (Storm Clouds / Whirlpools / Aerial Sparks)
+                obstacles.forEach { ob ->
+                    val obX = (ob.baseX + sin(elapsedSec * ob.speed) * ob.range) - camX
+                    if (obX > -50f && obX < w + 50f) {
+                        val obY = h * ob.y + if (ob.isAerial) sin(elapsedSec * 3.5f) * 8f else 0f
+                        drawOval(
+                            color = Color(0x44000000),
+                            topLeft = Offset(obX - 20f, gY - 5f),
+                            size = Size(40f, 10f)
+                        )
+                        val bodyCol = if (ob.isAerial) Color(0xFF5A4C8C) else Color(0xFF475775)
+                        drawCircle(color = bodyCol, radius = 15f, center = Offset(obX - 9f, obY))
+                        drawCircle(color = bodyCol.copy(alpha = 0.92f), radius = 17f, center = Offset(obX + 7f, obY - 3f))
+                        drawCircle(color = Color(0xFFFFE066), radius = 3.5f, center = Offset(obX - 3f, obY))
+                        drawCircle(color = Color(0xFFFFE066), radius = 3.5f, center = Offset(obX + 7f, obY))
+                    }
+                }
+
+                // Glowing Finish Shrine Portal at right end
+                val goalX = (stage.worldWidth - 95f) - camX
+                if (goalX < w + 80f) {
+                    val pulse = 0.85f + 0.15f * sin(elapsedSec * 4.5f)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0xD8FFF3B0), Color(0x55FFCA45), Color.Transparent),
+                            center = Offset(goalX, gY - 52f),
+                            radius = 66f * pulse
+                        ),
+                        radius = 66f * pulse,
+                        center = Offset(goalX, gY - 52f)
+                    )
+                    // Archway pillars & golden cross/star crest
+                    drawRect(color = Color(0xFFE8D7B4), topLeft = Offset(goalX - 24f, gY - 76f), size = Size(9f, 76f))
+                    drawRect(color = Color(0xFFE8D7B4), topLeft = Offset(goalX + 15f, gY - 76f), size = Size(9f, 76f))
+                    drawRoundRect(
+                        color = Color(0xFFFFD863),
+                        topLeft = Offset(goalX - 28f, gY - 84f),
+                        size = Size(56f, 11f),
+                        cornerRadius = CornerRadius(5f, 5f)
+                    )
+                    drawRect(color = Color(0xFFFFF4BD), topLeft = Offset(goalX - 2.5f, gY - 102f), size = Size(5f, 20f))
+                    drawRect(color = Color(0xFFFFF4BD), topLeft = Offset(goalX - 8f, gY - 96f), size = Size(16f, 4.5f))
+                }
+
+                // DETAILED MULTI-LAYER PIXEL-ART HERO SPRITE (Animated Stride, Flowing Cape/Tilma, Halo, Eyes, Basket/Staff)
+                val sx = playerX - camX
+                val sy = h * playerY
+                val blink = invulnTimer > 0f && ((elapsedSec * 16f).toInt() % 2 == 0)
+                if (!blink) {
+                    val isWalking = movingLeft || movingRight
+                    val stride = if (isWalking) sin(elapsedSec * 16f) * 6f else 0f
+                    val dir = if (facingRight) 1f else -1f
+
+                    // Ground shadow
+                    drawOval(
+                        color = Color(0x55000000),
+                        topLeft = Offset(sx - 18f, sy - 4f),
+                        size = Size(36f, 10f)
+                    )
+
+                    // Active Golden Shield Bubble
+                    if (shieldTimer > 0f) {
+                        drawCircle(
+                            color = Color(0x457EE8FF),
+                            radius = 34f + sin(elapsedSec * 8f) * 2.5f,
+                            center = Offset(sx, sy - 28f)
+                        )
+                    }
+
+                    // Radiant Halo behind head
+                    drawCircle(
+                        color = Color(0x88FFE688),
+                        radius = 16f,
+                        center = Offset(sx, sy - 46f)
+                    )
+
+                    // Flowing Mantle / Cape behind hero
+                    val capeFlutter = if (isWalking) sin(elapsedSec * 14f) * 4f else sin(elapsedSec * 3f) * 1.5f
+                    drawRoundRect(
+                        color = adventure.heroMantleColor,
+                        topLeft = Offset(sx - 14f - dir * 7f, sy - 38f + capeFlutter * 0.3f),
+                        size = Size(14f, 25f),
+                        cornerRadius = CornerRadius(4f, 4f)
+                    )
+
+                    // Animated Walking Boots / Legs
+                    drawRoundRect(
+                        color = Color(0xFF4A2E1B),
+                        topLeft = Offset(sx - 9f + stride, sy - 11f),
+                        size = Size(7f, 11f),
+                        cornerRadius = CornerRadius(2f, 2f)
+                    )
+                    drawRoundRect(
+                        color = Color(0xFF4A2E1B),
+                        topLeft = Offset(sx + 2f - stride, sy - 11f),
+                        size = Size(7f, 11f),
+                        cornerRadius = CornerRadius(2f, 2f)
+                    )
+
+                    // Detailed Tunic / Robe + Sash
+                    drawRoundRect(
+                        color = adventure.heroRobeColor,
+                        topLeft = Offset(sx - 12f, sy - 37f),
+                        size = Size(24f, 28f),
+                        cornerRadius = CornerRadius(6f, 6f)
+                    )
+                    drawRect(
+                        color = adventure.heroAccentColor,
+                        topLeft = Offset(sx - 12f, sy - 23f),
+                        size = Size(24f, 5.5f)
+                    )
+
+                    // Swinging Front Arm holding Rose Basket or Wooden Shepherd Staff
+                    drawRoundRect(
+                        color = Color(0xFFD9A679),
+                        topLeft = Offset(sx + dir * 8f - 3f, sy - 30f - stride * 0.4f),
+                        size = Size(6f, 12f),
+                        cornerRadius = CornerRadius(3f, 3f)
+                    )
+                    // Wooden Pilgrim Staff / Rose Sprig
+                    drawRect(
+                        color = Color(0xFF6B4226),
+                        topLeft = Offset(sx + dir * 13f, sy - 44f),
+                        size = Size(3.5f, 36f)
+                    )
+                    drawCircle(
+                        color = adventure.collectibleColor,
+                        radius = 4.5f,
+                        center = Offset(sx + dir * 14.5f, sy - 45f)
+                    )
+
+                    // Head, Hair & Expressive Pixel Eyes
+                    drawCircle(color = Color(0xFFDCA87C), radius = 11f, center = Offset(sx, sy - 45f))
+                    // Hair / Headband
+                    drawArc(
+                        color = Color(0xFF3A2417),
+                        startAngle = 190f,
+                        sweepAngle = 160f,
+                        useCenter = true,
+                        topLeft = Offset(sx - 11.5f, sy - 56.5f),
+                        size = Size(23f, 18f)
+                    )
+                    // Eyes & gentle smile
+                    drawCircle(color = Color(0xFF1F1612), radius = 2.1f, center = Offset(sx + dir * 3.5f, sy - 46f))
+                    drawCircle(color = Color(0xFF1F1612), radius = 2.1f, center = Offset(sx + dir * 8f, sy - 46f))
+                    drawCircle(color = Color.White, radius = 0.8f, center = Offset(sx + dir * 3.8f, sy - 46.6f))
+                }
+
+                // Atmospheric stage particles (rose petals / sea spray / fireflies / stars)
+                for (i in 0 until 14) {
+                    val fx = ((i * 89f + elapsedSec * (18f + stageIndex * 4f)) % w)
+                    val fy = h * (0.14f + (i % 5) * 0.14f) + sin(elapsedSec * 2.4f + i) * 11f
+                    drawCircle(color = stage.particleColor.copy(alpha = 0.85f), radius = 3.2f, center = Offset(fx, fy))
+                }
+            }
+
+            // Stage Clear / Grand Victory Overlay
+            if (stageWon) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xDD102138)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = Color(0xFFFFD863),
+                            modifier = Modifier.size(44.dp)
+                        )
+                        Text(
+                            text = if (allCleared) {
+                                if (isEs) adventure.victoryTitleEs else adventure.victoryTitleEn
+                            } else {
+                                if (isEs) "¡Nivel ${stage.stageNumber} Completado!" else "Stage ${stage.stageNumber} Cleared!"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (allCleared) {
+                                if (isEs) adventure.victoryStoryEs else adventure.victoryStoryEn
+                            } else {
+                                if (isEs) {
+                                    "Bono de Nivel: +$lastStageBonus pts • Puntaje Total: $runScore pts"
+                                } else {
+                                    "Stage Bonus: +$lastStageBonus pts • Total Run Score: $runScore pts"
+                                }
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFF6E7C8)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (!allCleared) {
+                                Button(
+                                    onClick = {
+                                        stageIndex += 1
+                                        stageWon = false
+                                    },
+                                    modifier = Modifier.testTag("game_next_stage_button")
+                                ) {
+                                    Text(if (isEs) "Siguiente Nivel (${stageIndex + 2}/5)" else "Next Level (${stageIndex + 2}/5)")
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                                }
+                            } else {
+                                Button(
+                                    onClick = {
+                                        stageIndex = 0
+                                        runScore = 0
+                                        hearts = 4
+                                        allCleared = false
+                                        stageWon = false
+                                        restartKey++
+                                    }
+                                ) {
+                                    Text(if (isEs) "Jugar Otra Vez" else "Play All 5 Again")
+                                }
+                            }
+                            OutlinedButton(onClick = onClose) {
+                                Text(if (isEs) "Salir" else "Arcade", color = Color.White)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // SNES Tactile Controls (Hold Left / Hold Right / Double-Jump)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SnesHoldButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDesc = if (isEs) "Mover izquierda" else "Move Left",
+                    isPressed = movingLeft,
+                    onPressChanged = { movingLeft = it },
+                    tag = "snes_btn_left"
+                )
+                SnesHoldButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDesc = if (isEs) "Mover derecha" else "Move Right",
+                    isPressed = movingRight,
+                    onPressChanged = { movingRight = it },
+                    tag = "snes_btn_right"
+                )
+            }
+
+            FilledTonalButton(
+                onClick = { jumpQueued = true },
+                modifier = Modifier
+                    .height(58.dp)
+                    .testTag("snes_btn_jump")
+            ) {
+                Icon(Icons.Rounded.ArrowUpward, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = if (isEs) "SALTAR x2" else "JUMP x2",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Text(
+            text = if (isEs) {
+                "Consejo: Toca SALTAR dos veces en el aire para Doble Salto. ¡Recoge Estrellas Azules para Escudo!"
+            } else {
+                "Tip: Tap JUMP twice in mid-air for Double-Jump! Grab glowing blue Stars for a protective Shield & combo bonus!"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
 @Composable
-internal fun ArcadeHoldButton(
+internal fun SnesHoldButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    contentDescription: String,
-    onHoldChanged: (Boolean) -> Unit,
+    contentDesc: String,
+    isPressed: Boolean,
+    onPressChanged: (Boolean) -> Unit,
     tag: String
 ) {
-    var pressed by remember { mutableStateOf(false) }
     Surface(
         shape = CircleShape,
-        color = if (pressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+        color = if (isPressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+        tonalElevation = if (isPressed) 6.dp else 2.dp,
         modifier = Modifier
-            .size(54.dp)
-            .testTag(tag)
+            .size(58.dp)
             .pointerInput(Unit) {
                 while (true) {
                     awaitPointerEventScope {
                         awaitFirstDown(requireUnconsumed = false)
-                        pressed = true
-                        onHoldChanged(true)
+                        onPressChanged(true)
                         waitForUpOrCancellation()
-                        pressed = false
-                        onHoldChanged(false)
+                        onPressChanged(false)
                     }
                 }
             }
+            .testTag(tag)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
-                contentDescription = contentDescription,
-                tint = if (pressed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+                contentDescription = contentDesc,
+                tint = if (isPressed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(28.dp)
             )
         }
     }

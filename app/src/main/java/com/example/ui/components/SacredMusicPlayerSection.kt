@@ -43,6 +43,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.offline.OfflineSacredMusicLibraryData
+import com.example.data.offline.SacredMusicCategory
 import com.example.media.SacredMusicEngine
 import com.example.media.SacredMusicTrack
 import kotlin.math.sin
@@ -207,9 +211,9 @@ fun SacredMusicSanctuarySection(
                         )
                         Text(
                             text = if (isEs) {
-                                "10 melodías originales para oración, historias, Rosario y juegos HD-2D estilo SNES."
+                                "${SacredMusicTrack.entries.size} melodías originales e himnos clásicos (Sublime Gracia, Noche de Paz, Himno de la Alegría y música 16-bit SNES)."
                             } else {
-                                "10 unique original melodies for prayer, stories, Rosary & 16-bit HD-2D kids games."
+                                "${SacredMusicTrack.entries.size} offline melodies & classic hymns (Amazing Grace, Be Thou My Vision, Ode to Joy, Silent Night & 16-bit SNES)."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
@@ -275,26 +279,46 @@ fun SacredMusicSanctuarySection(
             }
         }
 
+        var selectedCategory by remember { mutableStateOf(SacredMusicCategory.ALL) }
+        val filteredMusic = remember(selectedCategory) {
+            if (selectedCategory == SacredMusicCategory.ALL) {
+                OfflineSacredMusicLibraryData.publicAccessHymns
+            } else {
+                OfflineSacredMusicLibraryData.publicAccessHymns.filter { it.category == selectedCategory }
+            }
+        }
+
         Text(
             text = if (isEs) {
-                "Biblioteca Pública de Música Religiosa (${OfflineSacredMusicLibraryData.publicAccessHymns.size})"
+                "Música Católica y Cristiana de Acceso Gratuito (${filteredMusic.size}/${OfflineSacredMusicLibraryData.publicAccessHymns.size})"
             } else {
-                "Public-Access Religious Music Library (${OfflineSacredMusicLibraryData.publicAccessHymns.size})"
+                "Free-Access Catholic & Christian Music (${filteredMusic.size}/${OfflineSacredMusicLibraryData.publicAccessHymns.size})"
             },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
             text = if (isEs) {
-                "Himnos clásicos, canto gregoriano y obras maestras de dominio público con letras sin conexión, música ambiental integrada y enlaces públicos gratuitos (Musopen, Wikimedia, Archive, CPDL)."
+                "Canto gregoriano, himnos cristianos clásicos, radio católica y cristiana 24/7 gratis (EWTN, Radio Vaticano, Relevant Radio, Musopen, Archive, CPDL), con letras y audio sin conexión."
             } else {
-                "Timeless hymns, Gregorian chant & public-domain sacred masterworks with offline lyrics, built-in offline melody previews, and free public-access audio links (Musopen, Wikimedia, Internet Archive & CPDL)."
+                "Gregorian chant, timeless Christian hymns, Marian devotion & free 24/7 Catholic/Christian radio (EWTN, Vatican Radio, Relevant Radio, Ancient Faith, Musopen & Archive)—plus offline lyrics & melody playback!"
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        OfflineSacredMusicLibraryData.publicAccessHymns.forEach { entry ->
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(SacredMusicCategory.entries) { cat ->
+                FilterChip(
+                    selected = selectedCategory == cat,
+                    onClick = { selectedCategory = cat },
+                    label = { Text(if (isEs) cat.labelEs else cat.labelEn) },
+                    modifier = Modifier.testTag("music_category_${cat.name.lowercase()}")
+                )
+            }
+        }
+
+        filteredMusic.forEach { entry ->
             val title = if (isEs) entry.titleEs else entry.titleEn
             val cat = if (isEs) entry.categoryEs else entry.categoryEn
             val note = if (isEs) entry.reflectionEs else entry.reflectionEn

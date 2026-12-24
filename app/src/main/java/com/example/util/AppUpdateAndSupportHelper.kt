@@ -1,0 +1,194 @@
+package com.example.util
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.widget.Toast
+import com.example.BuildConfig
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+/**
+ * Google Play–compliant online update helper and creator support utilities.
+ *
+ * Detects online status via [ConnectivityManager] (using existing ACCESS_NETWORK_STATE)
+ * and routes users to the official Google Play Store listing for safe app updates
+ * without requesting prohibited install permissions or dynamic code loading.
+ */
+object AppUpdateAndSupportHelper {
+    const val DEVELOPER_CONTACT_EMAIL: String = "chovetito12@gmail.com"
+
+    /**
+     * Observes whether the device currently has an active internet-capable network.
+     */
+    fun observeOnlineStatus(context: Context): Flow<Boolean> = callbackFlow {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        if (cm == null) {
+            trySend(false)
+            close()
+            return@callbackFlow
+        }
+
+        fun checkCurrentlyOnline(): Boolean {
+            val activeNetwork = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
+            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+        }
+
+        trySend(checkCurrentlyOnline())
+
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                trySend(true)
+            }
+
+            override fun onLost(network: Network) {
+                trySend(checkCurrentlyOnline())
+            }
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities
+            ) {
+                trySend(
+                    networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                )
+            }
+        }
+
+        val registered = try {
+            cm.registerDefaultNetworkCallback(callback)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+
+        awaitClose {
+            if (registered) {
+                try {
+                    cm.unregisterNetworkCallback(callback)
+                } catch (_: Throwable) {
+                    // Already unregistered or unavailable.
+                }
+            }
+        }
+    }.distinctUntilChanged()
+
+    /**
+     * Opens the official Google Play Store listing for Sacred Light so users can
+     * immediately check for and install updates when online.
+     */
+    fun openPlayStoreUpdatePage(context: Context, isEs: Boolean = false) {
+        val packageName = context.packageName
+        val marketIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("market://details?id=$packageName")
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val webIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+        try {
+            context.startActivity(marketIntent)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                context.startActivity(webIntent)
+            } catch (_: Throwable) {
+                Toast.makeText(
+                    context,
+                    if (isEs) {
+                        "No se pudo abrir Google Play en este dispositivo."
+                    } else {
+                        "Could not open Google Play on this device."
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        } catch (_: Throwable) {
+            try {
+                context.startActivity(webIntent)
+            } catch (_: Throwable) {
+                Toast.makeText(
+                    context,
+                    if (isEs) {
+                        "No se pudo abrir Google Play en este dispositivo."
+                    } else {
+                        "Could not open Google Play on this device."
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    /**
+     * Launches the user's email client pre-addressed to the app creator.
+     */
+    fun emailDeveloperSupport(context: Context, isEs: Boolean = false) {
+        val subject = if (isEs) {
+            "Sacred Light v${BuildConfig.VERSION_NAME} — Comentarios y Soporte"
+        } else {
+            "Sacred Light v${BuildConfig.VERSION_NAME} — Feedback & Support"
+        }
+        val uri = Uri.parse(
+            "mailto:$DEVELOPER_CONTACT_EMAIL?subject=${Uri.encode(subject)}"
+        )
+        val intent = Intent(Intent.ACTION_SENDTO, uri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Throwable) {
+            copyDeveloperEmail(context, isEs)
+            Toast.makeText(
+                context,
+                if (isEs) {
+                    "No se encontró app de correo. Correo copiado: $DEVELOPER_CONTACT_EMAIL"
+                } else {
+                    "No email app found. Email copied: $DEVELOPER_CONTACT_EMAIL"
+                },
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    /**
+     * Copies the creator's contact email address to the clipboard.
+     */
+    fun copyDeveloperEmail(context: Context, isEs: Boolean = false) {
+        try {
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(
+                ClipData.newPlainText("Sacred Light Contact Email", DEVELOPER_CONTACT_EMAIL)
+            )
+            Toast.makeText(
+                context,
+                if (isEs) {
+                    "Correo copiado: $DEVELOPER_CONTACT_EMAIL"
+                } else {
+                    "Email copied: $DEVELOPER_CONTACT_EMAIL"
+                },
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (_: Throwable) {
+            // Clipboard unavailable.
+        }
+    }
+}

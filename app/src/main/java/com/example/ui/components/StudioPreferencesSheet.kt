@@ -28,6 +28,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -36,8 +38,12 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SignLanguage
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -64,6 +70,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.BuildConfig
 import com.example.data.model.AppLanguage
 import com.example.data.model.BibleTranslation
 import com.example.data.model.InterpretationLens
@@ -77,6 +84,7 @@ import com.example.media.InstalledTtsVoice
 import com.example.media.VoiceProfile
 import com.example.notifications.DailyReminderReceiver
 import com.example.notifications.DailyReminderScheduler
+import com.example.util.AppUpdateAndSupportHelper
 
 private val studioReminderTimes = listOf(
     7 to 0,
@@ -107,6 +115,8 @@ fun StudioPreferencesSheet(
     onSetDailyReminder: (enabled: Boolean, hour: Int, minute: Int) -> Unit,
     availableDeviceVoices: List<InstalledTtsVoice> = emptyList(),
     onSetCustomVoiceOverride: (characterKey: String, language: AppLanguage, voiceId: String?) -> Unit = { _, _, _ -> },
+    isOnline: Boolean = false,
+    onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
     onReplayTutorial: () -> Unit,
     onPreviewVoice: (id: String, text: String, profile: VoiceProfile, language: AppLanguage) -> Unit
 ) {
@@ -857,13 +867,170 @@ fun StudioPreferencesSheet(
                         )
                         Text(
                             text = if (isEs) {
-                                "Todas las 11 versiones de la Biblia, cuentos animados clásicos e infantiles, juegos, quizzes, Rosario, Novenas, lectura en audio, subtítulos y el Avatar de Lengua de Señas están guardados en la app para usarse sin conexión."
+                                "Todas las 11 versiones de la Biblia, cuentos animados clásicos e infantiles, juegos HD-2D de 5 niveles, música sagrada, Rosario, Novenas, lectura en audio, subtítulos y el Avatar de Lengua de Señas están guardados en la app para usarse sin conexión."
                             } else {
-                                "All 11 Bible translations, classical & kids animated stories, games, quizzes, Holy Rosary, Novenas, audio listening, live subtitles, and the Sign Language Avatar are bundled inside the app for offline viewing & listening."
+                                "All 11 Bible translations, classical & kids animated stories, 5-level HD-2D games, sacred music, Holy Rosary, Novenas, audio listening, live subtitles, and the Sign Language Avatar are bundled inside the app for offline viewing & listening."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
+                    }
+                }
+            }
+
+            // 9. ONLINE APP UPDATES & CREATOR CONTACT
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        StudioSectionHeader(
+                            icon = Icons.Rounded.SystemUpdate,
+                            title = if (isEs) "Actualizaciones y Contacto" else "App Updates & Contact"
+                        )
+                        Surface(
+                            color = if (isOnline) {
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            },
+                            shape = RoundedCornerShape(999.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isOnline) Icons.Rounded.Wifi else Icons.Rounded.WifiOff,
+                                    contentDescription = null,
+                                    tint = if (isOnline) {
+                                        MaterialTheme.colorScheme.tertiary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (isOnline) {
+                                        if (isEs) "En línea • v${BuildConfig.VERSION_NAME}" else "Online • v${BuildConfig.VERSION_NAME}"
+                                    } else {
+                                        if (isEs) "Sin conexión • v${BuildConfig.VERSION_NAME}" else "Offline • v${BuildConfig.VERSION_NAME}"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+
+                    PreferenceToggleRow(
+                        icon = Icons.Rounded.SystemUpdate,
+                        title = if (isEs) "Avisar actualizaciones al conectar" else "Auto-Check Updates When Online",
+                        subtitle = if (isEs) {
+                            "Muestra un aviso rápido para actualizar Luz Sagrada en Google Play al volver a tener internet."
+                        } else {
+                            "Shows a quick prompt to update Sacred Light on Google Play whenever you reconnect."
+                        },
+                        checked = prefs.autoCheckUpdatesOnline,
+                        onCheckedChange = onToggleAutoCheckUpdates,
+                        tag = "studio_toggle_auto_check_updates"
+                    )
+
+                    Button(
+                        onClick = {
+                            AppUpdateAndSupportHelper.openPlayStoreUpdatePage(context, isEs)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("studio_check_play_updates_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SystemUpdate,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (isEs) {
+                                "Buscar Actualización en Google Play"
+                            } else {
+                                "Check & Update on Google Play"
+                            }
+                        )
+                    }
+
+                    HorizontalDivider()
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = if (isEs) "Contacto del Creador y Soporte" else "Creator Contact & Feedback",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "¿Ideas, oraciones o ayuda con la app? Escríbenos directamente."
+                            } else {
+                                "Questions, prayer requests, or feature ideas? Reach out anytime."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                AppUpdateAndSupportHelper.emailDeveloperSupport(context, isEs)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("studio_email_developer_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Email,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Enviar Correo" else "Email Creator")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                AppUpdateAndSupportHelper.copyDeveloperEmail(context, isEs)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("studio_copy_email_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ContentCopy,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Copiar Correo" else "Copy Email")
+                        }
                     }
                 }
             }

@@ -74,6 +74,16 @@ class PreferencesRepository(private val context: Context) {
     private val avatarPrefKeys = listOf(
         "jesus", "mary", "juan_diego", "angels_saints"
     ).associateWith { stringPreferencesKey("selected_avatar_$it") }
+    private val arcadeTotalPointsKey = intPreferencesKey("arcade_total_points")
+    private val autoCheckUpdatesOnlineKey = booleanPreferencesKey("auto_check_updates_online")
+    private val arcadeGameIds = listOf(
+        "game_tepeyac_roses",
+        "game_noah_jonah_voyage",
+        "rpg_galilee_assisi",
+        "rpg_lourdes_daniel"
+    )
+    private val arcadeBestScoreKeys = arcadeGameIds.associateWith { intPreferencesKey("arcade_best_$it") }
+    private val arcadeHighestStageKeys = arcadeGameIds.associateWith { intPreferencesKey("arcade_stage_$it") }
 
     val preferencesFlow: Flow<UserPreferencesState> =
         context.applicationContext.sacredPrefsDataStore.data.map { prefs ->
@@ -87,6 +97,18 @@ class PreferencesRepository(private val context: Context) {
                 avatarPrefKeys.forEach { (slot, prefKey) ->
                     val value = prefs[prefKey]
                     if (!value.isNullOrBlank()) put(slot, value)
+                }
+            }
+            val bestScores = buildMap {
+                arcadeBestScoreKeys.forEach { (gameId, prefKey) ->
+                    val score = prefs[prefKey]
+                    if (score != null && score > 0) put(gameId, score)
+                }
+            }
+            val highestStages = buildMap {
+                arcadeHighestStageKeys.forEach { (gameId, prefKey) ->
+                    val stage = prefs[prefKey]
+                    if (stage != null && stage > 0) put(gameId, stage)
                 }
             }
             UserPreferencesState(
@@ -110,6 +132,10 @@ class PreferencesRepository(private val context: Context) {
                 maryVoice = MaryVoicePreset.fromName(prefs[maryVoiceKey]),
                 customVoiceOverrides = overrides,
                 selectedAvatars = avatars,
+                arcadeTotalPoints = prefs[arcadeTotalPointsKey] ?: 0,
+                arcadeBestScores = bestScores,
+                arcadeHighestStages = highestStages,
+                autoCheckUpdatesOnline = prefs[autoCheckUpdatesOnlineKey] ?: true,
                 subtitlesEnabled = prefs[subtitlesKey] ?: true,
                 signLanguageEnabled = prefs[signLanguageKey] ?: false,
                 continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
@@ -214,6 +240,29 @@ class PreferencesRepository(private val context: Context) {
     suspend fun setSelectedAvatar(slotKey: String, avatarId: String) {
         val prefKey = avatarPrefKeys[slotKey] ?: return
         context.applicationContext.sacredPrefsDataStore.edit { it[prefKey] = avatarId }
+    }
+
+    suspend fun recordArcadeProgress(gameId: String, pointsEarned: Int, runTotalScore: Int, stageCleared: Int) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            val prevTotal = prefs[arcadeTotalPointsKey] ?: 0
+            prefs[arcadeTotalPointsKey] = prevTotal + pointsEarned.coerceAtLeast(0)
+            arcadeBestScoreKeys[gameId]?.let { key ->
+                val prevBest = prefs[key] ?: 0
+                if (runTotalScore > prevBest) {
+                    prefs[key] = runTotalScore
+                }
+            }
+            arcadeHighestStageKeys[gameId]?.let { key ->
+                val prevStage = prefs[key] ?: 0
+                if (stageCleared > prevStage) {
+                    prefs[key] = stageCleared
+                }
+            }
+        }
+    }
+
+    suspend fun setAutoCheckUpdatesOnline(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { it[autoCheckUpdatesOnlineKey] = enabled }
     }
 }
 

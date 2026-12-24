@@ -17,13 +17,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -36,7 +40,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +58,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -64,10 +71,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.model.ArcadeRankTier
 import com.example.media.SacredMusicEngine
 import com.example.media.SacredMusicTrack
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+
+data class RpgChapterConfig(
+    val stageNumber: Int,
+    val titleEn: String,
+    val titleEs: String,
+    @DrawableRes val mapArtworkRes: Int,
+    val tintColor: Color,
+    val hazardCount: Int,
+    val hazardSpeed: Float,
+    val musicTrack: SacredMusicTrack
+)
 
 enum class TopDownRpgAdventure(
     val id: String,
@@ -78,147 +98,167 @@ enum class TopDownRpgAdventure(
     val virtueAwardEn: String,
     val virtueAwardEs: String,
     @DrawableRes val mapArtworkRes: Int,
-    val musicTrack: SacredMusicTrack
+    val chapters: List<RpgChapterConfig>
 ) {
     GALILEE_ASSISI_RPG(
         id = "rpg_galilee_assisi",
-        titleEn = "Village of Galilee & Assisi (HD-2D RPG)",
-        titleEs = "Aldea de Galilea y Asís (RPG HD-2D)",
-        subtitleEn = "Link's Awakening / Octopath Top-Down Quest • Meet Saints, Rescue the Lost Lamb & Share Loaves!",
-        subtitleEs = "RPG Top-Down estilo SNES • Habla con Santos, Rescata la Oveja Perdida y Comparte Panes",
-        virtueAwardEn = "Galilee Quest Hero",
-        virtueAwardEs = "Héroe de Galilea",
+        titleEn = "Galilee & Assisi Quest (5-Chapter RPG)",
+        titleEs = "Aldea de Galilea y Asís (RPG 5 Capítulos)",
+        subtitleEn = "Link's Awakening / Octopath Top-Down RPG • 5 Changing Maps, Quests, Peace Wave & Combos!",
+        subtitleEs = "RPG Top-Down SNES • 5 Mapas Cambiantes, Misiones, Onda de Paz y Combos",
+        virtueAwardEn = "Galilee Grand Hero",
+        virtueAwardEs = "Gran Héroe de Galilea",
         mapArtworkRes = R.drawable.img_game_hd2d_galilee_rpg_1798069987803,
-        musicTrack = SacredMusicTrack.SNES_GALILEE_RPG
+        chapters = listOf(
+            RpgChapterConfig(1, "Ch. 1: Galilee Village Meadow", "Cap. 1: Aldea de Galilea", R.drawable.img_game_hd2d_galilee_rpg_1798069987803, Color(0x16FFE299), 1, 0.85f, SacredMusicTrack.SNES_GALILEE_RPG),
+            RpgChapterConfig(2, "Ch. 2: Sycamore Road of Zacchaeus", "Cap. 2: Camino del Sicómoro", R.drawable.img_story_sycamore_tree_1798068007621, Color(0x18B5F0B0), 2, 1.05f, SacredMusicTrack.SNES_GALILEE_RPG),
+            RpgChapterConfig(3, "Ch. 3: Hill of Loaves & Fishes", "Cap. 3: Colina de Panes y Peces", R.drawable.img_story_loaves_fishes_1798067979215, Color(0x20FFBA7A), 3, 1.25f, SacredMusicTrack.AMAZING_GRACE_CHORALE),
+            RpgChapterConfig(4, "Ch. 4: David's Harp Pasture", "Cap. 4: Pradera del Arpa de David", R.drawable.img_story_david_harp_1798067957855, Color(0x2088C9FF), 4, 1.45f, SacredMusicTrack.BE_THOU_MY_VISION_HARP),
+            RpgChapterConfig(5, "Ch. 5: Pentecost Upper Room", "Cap. 5: Cenáculo de Pentecostés", R.drawable.img_story_pentecost_dove_1798068006120, Color(0x22FFD76B), 5, 1.65f, SacredMusicTrack.JOYFUL_ODE_CREATION)
+        )
     ),
     LOURDES_DANIEL_RPG(
         id = "rpg_lourdes_daniel",
-        titleEn = "Lourdes Grotto & Daniel's Lantern RPG",
-        titleEs = "Gruta de Lourdes y Linternas de Daniel",
-        subtitleEn = "HD-2D Starlight Top-Down RPG • Light Prayer Lanterns, Calm Gentle Lions & Find the Healing Spring!",
-        subtitleEs = "RPG HD-2D de Luz • Enciende Linternas, Calma Leones y Descubre la Fuente de Lourdes",
-        virtueAwardEn = "Lantern of Peace",
-        virtueAwardEs = "Linterna de Paz",
+        titleEn = "Lourdes & Daniel's Lantern (5-Chapter RPG)",
+        titleEs = "Lourdes y Linterna de Daniel (5 Capítulos)",
+        subtitleEn = "HD-2D Starlight Top-Down RPG • 5 Sacred Sanctuaries, Angels, Gentle Lions & Healing Springs!",
+        subtitleEs = "RPG HD-2D de Luz • 5 Santuarios, Ángeles, Leones Mansos y Fuentes",
+        virtueAwardEn = "Master Lantern Keeper",
+        virtueAwardEs = "Maestro de la Linterna",
         mapArtworkRes = R.drawable.img_game_hd2d_lourdes_grotto_1798070005256,
-        musicTrack = SacredMusicTrack.PEACEFUL_LIONS_NIGHT
+        chapters = listOf(
+            RpgChapterConfig(1, "Ch. 1: Lourdes Starlight Grotto", "Cap. 1: Gruta de Lourdes", R.drawable.img_game_hd2d_lourdes_grotto_1798070005256, Color(0x1E234678), 1, 0.90f, SacredMusicTrack.PEACEFUL_LIONS_NIGHT),
+            RpgChapterConfig(2, "Ch. 2: Daniel's Gentle Lions Sanctuary", "Cap. 2: Santuario de los Leones", R.drawable.img_story_daniel_lions_1798068002475, Color(0x243D2B5C), 2, 1.12f, SacredMusicTrack.PEACEFUL_LIONS_NIGHT),
+            RpgChapterConfig(3, "Ch. 3: Pyrenean Healing Spring", "Cap. 3: Fuente de Sanación", R.drawable.img_classical_lourdes_grotto_1798052167724, Color(0x1E2A7094), 3, 1.32f, SacredMusicTrack.MARIAN_LULLABY),
+            RpgChapterConfig(4, "Ch. 4: Silent Night Bethlehem Path", "Cap. 4: Sendero de Noche de Paz", R.drawable.img_story_nativity_bethlehem_1798067957102, Color(0x241B2D59), 4, 1.50f, SacredMusicTrack.SILENT_NIGHT_LULLABY),
+            RpgChapterConfig(5, "Ch. 5: Court of Saints & Angels", "Cap. 5: Corte de Santos y Ángeles", R.drawable.img_classical_saints_communion_1798052165971, Color(0x22FFD870), 5, 1.72f, SacredMusicTrack.JOYFUL_ANGELS_CANTICLE)
+        )
     )
 }
 
-private data class RpgQuestNpc(
+private data class RpgQuestNode(
     val id: String,
     val x: Float,
     val y: Float,
-    val nameEn: String,
-    val nameEs: String,
-    val lineEn: String,
-    val lineEs: String,
-    val cloakColor: Color,
+    val labelEn: String,
+    val labelEs: String,
+    val dialogueEn: String,
+    val dialogueEs: String,
+    val color: Color,
+    val isAngelOrSaint: Boolean = false,
     val completed: Boolean = false
 )
+
+private data class RpgShadowOrb(
+    val centerX: Float,
+    val centerY: Float,
+    val radiusX: Float,
+    val radiusY: Float,
+    val speed: Float,
+    val phase: Float,
+    val calmedTimer: Float = 0f
+)
+
+private fun buildRpgChapterNodes(adventure: TopDownRpgAdventure, stageNum: Int): List<RpgQuestNode> {
+    val base = if (adventure == TopDownRpgAdventure.GALILEE_ASSISI_RPG) {
+        listOf(
+            RpgQuestNode("n1", 0.22f, 0.26f, "St. Francis", "San Francisco", "St. Francis: 'Peace and All Good! Gather the loaves and guide our little lamb home!'", "San Francisco: '¡Paz y Bien! ¡Recoge los panes y guía a nuestra ovejita!'", Color(0xFF9C724A), isAngelOrSaint = true),
+            RpgQuestNode("n2", 0.78f, 0.24f, "Lost Lamb", "Oveja Perdida", "Baa! You found the gentle lost lamb—it skips happily beside you! (+200 pts)", "¡Beee! ¡Encontraste la ovejita perdida y camina feliz contigo! (+200 pts)", Color(0xFFFFF8E8)),
+            RpgQuestNode("n3", 0.24f, 0.76f, "5 Loaves", "5 Panes", "You gathered fresh barley loaves and fish to share with the whole village! (+200 pts)", "¡Recogiste panes y peces frescos para compartir con toda la aldea! (+200 pts)", Color(0xFFF2B652)),
+            RpgQuestNode("n4", 0.76f, 0.74f, "Village Shrine", "Santuario", "Jesus smiles warmly: 'Blessed are the peacemakers! Your kindness lit up the village!'", "Jesús sonríe con ternura: '¡Bienaventurados los que construyen la paz!'", Color(0xFFFFDC68), isAngelOrSaint = true)
+        )
+    } else {
+        listOf(
+            RpgQuestNode("l1", 0.22f, 0.28f, "St. Bernadette", "Sta. Bernardita", "St. Bernadette: 'Carry this warm lantern—Our Lady's spring shines in the heart of peace!'", "Sta. Bernardita: '¡Lleva esta linterna—la fuente de la Virgen brilla con paz!'", Color(0xFF6BA6D9), isAngelOrSaint = true),
+            RpgQuestNode("l2", 0.76f, 0.24f, "Gentle Lion", "León Manso", "Your Peace Wave made Daniel's lion purr like a cozy kitten under the stars! (+200 pts)", "¡Tu Onda de Paz hizo que el león de Daniel ronroneara feliz! (+200 pts)", Color(0xFFE09F43)),
+            RpgQuestNode("l3", 0.24f, 0.76f, "Angel Lantern", "Linterna Ángel", "Lumi the Cherub lit the golden starlight lantern with a joyful melody! (+200 pts)", "¡Lumi el Querubín encendió la linterna dorada con música celestial! (+200 pts)", Color(0xFFFFE57D), isAngelOrSaint = true),
+            RpgQuestNode("l4", 0.78f, 0.76f, "Healing Spring", "Fuente Viva", "Holy Mother Mary: 'Drink of God's peace and carry His gentle light everywhere!'", "Madre María: '¡Bebe de la paz de Dios y lleva Su luz a todas partes!'", Color(0xFF6CE5E8))
+        )
+    }
+    if (stageNum >= 3) {
+        return base + RpgQuestNode(
+            "bonus_$stageNum",
+            0.50f,
+            0.22f + (stageNum % 2) * 0.56f,
+            "Golden Relic",
+            "Reliquia Dorada",
+            "Secret Chapter $stageNum Relic discovered! Extra +350 pts & Blessing Aura!",
+            "¡Reliquia Secreta del Capítulo $stageNum descubierta! ¡+350 pts extra!",
+            Color(0xFFFFD54F),
+            isAngelOrSaint = true
+        )
+    }
+    return base
+}
+
+private fun buildRpgHazards(chapter: RpgChapterConfig): List<RpgShadowOrb> =
+    List(chapter.hazardCount) { i ->
+        RpgShadowOrb(
+            centerX = 0.32f + (i % 3) * 0.18f,
+            centerY = 0.34f + (i % 2) * 0.32f,
+            radiusX = 0.14f + (i % 2) * 0.05f,
+            radiusY = 0.11f + (i % 3) * 0.04f,
+            speed = (1.0f + i * 0.18f) * chapter.hazardSpeed,
+            phase = i * 1.4f
+        )
+    }
 
 @Composable
 fun Hd2dTopDownRpgPlay(
     adventure: TopDownRpgAdventure,
     isEs: Boolean,
+    initialChapterIndex: Int = 0,
+    onStageClearedPoints: (gameId: String, pointsEarned: Int, runTotalScore: Int, stageNumber: Int) -> Unit,
     onWinVirtue: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val initialNpcs = remember(adventure) {
-        if (adventure == TopDownRpgAdventure.GALILEE_ASSISI_RPG) {
-            listOf(
-                RpgQuestNpc(
-                    "francis", 0.22f, 0.30f, "St. Francis", "San Francisco",
-                    "Peace & good! The woodland birds told me a little lamb wandered near the sunlit fountain!",
-                    "¡Paz y bien! ¡Los pajaritos me contaron que un corderito se perdió cerca de la fuente!",
-                    Color(0xFF8C5B35)
-                ),
-                RpgQuestNpc(
-                    "lamb", 0.78f, 0.28f, "Lost Lamb", "Corderito Perdido",
-                    "Baa! Thank you for finding me! Now let's bring the 5 loaves basket to the village feast!",
-                    "¡Beee! ¡Gracias por encontrarme! ¡Llevemos la canasta de 5 panes a la fiesta!",
-                    Color(0xFFF7F4EB)
-                ),
-                RpgQuestNpc(
-                    "gabriel", 0.25f, 0.76f, "Archangel Gabriel", "Arcángel Gabriel",
-                    "Rejoice, young explorer! Your joyful kindness makes the whole Galilee meadow sparkle!",
-                    "¡Alégrate, explorador! ¡Tu amabilidad hace brillar toda la pradera de Galilea!",
-                    Color(0xFFFAD772)
-                ),
-                RpgQuestNpc(
-                    "loaves", 0.76f, 0.74f, "5 Loaves & 2 Fish", "5 Panes y 2 Peces",
-                    "Jesus blesses the shared picnic basket—now every family in the village has plenty to eat!",
-                    "¡Jesús bendice la canasta compartida y ahora todas las familias de la aldea tienen abundancia!",
-                    Color(0xFF439A86)
-                )
-            )
-        } else {
-            listOf(
-                RpgQuestNpc(
-                    "bernadette", 0.22f, 0.32f, "St. Bernadette", "Sta. Bernardita",
-                    "Welcome to Massabielle Grotto! Brush the moss gently and light the prayer lanterns with me!",
-                    "¡Bienvenido a la Gruta de Lourdes! ¡Enciende conmigo las linternas de oración!",
-                    Color(0xFF4F7EA8)
-                ),
-                RpgQuestNpc(
-                    "lion", 0.78f, 0.30f, "Daniel's Gentle Lion", "León Manso de Daniel",
-                    "Purrr... Your golden peace aura calmed my roar! I will guard the glowing rose garden!",
-                    "Purrr... ¡Tu aura dorada de paz me calmó! ¡Cuidaré el jardín de rosas luminosas!",
-                    Color(0xFFD9953B)
-                ),
-                RpgQuestNpc(
-                    "raphael", 0.24f, 0.75f, "Archangel Raphael", "Arcángel Rafael",
-                    "Look at the crystal spring shining beside the waterfall—God brings healing and hope!",
-                    "¡Mira cómo brilla el manantial junto a la cascada—Dios trae sanación y esperanza!",
-                    Color(0xFF56B8A6)
-                ),
-                RpgQuestNpc(
-                    "lady_lourdes", 0.76f, 0.74f, "Our Lady of Lourdes", "Virgen de Lourdes",
-                    "Sweet child, carry this lantern of peace and loving kindness to everyone you meet!",
-                    "Querido niño, ¡lleva esta linterna de paz y ternura a todas las personas que encuentres!",
-                    Color(0xFFF6F5F0)
-                )
-            )
-        }
-    }
+    var chapterIndex by remember(adventure) { mutableIntStateOf(initialChapterIndex.coerceIn(0, adventure.chapters.lastIndex)) }
+    val chapter = adventure.chapters[chapterIndex]
 
-    var playerX by remember(adventure) { mutableFloatStateOf(0.50f) }
-    var playerY by remember(adventure) { mutableFloatStateOf(0.52f) }
-    var moveX by remember(adventure) { mutableIntStateOf(0) }
-    var moveY by remember(adventure) { mutableIntStateOf(0) }
-    var npcs by remember(adventure) { mutableStateOf(initialNpcs) }
-    var dialogueSpeaker by remember(adventure) {
-        mutableStateOf(if (isEs) "San Juan Diego" else "St. Juan Diego")
-    }
-    var dialogueText by remember(adventure) {
+    var heroX by remember(adventure, chapterIndex) { mutableFloatStateOf(0.50f) }
+    var heroY by remember(adventure, chapterIndex) { mutableFloatStateOf(0.52f) }
+    var facingX by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
+    var facingY by remember(adventure, chapterIndex) { mutableFloatStateOf(1f) }
+    var upHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var downHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var leftHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var rightHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var auraPulse by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
+    var elapsedSec by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
+    var nodes by remember(adventure, chapterIndex) { mutableStateOf(buildRpgChapterNodes(adventure, chapter.stageNumber)) }
+    var hazards by remember(adventure, chapterIndex) { mutableStateOf(buildRpgHazards(chapter)) }
+    var dialogueBox by remember(adventure, chapterIndex) {
         mutableStateOf(
             if (isEs) {
-                "¡Usa las flechas para caminar por la aldea HD-2D y toca ACCIÓN cerca de cada personaje brillante!"
+                "Cap. ${chapter.stageNumber}/5: Explora con las flechas. Usa Onda de Paz para calmar sombras y ganar puntos!"
             } else {
-                "Walk around the lush HD-2D world with the D-pad and tap ACTION near each glowing friend!"
+                "Ch. ${chapter.stageNumber}/5: Explore with the D-Pad! Tap Peace Wave to calm drifting shadows for bonus points!"
             }
         )
     }
-    var auraPulse by remember(adventure) { mutableFloatStateOf(0f) }
-    var elapsedSec by remember(adventure) { mutableFloatStateOf(0f) }
-    var won by remember(adventure) { mutableStateOf(false) }
+    var runScore by remember(adventure) { mutableIntStateOf(0) }
+    var chapterCleared by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var allCleared by remember(adventure) { mutableStateOf(false) }
+    var lastChapterBonus by remember(adventure, chapterIndex) { mutableIntStateOf(0) }
 
     val activeMusic by SacredMusicEngine.activeTrack.collectAsStateWithLifecycle()
     val musicPlaying by SacredMusicEngine.isPlaying.collectAsStateWithLifecycle()
-    val playingGameMusic = musicPlaying && activeMusic == adventure.musicTrack
+    val playingMusic = musicPlaying && activeMusic == chapter.musicTrack
 
-    DisposableEffect(adventure) {
-        SacredMusicEngine.play(adventure.musicTrack)
+    DisposableEffect(adventure, chapterIndex) {
+        SacredMusicEngine.play(chapter.musicTrack)
         onDispose {
-            if (SacredMusicEngine.activeTrack.value == adventure.musicTrack) {
+            if (SacredMusicEngine.activeTrack.value == chapter.musicTrack) {
                 SacredMusicEngine.stop()
             }
         }
     }
 
-    LaunchedEffect(adventure, won) {
+    LaunchedEffect(adventure, chapterIndex, chapterCleared) {
+        if (chapterCleared) return@LaunchedEffect
         var lastNanos = 0L
-        while (true) {
+        while (!chapterCleared) {
             withFrameNanos { now ->
                 if (lastNanos == 0L) {
                     lastNanos = now
@@ -227,22 +267,68 @@ fun Hd2dTopDownRpgPlay(
                 val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
                 lastNanos = now
                 elapsedSec += dt
-                if (auraPulse > 0f) auraPulse = (auraPulse - dt * 1.8f).coerceAtLeast(0f)
+                if (auraPulse > 0f) auraPulse = (auraPulse - dt * 1.7f).coerceAtLeast(0f)
 
-                if (!won) {
-                    val speed = 0.34f
-                    playerX = (playerX + moveX * speed * dt).coerceIn(0.10f, 0.90f)
-                    playerY = (playerY + moveY * speed * dt).coerceIn(0.16f, 0.86f)
+                val speed = 0.30f
+                var dx = 0f
+                var dy = 0f
+                if (leftHeld) dx -= 1f
+                if (rightHeld) dx += 1f
+                if (upHeld) dy -= 1f
+                if (downHeld) dy += 1f
+                if (dx != 0f || dy != 0f) {
+                    val len = hypot(dx, dy)
+                    facingX = dx / len
+                    facingY = dy / len
+                    heroX = (heroX + (dx / len) * speed * dt).coerceIn(0.08f, 0.92f)
+                    heroY = (heroY + (dy / len) * speed * dt).coerceIn(0.10f, 0.90f)
+                }
 
-                    // Auto-greet if walking right next to an unvisited NPC
-                    val close = npcs.firstOrNull { !it.completed && hypot(playerX - it.x, playerY - it.y) < 0.11f }
-                    if (close != null) {
-                        auraPulse = 1f
-                        dialogueSpeaker = if (isEs) close.nameEs else close.nameEn
-                        dialogueText = if (isEs) close.lineEs else close.lineEn
-                        npcs = npcs.map { if (it.id == close.id) it.copy(completed = true) else it }
-                        if (npcs.all { it.completed }) {
-                            won = true
+                // Update calming timers & check Peace Aura Wave calming nearby shadows!
+                var hazardsChanged = false
+                val updatedHazards = hazards.map { hz ->
+                    val hx = hz.centerX + cos(elapsedSec * hz.speed + hz.phase) * hz.radiusX
+                    val hy = hz.centerY + sin(elapsedSec * hz.speed + hz.phase) * hz.radiusY
+                    var nextTimer = (hz.calmedTimer - dt).coerceAtLeast(0f)
+                    if (auraPulse > 0.45f && nextTimer <= 0f && hypot(heroX - hx, heroY - hy) < 0.22f) {
+                        nextTimer = 5.0f
+                        runScore += 150
+                        hazardsChanged = true
+                    } else if (nextTimer <= 0f && hypot(heroX - hx, heroY - hy) < 0.065f) {
+                        // Gentle push back toward center if uncalmed shadow touches hero
+                        heroX = (heroX + (0.5f - heroX) * 0.22f).coerceIn(0.1f, 0.9f)
+                        heroY = (heroY + (0.5f - heroY) * 0.22f).coerceIn(0.1f, 0.9f)
+                        dialogueBox = if (isEs) {
+                            "¡Toca Onda de Paz para transformar las sombras en luz y ganar +150 pts!"
+                        } else {
+                            "Tap Peace Wave to turn drifting shadows into golden light for +150 pts!"
+                        }
+                    }
+                    if (nextTimer != hz.calmedTimer) hazardsChanged = true
+                    hz.copy(calmedTimer = nextTimer)
+                }
+                if (hazardsChanged) hazards = updatedHazards
+
+                // Quest node proximity triggers
+                var changed = false
+                val updated = nodes.map { node ->
+                    if (!node.completed && hypot(heroX - node.x, heroY - node.y) < 0.115f) {
+                        changed = true
+                        runScore += if (node.id.startsWith("bonus_")) 350 else 200
+                        dialogueBox = if (isEs) node.dialogueEs else node.dialogueEn
+                        node.copy(completed = true)
+                    } else node
+                }
+                if (changed) {
+                    nodes = updated
+                    if (updated.all { it.completed }) {
+                        val bonus = 600 + chapter.stageNumber * 300
+                        lastChapterBonus = bonus
+                        runScore += bonus
+                        chapterCleared = true
+                        onStageClearedPoints(adventure.id, bonus + 400, runScore, chapter.stageNumber)
+                        if (chapterIndex == adventure.chapters.lastIndex) {
+                            allCleared = true
                             onWinVirtue(if (isEs) adventure.virtueAwardEs else adventure.virtueAwardEn)
                         }
                     }
@@ -251,397 +337,478 @@ fun Hd2dTopDownRpgPlay(
         }
     }
 
-    val completedCount = npcs.count { it.completed }
+    val doneCount = nodes.count { it.completed }
 
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)),
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            .testTag("hd2d_rpg_${adventure.id}")
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        // RPG Chapter Header & Score HUD
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.weight(1f)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    IconButton(onClick = onClose, modifier = Modifier.testTag("rpg_back_button")) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = if (isEs) "Salir del RPG" else "Exit RPG"
+                    IconButton(onClick = onClose, modifier = Modifier.testTag("rpg_close_button")) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (isEs) "Volver a Juegos" else "Back to Arcade")
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isEs) chapter.titleEs else chapter.titleEn,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "Capítulo ${chapter.stageNumber}/5 • Misiones: $doneCount/${nodes.size} • $runScore pts"
+                            } else {
+                                "Chapter ${chapter.stageNumber}/5 • Quests: $doneCount/${nodes.size} • $runScore pts"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
                         )
                     }
-                    Column {
+                    Row {
+                        IconButton(onClick = { SacredMusicEngine.toggleTrack(chapter.musicTrack) }) {
+                            Icon(
+                                imageVector = if (playingMusic) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
+                                contentDescription = if (isEs) "Música RPG" else "Toggle RPG music",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                heroX = 0.50f
+                                heroY = 0.52f
+                                nodes = buildRpgChapterNodes(adventure, chapter.stageNumber)
+                                hazards = buildRpgHazards(chapter)
+                                chapterCleared = false
+                            }
+                        ) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = if (isEs) "Reiniciar capítulo" else "Restart chapter")
+                        }
+                    }
+                }
+            }
+        }
+
+        // HD-2D Top-Down Camera Viewport
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(310.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFF14243B))
+        ) {
+            Image(
+                painter = painterResource(id = chapter.mapArtworkRes),
+                contentDescription = chapter.titleEn,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = 1.30f
+                        scaleY = 1.30f
+                        translationX = (0.5f - heroX) * 115f
+                        translationY = (0.5f - heroY) * 85f
+                    }
+            )
+            Box(modifier = Modifier.fillMaxSize().background(chapter.tintColor))
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(Color.Transparent, Color(0x660B1526))
+                        )
+                    )
+            )
+
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+
+                // Quest Nodes with detailed shrine/angel/lamb visuals
+                nodes.forEach { node ->
+                    val nx = w * node.x
+                    val ny = h * node.y
+                    val bob = sin(elapsedSec * 3.5f + node.x * 10f) * 4f
+                    val ringColor = if (node.completed) Color(0x8862E39E) else Color(0xBBFFE478)
+                    drawCircle(color = ringColor, radius = if (node.completed) 15f else 22f + bob * 0.4f, center = Offset(nx, ny))
+                    if (node.isAngelOrSaint) {
+                        // Mini wings/halo accent
+                        drawOval(color = Color(0xCCFFF8DC), topLeft = Offset(nx - 17f, ny - 9f + bob * 0.4f), size = Size(10f, 14f))
+                        drawOval(color = Color(0xCCFFF8DC), topLeft = Offset(nx + 7f, ny - 9f + bob * 0.4f), size = Size(10f, 14f))
+                    }
+                    drawCircle(color = node.color, radius = 11f, center = Offset(nx, ny + bob * 0.4f))
+                    drawCircle(color = Color.White, radius = 3.5f, center = Offset(nx - 2f, ny - 2f + bob * 0.4f))
+                }
+
+                // Patrolling Shadow Orbs (turn into golden peaceful fireflies when calmed!)
+                hazards.forEach { hz ->
+                    val hx = w * (hz.centerX + cos(elapsedSec * hz.speed + hz.phase) * hz.radiusX)
+                    val hy = h * (hz.centerY + sin(elapsedSec * hz.speed + hz.phase) * hz.radiusY)
+                    if (hz.calmedTimer > 0f) {
+                        drawCircle(color = Color(0x66FFE98A), radius = 18f, center = Offset(hx, hy))
+                        drawCircle(color = Color(0xFFFFF4BD), radius = 7f, center = Offset(hx, hy))
+                    } else {
+                        drawCircle(color = Color(0x66241840), radius = 18f, center = Offset(hx, hy))
+                        drawCircle(color = Color(0xFF473373), radius = 11f, center = Offset(hx, hy))
+                        drawCircle(color = Color(0xFFFFD54F), radius = 2.5f, center = Offset(hx - 3.5f, hy - 1f))
+                        drawCircle(color = Color(0xFFFFD54F), radius = 2.5f, center = Offset(hx + 3.5f, hy - 1f))
+                    }
+                }
+
+                // Peace Aura Burst Ring
+                val hx = w * heroX
+                val hy = h * heroY
+                if (auraPulse > 0f) {
+                    val r = (1f - auraPulse) * 95f + 20f
+                    drawCircle(
+                        color = Color(0xFFFFE57F).copy(alpha = auraPulse * 0.72f),
+                        radius = r,
+                        center = Offset(hx, hy)
+                    )
+                }
+
+                // DETAILED TOP-DOWN HERO SPRITE (Walking Step, Cape, Lantern Glow, Halo, Eyes)
+                val walking = upHeld || downHeld || leftHeld || rightHeld
+                val step = if (walking) sin(elapsedSec * 15f) * 3.5f else 0f
+                drawOval(color = Color(0x55000000), topLeft = Offset(hx - 15f, hy + 8f), size = Size(30f, 10f))
+                drawCircle(color = Color(0x66FFF0A6), radius = 23f, center = Offset(hx, hy - 4f))
+
+                // Boots
+                drawRoundRect(color = Color(0xFF4A2E1B), topLeft = Offset(hx - 8f, hy + 2f + step), size = Size(6f, 9f), cornerRadius = CornerRadius(2f, 2f))
+                drawRoundRect(color = Color(0xFF4A2E1B), topLeft = Offset(hx + 2f, hy + 2f - step), size = Size(6f, 9f), cornerRadius = CornerRadius(2f, 2f))
+
+                // Tunic + Mantle Sash
+                drawRoundRect(color = Color(0xFF3E7CB1), topLeft = Offset(hx - 11f, hy - 12f), size = Size(22f, 18f), cornerRadius = CornerRadius(6f, 6f))
+                drawRect(color = Color(0xFFFFD863), topLeft = Offset(hx - 11f, hy - 3f), size = Size(22f, 4f))
+
+                // Glowing Lantern in hero's hand
+                val lx = hx + facingX * 14f
+                val ly = hy - 4f + facingY * 8f
+                drawCircle(color = Color(0x88FFE066), radius = 10f, center = Offset(lx, ly))
+                drawCircle(color = Color(0xFFFFF8D6), radius = 4.5f, center = Offset(lx, ly))
+
+                // Head, Hair & Directional Eyes
+                drawCircle(color = Color(0xFFDDA97C), radius = 10f, center = Offset(hx, hy - 20f))
+                drawArc(
+                    color = Color(0xFF3B2416),
+                    startAngle = 185f,
+                    sweepAngle = 170f,
+                    useCenter = true,
+                    topLeft = Offset(hx - 10.5f, hy - 30.5f),
+                    size = Size(21f, 16f)
+                )
+                drawCircle(color = Color(0xFF1D1410), radius = 1.9f, center = Offset(hx - 3f + facingX * 2.5f, hy - 20f + facingY * 1.5f))
+                drawCircle(color = Color(0xFF1D1410), radius = 1.9f, center = Offset(hx + 3f + facingX * 2.5f, hy - 20f + facingY * 1.5f))
+            }
+
+            if (chapterCleared) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xDD102138)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD863), modifier = Modifier.size(44.dp))
                         Text(
-                            text = if (isEs) adventure.titleEs else adventure.titleEn,
-                            style = MaterialTheme.typography.titleSmall,
+                            text = if (allCleared) {
+                                if (isEs) "¡Todos los 5 Capítulos Completados!" else "All 5 RPG Chapters Completed!"
+                            } else {
+                                if (isEs) "¡Capítulo ${chapter.stageNumber} Completado!" else "Chapter ${chapter.stageNumber} Cleared!"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (isEs) "Misiones: $completedCount/${npcs.size}" else "Quests: $completedCount/${npcs.size}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-                IconButton(
-                    onClick = { SacredMusicEngine.toggleTrack(adventure.musicTrack) },
-                    modifier = Modifier.testTag("rpg_music_toggle")
-                ) {
-                    Icon(
-                        imageVector = if (playingGameMusic) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
-                        contentDescription = if (isEs) "Música RPG" else "RPG music",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            // Lush Top-Down HD-2D Map Viewport with Dynamic Camera Focus & Depth Perception
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(248.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF10202E))
-            ) {
-                Image(
-                    painter = painterResource(id = adventure.mapArtworkRes),
-                    contentDescription = if (isEs) adventure.titleEs else adventure.titleEn,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = 1.24f
-                            scaleY = 1.24f
-                            translationX = (0.5f - playerX) * 62f
-                            translationY = (0.5f - playerY) * 44f
-                        }
-                )
-
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val w = size.width
-                    val h = size.height
-
-                    // Octopath-style sunbeam glow
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color(0x33FFE58A), Color.Transparent),
-                            center = Offset(w * 0.25f, h * 0.2f),
-                            radius = w * 0.7f
-                        )
-                    )
-
-                    // Draw glowing quest NPCs with 16-bit pixel sprites + depth shadows
-                    npcs.forEachIndexed { idx, npc ->
-                        val nx = w * npc.x
-                        val ny = h * npc.y
-                        val bob = sin(elapsedSec * 3.5f + idx) * 2.5.dp.toPx()
-                        val u = 3.5.dp.toPx()
-
-                        // Quest beacon halo
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    if (npc.completed) Color(0x886FE8A5) else Color(0xBBFFE07A),
-                                    Color.Transparent
-                                ),
-                                center = Offset(nx, ny - 2f * u),
-                                radius = 22.dp.toPx()
-                            ),
-                            radius = 22.dp.toPx(),
-                            center = Offset(nx, ny - 2f * u)
-                        )
-                        // Ground shadow
-                        drawOval(Color(0x66000000), Offset(nx - 3.2f * u, ny + 1.5f * u), Size(6.4f * u, 2f * u))
-                        // Pixel NPC body
-                        drawRect(npc.cloakColor, Offset(nx - 2.4f * u, ny - 3.6f * u + bob), Size(4.8f * u, 5.4f * u))
-                        drawRect(Color(0xFFE7BA97), Offset(nx - 1.9f * u, ny - 6.6f * u + bob), Size(3.8f * u, 3.2f * u))
-                        // Quest sparkle icon above head
-                        if (!npc.completed) {
-                            drawCircle(Color(0xFFFFD859), radius = 3.2.dp.toPx(), center = Offset(nx, ny - 9.2f * u + bob))
-                        }
-                    }
-
-                    // Peace / Kindness Aura Burst on action
-                    val px = w * playerX
-                    val py = h * playerY
-                    if (auraPulse > 0f) {
-                        val r = (1f - auraPulse) * 58.dp.toPx() + 14.dp.toPx()
-                        drawCircle(
-                            color = Color(0xFFFFE588).copy(alpha = auraPulse * 0.7f),
-                            radius = r,
-                            center = Offset(px, py - 8.dp.toPx())
-                        )
-                    }
-
-                    // Hero Pixel Sprite (Top-Down Link's Awakening style)
-                    val u = 3.8.dp.toPx()
-                    val stepBob = if (moveX != 0 || moveY != 0) sin(elapsedSec * 14f) * 2.dp.toPx() else 0f
-                    drawOval(Color(0x77000000), Offset(px - 3.4f * u, py + 1.8f * u), Size(6.8f * u, 2.2f * u))
-                    // Luminous adventurer cape
-                    drawRect(Color(0xFF2E7D5B), Offset(px - 2.6f * u, py - 4.0f * u + stepBob), Size(5.2f * u, 5.6f * u))
-                    drawRect(Color(0xFFFFD76A), Offset(px - 2.6f * u, py - 1.5f * u + stepBob), Size(5.2f * u, 1.3f * u))
-                    drawRect(Color(0xFFE2AD86), Offset(px - 2.1f * u, py - 7.2f * u + stepBob), Size(4.2f * u, 3.4f * u))
-                    drawRect(Color(0xFF3E2723), Offset(px - 2.3f * u, py - 7.8f * u + stepBob), Size(4.6f * u, 1.4f * u))
-
-                    // Tilt-Shift Depth-of-Field Vignette & Floating Golden Fireflies
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color(0x4C0A1727), Color.Transparent),
-                            startY = 0f,
-                            endY = h * 0.18f
-                        )
-                    )
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0x5A0A1727)),
-                            startY = h * 0.82f,
-                            endY = h
-                        )
-                    )
-                    for (i in 0 until 12) {
-                        val fx = ((i * 93f + elapsedSec * 15f) % w)
-                        val fy = ((i * 61f + sin(elapsedSec * 2f + i) * 14f + h) % h)
-                        drawCircle(Color(0xAAFFF0A6), radius = 2.2.dp.toPx(), center = Offset(fx, fy))
-                    }
-                }
-
-                if (won) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color(0xCC11243A)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD86E), modifier = Modifier.size(34.dp))
-                            Text(
-                                text = if (isEs) "¡Misión Sagrada Completada!" else "Sacred RPG Quest Complete!",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Button(
-                                onClick = {
-                                    playerX = 0.50f
-                                    playerY = 0.52f
-                                    npcs = initialNpcs
-                                    won = false
-                                }
-                            ) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (isEs) "Explorar Otra Vez" else "Explore Again")
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Classic JRPG / SNES Dialogue Box
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = dialogueSpeaker,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = dialogueText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-
-            // 4-Way SNES D-Pad + Action/Peace Aura Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    ArcadeHoldButton(
-                        icon = Icons.Rounded.ArrowUpward,
-                        contentDescription = if (isEs) "Caminar arriba" else "Walk up",
-                        onHoldChanged = { moveY = if (it) -1 else 0 },
-                        tag = "rpg_dpad_up"
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ArcadeHoldButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = if (isEs) "Caminar izquierda" else "Walk left",
-                            onHoldChanged = { moveX = if (it) -1 else 0 },
-                            tag = "rpg_dpad_left"
-                        )
-                        ArcadeHoldButton(
-                            icon = Icons.Rounded.ArrowDownward,
-                            contentDescription = if (isEs) "Caminar abajo" else "Walk down",
-                            onHoldChanged = { moveY = if (it) 1 else 0 },
-                            tag = "rpg_dpad_down"
-                        )
-                        ArcadeHoldButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = if (isEs) "Caminar derecha" else "Walk right",
-                            onHoldChanged = { moveX = if (it) 1 else 0 },
-                            tag = "rpg_dpad_right"
-                        )
-                    }
-                }
-
-                FilledTonalButton(
-                    onClick = {
-                        auraPulse = 1f
-                        val nearest = npcs.minByOrNull { hypot(playerX - it.x, playerY - it.y) }
-                        if (nearest != null && hypot(playerX - nearest.x, playerY - nearest.y) < 0.24f) {
-                            dialogueSpeaker = if (isEs) nearest.nameEs else nearest.nameEn
-                            dialogueText = if (isEs) nearest.lineEs else nearest.lineEn
-                            npcs = npcs.map { if (it.id == nearest.id) it.copy(completed = true) else it }
-                            if (npcs.all { it.completed } && !won) {
-                                won = true
-                                onWinVirtue(if (isEs) adventure.virtueAwardEs else adventure.virtueAwardEn)
-                            }
-                        } else {
-                            dialogueSpeaker = if (isEs) "Luz de Paz" else "Peace Aura"
-                            dialogueText = if (isEs) {
-                                "¡Acércate a un personaje brillante con el pad para hablar y completar la misión!"
+                            text = if (isEs) {
+                                "Bono de Capítulo: +$lastChapterBonus pts • Puntaje Total: $runScore pts"
                             } else {
-                                "Walk closer to a glowing friend on the map and tap ACTION to speak with them!"
+                                "Chapter Bonus: +$lastChapterBonus pts • Total Run Score: $runScore pts"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFF6E7C8)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (!allCleared) {
+                                Button(
+                                    onClick = {
+                                        chapterIndex += 1
+                                        chapterCleared = false
+                                    },
+                                    modifier = Modifier.testTag("rpg_next_chapter_button")
+                                ) {
+                                    Text(if (isEs) "Siguiente Capítulo (${chapterIndex + 2}/5)" else "Next Chapter (${chapterIndex + 2}/5)")
+                                }
+                            } else {
+                                Button(
+                                    onClick = {
+                                        chapterIndex = 0
+                                        runScore = 0
+                                        allCleared = false
+                                        chapterCleared = false
+                                    }
+                                ) {
+                                    Text(if (isEs) "Jugar Otra Vez" else "Play All 5 Again")
+                                }
+                            }
+                            OutlinedButton(onClick = onClose) {
+                                Text(if (isEs) "Salir" else "Arcade", color = Color.White)
                             }
                         }
-                    },
-                    modifier = Modifier
-                        .height(54.dp)
-                        .testTag("rpg_action_button")
-                ) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (isEs) "ACCIÓN" else "ACTION", fontWeight = FontWeight.Bold)
+                    }
                 }
+            }
+        }
+
+        // Classic RPG Dialogue Box
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = Color(0xFF152640),
+            border = BorderStroke(1.5.dp, Color(0xFFFFDC75)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = dialogueBox,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFFFF7E1),
+                modifier = Modifier.padding(14.dp)
+            )
+        }
+
+        // 4-Way D-Pad + Peace Aura Action Button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SnesHoldButton(Icons.Rounded.ArrowUpward, "Move Up", upHeld, { upHeld = it }, "rpg_dpad_up")
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    SnesHoldButton(Icons.AutoMirrored.Rounded.ArrowBack, "Move Left", leftHeld, { leftHeld = it }, "rpg_dpad_left")
+                    SnesHoldButton(Icons.AutoMirrored.Rounded.ArrowForward, "Move Right", rightHeld, { rightHeld = it }, "rpg_dpad_right")
+                }
+                SnesHoldButton(Icons.Rounded.ArrowDownward, "Move Down", downHeld, { downHeld = it }, "rpg_dpad_down")
+            }
+
+            FilledTonalButton(
+                onClick = { auraPulse = 1f },
+                modifier = Modifier
+                    .height(60.dp)
+                    .testTag("rpg_peace_aura_button")
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = if (isEs) "Onda de Paz" else "Peace Wave",
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
 }
 
-private sealed interface ActiveHd2dGame {
+sealed interface ActiveHd2dGame {
     data class SideScroller(val game: SideScrollerAdventure) : ActiveHd2dGame
     data class TopDownRpg(val game: TopDownRpgAdventure) : ActiveHd2dGame
 }
 
 /**
- * Full 100% Offline HD-2D SNES / Octopath / Link's Awakening Kids Arcade Hub
- * featuring 2 Side-Scrollers + 2 Top-Down RPGs based on Bible Stories, Saints & Apparitions!
+ * Full 100% Offline HD-2D SNES / Octopath / Link's Awakening Kids Arcade Selector Hub
+ * with Sacred Adventurer 7-Tier Ranking Crest, Points Leaderboard & Personal Bests.
+ * Launching a game delegates to `onLaunchGame` so KidsStoriesScreen renders it FULL-SCREEN
+ * (eliminating any scroll-jump inside LazyColumn!).
  */
 @Composable
 fun KidsHd2dArcadeHub(
     isEs: Boolean,
-    onWinVirtueStar: (String) -> Unit,
+    totalPoints: Int,
+    bestScores: Map<String, Int>,
+    highestStages: Map<String, Int>,
+    onLaunchGame: (ActiveHd2dGame) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var activeGame by remember { mutableStateOf<ActiveHd2dGame?>(null) }
+    val rank = ArcadeRankTier.forPoints(totalPoints)
+    val nextRank = ArcadeRankTier.nextTierFor(totalPoints)
+    val progressToNext = ArcadeRankTier.progressToNext(totalPoints)
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        when (val current = activeGame) {
-            is ActiveHd2dGame.SideScroller -> {
-                Hd2dSideScrollerGamePlay(
-                    adventure = current.game,
-                    isEs = isEs,
-                    onWinVirtue = onWinVirtueStar,
-                    onClose = { activeGame = null }
-                )
-            }
-            is ActiveHd2dGame.TopDownRpg -> {
-                Hd2dTopDownRpgPlay(
-                    adventure = current.game,
-                    isEs = isEs,
-                    onWinVirtue = onWinVirtueStar,
-                    onClose = { activeGame = null }
-                )
-            }
-            null -> {
+        // Sacred Adventurer Ranking & Points Card
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+            ),
+            border = BorderStroke(1.5.dp, rank.badgeColor.copy(alpha = 0.65f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("arcade_rank_card")
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.VideogameAsset,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = rank.badgeColor,
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.EmojiEvents,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                        Column {
+                            Text(
+                                text = if (isEs) "Rango Sagrado Actual" else "Sacred Adventurer Rank",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                            )
+                            Text(
+                                text = if (isEs) rank.titleEs else rank.titleEn,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
                         Text(
-                            text = if (isEs) {
-                                "Juegos HD-2D Retro (SNES / RPG • 100% Offline)"
-                            } else {
-                                "HD-2D Retro Arcade & RPGs (100% Offline)"
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = if (isEs) {
-                                "Plataformas 2D y RPGs inspirados en aventuras clásicas con música 16-bit de la Biblia, Santos y Apariciones."
-                            } else {
-                                "2D side-scrollers & top-down RPGs with lush HD-2D depth, pixel heroes & catchy 16-bit music!"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "$totalPoints pts",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
 
-                // 2D Side-Scroller Cards
-                SideScrollerAdventure.entries.forEach { adv ->
-                    ArcadeGameLaunchCard(
-                        title = if (isEs) adv.titleEs else adv.titleEn,
-                        subtitle = if (isEs) adv.subtitleEs else adv.subtitleEn,
-                        badge = if (isEs) "2D Plataformas • 16-Bit" else "2D Side-Scroller • 16-Bit",
-                        artRes = adv.bgArtworkRes,
-                        isEs = isEs,
-                        tag = "launch_${adv.id}",
-                        onPlay = { activeGame = ActiveHd2dGame.SideScroller(adv) }
-                    )
-                }
+                LinearProgressIndicator(
+                    progress = { progressToNext },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(50))
+                )
 
-                // Top-Down HD-2D RPG Cards
-                TopDownRpgAdventure.entries.forEach { rpg ->
-                    ArcadeGameLaunchCard(
-                        title = if (isEs) rpg.titleEs else rpg.titleEn,
-                        subtitle = if (isEs) rpg.subtitleEs else rpg.subtitleEn,
-                        badge = if (isEs) "RPG Top-Down HD-2D" else "HD-2D Top-Down RPG",
-                        artRes = rpg.mapArtworkRes,
-                        isEs = isEs,
-                        tag = "launch_${rpg.id}",
-                        onPlay = { activeGame = ActiveHd2dGame.TopDownRpg(rpg) }
-                    )
-                }
+                Text(
+                    text = if (nextRank != null) {
+                        val remaining = (nextRank.minPoints - totalPoints).coerceAtLeast(0)
+                        if (isEs) {
+                            "Próximo rango: ${nextRank.titleEs} (faltan $remaining pts)"
+                        } else {
+                            "Next rank: ${nextRank.titleEn} ($remaining pts to go)"
+                        }
+                    } else {
+                        if (isEs) "¡Has alcanzado el rango máximo de Luz Sagrada!" else "You reached the highest Sacred Light Rank!"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.VideogameAsset,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Column {
+                Text(
+                    text = if (isEs) {
+                        "Juegos HD-2D Retro de 5 Niveles (100% Offline)"
+                    } else {
+                        "5-Level HD-2D Retro Arcade & RPGs (100% Offline)"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (isEs) {
+                        "5 escenarios cambiantes por juego, dificultad progresiva, personajes detallados, combos y música 16-bit."
+                    } else {
+                        "5 changing worlds per game, rising difficulty, detailed pixel heroes, shield power-ups & catchy 16-bit music!"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // 2D Side-Scroller Cards
+        SideScrollerAdventure.entries.forEach { adv ->
+            ArcadeGameLaunchCard(
+                title = if (isEs) adv.titleEs else adv.titleEn,
+                subtitle = if (isEs) adv.subtitleEs else adv.subtitleEn,
+                badge = if (isEs) "2D Plataformas • 5 Niveles" else "2D Side-Scroller • 5 Levels",
+                bestScore = bestScores[adv.id] ?: 0,
+                highestStage = highestStages[adv.id] ?: 0,
+                artRes = adv.bgArtworkRes,
+                isEs = isEs,
+                tag = "launch_${adv.id}",
+                onPlay = { onLaunchGame(ActiveHd2dGame.SideScroller(adv)) }
+            )
+        }
+
+        // Top-Down HD-2D RPG Cards
+        TopDownRpgAdventure.entries.forEach { rpg ->
+            ArcadeGameLaunchCard(
+                title = if (isEs) rpg.titleEs else rpg.titleEn,
+                subtitle = if (isEs) rpg.subtitleEs else rpg.subtitleEn,
+                badge = if (isEs) "RPG Top-Down • 5 Capítulos" else "HD-2D Top-Down RPG • 5 Chapters",
+                bestScore = bestScores[rpg.id] ?: 0,
+                highestStage = highestStages[rpg.id] ?: 0,
+                artRes = rpg.mapArtworkRes,
+                isEs = isEs,
+                tag = "launch_${rpg.id}",
+                onPlay = { onLaunchGame(ActiveHd2dGame.TopDownRpg(rpg)) }
+            )
         }
     }
 }
@@ -651,6 +818,8 @@ private fun ArcadeGameLaunchCard(
     title: String,
     subtitle: String,
     badge: String,
+    bestScore: Int,
+    highestStage: Int,
     @DrawableRes artRes: Int,
     isEs: Boolean,
     tag: String,
@@ -691,6 +860,23 @@ private fun ArcadeGameLaunchCard(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
+                }
+                if (bestScore > 0 || highestStage > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color(0xCC1F5C3E),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(10.dp)
+                    ) {
+                        Text(
+                            text = if (isEs) "Mejor: $bestScore • Nv $highestStage/5" else "Best: $bestScore • Lv $highestStage/5",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
             Row(

@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.outlined.AutoStories
@@ -22,9 +26,11 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -40,6 +46,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -92,6 +99,7 @@ import com.example.ui.screens.JournalScreen
 import com.example.ui.screens.KidsStoriesScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.screens.TreasuryScreen
+import com.example.util.AppUpdateAndSupportHelper
 import com.example.viewmodel.DataUiState
 import com.example.viewmodel.SacredLightViewModel
 import com.google.firebase.Firebase
@@ -261,6 +269,9 @@ private fun AuthenticatedSacredLightShell(
     val partialTranscript by audioManager.partialTranscript.collectAsStateWithLifecycle()
     val voiceError by audioManager.voiceError.collectAsStateWithLifecycle()
     val connectedAudioDeviceLabel by audioManager.connectedAudioDeviceLabel.collectAsStateWithLifecycle()
+    val isOnline by remember(context) {
+        AppUpdateAndSupportHelper.observeOnlineStatus(context.applicationContext)
+    }.collectAsStateWithLifecycle(initialValue = false)
 
     var currentDestination by remember { mutableStateOf(SacredDestination.TODAY) }
     var requestedTreasuryTab by remember { mutableStateOf<Int?>(null) }
@@ -268,6 +279,7 @@ private fun AuthenticatedSacredLightShell(
     var showSignOutDialog by remember { mutableStateOf(false) }
     var showStudioSheet by remember { mutableStateOf(false) }
     var showOnboardingReplay by remember { mutableStateOf(false) }
+    var dismissedOnlineUpdateBanner by remember { mutableStateOf(false) }
 
     val visibleDestinations = remember(prefs.kidsOnlyMode) {
         if (prefs.kidsOnlyMode) {
@@ -450,6 +462,8 @@ private fun AuthenticatedSacredLightShell(
             onSetCustomVoiceOverride = { charKey, lang, voiceId ->
                 viewModel.setCustomVoiceOverride(charKey, lang, voiceId)
             },
+            isOnline = isOnline,
+            onToggleAutoCheckUpdates = { viewModel.setAutoCheckUpdatesOnline(it) },
             onReplayTutorial = { showOnboardingReplay = true },
             onPreviewVoice = { id, text, profile, lang ->
                 audioManager.speak(id, text, profile, lang)
@@ -641,7 +655,62 @@ private fun AuthenticatedSacredLightShell(
                     }
                 }
 
-                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                    if (isOnline && prefs.autoCheckUpdatesOnline && !dismissedOnlineUpdateBanner) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .testTag("online_update_banner")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SystemUpdate,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = if (strings.isEs) {
+                                        "En línea • Verifica si hay nueva versión en Play"
+                                    } else {
+                                        "Online • Check Google Play for Sacred Light updates"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(
+                                    onClick = {
+                                        AppUpdateAndSupportHelper.openPlayStoreUpdatePage(context, strings.isEs)
+                                    },
+                                    modifier = Modifier.testTag("online_update_banner_action")
+                                ) {
+                                    Text(if (strings.isEs) "Actualizar" else "Update")
+                                }
+                                IconButton(
+                                    onClick = { dismissedOnlineUpdateBanner = true },
+                                    modifier = Modifier.testTag("online_update_banner_dismiss")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = if (strings.isEs) "Cerrar aviso" else "Dismiss update banner",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                     when (currentDestination) {
                         SacredDestination.TODAY -> TodayScreen(
                             devotional = devotional,
@@ -768,6 +837,14 @@ private fun AuthenticatedSacredLightShell(
                                 currentDestination = SacredDestination.CONVERSE
                                 viewModel.handleSpokenVoiceInput(prompt)
                             },
+                            onRecordArcadeProgress = { gameId, pointsEarned, runTotalScore, stageCleared ->
+                                viewModel.recordArcadeProgress(
+                                    gameId = gameId,
+                                    pointsEarned = pointsEarned,
+                                    runTotalScore = runTotalScore,
+                                    stageCleared = stageCleared
+                                )
+                            },
                             modifier = Modifier.fillMaxSize()
                         )
 
@@ -826,6 +903,7 @@ private fun AuthenticatedSacredLightShell(
                             .align(Alignment.BottomCenter)
                             .padding(bottom = if (currentDestination == SacredDestination.CONVERSE) 72.dp else 4.dp)
                     )
+                }
                 }
             }
         }
