@@ -37,7 +37,9 @@ import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FamilyRestroom
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Museum
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
@@ -79,7 +81,9 @@ import com.example.data.offline.OfflineKidsGardenData
 import com.example.data.offline.OfflineLifeMomentsScriptureData
 import com.example.data.offline.OfflinePrayersAndRosaryData
 import com.example.data.offline.OfflineSaintsCompendium
+import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
+import com.example.ui.components.CompactMoodMusicBar
 
 private val aiDevotionalThemesEn = listOf(
     "Family Harmony & Forgiveness",
@@ -526,6 +530,31 @@ fun TodayScreen(
                                     .testTag("today_tile_local_churches")
                             )
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation",
+                                subtitle = if (strings.isEs) "Lecciones, quiz y guía en vivo" else "Prep lessons, quizzes & live chat",
+                                icon = Icons.Rounded.LocalFireDepartment,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                onClick = { onOpenTreasuryTab(10) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_sacraments_prep")
+                            )
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Música Sagrada" else "Sacred Music",
+                                subtitle = if (strings.isEs) "10 pistas offline e himnos" else "10 offline tracks & public hymns",
+                                icon = Icons.Rounded.MusicNote,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.76f),
+                                onClick = { onOpenTreasuryTab(11) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_sacred_music")
+                            )
+                        }
                     }
                 }
             }
@@ -665,6 +694,14 @@ fun TodayScreen(
                                 }
                             }
                         }
+
+                        CompactMoodMusicBar(
+                            recommendedTrack = SacredMusicTrack.forStoryOrMood(
+                                "${devotional.title} ${devotional.virtueTag} ${devotional.reflection}",
+                                isKids = prefs.kidsMode
+                            ),
+                            isEs = strings.isEs
+                        )
 
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),

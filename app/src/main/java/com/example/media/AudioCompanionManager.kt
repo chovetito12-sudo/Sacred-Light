@@ -2,6 +2,10 @@ package com.example.media
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -166,10 +170,20 @@ class AudioCompanionManager(context: Context) {
     private val _voiceError = MutableStateFlow<String?>(null)
     val voiceError: StateFlow<String?> = _voiceError.asStateFlow()
 
+    private val _connectedAudioDeviceLabel = MutableStateFlow<String?>(null)
+    val connectedAudioDeviceLabel: StateFlow<String?> = _connectedAudioDeviceLabel.asStateFlow()
+
     init {
+        refreshConnectedAudioDevice()
         tts = TextToSpeech(appContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 ttsReady = true
+                tts?.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
                 applyLanguageLocale(currentLanguage)
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {
@@ -246,8 +260,38 @@ class AudioCompanionManager(context: Context) {
 
     fun setLanguage(language: AppLanguage) {
         currentLanguage = language
+        refreshConnectedAudioDevice()
         if (ttsReady) {
             applyLanguageLocale(language)
+        }
+    }
+
+    fun refreshConnectedAudioDevice() {
+        try {
+            val am = appContext.getSystemService(AudioManager::class.java) ?: return
+            val outputs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            val isEs = currentLanguage == AppLanguage.SPANISH
+            val label = outputs.firstNotNullOfOrNull { dev ->
+                when (dev.type) {
+                    AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> if (isEs) "Bluetooth Listo" else "Bluetooth Headset"
+                    AudioDeviceInfo.TYPE_WIRED_HEADSET,
+                    AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> if (isEs) "Audífonos Listos" else "Wired Headset"
+                    AudioDeviceInfo.TYPE_USB_HEADSET -> if (isEs) "Audífonos USB" else "USB Headset"
+                    else -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            (dev.type == AudioDeviceInfo.TYPE_BLE_HEADSET || dev.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
+                        ) {
+                            if (isEs) "Bluetooth LE Listo" else "Bluetooth LE Headset"
+                        } else {
+                            null
+                        }
+                    }
+                }
+            }
+            _connectedAudioDeviceLabel.value = label
+        } catch (_: Exception) {
+            _connectedAudioDeviceLabel.value = null
         }
     }
 

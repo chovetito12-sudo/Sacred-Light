@@ -74,11 +74,14 @@ import com.example.data.model.StoryChoice
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
 import com.example.data.offline.OfflineKidsGardenData
+import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.components.AnimatedArtStage
+import com.example.ui.components.CompactMoodMusicBar
 import com.example.ui.components.GardenFriendsAndAngelsStrip
 import com.example.ui.components.InteractiveQuizCard
 import com.example.ui.components.KidsBibleLessonCard
+import com.example.ui.components.KidsHd2dArcadeHub
 import com.example.ui.components.VirtueMatchMemoryGame
 
 @Composable
@@ -138,7 +141,7 @@ fun KidsStoriesScreen(
                     Tab(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
-                        text = { Text(if (isEs) "Historias" else "Stories") },
+                        text = { Text(if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})") },
                         modifier = Modifier.testTag("garden_tab_stories")
                     )
                     Tab(
@@ -425,11 +428,18 @@ fun KidsStoriesScreen(
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
-                                                Text(
-                                                    text = story.scriptureOrSaintRef,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = story.scriptureOrSaintRef,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
+                                                    Text(
+                                                        text = if (isEs) "${story.scenes.size} escenas animadas" else "${story.scenes.size} animated scenes",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.secondary
+                                                    )
+                                                }
                                                 FilledTonalButton(onClick = { activeStoryId = story.id }) {
                                                     Text(strings.readAndPlay)
                                                     Spacer(Modifier.width(4.dp))
@@ -447,6 +457,12 @@ fun KidsStoriesScreen(
                         }
 
                         1 -> {
+                            item {
+                                KidsHd2dArcadeHub(
+                                    isEs = isEs,
+                                    onWinVirtueStar = onEarnVirtue
+                                )
+                            }
                             item {
                                 VirtueMatchMemoryGame(
                                     isEs = isEs,
@@ -482,6 +498,9 @@ fun KidsStoriesScreen(
                                     panDirection = PanDirection.PAN_UP_TO_LIGHT,
                                     isKidsStyle = true,
                                     badgeLabel = if (isEs) "Querubines, Serafines y Clases Bíblicas" else "Cherubim, Seraphim & Kids Bible Lessons",
+                                    sceneHeading = if (isEs) "Ángeles, Serafines y Querubines Cantando" else "Angels, Seraphim & Cherubim Singing",
+                                    sceneText = if (isEs) "Ángeles, Serafines, Querubines, niños Maya Mateo Amara y música celestial en el jardín de rosas." else "Angels, Seraphim, Cherubim, Maya Mateo Amara and singing stars in the rose garden.",
+                                    isEs = isEs,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(176.dp)
@@ -598,13 +617,25 @@ private fun InteractiveStoryPlayer(
                     .clip(RoundedCornerShape(50))
             )
 
-            // Animated Kid-Friendly Storybook Stage
+            // Living Story-Reactive Animated Storybook Stage
             AnimatedArtStage(
                 artworkRes = artRes,
                 contentDescription = story.title,
                 panDirection = pan,
                 isKidsStyle = true,
-                badgeLabel = story.scriptureOrSaintRef
+                badgeLabel = story.scriptureOrSaintRef,
+                sceneHeading = scene.heading,
+                sceneText = "${story.title}. ${scene.narration} ${scene.speakerNote}",
+                isSpeaking = isSpeaking,
+                isEs = strings.isEs
+            )
+
+            CompactMoodMusicBar(
+                recommendedTrack = SacredMusicTrack.forStoryOrMood(
+                    "${story.title} ${scene.heading} ${scene.narration}",
+                    isKids = true
+                ),
+                isEs = strings.isEs
             )
 
             Card(

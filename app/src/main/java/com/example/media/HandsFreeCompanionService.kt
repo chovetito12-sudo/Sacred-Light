@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -70,12 +71,15 @@ class HandsFreeCompanionService : Service() {
         }
     }
 
+    private var screenOffWakeLock: PowerManager.WakeLock? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             _isRunning.value = false
             _stopSignalCounter.value += 1
+            releaseWakeLock()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -104,9 +108,11 @@ class HandsFreeCompanionService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            acquireScreenOffWakeLock()
             _isRunning.value = true
         } catch (e: Exception) {
             Log.e(TAG, "Failed to enter foreground microphone mode", e)
+            releaseWakeLock()
             _isRunning.value = false
             stopSelf()
             return START_NOT_STICKY
@@ -116,8 +122,37 @@ class HandsFreeCompanionService : Service() {
     }
 
     override fun onDestroy() {
+        releaseWakeLock()
         _isRunning.value = false
         super.onDestroy()
+    }
+
+    private fun acquireScreenOffWakeLock() {
+        try {
+            if (screenOffWakeLock?.isHeld == true) return
+            val pm = getSystemService(PowerManager::class.java) ?: return
+            screenOffWakeLock = pm.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
+                "SacredLight:HandsFreeScreenOffVoice"
+            ).apply {
+                setReferenceCounted(false)
+                // Keep CPU awake cleanly for screen-off headset/Bluetooth sessions (auto-expires after 2h safety cap)
+                acquire(2 * 60 * 60 * 1000L)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Partial wake lock unavailable", e)
+        }
+    }
+
+    private fun releaseWakeLock() {
+        try {
+            if (screenOffWakeLock?.isHeld == true) {
+                screenOffWakeLock?.release()
+            }
+        } catch (_: Exception) {
+        } finally {
+            screenOffWakeLock = null
+        }
     }
 
     private fun ensureNotificationChannel(isSpanish: Boolean) {
@@ -161,14 +196,14 @@ class HandsFreeCompanionService : Service() {
         )
 
         val title = if (isSpanish) {
-            "Luz Sagrada • Escucha Manos Libres Activa"
+            "Luz Sagrada • Manos Libres (Pantalla Apagada y Audífonos)"
         } else {
-            "Sacred Light • Hands-Free Listening Active"
+            "Sacred Light • Hands-Free (Screen-Off & Headset Ready)"
         }
         val body = if (isSpanish) {
-            "Habla en cualquier momento con Jesús, Madre María o San Juan Diego."
+            "Habla con audífonos o Bluetooth incluso con la pantalla apagada con Jesús, María y San Juan Diego."
         } else {
-            "Speak freely anytime with Jesus, Holy Mother Mary, or Saint Juan Diego."
+            "Chat freely via headset or Bluetooth even with screen off with Jesus, Mother Mary & St. Juan Diego."
         }
         val stopLabel = if (isSpanish) "Detener Escucha" else "Stop Listening"
 

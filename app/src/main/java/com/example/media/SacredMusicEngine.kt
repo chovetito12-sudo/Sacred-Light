@@ -1,0 +1,350 @@
+package com.example.media
+
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.util.Log
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
+
+private const val MUSIC_TAG = "SacredMusicEngine"
+private const val SAMPLE_RATE = 22_050
+
+enum class SacredMusicTrack(
+    val titleEn: String,
+    val titleEs: String,
+    val moodEn: String,
+    val moodEs: String,
+    val bpm: Int,
+    val isRetroGame: Boolean,
+    val melodyMidi: IntArray,
+    val bassMidi: IntArray,
+    val arpOffsets: IntArray
+) {
+    DAWN_HARP(
+        titleEn = "Golden Dawn Harp",
+        titleEs = "Arpa del Amanecer Dorado",
+        moodEn = "Devotionals & Morning Peace",
+        moodEs = "Devocionales y Paz Matutina",
+        bpm = 84,
+        isRetroGame = false,
+        // C major warm uplifting pentatonic motif
+        melodyMidi = intArrayOf(64, 67, 72, 71, 69, 67, 64, 62, 60, 64, 67, 72, 74, 72, 69, 67),
+        bassMidi = intArrayOf(48, 48, 52, 52, 45, 45, 48, 48, 41, 41, 48, 48, 43, 43, 48, 48),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    MARIAN_LULLABY(
+        titleEn = "Ave Rosa Marian Lullaby",
+        titleEs = "Arrullo Mariano Ave Rosa",
+        moodEn = "Rosary, Mary & Apparitions",
+        moodEs = "Rosario, María y Apariciones",
+        bpm = 76,
+        isRetroGame = false,
+        // F major tender flowing melody
+        melodyMidi = intArrayOf(65, 69, 72, 74, 72, 69, 67, 65, 69, 70, 72, 77, 76, 74, 72, 69),
+        bassMidi = intArrayOf(41, 41, 45, 45, 46, 46, 48, 48, 41, 41, 46, 46, 48, 48, 41, 41),
+        arpOffsets = intArrayOf(0, 7, 12, 19)
+    ),
+    SHEPHERD_FLUTE(
+        titleEn = "Green Pastures Shepherd Flute",
+        titleEs = "Flauta del Buen Pastor",
+        moodEn = "Psalms, Stories & Calm Reflection",
+        moodEs = "Salmos, Historias y Calma",
+        bpm = 82,
+        isRetroGame = false,
+        // G major pastoral flute
+        melodyMidi = intArrayOf(67, 71, 74, 76, 74, 71, 69, 67, 64, 67, 71, 74, 72, 71, 69, 67),
+        bassMidi = intArrayOf(43, 43, 47, 47, 48, 48, 50, 50, 40, 40, 48, 48, 50, 50, 43, 43),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    CATHEDRAL_CHORALE(
+        titleEn = "Sanctuary Cathedral Chorale",
+        titleEs = "Coral del Santuario",
+        moodEn = "Mass, First Communion & Confirmation",
+        moodEs = "Misa, Primera Comunión y Confirmación",
+        bpm = 72,
+        isRetroGame = false,
+        // D major noble hymn
+        melodyMidi = intArrayOf(62, 66, 69, 74, 73, 71, 69, 66, 67, 69, 71, 74, 73, 71, 69, 74),
+        bassMidi = intArrayOf(38, 38, 45, 45, 47, 47, 42, 42, 43, 43, 38, 38, 45, 45, 38, 38),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    JOYFUL_ANGELS_CANTICLE(
+        titleEn = "Seraphim Starlight Bells",
+        titleEs = "Campanas de Luz de Serafines",
+        moodEn = "Angels, Nativity & Joyful Praise",
+        moodEs = "Ángeles, Navidad y Alabanza",
+        bpm = 104,
+        isRetroGame = false,
+        // E major sparkling bell canticle
+        melodyMidi = intArrayOf(68, 71, 76, 75, 76, 80, 78, 76, 73, 76, 75, 71, 73, 75, 76, 76),
+        bassMidi = intArrayOf(40, 40, 44, 44, 45, 45, 47, 47, 49, 49, 45, 45, 47, 47, 40, 40),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    HEROIC_RED_SEA(
+        titleEn = "Pillar of Fire Anthem",
+        titleEs = "Himno Columna de Fuego",
+        moodEn = "Courage, Red Sea & Saint Heroes",
+        moodEs = "Valentía, Mar Rojo y Santos",
+        bpm = 112,
+        isRetroGame = false,
+        // D Dorian / F heroic epic
+        melodyMidi = intArrayOf(62, 69, 72, 74, 72, 69, 67, 69, 65, 67, 69, 72, 74, 76, 74, 74),
+        bassMidi = intArrayOf(38, 38, 41, 41, 43, 43, 45, 45, 41, 41, 43, 43, 45, 45, 38, 38),
+        arpOffsets = intArrayOf(0, 7, 12, 15)
+    ),
+    PEACEFUL_LIONS_NIGHT(
+        titleEn = "Lanterns of Lourdes & Peace",
+        titleEs = "Linternas de Lourdes y Paz",
+        moodEn = "Night Prayer, Daniel & Grotto",
+        moodEs = "Oración Nocturna, Daniel y Gruta",
+        bpm = 78,
+        isRetroGame = false,
+        // A minor -> C major warm starlight
+        melodyMidi = intArrayOf(69, 72, 76, 74, 72, 71, 69, 64, 67, 72, 74, 76, 79, 76, 72, 69),
+        bassMidi = intArrayOf(45, 45, 48, 48, 43, 43, 40, 40, 41, 41, 48, 48, 43, 43, 45, 45),
+        arpOffsets = intArrayOf(0, 7, 12, 15)
+    ),
+    SNES_TEPEYAC_QUEST(
+        titleEn = "Tepeyac Rose Quest (16-Bit HD-2D)",
+        titleEs = "Aventura de Rosas del Tepeyac (16-Bit)",
+        moodEn = "Catchy SNES Side-Scroller Theme",
+        moodEs = "Música Alegre de Aventura 16-Bit",
+        bpm = 138,
+        isRetroGame = true,
+        // Bright joyful 16-bit SNES overworld platformer melody!
+        melodyMidi = intArrayOf(72, 76, 79, 84, 83, 79, 76, 74, 72, 74, 76, 79, 81, 79, 76, 72, 74, 77, 81, 79, 76, 72, 74, 79, 84, 83, 81, 79, 76, 74, 72, 72),
+        bassMidi = intArrayOf(48, 55, 48, 55, 45, 52, 45, 52, 41, 48, 41, 48, 43, 50, 43, 50, 41, 48, 41, 48, 48, 55, 48, 55, 45, 52, 43, 50, 48, 55, 48, 48),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    SNES_GALILEE_RPG(
+        titleEn = "Assisi & Galilee Village (16-Bit RPG)",
+        titleEs = "Aldea de Asís y Galilea (RPG 16-Bit)",
+        moodEn = "Link's Awakening / Octopath RPG Melody",
+        moodEs = "Melodía RPG Clásica estilo 16-Bit",
+        bpm = 124,
+        isRetroGame = true,
+        // Cozy lush Nintendo/Octopath town exploration theme!
+        melodyMidi = intArrayOf(67, 71, 74, 79, 78, 74, 71, 69, 67, 69, 71, 74, 76, 74, 71, 67, 72, 76, 79, 78, 76, 74, 71, 74, 79, 81, 79, 76, 74, 71, 69, 67),
+        bassMidi = intArrayOf(43, 50, 43, 50, 47, 54, 47, 54, 48, 55, 48, 55, 50, 57, 50, 57, 48, 55, 48, 55, 43, 50, 43, 50, 45, 52, 50, 57, 43, 50, 43, 43),
+        arpOffsets = intArrayOf(0, 4, 7, 11)
+    ),
+    SNES_OCEAN_VOYAGE(
+        titleEn = "Noah & Jonah Sea Voyage (16-Bit)",
+        titleEs = "Travesía de Noé y Jonás (16-Bit)",
+        moodEn = "Upbeat Ocean & Rainbow Adventure",
+        moodEs = "Aventura Marina y Arcoíris",
+        bpm = 132,
+        isRetroGame = true,
+        // Bouncy nautical 16-bit chiptune!
+        melodyMidi = intArrayOf(69, 72, 76, 79, 76, 74, 72, 69, 65, 69, 72, 76, 74, 72, 71, 67, 69, 72, 76, 81, 79, 76, 74, 72, 74, 76, 79, 76, 74, 72, 69, 69),
+        bassMidi = intArrayOf(45, 52, 48, 55, 45, 52, 48, 55, 41, 48, 41, 48, 43, 50, 43, 50, 45, 52, 48, 55, 41, 48, 43, 50, 48, 55, 43, 50, 45, 52, 45, 45),
+        arpOffsets = intArrayOf(0, 3, 7, 12)
+    );
+
+    companion object {
+        fun forStoryOrMood(text: String, isKids: Boolean = false): SacredMusicTrack {
+            val low = text.lowercase()
+            return when {
+                low.contains("whale") || low.contains("ballena") || low.contains("ark") || low.contains("arca") || low.contains("jonah") || low.contains("jonás") || low.contains("storm") || low.contains("tormenta") ->
+                    if (isKids) SNES_OCEAN_VOYAGE else SHEPHERD_FLUTE
+                low.contains("red sea") || low.contains("mar rojo") || low.contains("moses") || low.contains("moisés") || low.contains("david") || low.contains("esther") || low.contains("ester") ->
+                    HEROIC_RED_SEA
+                low.contains("juan diego") || low.contains("tepeyac") || low.contains("guadalupe") ->
+                    if (isKids) SNES_TEPEYAC_QUEST else MARIAN_LULLABY
+                low.contains("mary") || low.contains("maría") || low.contains("rosary") || low.contains("rosario") || low.contains("fatima") || low.contains("fátima") || low.contains("annunciation") ->
+                    MARIAN_LULLABY
+                low.contains("lourdes") || low.contains("bernadette") || low.contains("lion") || low.contains("león") || low.contains("daniel") || low.contains("night") || low.contains("noche") ->
+                    PEACEFUL_LIONS_NIGHT
+                low.contains("angel") || low.contains("ángel") || low.contains("seraph") || low.contains("cherub") || low.contains("bethlehem") || low.contains("belén") || low.contains("nativity") || low.contains("pentecost") ->
+                    JOYFUL_ANGELS_CANTICLE
+                low.contains("communion") || low.contains("comunión") || low.contains("confirmation") || low.contains("confirmación") || low.contains("mass") || low.contains("misa") || low.contains("eucharist") || low.contains("emmaus") ->
+                    CATHEDRAL_CHORALE
+                low.contains("francis") || low.contains("francisco") || low.contains("shepherd") || low.contains("pastor") || low.contains("sheep") || low.contains("oveja") || low.contains("psalm") || low.contains("salmo") ->
+                    if (isKids) SNES_GALILEE_RPG else SHEPHERD_FLUTE
+                else -> if (isKids) SNES_GALILEE_RPG else DAWN_HARP
+            }
+        }
+    }
+}
+
+/**
+ * 100% offline polyphonic Sacred Music & 16-bit HD-2D SNES Game Soundtrack Synthesizer.
+ * Uses Android's built-in AudioTrack with gentle, warm waveforms so voice narration
+ * remains clear while music brings stories, prayers, devotionals, and games to life.
+ */
+object SacredMusicEngine {
+
+    private val _activeTrack = MutableStateFlow<SacredMusicTrack?>(null)
+    val activeTrack: StateFlow<SacredMusicTrack?> = _activeTrack.asStateFlow()
+
+    private val _isPlaying = MutableStateFlow(false)
+    val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private val _volume = MutableStateFlow(0.45f)
+    val volume: StateFlow<Float> = _volume.asStateFlow()
+
+    @Volatile
+    private var running = false
+
+    @Volatile
+    private var currentTrackRef: SacredMusicTrack? = null
+
+    @Volatile
+    private var volumeRef: Float = 0.45f
+
+    private var playbackThread: Thread? = null
+    private val lock = Any()
+
+    fun toggleTrack(track: SacredMusicTrack) {
+        if (_isPlaying.value && _activeTrack.value == track) {
+            stop()
+        } else {
+            play(track)
+        }
+    }
+
+    fun play(track: SacredMusicTrack) {
+        synchronized(lock) {
+            currentTrackRef = track
+            _activeTrack.value = track
+            if (running && playbackThread?.isAlive == true) {
+                _isPlaying.value = true
+                return
+            }
+            running = true
+            _isPlaying.value = true
+            playbackThread = Thread({ renderLoop() }, "SacredMusicSynth").apply {
+                priority = Thread.NORM_PRIORITY
+                isDaemon = true
+                start()
+            }
+        }
+    }
+
+    fun setVolume(newVolume: Float) {
+        val clamped = newVolume.coerceIn(0.08f, 1.0f)
+        volumeRef = clamped
+        _volume.value = clamped
+    }
+
+    fun stop() {
+        synchronized(lock) {
+            running = false
+            _isPlaying.value = false
+            _activeTrack.value = null
+            currentTrackRef = null
+        }
+    }
+
+    private fun midiToHz(midi: Int): Double = 440.0 * Math.pow(2.0, (midi - 69) / 12.0)
+
+    private fun renderLoop() {
+        var audioTrack: AudioTrack? = null
+        try {
+            val minBuf = AudioTrack.getMinBufferSize(
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT
+            ).coerceAtLeast(4096)
+
+            audioTrack = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(SAMPLE_RATE)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build()
+                )
+                .setBufferSizeInBytes(minBuf * 2)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+
+            audioTrack.play()
+
+            val chunkSize = 1024
+            val buffer = ShortArray(chunkSize)
+            var sampleCounter = 0L
+            var melPhase = 0.0
+            var bassPhase = 0.0
+            var arpPhase = 0.0
+            var padPhase = 0.0
+
+            while (running) {
+                val track = currentTrackRef ?: break
+                val samplesPerStep = ((SAMPLE_RATE * 60.0) / (track.bpm * 2.0)).toLong().coerceAtLeast(1800L)
+                val vol = volumeRef.toDouble()
+
+                for (i in 0 until chunkSize) {
+                    if (!running) break
+                    val stepIndex = ((sampleCounter / samplesPerStep) % track.melodyMidi.size).toInt()
+                    val stepPos = (sampleCounter % samplesPerStep).toDouble() / samplesPerStep.toDouble()
+                    val arpIndex = ((sampleCounter / (samplesPerStep / 2).coerceAtLeast(1L)) % track.arpOffsets.size).toInt()
+
+                    val melMidi = track.melodyMidi[stepIndex]
+                    val bassMidi = track.bassMidi[stepIndex % track.bassMidi.size]
+                    val arpMidi = bassMidi + 12 + track.arpOffsets[arpIndex]
+
+                    val melHz = midiToHz(melMidi)
+                    val bassHz = midiToHz(bassMidi)
+                    val arpHz = midiToHz(arpMidi)
+                    val padHz = midiToHz(bassMidi + 19)
+
+                    melPhase += 2.0 * PI * melHz / SAMPLE_RATE
+                    bassPhase += 2.0 * PI * bassHz / SAMPLE_RATE
+                    arpPhase += 2.0 * PI * arpHz / SAMPLE_RATE
+                    padPhase += 2.0 * PI * padHz / SAMPLE_RATE
+                    if (melPhase > 2.0 * PI) melPhase -= 2.0 * PI
+                    if (bassPhase > 2.0 * PI) bassPhase -= 2.0 * PI
+                    if (arpPhase > 2.0 * PI) arpPhase -= 2.0 * PI
+                    if (padPhase > 2.0 * PI) padPhase -= 2.0 * PI
+
+                    val sampleValue = if (track.isRetroGame) {
+                        // Crisp 16-bit SNES style: warm pulse lead + soft triangle bass + sparkling chime arpeggio
+                        val melEnv = (1.0 - stepPos * 0.55) * (if (stepPos < 0.04) stepPos / 0.04 else 1.0)
+                        val lead = (if (sin(melPhase) >= 0.0) 0.55 else -0.55) * 0.48 + sin(melPhase) * 0.52
+                        val bassTri = (2.0 / PI) * kotlin.math.asin(sin(bassPhase))
+                        val arpEnv = exp(-((stepPos * 2.0) % 1.0) * 5.0)
+                        val arpBell = (sin(arpPhase) + 0.35 * sin(arpPhase * 2.0)) * arpEnv
+                        (lead * 0.34 * melEnv + bassTri * 0.30 + arpBell * 0.22)
+                    } else {
+                        // Warm acoustic harp + celesta + gentle choir pad
+                        val attack = (stepPos / 0.06).coerceAtMost(1.0)
+                        val decay = exp(-stepPos * 2.6)
+                        val melWave = (sin(melPhase) + 0.28 * sin(melPhase * 2.0) + 0.08 * sin(melPhase * 3.0)) * attack * decay
+                        val harpEnv = exp(-((stepPos * 2.0) % 1.0) * 4.2)
+                        val harpWave = (sin(arpPhase) + 0.30 * sin(arpPhase * 2.0)) * harpEnv
+                        val padWave = (sin(bassPhase) * 0.65 + sin(padPhase) * 0.35) * 0.45
+                        (melWave * 0.40 + harpWave * 0.25 + padWave * 0.28)
+                    }
+
+                    val scaled = (sampleValue * vol * 16_000.0).coerceIn(-30_000.0, 30_000.0)
+                    buffer[i] = scaled.toInt().toShort()
+                    sampleCounter++
+                }
+
+                if (running) {
+                    audioTrack.write(buffer, 0, chunkSize)
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(MUSIC_TAG, "Sacred music playback stopped gracefully", e)
+        } finally {
+            try {
+                audioTrack?.stop()
+                audioTrack?.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+}

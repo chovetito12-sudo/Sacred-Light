@@ -71,11 +71,20 @@ class PreferencesRepository(private val context: Context) {
         "mary_en", "mary_es",
         "juan_diego_en", "juan_diego_es"
     ).associateWith { stringPreferencesKey("voice_override_$it") }
+    private val avatarPrefKeys = listOf(
+        "jesus", "mary", "juan_diego", "angels_saints"
+    ).associateWith { stringPreferencesKey("selected_avatar_$it") }
 
     val preferencesFlow: Flow<UserPreferencesState> =
         context.applicationContext.sacredPrefsDataStore.data.map { prefs ->
             val overrides = buildMap {
                 voiceOverrideKeys.forEach { (slot, prefKey) ->
+                    val value = prefs[prefKey]
+                    if (!value.isNullOrBlank()) put(slot, value)
+                }
+            }
+            val avatars = buildMap {
+                avatarPrefKeys.forEach { (slot, prefKey) ->
                     val value = prefs[prefKey]
                     if (!value.isNullOrBlank()) put(slot, value)
                 }
@@ -100,6 +109,7 @@ class PreferencesRepository(private val context: Context) {
                 jesusVoice = JesusVoicePreset.fromName(prefs[jesusVoiceKey]),
                 maryVoice = MaryVoicePreset.fromName(prefs[maryVoiceKey]),
                 customVoiceOverrides = overrides,
+                selectedAvatars = avatars,
                 subtitlesEnabled = prefs[subtitlesKey] ?: true,
                 signLanguageEnabled = prefs[signLanguageKey] ?: false,
                 continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
@@ -199,6 +209,11 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setContinuousListeningEnabled(enabled: Boolean) {
         context.applicationContext.sacredPrefsDataStore.edit { it[continuousListeningKey] = enabled }
+    }
+
+    suspend fun setSelectedAvatar(slotKey: String, avatarId: String) {
+        val prefKey = avatarPrefKeys[slotKey] ?: return
+        context.applicationContext.sacredPrefsDataStore.edit { it[prefKey] = avatarId }
     }
 }
 

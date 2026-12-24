@@ -65,6 +65,8 @@ import com.example.data.model.ClassicalAnimatedStory
 import com.example.data.model.ExternalResourceType
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.OfflineCatechismAndStoriesData
+import com.example.data.offline.OfflineClassicalMegaStories
+import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 
 fun openSafeExternalUrl(context: Context, url: String) {
@@ -88,21 +90,136 @@ fun ClassicalAnimatedStoriesContent(
 ) {
     var activeStory by remember { mutableStateOf<ClassicalAnimatedStory?>(null) }
 
+    val context = LocalContext.current
+    val classicalStories = OfflineCatechismAndStoriesData.classicalAnimatedStories
+    val publicGallery = OfflineClassicalMegaStories.publicDomainMasterworks
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Public-Domain Museum Sacred Art Gallery (Free Open-Access Masterworks)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Museum,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = if (isEs) {
+                            "Galería Pública de Museos (${publicGallery.size})"
+                        } else {
+                            "Public-Domain Museum Art Gallery (${publicGallery.size})"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+            Text(
+                text = if (isEs) {
+                    "Obras maestras de acceso público gratuito (Prado, Louvre, Vaticano, National Gallery, Met Open Access y Wikimedia Commons) junto a pinturas originales de Sacred Light."
+                } else {
+                    "Free public-access museum masterworks (Prado, Louvre, Vatican, National Gallery, Met Open Access & Wikimedia Commons) paired with original Sacred Light artwork."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(publicGallery, key = { it.id }) { art ->
+                    val artTitle = if (isEs) art.titleEs else art.titleEn
+                    val artMuseum = if (isEs) art.museumEs else art.museumEn
+                    val artNote = if (isEs) art.storyNoteEs else art.storyNoteEn
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+                        modifier = Modifier
+                            .width(248.dp)
+                            .clickable { openSafeExternalUrl(context, art.publicAccessUrl) }
+                            .testTag("museum_art_card_${art.id}")
+                    ) {
+                        Column {
+                            Image(
+                                painter = painterResource(id = art.previewArtRes),
+                                contentDescription = artTitle,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(126.dp)
+                            )
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = artMuseum,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                Text(
+                                    text = artTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = art.artistAndYear,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = artNote,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 3
+                                )
+                                OutlinedButton(
+                                    onClick = { openSafeExternalUrl(context, art.publicAccessUrl) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 4.dp)
+                                ) {
+                                    Text(
+                                        text = if (isEs) "Abrir en Museo" else "View Public Art",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         Text(
             text = if (isEs) {
-                "Historias Bíblicas Animadas con Arte Clásico"
+                "Historias Bíblicas Animadas con Arte Original y Clásico (${classicalStories.size})"
             } else {
-                "Animated Bible Stories with Classical Masterwork Art"
+                "Animated Bible Stories with Original & Classical Art (${classicalStories.size})"
             },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        OfflineCatechismAndStoriesData.classicalAnimatedStories.forEach { story ->
+        classicalStories.forEach { story ->
             val title = if (isEs) story.titleEs else story.titleEn
             val subtitle = if (isEs) story.subtitleEs else story.subtitleEn
             val artRef = if (isEs) story.classicalReferenceEs else story.classicalReferenceEn
@@ -129,6 +246,22 @@ fun ClassicalAnimatedStoriesContent(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Text(
+                                    text = if (isEs) "${story.scenes.size} escenas animadas" else "${story.scenes.size} animated scenes",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineSmall,
@@ -245,7 +378,20 @@ private fun ClassicalStoryTheaterSheet(
             contentDescription = title,
             panDirection = scene.panDirection,
             isKidsStyle = false,
-            badgeLabel = scene.scriptureRef
+            badgeLabel = scene.scriptureRef,
+            sceneHeading = heading,
+            sceneText = "$title. $narration",
+            speakerHint = scene.speakerHint,
+            isSpeaking = isSpeaking,
+            isEs = isEs
+        )
+
+        CompactMoodMusicBar(
+            recommendedTrack = SacredMusicTrack.forStoryOrMood(
+                "$title $heading $narration",
+                isKids = false
+            ),
+            isEs = isEs
         )
 
         Text(

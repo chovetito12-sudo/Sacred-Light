@@ -170,6 +170,12 @@ class SacredLightViewModel(
         }
     }
 
+    fun setSelectedAvatar(slotKey: String, avatarId: String) {
+        viewModelScope.launch {
+            preferencesRepository.setSelectedAvatar(slotKey, avatarId)
+        }
+    }
+
     fun toggleSubtitles(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setSubtitlesEnabled(enabled) }
     }

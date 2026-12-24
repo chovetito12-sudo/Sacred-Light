@@ -57,6 +57,7 @@ import com.example.data.model.PrayerCategory
 import com.example.data.model.RosaryMysterySet
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.theme.CandleGold
 import com.example.ui.theme.CandleGoldLight
@@ -112,6 +113,15 @@ fun PrayersRosaryNovenaContent(
                 )
             }
         }
+
+        CompactMoodMusicBar(
+            recommendedTrack = when (subMode) {
+                1 -> SacredMusicTrack.MARIAN_LULLABY
+                2 -> SacredMusicTrack.CATHEDRAL_CHORALE
+                else -> SacredMusicTrack.DAWN_HARP
+            },
+            isEs = isEs
+        )
 
         when (subMode) {
             0 -> PrayersLibraryList(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)

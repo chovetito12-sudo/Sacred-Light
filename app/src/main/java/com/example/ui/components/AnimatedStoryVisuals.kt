@@ -67,10 +67,18 @@ import com.example.ui.theme.CandleGoldGlow
 import com.example.ui.theme.CandleGoldLight
 import kotlin.math.sin
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.launch
+
 /**
- * Animated artwork stage for both Classical Adult Oil-Painting Bible Stories
- * and Kid-Friendly Storybook Adventures, applying gentle Ken Burns pan/zoom
- * motion plus subtle floating golden sunbeams / twinkling garden stars.
+ * Living animated story stage for both Classical Adult Masterwork Stories
+ * and Saint Juan Diego's Kids Garden Adventures. Combines smooth Ken Burns camera
+ * depth with story-reactive animated characters (angels, Jesus, Mary, St. Juan Diego,
+ * garden kids, ark/whale/waves, shepherd & lamb, roses, starlight, musical notes)
+ * driven directly by what each scene says — plus interactive tap-to-sparkle bursts!
  */
 @Composable
 fun AnimatedArtStage(
@@ -79,9 +87,23 @@ fun AnimatedArtStage(
     panDirection: PanDirection,
     isKidsStyle: Boolean,
     badgeLabel: String,
+    sceneHeading: String = "",
+    sceneText: String = "",
+    speakerHint: String = "",
+    isSpeaking: Boolean = false,
+    isEs: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val infinite = rememberInfiniteTransition(label = "ken_burns_stage")
+    val choreography = remember(sceneHeading, sceneText, speakerHint, isKidsStyle) {
+        StorySceneChoreographer.planFor(
+            sceneHeading = sceneHeading,
+            sceneText = sceneText,
+            speakerHint = speakerHint,
+            isKidsStyle = isKidsStyle
+        )
+    }
+
+    val infinite = rememberInfiniteTransition(label = "living_story_stage")
     val motion by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -91,15 +113,19 @@ fun AnimatedArtStage(
         ),
         label = "ken_burns_motion"
     )
-    val shimmer by infinite.animateFloat(
+    val phase by infinite.animateFloat(
         initialValue = 0f,
         targetValue = (Math.PI * 2.0).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5_500, easing = LinearEasing),
+            animation = tween(durationMillis = 4_800, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "particle_shimmer"
+        label = "actor_phase"
     )
+
+    val scope = rememberCoroutineScope()
+    var tapOrigin by remember { mutableStateOf<Offset?>(null) }
+    val tapBurst = remember { Animatable(0f) }
 
     val scale = when (panDirection) {
         PanDirection.ZOOM_IN_CENTER -> 1.04f + motion * 0.12f
@@ -120,8 +146,17 @@ fun AnimatedArtStage(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(228.dp)
+            .height(242.dp)
             .clip(RoundedCornerShape(24.dp))
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    tapOrigin = offset
+                    scope.launch {
+                        tapBurst.snapTo(0.02f)
+                        tapBurst.animateTo(1f, animationSpec = tween(durationMillis = 750))
+                    }
+                }
+            }
     ) {
         Image(
             painter = painterResource(id = artworkRes),
@@ -137,39 +172,32 @@ fun AnimatedArtStage(
                 }
         )
 
-        // Atmospheric floating golden light motes or storybook sparkles
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val particleColor = if (isKidsStyle) Color(0xFFFFF2B2) else CandleGoldGlow
-            for (i in 0 until 10) {
-                val seed = i * 0.63f
-                val px = ((i * 0.11f + 0.06f) + sin(shimmer + seed) * 0.025f).coerceIn(0.03f, 0.97f) * w
-                val py = ((0.15f + (i % 4) * 0.2f) - motion * 0.07f + sin(shimmer * 1.3f + seed) * 0.03f).coerceIn(0.05f, 0.90f) * h
-                val alpha = (0.22f + 0.35f * ((sin(shimmer + i * 1.1f) + 1f) * 0.5f)).coerceIn(0.12f, 0.65f)
-                val radius = if (isKidsStyle) (3.5f + (i % 3) * 2.2f) else (2.5f + (i % 3) * 1.8f)
-                drawCircle(
-                    color = particleColor.copy(alpha = alpha),
-                    radius = radius,
-                    center = Offset(px, py)
-                )
-            }
-        }
-
-        // Gentle bottom vignette for legibility
+        // Gentle bottom vignette for crisp foreground character & badge contrast
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0x99121E33)),
-                        startY = 220f
+                        colors = listOf(Color(0x18000000), Color(0x99121E33)),
+                        startY = 180f
                     )
                 )
         )
 
+        // Living story-reactive animated characters, nature, miracles & tap bursts
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawStoryChoreography(
+                plan = choreography,
+                phase = phase,
+                slowWave = motion,
+                isSpeaking = isSpeaking,
+                tapBurstOrigin = tapOrigin,
+                tapBurstProgress = tapBurst.value
+            )
+        }
+
         Surface(
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
             shape = RoundedCornerShape(50),
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -180,6 +208,24 @@ fun AnimatedArtStage(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            )
+        }
+
+        // Live scene animation indicator pill
+        Surface(
+            color = Color(0xCC132640),
+            shape = RoundedCornerShape(50),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(12.dp)
+        ) {
+            val actionText = if (isEs) choreography.actionLabelEs else choreography.actionLabelEn
+            val tapHint = if (isEs) " • Toca para brillar" else " • Tap to sparkle"
+            Text(
+                text = "✦ $actionText$tapHint",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFFFFF2C2),
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }

@@ -77,7 +77,9 @@ import com.example.data.model.MessageSender
 import com.example.data.model.SaintVoiceCatalog
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
+import com.example.media.LiveSubtitleState
 import com.example.media.VoiceProfile
+import com.example.ui.components.LivingCompanionAvatarStage
 import com.example.ui.theme.CandleGold
 import com.example.ui.theme.CandleGoldLight
 import com.example.ui.theme.OliveSage
@@ -164,10 +166,13 @@ fun ConverseScreen(
     isAiResponding: Boolean,
     chatError: String?,
     speakingId: String?,
+    subtitleState: LiveSubtitleState? = null,
     isListeningVoice: Boolean,
     partialTranscript: String,
     voiceError: String?,
+    connectedAudioDeviceLabel: String? = null,
     onSelectMode: (CompanionMode) -> Unit,
+    onSelectAvatar: (slotKey: String, avatarId: String) -> Unit = { _, _ -> },
     onToggleAutoSpeak: (Boolean) -> Unit,
     onToggleContinuousListening: (Boolean) -> Unit,
     onSendMessage: (String) -> Unit,
@@ -413,9 +418,9 @@ fun ConverseScreen(
                                 label = {
                                     Text(
                                         if (continuousListening) {
-                                            if (strings.isEs) "Manos Libres: Activo" else "Hands-Free: Listening"
+                                            if (strings.isEs) "Manos Libres (Pantalla Apagada): Activo" else "Hands-Free (Screen-Off & Headset): On"
                                         } else {
-                                            if (strings.isEs) "Escucha Continua" else "Hands-Free Mode"
+                                            if (strings.isEs) "Manos Libres / Audífonos" else "Hands-Free / Headset"
                                         }
                                     )
                                 },
@@ -495,6 +500,28 @@ fun ConverseScreen(
                     }
                 }
             }
+
+            // Animated Lip-Syncing Character Avatar Stage (32 selectable avatars + live emotions + headset status)
+            val latestUserText = remember(messages) {
+                messages.lastOrNull { MessageSender.fromName(it.sender) == MessageSender.USER }?.text.orEmpty()
+            }
+            val latestReplyText = remember(messages) {
+                messages.lastOrNull { MessageSender.fromName(it.sender) != MessageSender.USER }?.text.orEmpty()
+            }
+            LivingCompanionAvatarStage(
+                companionMode = companionMode,
+                selectedAvatars = prefs.selectedAvatars,
+                latestUserText = latestUserText,
+                latestReplyText = latestReplyText,
+                isSpeaking = speakingId != null,
+                subtitleState = subtitleState,
+                isListeningVoice = isListeningVoice,
+                isHandsFreeActive = continuousListening,
+                connectedAudioDeviceLabel = connectedAudioDeviceLabel,
+                isEs = strings.isEs,
+                onSelectAvatar = onSelectAvatar,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
 
             // Messages Stream
             Box(

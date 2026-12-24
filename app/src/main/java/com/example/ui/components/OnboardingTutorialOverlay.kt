@@ -41,11 +41,14 @@ import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.SignLanguage
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -615,11 +618,41 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Forum,
-        title = if (isEs) "Conversa con Voces Naturales y Reales" else "Warm Natural Voice Conversations",
+        title = if (isEs) "Avatares Animados (32) y Voz Manos Libres" else "Animated Talking Avatars (32) & Headset Voice",
         body = if (isEs) {
-            "Habla con Jesús, la Santísima Madre María o San Juan Diego con voces cálidas acordes a cada personaje, además de escucha continua manos libres."
+            "Conversa con Jesús, Madre María y San Juan Diego viendo sus avatares con sincronía labial, gestos y emociones en vivo. Elige entre 32 avatares y usa Manos Libres con audífonos Bluetooth incluso con la pantalla apagada."
         } else {
-            "Talk with Jesus, Holy Mother Mary, or Saint Juan Diego with gender-matched warm natural voices — plus optional hands-free continuous listening."
+            "Chat with Jesus, Holy Mother Mary & Saint Juan Diego featuring live lip-syncing, warm gestures & emotion reactivity. Pick from 32 avatars and use Hands-Free mode over Bluetooth/wired headsets even with the screen off!"
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.VideogameAsset,
+        title = if (isEs) "Juegos HD-2D SNES, RPGs y Jardín Infantil" else "HD-2D SNES Games, Top-Down RPGs & Kids Garden",
+        body = if (isEs) {
+            "26 cuentos animados y 4 juegos HD-2D estilo retro (plataformas 2D y RPGs top-down) sobre la Biblia, santos y apariciones con música 16-bit pegajosa, ¡100% offline!"
+        } else {
+            "26 animated stories and 4 HD-2D retro adventures (2D side-scrollers & Link's Awakening / Octopath style RPGs) from Scripture, saints & apparitions with catchy 16-bit music — 100% offline!"
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.LocalFireDepartment,
+        title = if (isEs) "Primera Comunión y Confirmación en Vivo" else "First Communion & Confirmation Prep (Live)",
+        body = if (isEs) {
+            "12 lecciones guiadas, selector de Santo de Confirmación, quizzes interactivos y ayuda en vivo de Jesús, Madre María y San Juan Diego mientras avanzas."
+        } else {
+            "12 step-by-step lessons, Confirmation Saint chooser, interactive quizzes, and live coaching from Jesus, Holy Mother Mary & Saint Juan Diego as you progress."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.MusicNote,
+        title = if (isEs) "Música Sagrada Offline e Himnos Públicos" else "Offline Sacred Music & Public-Access Hymns",
+        body = if (isEs) {
+            "10 bandas sonoras integradas según el ánimo para historias, oraciones, Rosario, devocionales y juegos, más 12 obras sagradas de dominio público con letras sin internet."
+        } else {
+            "10 built-in mood-matched soundtracks inside stories, prayers, Rosary, devotionals & games, plus 12 public-domain sacred masterworks with offline lyrics and free archive links."
         }
     )
 
@@ -632,29 +665,9 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
         icon = Icons.Rounded.MenuBook,
         title = if (isEs) "Santoral ($saintsCount Santos), Salmos y $prayersCount Oraciones" else "Santoral ($saintsCount Saints), Psalms & $prayersCount Prayers",
         body = if (isEs) {
-            "Calendario Santoral de 365 días, $apparitionsCount apariciones, $momentsCount Salmos y Proverbios según cómo te sientes, 11 Biblias, Rosario, Novenas y pinturas animadas."
+            "Calendario Santoral de 365 días, $apparitionsCount apariciones, $momentsCount Salmos y Proverbios según cómo te sientes, 11 Biblias, Rosario, Novenas, arte clásico e Iglesias locales."
         } else {
-            "Full 365-day Santoral calendar, $apparitionsCount apparitions, $momentsCount Psalms & Proverbs for every feeling, 11 Bibles, Rosary, 9-Day Novenas, and animated masterworks."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.ChildCare,
-        title = if (isEs) "Jardín Infantil de San Juan Diego" else "Saint Juan Diego's Kids Garden",
-        body = if (isEs) {
-            "Cuentos bíblicos ilustrados interactivos, juegos de virtudes, amigos infantiles y Ángeles (Querubines, Serafines y Arcángeles) guiados por San Juan Diego."
-        } else {
-            "Interactive illustrated Bible stories, virtue games, quizzes, kid friends, and Angels (Cherubim, Seraphim & Archangels) guided by Saint Juan Diego."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.Church,
-        title = if (isEs) "Iglesias Locales y Estudio de Ajustes" else "Local Churches & Studio Settings",
-        body = if (isEs) {
-            "Encuentra parroquias cercanas con mapas y enlaces, y toca el ícono de ajustes arriba para personalizar voces, idioma, modo niños o recordatorios."
-        } else {
-            "Discover nearby churches with maps & links, and tap the top Settings Studio icon anytime to customize voices, Bible versions, Kids-Only mode, or reminders."
+            "Full 365-day Santoral calendar, $apparitionsCount apparitions, $momentsCount Psalms & Proverbs for every feeling, 11 Bibles, Rosary, 9-Day Novenas, museum art & local churches."
         }
     )
 }
@@ -753,9 +766,9 @@ private fun AccessibilityAndRemindersStepContent(
                 )
                 Text(
                     text = if (isEs) {
-                        "Todas las 11 Biblias, cuentos clásicos e infantiles, juegos, quizzes, Rosario, Novenas, lectura en audio, subtítulos y el avatar de Lengua de Señas funcionan sin conexión."
+                        "Todas las 11 Biblias, 26 cuentos infantiles y 20 clásicos animados, 4 juegos HD-2D SNES/RPG, 10 bandas sonoras de música sagrada, 32 avatares, preparación para Primera Comunión y Confirmación, Rosario, Novenas, subtítulos y Lengua de Señas funcionan sin internet."
                     } else {
-                        "All 11 Bible translations, animated classical & kids stories, games, quizzes, Rosary, Novenas, audio narration, subtitles, and the Sign Language Avatar are bundled for offline viewing & listening."
+                        "All 11 Bible translations, 46 animated stories, 4 HD-2D retro games, 10 synthesized sacred music soundtracks, 32 avatars, First Communion & Confirmation prep, Rosary, Novenas, narration, subtitles, and Sign Language Avatar work 100% offline."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer

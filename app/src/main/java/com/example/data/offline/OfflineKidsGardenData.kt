@@ -212,13 +212,29 @@ object OfflineKidsGardenData {
     fun storyArtworkFor(storyId: String): Int = when (storyId) {
         "kids_noah_rainbow" -> R.drawable.img_kids_ark_wonder_1798037955431
         "kids_juan_diego_roses" -> R.drawable.img_juan_diego_garden_1798037980907
+        "kids_creation_garden" -> R.drawable.img_story_creation_garden_1798067957974
+        "kids_jonah_whale" -> R.drawable.img_story_jonah_whale_1798067977668
+        "kids_moses_red_sea" -> R.drawable.img_story_red_sea_parting_1798067980189
+        "kids_loaves_fishes", "kids_loaves_fish" -> R.drawable.img_story_loaves_fishes_1798067979215
+        "kids_zacchaeus_tree" -> R.drawable.img_story_sycamore_tree_1798068007621
+        "kids_david_harp" -> R.drawable.img_story_david_harp_1798067957855
+        "kids_daniel_lions" -> R.drawable.img_story_daniel_lions_1798068002475
+        "kids_baby_jesus_angels" -> R.drawable.img_story_nativity_bethlehem_1798067957102
+        "kids_lost_sheep" -> R.drawable.img_classical_good_shepherd_1798037955611
+        "kids_good_samaritan", "kids_good_neighbor" -> R.drawable.img_hero_sanctuary_1798035482719
+        "kids_young_mary" -> R.drawable.img_classical_annunciation_1798037954451
+        "kids_joseph_coat" -> R.drawable.img_kids_stories_banner_1798035484369
+        "kids_queen_esther" -> R.drawable.img_classical_saints_communion_1798052165971
+        "kids_ruth_naomi" -> R.drawable.img_earth_garden_1798035484558
+        "kids_samuel_listening" -> R.drawable.img_story_pentecost_dove_1798068006120
         "kids_francis_wolf", "kids_francis_birds" -> R.drawable.img_earth_garden_1798035484558
-        "kids_baby_jesus_angels" -> R.drawable.img_kids_angels_chorus_1798052168993
-        "kids_david_harp" -> R.drawable.img_classical_good_shepherd_1798037955611
-        "kids_daniel_lions" -> R.drawable.img_hero_sanctuary_1798035482719
         "kids_st_nicholas_gold" -> R.drawable.img_sacred_hearth_1798035481162
         "kids_st_martin_cloak" -> R.drawable.img_classical_saints_communion_1798052165971
-        else -> R.drawable.img_kids_stories_banner_1798035484369
+        "kids_st_rose_lima", "kids_st_therese_roses" -> R.drawable.img_classical_guadalupe_roses_1798052163654
+        "kids_st_patrick_shamrock" -> R.drawable.img_story_creation_garden_1798067957974
+        "kids_st_bernadette_lourdes" -> R.drawable.img_classical_lourdes_grotto_1798052167724
+        "kids_st_kateri_forest" -> R.drawable.img_story_sycamore_tree_1798068007621
+        else -> R.drawable.img_kids_angels_chorus_1798052168993
     }
 
     private val extraGardenStoriesEn: List<InteractiveKidsStory> = listOf(
@@ -381,9 +397,17 @@ object OfflineKidsGardenData {
 
     fun allKidsStoriesFor(language: AppLanguage): List<InteractiveKidsStory> =
         if (language == AppLanguage.SPANISH) {
-            extraGardenStoriesEs + OfflineExtendedStoriesData.extraKidsStoriesEs + OfflineSpanishTraditionData.kidsStoriesEs
+            extraGardenStoriesEs +
+                OfflineKidsGardenMegaStoriesA.storiesFor(language) +
+                OfflineKidsGardenMegaStoriesB.storiesFor(language) +
+                OfflineExtendedStoriesData.extraKidsStoriesEs +
+                OfflineSpanishTraditionData.kidsStoriesEs
         } else {
-            extraGardenStoriesEn + OfflineExtendedStoriesData.extraKidsStoriesEn + OfflineTraditionData.kidsStories
+            extraGardenStoriesEn +
+                OfflineKidsGardenMegaStoriesA.storiesFor(language) +
+                OfflineKidsGardenMegaStoriesB.storiesFor(language) +
+                OfflineExtendedStoriesData.extraKidsStoriesEn +
+                OfflineTraditionData.kidsStories
         }
 
     val kidsBibleLessons: List<KidsBibleLesson> = listOf(

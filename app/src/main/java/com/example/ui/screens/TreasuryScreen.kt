@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.BibleTranslation
 import com.example.data.model.BookmarkType
+import com.example.data.model.CompanionMode
 import com.example.data.model.MarianApparition
 import com.example.data.model.SaintBiography
 import com.example.data.model.SaintVoiceCatalog
@@ -88,6 +89,8 @@ import com.example.ui.components.ExternalResourcesContent
 import com.example.ui.components.LifeMomentsScriptureSection
 import com.example.ui.components.LocalChurchesSection
 import com.example.ui.components.PrayersRosaryNovenaContent
+import com.example.ui.components.SacramentsPrepSection
+import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
 
 private sealed interface TreasuryReaderItem {
@@ -108,6 +111,7 @@ fun TreasuryScreen(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
     onAskCompanion: (String) -> Unit,
+    onAskCharacterLive: (CompanionMode, String) -> Unit = { _, prompt -> onAskCompanion(prompt) },
     onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit,
     requestedTab: Int? = null,
     onConsumeRequestedTab: () -> Unit = {},
@@ -120,7 +124,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 9)
+            selectedTab = requestedTab.coerceIn(0, 11)
             onConsumeRequestedTab()
         }
     }
@@ -329,6 +333,18 @@ fun TreasuryScreen(
                     text = { Text(if (strings.isEs) "Enlaces y Videos" else "Links & Videos") },
                     modifier = Modifier.testTag("treasury_tab_resources")
                 )
+                Tab(
+                    selected = selectedTab == 10,
+                    onClick = { selectedTab = 10 },
+                    text = { Text(if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation") },
+                    modifier = Modifier.testTag("treasury_tab_sacraments_prep")
+                )
+                Tab(
+                    selected = selectedTab == 11,
+                    onClick = { selectedTab = 11 },
+                    text = { Text(if (strings.isEs) "Música Sagrada" else "Sacred Music") },
+                    modifier = Modifier.testTag("treasury_tab_sacred_music")
+                )
             }
 
             if (selectedTab == 6) {
@@ -509,6 +525,24 @@ fun TreasuryScreen(
                     9 -> {
                         item {
                             ExternalResourcesContent(isEs = strings.isEs)
+                        }
+                    }
+
+                    10 -> {
+                        item {
+                            SacramentsPrepSection(
+                                prefs = prefs,
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCharacterLive = onAskCharacterLive
+                            )
+                        }
+                    }
+
+                    11 -> {
+                        item {
+                            SacredMusicSanctuarySection(isEs = strings.isEs)
                         }
                     }
                 }

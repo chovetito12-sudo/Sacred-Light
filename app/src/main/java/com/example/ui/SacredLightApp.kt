@@ -81,6 +81,7 @@ import com.example.data.repository.PreferencesRepository
 import com.example.data.repository.SacredLightRepository
 import com.example.media.AudioCompanionManager
 import com.example.media.HandsFreeCompanionService
+import com.example.media.SacredMusicEngine
 import com.example.notifications.DailyReminderScheduler
 import com.example.ui.components.LiveSubtitlesAndSignOverlay
 import com.example.ui.components.OnboardingTutorialOverlay
@@ -229,7 +230,10 @@ private fun AuthenticatedSacredLightShell(
 
     val audioManager = remember(context) { AudioCompanionManager(context) }
     DisposableEffect(audioManager) {
-        onDispose { audioManager.release() }
+        onDispose {
+            SacredMusicEngine.stop()
+            audioManager.release()
+        }
     }
 
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
@@ -256,6 +260,7 @@ private fun AuthenticatedSacredLightShell(
     val isListeningVoice by audioManager.isListening.collectAsStateWithLifecycle()
     val partialTranscript by audioManager.partialTranscript.collectAsStateWithLifecycle()
     val voiceError by audioManager.voiceError.collectAsStateWithLifecycle()
+    val connectedAudioDeviceLabel by audioManager.connectedAudioDeviceLabel.collectAsStateWithLifecycle()
 
     var currentDestination by remember { mutableStateOf(SacredDestination.TODAY) }
     var requestedTreasuryTab by remember { mutableStateOf<Int?>(null) }
@@ -687,10 +692,15 @@ private fun AuthenticatedSacredLightShell(
                             isAiResponding = isAiResponding,
                             chatError = chatError,
                             speakingId = speakingId,
+                            subtitleState = subtitleState,
                             isListeningVoice = isListeningVoice,
                             partialTranscript = partialTranscript,
                             voiceError = voiceError,
+                            connectedAudioDeviceLabel = connectedAudioDeviceLabel,
                             onSelectMode = { viewModel.setCompanionMode(it) },
+                            onSelectAvatar = { slotKey, avatarId ->
+                                viewModel.setSelectedAvatar(slotKey, avatarId)
+                            },
                             onToggleAutoSpeak = { viewModel.toggleAutoSpeak(it) },
                             onToggleContinuousListening = { viewModel.toggleContinuousListening(it) },
                             onSendMessage = { viewModel.handleSpokenVoiceInput(it) },
@@ -700,6 +710,7 @@ private fun AuthenticatedSacredLightShell(
                                 audioManager.speak(id, text, profile, prefs.language)
                             },
                             onStartVoiceInput = { callback ->
+                                audioManager.refreshConnectedAudioDevice()
                                 audioManager.startVoiceRecognition(prefs.language, callback)
                             },
                             onStopVoiceInput = { audioManager.stopVoiceRecognition() },
@@ -722,6 +733,11 @@ private fun AuthenticatedSacredLightShell(
                                 viewModel.toggleBookmark(itemId, type, title, subtitle)
                             },
                             onAskCompanion = { prompt ->
+                                currentDestination = SacredDestination.CONVERSE
+                                viewModel.handleSpokenVoiceInput(prompt)
+                            },
+                            onAskCharacterLive = { mode, prompt ->
+                                viewModel.setCompanionMode(mode)
                                 currentDestination = SacredDestination.CONVERSE
                                 viewModel.handleSpokenVoiceInput(prompt)
                             },

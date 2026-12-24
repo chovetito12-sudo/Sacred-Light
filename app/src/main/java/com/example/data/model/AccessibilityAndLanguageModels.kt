@@ -343,6 +343,7 @@ data class UserPreferencesState(
     val jesusVoice: JesusVoicePreset = JesusVoicePreset.WARM_SHEPHERD,
     val maryVoice: MaryVoicePreset = MaryVoicePreset.TENDER_MOTHER,
     val customVoiceOverrides: Map<String, String> = emptyMap(),
+    val selectedAvatars: Map<String, String> = emptyMap(),
     val subtitlesEnabled: Boolean = true,
     val signLanguageEnabled: Boolean = false,
     val continuousListeningEnabled: Boolean = false,
@@ -360,6 +361,6 @@ data class UserPreferencesState(
         customVoiceOverrides["${characterKey}_${lang.code}"]?.takeIf { it.isNotBlank() }
 
     companion object {
-        const val CURRENT_TUTORIAL_VERSION = 2
+        const val CURRENT_TUTORIAL_VERSION = 3
     }
 }
