@@ -76,6 +76,13 @@ class PreferencesRepository(private val context: Context) {
     ).associateWith { stringPreferencesKey("selected_avatar_$it") }
     private val arcadeTotalPointsKey = intPreferencesKey("arcade_total_points")
     private val autoCheckUpdatesOnlineKey = booleanPreferencesKey("auto_check_updates_online")
+    private val dailyBibleDayIndexKey = intPreferencesKey("daily_bible_day_index")
+    private val dailyBibleSegmentIndexKey = intPreferencesKey("daily_bible_segment_index")
+    private val dailyBibleReaderCharacterKey = stringPreferencesKey("daily_bible_reader_character")
+    private val completedBibleDaysKey = stringPreferencesKey("completed_bible_days_csv")
+    private val selectedWorldBibleIdKey = stringPreferencesKey("selected_world_bible_id")
+    private val selectedHomeschoolGradeKey = intPreferencesKey("selected_homeschool_grade")
+    private val completedHomeschoolLessonsKey = stringPreferencesKey("completed_homeschool_lessons_csv")
     private val arcadeGameIds = listOf(
         "game_tepeyac_roses",
         "game_noah_jonah_voyage",
@@ -136,6 +143,22 @@ class PreferencesRepository(private val context: Context) {
                 arcadeBestScores = bestScores,
                 arcadeHighestStages = highestStages,
                 autoCheckUpdatesOnline = prefs[autoCheckUpdatesOnlineKey] ?: true,
+                dailyBibleDayIndex = prefs[dailyBibleDayIndexKey] ?: 0,
+                dailyBibleSegmentIndex = prefs[dailyBibleSegmentIndexKey] ?: 0,
+                dailyBibleReaderCharacter = prefs[dailyBibleReaderCharacterKey] ?: "JESUS",
+                completedBibleDays = prefs[completedBibleDaysKey]
+                    ?.split(",")
+                    ?.mapNotNull { it.trim().toIntOrNull() }
+                    ?.toSet()
+                    ?: emptySet(),
+                selectedWorldBibleId = prefs[selectedWorldBibleIdKey] ?: "en_web",
+                selectedHomeschoolGrade = prefs[selectedHomeschoolGradeKey] ?: 0,
+                completedHomeschoolLessons = prefs[completedHomeschoolLessonsKey]
+                    ?.split(",")
+                    ?.map { it.trim() }
+                    ?.filter { it.isNotEmpty() }
+                    ?.toSet()
+                    ?: emptySet(),
                 subtitlesEnabled = prefs[subtitlesKey] ?: true,
                 signLanguageEnabled = prefs[signLanguageKey] ?: false,
                 continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
@@ -263,6 +286,56 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setAutoCheckUpdatesOnline(enabled: Boolean) {
         context.applicationContext.sacredPrefsDataStore.edit { it[autoCheckUpdatesOnlineKey] = enabled }
+    }
+
+    suspend fun saveDailyBibleProgress(dayIndex: Int, segmentIndex: Int) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[dailyBibleDayIndexKey] = dayIndex.coerceAtLeast(0)
+            prefs[dailyBibleSegmentIndexKey] = segmentIndex.coerceAtLeast(0)
+        }
+    }
+
+    suspend fun setDailyBibleReaderCharacter(characterKey: String) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[dailyBibleReaderCharacterKey] = characterKey
+        }
+    }
+
+    suspend fun markDailyBibleDayCompleted(dayIndex: Int) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            val current = prefs[completedBibleDaysKey]
+                ?.split(",")
+                ?.mapNotNull { it.trim().toIntOrNull() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            current.add(dayIndex)
+            prefs[completedBibleDaysKey] = current.sorted().joinToString(",")
+        }
+    }
+
+    suspend fun setSelectedWorldBibleId(worldBibleId: String) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[selectedWorldBibleIdKey] = worldBibleId
+        }
+    }
+
+    suspend fun setSelectedHomeschoolGrade(gradeIndex: Int) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[selectedHomeschoolGradeKey] = gradeIndex.coerceIn(0, 6)
+        }
+    }
+
+    suspend fun toggleHomeschoolLessonCompleted(lessonId: String) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            val current = prefs[completedHomeschoolLessonsKey]
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            if (lessonId in current) current.remove(lessonId) else current.add(lessonId)
+            prefs[completedHomeschoolLessonsKey] = current.sorted().joinToString(",")
+        }
     }
 }
 

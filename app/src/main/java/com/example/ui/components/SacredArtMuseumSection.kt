@@ -422,12 +422,12 @@ fun SacredArtMuseumSection(
                     MuseumArtworkCard(
                         artwork = artwork,
                         isEs = isEs,
-                        isSaved = savedKeys.contains("${BookmarkType.STORY.name}:${artwork.id}"),
+                        isSaved = savedKeys.contains("${BookmarkType.DEVOTIONAL.name}:${artwork.id}"),
                         onClick = { zoomedArtwork = artwork },
                         onToggleBookmark = {
                             onToggleBookmark(
                                 artwork.id,
-                                BookmarkType.STORY,
+                                BookmarkType.DEVOTIONAL,
                                 artwork.title,
                                 artwork.artistAndDate
                             )
@@ -479,7 +479,7 @@ fun SacredArtMuseumSection(
         MuseumLightboxDialog(
             artwork = selected,
             isEs = isEs,
-            isSaved = savedKeys.contains("${BookmarkType.STORY.name}:${selected.id}"),
+            isSaved = savedKeys.contains("${BookmarkType.DEVOTIONAL.name}:${selected.id}"),
             isSpeaking = speakingId == "museum_${selected.id}",
             onDismiss = { zoomedArtwork = null },
             onSpeak = {
@@ -493,7 +493,7 @@ fun SacredArtMuseumSection(
             onToggleBookmark = {
                 onToggleBookmark(
                     selected.id,
-                    BookmarkType.STORY,
+                    BookmarkType.DEVOTIONAL,
                     selected.title,
                     selected.artistAndDate
                 )
@@ -530,8 +530,8 @@ private fun MuseumArtworkCard(
 ) {
     val context = LocalContext.current
     val fallbackRes = artwork.fallbackDrawableRes ?: when (artwork.category) {
-        MuseumArtCategory.RELICS -> R.drawable.img_museum_sacred_reliquary_1798073924076
-        MuseumArtCategory.STATUES -> R.drawable.img_museum_marble_statue_1798073924626
+        MuseumArtCategory.RELICS -> R.drawable.img_classical_holy_mass_1798052168275
+        MuseumArtCategory.STATUES -> R.drawable.img_classical_lourdes_grotto_1798052167724
         else -> R.drawable.img_sacred_hearth_1798035481162
     }
 
@@ -642,7 +642,7 @@ private fun MuseumLightboxDialog(
     onOpenSource: () -> Unit
 ) {
     val context = LocalContext.current
-    val fallbackRes = artwork.fallbackDrawableRes ?: R.drawable.img_museum_sacred_reliquary_1798073924076
+    val fallbackRes = artwork.fallbackDrawableRes ?: R.drawable.img_classical_holy_mass_1798052168275
     var scale by remember(artwork.id) { mutableFloatStateOf(1f) }
     var offset by remember(artwork.id) { mutableStateOf(Offset.Zero) }
 

@@ -275,6 +275,7 @@ private fun AuthenticatedSacredLightShell(
 
     var currentDestination by remember { mutableStateOf(SacredDestination.TODAY) }
     var requestedTreasuryTab by remember { mutableStateOf<Int?>(null) }
+    var requestedKidsTab by remember { mutableStateOf<Int?>(null) }
     var pendingJournalDraft by remember { mutableStateOf<JournalDraftPrefill?>(null) }
     var showSignOutDialog by remember { mutableStateOf(false) }
     var showStudioSheet by remember { mutableStateOf(false) }
@@ -738,7 +739,14 @@ private fun AuthenticatedSacredLightShell(
                                 currentDestination = SacredDestination.JOURNAL
                             },
                             onOpenConverse = { currentDestination = SacredDestination.CONVERSE },
-                            onOpenKidsStories = { currentDestination = SacredDestination.KIDS },
+                            onOpenKidsStories = {
+                                requestedKidsTab = 0
+                                currentDestination = SacredDestination.KIDS
+                            },
+                            onOpenHomeschoolAcademy = {
+                                requestedKidsTab = 3
+                                currentDestination = SacredDestination.KIDS
+                            },
                             onOpenTreasuryTab = { tabIndex ->
                                 requestedTreasuryTab = tabIndex
                                 currentDestination = SacredDestination.TREASURY
@@ -814,6 +822,28 @@ private fun AuthenticatedSacredLightShell(
                                 pendingJournalDraft = JournalDraftPrefill(title = title, scriptureRef = ref)
                                 currentDestination = SacredDestination.JOURNAL
                             },
+                            isListeningVoice = isListeningVoice,
+                            onSpeakSegment = { id, text, profile, onDone ->
+                                audioManager.speak(id, text, profile, prefs.language, onFinished = onDone)
+                            },
+                            onStopSpeaking = { audioManager.stopSpeaking() },
+                            onSaveBibleProgress = { dayIdx, segIdx ->
+                                viewModel.saveDailyBibleProgress(dayIdx, segIdx)
+                            },
+                            onSelectReaderCharacter = { charKey ->
+                                viewModel.setDailyBibleReaderCharacter(charKey)
+                            },
+                            onMarkDayCompleted = { dayIdx ->
+                                viewModel.markDailyBibleDayCompleted(dayIdx)
+                            },
+                            onSelectWorldBible = { worldBibleId ->
+                                viewModel.setSelectedWorldBibleId(worldBibleId)
+                            },
+                            onStartVoiceQuestion = { onTranscript ->
+                                audioManager.refreshConnectedAudioDevice()
+                                audioManager.startVoiceRecognition(prefs.language, onTranscript)
+                            },
+                            onStopVoiceQuestion = { audioManager.stopVoiceRecognition() },
                             requestedTab = requestedTreasuryTab,
                             onConsumeRequestedTab = { requestedTreasuryTab = null },
                             modifier = Modifier.fillMaxSize()
@@ -837,6 +867,19 @@ private fun AuthenticatedSacredLightShell(
                                 currentDestination = SacredDestination.CONVERSE
                                 viewModel.handleSpokenVoiceInput(prompt)
                             },
+                            onAskTutorLive = { mode, prompt ->
+                                viewModel.setCompanionMode(mode)
+                                currentDestination = SacredDestination.CONVERSE
+                                viewModel.handleSpokenVoiceInput(prompt)
+                            },
+                            onSelectHomeschoolGrade = { gradeIdx ->
+                                viewModel.setSelectedHomeschoolGrade(gradeIdx)
+                            },
+                            onToggleHomeschoolLesson = { lessonId ->
+                                viewModel.toggleHomeschoolLessonCompleted(lessonId)
+                            },
+                            requestedTab = requestedKidsTab,
+                            onConsumeRequestedTab = { requestedKidsTab = null },
                             onRecordArcadeProgress = { gameId, pointsEarned, runTotalScore, stageCleared ->
                                 viewModel.recordArcadeProgress(
                                     gameId = gameId,

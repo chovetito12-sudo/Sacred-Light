@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.FamilyRestroom
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.MusicNote
@@ -79,8 +81,10 @@ import com.example.util.AppUpdateAndSupportHelper
 import com.example.data.model.DailyDevotional
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
+import com.example.data.offline.BibleReaderCharacter
 import com.example.data.offline.OfflineApparitionsCompendiumData
 import com.example.data.offline.OfflineCatechismAndStoriesData
+import com.example.data.offline.OfflineDailyBiblePlanData
 import com.example.data.offline.OfflineKidsGardenData
 import com.example.data.offline.OfflineLifeMomentsScriptureData
 import com.example.data.offline.OfflinePrayersAndRosaryData
@@ -121,6 +125,7 @@ fun TodayScreen(
     onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit,
     onOpenConverse: () -> Unit,
     onOpenKidsStories: () -> Unit,
+    onOpenHomeschoolAcademy: () -> Unit = onOpenKidsStories,
     onOpenTreasuryTab: (Int) -> Unit,
     onOpenStudio: () -> Unit,
     onSwitchKidsOnlyMode: (Boolean) -> Unit,
@@ -420,16 +425,109 @@ fun TodayScreen(
                     val kidsStoriesCount = OfflineKidsGardenData.allKidsStoriesFor(prefs.language).size
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Daily Bible Reading (Pause & Continue Later) Spotlight Banner
+                        val plan = OfflineDailyBiblePlanData.readingPlan
+                        val savedDay = plan[prefs.dailyBibleDayIndex.coerceIn(0, plan.lastIndex)]
+                        val savedChar = BibleReaderCharacter.fromKey(prefs.dailyBibleReaderCharacter)
+                        QuickExploreTile(
+                            title = if (strings.isEs) {
+                                "Lectura Bíblica Diaria • Día ${savedDay.dayNumber}: ${savedDay.titleEs}"
+                            } else {
+                                "Daily Bible Reading • Day ${savedDay.dayNumber}: ${savedDay.titleEn}"
+                            },
+                            subtitle = if (strings.isEs) {
+                                "Continúa en Parte ${prefs.dailyBibleSegmentIndex + 1} con ${savedChar.labelEs} • Oración, reflexión y voz IA"
+                            } else {
+                                "Continue at Part ${prefs.dailyBibleSegmentIndex + 1} with ${savedChar.labelEn} • Pause/resume, prayers & AI voice Q&A"
+                            },
+                            icon = Icons.AutoMirrored.Rounded.MenuBook,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                            onClick = { onOpenTreasuryTab(4) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("today_tile_daily_bible_plan")
+                        )
+
+                        // v2.5 Spotlight Row: 96+ World Bibles & History + K–6 Faith Homeschool Academy
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            QuickExploreTile(
+                                title = if (strings.isEs) "96+ Biblias e Historia" else "96+ World Bibles & History",
+                                subtitle = if (strings.isEs) "55 EN, 32 ES, Arameo, Griego, Latín, Etíope y Mormón" else "55 EN, 32 ES, Aramaic, Greek, Latin, Ethiopian & LDS",
+                                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.88f),
+                                onClick = { onOpenTreasuryTab(3) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_world_bibles")
+                            )
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Escuela K–6 en Casa" else "K–6 Faith Homeschool",
+                                subtitle = if (strings.isEs) "49 lecciones offline • 7 materias y tutores IA" else "49 offline lessons • 7 subjects & live AI tutors",
+                                icon = Icons.Rounded.School,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.88f),
+                                onClick = onOpenHomeschoolAcademy,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_homeschool_academy")
+                            )
+                        }
+
+                        // v2.5 Saints & Christian Classics Offline Library (30 Books)
+                        QuickExploreTile(
+                            title = if (strings.isEs) "Biblioteca de Santos y Clásicos Cristianos (30 Libros Offline)" else "Saints & Christian Classics Library (30 Offline Books)",
+                            subtitle = if (strings.isEs) {
+                                "San Agustín, Santo Tomás, Santa Teresa, San Francisco, Kempis, Enoc, PDFs/EPUB y exportación TXT"
+                            } else {
+                                "St. Augustine, Aquinas, Kempis, St. Francis, St. Teresa, 1 Enoch, free PDF/EPUB ebooks & TXT export"
+                            },
+                            icon = Icons.Rounded.HistoryEdu,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                            onClick = { onOpenTreasuryTab(5) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("today_tile_sacred_library")
+                        )
+
+                        // Art Museum & Historic Manuscripts Spotlight Row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics",
+                                subtitle = if (strings.isEs) "Miles de obras, reliquias y estatuas" else "Thousands of artworks, relics & statues",
+                                icon = Icons.Rounded.Museum,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.82f),
+                                onClick = { onOpenTreasuryTab(1) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_art_museum")
+                            )
+                            QuickExploreTile(
+                                title = if (strings.isEs) "Códices y Manuscritos" else "Historic Manuscripts",
+                                subtitle = if (strings.isEs) "18 códices originales (Arameo, Griego, Latín, Etíope)" else "18 original codices (Aramaic, Greek, Latin, Ge'ez)",
+                                icon = Icons.Rounded.HistoryEdu,
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.82f),
+                                onClick = { onOpenTreasuryTab(2) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_tile_manuscripts")
+                            )
+                        }
+
                         QuickExploreTile(
                             title = if (strings.isEs) "Salmos, Proverbios y Emociones ($momentsCount)" else "Psalms, Proverbs & Feelings ($momentsCount)",
                             subtitle = if (strings.isEs) {
-                                "¿Cómo te sientes hoy? Escritura con comentarios de Jesús, María, San Juan Diego, niños, ángeles y santos"
+                                "Consuelo profundo para adicciones, depresión, ansiedad, duelo y cada emoción del corazón"
                             } else {
-                                "How are you feeling today? Matching Bible verses with reflections by Jesus, Mary, St. Juan Diego, kids, angels & saints"
+                                "Deep comfort for addiction recovery, depression, anxiety, grief & every feeling of the heart"
                             },
                             icon = Icons.Rounded.Favorite,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.82f),
-                            onClick = { onOpenTreasuryTab(1) },
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                            onClick = { onOpenTreasuryTab(6) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("today_tile_life_moments")
@@ -453,7 +551,7 @@ fun TodayScreen(
                                 subtitle = if (strings.isEs) "$apparitionsCount oficiales y reportadas" else "$apparitionsCount official & reported",
                                 icon = Icons.Rounded.AutoAwesome,
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                                onClick = { onOpenTreasuryTab(2) },
+                                onClick = { onOpenTreasuryTab(7) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_apparitions")
@@ -468,17 +566,17 @@ fun TodayScreen(
                                 subtitle = if (strings.isEs) "$prayersCount oraciones • $novenasCount novenas" else "$prayersCount prayers • $novenasCount novenas",
                                 icon = Icons.Rounded.Spa,
                                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(3) },
+                                onClick = { onOpenTreasuryTab(8) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_rosary")
                             )
                             QuickExploreTile(
                                 title = if (strings.isEs) "Historias Clásicas" else "Classical Stories",
-                                subtitle = if (strings.isEs) "$classicalCount pinturas animadas" else "$classicalCount animated masterworks",
+                                subtitle = if (strings.isEs) "$classicalCount historias animadas" else "$classicalCount animated stories",
                                 icon = Icons.Rounded.Museum,
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(4) },
+                                onClick = { onOpenTreasuryTab(9) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_classical_stories")
@@ -493,14 +591,14 @@ fun TodayScreen(
                                 subtitle = if (strings.isEs) "Misa, Archive y Gutenberg" else "Mass, Archive & Ebooks",
                                 icon = Icons.Rounded.CloudDownload,
                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
-                                onClick = { onOpenTreasuryTab(5) },
+                                onClick = { onOpenTreasuryTab(10) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_missal_downloads")
                             )
                             QuickExploreTile(
                                 title = if (strings.isEs) "Jardín San Juan Diego" else "St. Juan Diego Garden",
-                                subtitle = if (strings.isEs) "$kidsStoriesCount cuentos, juegos y ángeles" else "$kidsStoriesCount stories, games & angels",
+                                subtitle = if (strings.isEs) "$kidsStoriesCount cuentos, juegos y K–6" else "$kidsStoriesCount stories, games & K–6",
                                 icon = Icons.Rounded.ChildCare,
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                                 onClick = onOpenKidsStories,
@@ -518,7 +616,7 @@ fun TodayScreen(
                                 subtitle = if (strings.isEs) "Formación para adultos" else "Adult study & quizzes",
                                 icon = Icons.Rounded.School,
                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.62f),
-                                onClick = { onOpenTreasuryTab(7) },
+                                onClick = { onOpenTreasuryTab(12) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_catechism")
@@ -528,7 +626,7 @@ fun TodayScreen(
                                 subtitle = if (strings.isEs) "Mapas y parroquias cercanas" else "Maps & nearby parishes",
                                 icon = Icons.Rounded.Church,
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
-                                onClick = { onOpenTreasuryTab(8) },
+                                onClick = { onOpenTreasuryTab(13) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_local_churches")
@@ -543,17 +641,17 @@ fun TodayScreen(
                                 subtitle = if (strings.isEs) "Lecciones, quiz y guía en vivo" else "Prep lessons, quizzes & live chat",
                                 icon = Icons.Rounded.LocalFireDepartment,
                                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                                onClick = { onOpenTreasuryTab(10) },
+                                onClick = { onOpenTreasuryTab(15) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_sacraments_prep")
                             )
                             QuickExploreTile(
                                 title = if (strings.isEs) "Música Sagrada" else "Sacred Music",
-                                subtitle = if (strings.isEs) "10 pistas offline e himnos" else "10 offline tracks & public hymns",
+                                subtitle = if (strings.isEs) "14 pistas offline y 24 himnos" else "14 offline tracks & 24 free hymns",
                                 icon = Icons.Rounded.MusicNote,
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.76f),
-                                onClick = { onOpenTreasuryTab(11) },
+                                onClick = { onOpenTreasuryTab(16) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("today_tile_sacred_music")

@@ -571,7 +571,8 @@ class AudioCompanionManager(context: Context) {
         id: String,
         text: String,
         profile: VoiceProfile = VoiceProfile.Narrator,
-        language: AppLanguage = currentLanguage
+        language: AppLanguage = currentLanguage,
+        onFinished: (() -> Unit)? = null
     ) {
         if (!ttsReady) return
         if (_speakingId.value == id) {
@@ -580,7 +581,7 @@ class AudioCompanionManager(context: Context) {
         }
         val engine = tts ?: return
         pendingTurnQueue.clear()
-        onPlaybackSequenceComplete = null
+        onPlaybackSequenceComplete = onFinished
         engine.stop()
         utteranceMeta.clear()
 

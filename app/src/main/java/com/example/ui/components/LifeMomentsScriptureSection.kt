@@ -227,6 +227,78 @@ fun LifeMomentsScriptureSection(
             }
         }
 
+        if (selectedFeeling in setOf(
+                LifeMomentFeeling.ADDICTION_RECOVERY,
+                LifeMomentFeeling.DEPRESSION_DARKNESS,
+                LifeMomentFeeling.ANXIOUS_WORRIED,
+                LifeMomentFeeling.SAD_GRIEVING
+            )
+        ) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("life_moments_compassionate_care_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (isEs) "No Estás Solo — Apoyo Cariñoso y Confidencial" else "You Are Never Alone — Caring Support & Hope",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = if (isEs) {
+                            "Dios te ama sin medida, un día a la vez. Además de la oración y las Escrituras, pedir apoyo humano es un gran acto de valentía: en EE. UU. y Canadá puedes llamar o enviar mensaje gratis y confidencial al 988 (Línea de Apoyo Emocional 24/7) o SAMHSA 1-800-662-4357 (Recuperación de Adicciones y Alcoholismo, español disponible)."
+                        } else {
+                            "You are deeply loved, one breath and one day at a time. Alongside prayer and Scripture, reaching out to caring people is an act of courage: in the US & Canada you can call or text 988 anytime (free 24/7 Crisis & Emotional Lifeline) or SAMHSA 1-800-662-4357 (free 24/7 confidential addiction & alcohol recovery support)."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Button(
+                        onClick = {
+                            val prompt = when (selectedFeeling) {
+                                LifeMomentFeeling.ADDICTION_RECOVERY -> if (isEs) {
+                                    "Estoy luchando con una adicción o el alcoholismo y necesito palabras muy tiernas de aliento, Salmos y esperanza sin juicio, paso a paso."
+                                } else {
+                                    "I am struggling with addiction or alcoholism right now and need deep, gentle, non-judgmental comfort, Psalms, and hope one day at a time."
+                                }
+                                LifeMomentFeeling.DEPRESSION_DARKNESS -> if (isEs) {
+                                    "Hoy la depresión se siente muy pesada y oscura; por favor acompáñame con mucha ternura, calma y Salmos de consuelo."
+                                } else {
+                                    "Depression feels really heavy and dark today; please sit gently with me with tender love, comforting Psalms, and zero pressure."
+                                }
+                                LifeMomentFeeling.SAD_GRIEVING -> if (isEs) {
+                                    "Estoy atravesando una pérdida y duelo profundo; por favor abrázame con consuelo de las Escrituras."
+                                } else {
+                                    "I am walking through deep grief and loss right now; please comfort my heart tenderly with Scripture."
+                                }
+                                else -> if (isEs) {
+                                    "Siento mucha ansiedad ahora mismo; ayúdame a respirar en calma con Salmos de paz."
+                                } else {
+                                    "I am feeling very anxious right now; please help calm my heart gently with peaceful Psalms."
+                                }
+                            }
+                            onAskCompanion(prompt)
+                        },
+                        modifier = Modifier.testTag("life_moments_talk_live_care_button")
+                    ) {
+                        Icon(Icons.Rounded.Forum, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isEs) "Hablar en Vivo con Jesús y Madre María" else "Talk Live With Jesus & Mother Mary")
+                    }
+                }
+            }
+        }
+
         // Row 2: Scripture Type (Psalms / Proverbs / Gospels / Epistles)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {

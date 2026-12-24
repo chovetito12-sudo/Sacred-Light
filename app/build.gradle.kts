@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sacredlight.vkpqrm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 7
-    versionName = "2.3"
+    versionCode = 9
+    versionName = "2.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

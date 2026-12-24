@@ -188,6 +188,42 @@ class SacredLightViewModel(
         }
     }
 
+    fun saveDailyBibleProgress(dayIndex: Int, segmentIndex: Int) {
+        viewModelScope.launch {
+            preferencesRepository.saveDailyBibleProgress(dayIndex, segmentIndex)
+        }
+    }
+
+    fun setDailyBibleReaderCharacter(characterKey: String) {
+        viewModelScope.launch {
+            preferencesRepository.setDailyBibleReaderCharacter(characterKey)
+        }
+    }
+
+    fun markDailyBibleDayCompleted(dayIndex: Int) {
+        viewModelScope.launch {
+            preferencesRepository.markDailyBibleDayCompleted(dayIndex)
+        }
+    }
+
+    fun setSelectedWorldBibleId(worldBibleId: String) {
+        viewModelScope.launch {
+            preferencesRepository.setSelectedWorldBibleId(worldBibleId)
+        }
+    }
+
+    fun setSelectedHomeschoolGrade(gradeIndex: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setSelectedHomeschoolGrade(gradeIndex)
+        }
+    }
+
+    fun toggleHomeschoolLessonCompleted(lessonId: String) {
+        viewModelScope.launch {
+            preferencesRepository.toggleHomeschoolLessonCompleted(lessonId)
+        }
+    }
+
     fun toggleSubtitles(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setSubtitlesEnabled(enabled) }
     }

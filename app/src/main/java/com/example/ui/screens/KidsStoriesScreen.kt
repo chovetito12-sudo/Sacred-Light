@@ -45,12 +45,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.BookmarkType
+import com.example.data.model.CompanionMode
 import com.example.data.model.InteractiveKidsStory
 import com.example.data.model.PanDirection
 import com.example.data.model.SavedBookmark
@@ -82,6 +84,7 @@ import com.example.ui.components.CompactMoodMusicBar
 import com.example.ui.components.GardenFriendsAndAngelsStrip
 import com.example.ui.components.Hd2dSideScrollerGamePlay
 import com.example.ui.components.Hd2dTopDownRpgPlay
+import com.example.ui.components.HomeschoolAcademySection
 import com.example.ui.components.InteractiveQuizCard
 import com.example.ui.components.KidsBibleLessonCard
 import com.example.ui.components.KidsHd2dArcadeHub
@@ -97,6 +100,11 @@ fun KidsStoriesScreen(
     onToggleKidsMode: (Boolean) -> Unit,
     onEarnVirtue: (String) -> Unit,
     onRecordArcadeProgress: (gameId: String, pointsEarned: Int, runTotalScore: Int, stageCleared: Int) -> Unit = { _, _, _, _ -> },
+    onSelectHomeschoolGrade: (Int) -> Unit = {},
+    onToggleHomeschoolLesson: (String) -> Unit = {},
+    onAskTutorLive: (CompanionMode, String) -> Unit = { _, prompt -> },
+    requestedTab: Int? = null,
+    onConsumeRequestedTab: () -> Unit = {},
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
     onAskCompanion: (String) -> Unit,
@@ -109,6 +117,16 @@ fun KidsStoriesScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var activeStoryId by remember { mutableStateOf<String?>(null) }
     var activeHd2dGame by remember { mutableStateOf<ActiveHd2dGame?>(null) }
+
+    LaunchedEffect(requestedTab) {
+        if (requestedTab != null) {
+            selectedTab = requestedTab.coerceIn(0, 3)
+            activeStoryId = null
+            activeHd2dGame = null
+            onConsumeRequestedTab()
+        }
+    }
+
     val currentStory = remember(activeStoryId, stories) {
         stories.firstOrNull { it.id == activeStoryId }
     }
@@ -168,7 +186,10 @@ fun KidsStoriesScreen(
                     .fillMaxSize()
                     .widthIn(max = 720.dp)
             ) {
-                PrimaryTabRow(selectedTabIndex = selectedTab) {
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = selectedTab,
+                    edgePadding = 12.dp
+                ) {
                     Tab(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
@@ -186,6 +207,12 @@ fun KidsStoriesScreen(
                         onClick = { selectedTab = 2 },
                         text = { Text(if (isEs) "Biblia y Ángeles" else "Bible & Angels") },
                         modifier = Modifier.testTag("garden_tab_lessons")
+                    )
+                    Tab(
+                        selected = selectedTab == 3,
+                        onClick = { selectedTab = 3 },
+                        text = { Text(if (isEs) "Escuela K–6" else "K–6 Homeschool") },
+                        modifier = Modifier.testTag("garden_tab_homeschool")
                     )
                 }
 
@@ -546,6 +573,21 @@ fun KidsStoriesScreen(
                                     isEs = isEs,
                                     speakingId = speakingId,
                                     onSpeak = onSpeak
+                                )
+                            }
+                        }
+
+                        3 -> {
+                            item {
+                                HomeschoolAcademySection(
+                                    isEs = isEs,
+                                    selectedGradeIndex = prefs.selectedHomeschoolGrade,
+                                    completedLessonIds = prefs.completedHomeschoolLessons,
+                                    speakingId = speakingId,
+                                    onSelectGrade = onSelectHomeschoolGrade,
+                                    onToggleLessonCompleted = onToggleHomeschoolLesson,
+                                    onSpeak = onSpeak,
+                                    onAskTutorLive = onAskTutorLive
                                 )
                             }
                         }

@@ -84,14 +84,19 @@ import com.example.media.VoiceProfile
 import com.example.ui.components.ApparitionsCompendiumSection
 import com.example.ui.components.CatechismAndAdultQuizContent
 import com.example.ui.components.ClassicalAnimatedStoriesContent
+import com.example.ui.components.DailyBibleReadingPlanSection
 import com.example.ui.components.DailyMassMissalAndResearchSection
 import com.example.ui.components.ExternalResourcesContent
+import com.example.ui.components.HistoricalManuscriptsSection
 import com.example.ui.components.LifeMomentsScriptureSection
 import com.example.ui.components.LocalChurchesSection
 import com.example.ui.components.PrayersRosaryNovenaContent
 import com.example.ui.components.SacramentsPrepSection
+import com.example.ui.components.SacredArtMuseumSection
+import com.example.ui.components.SacredLiteratureLibrarySection
 import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
+import com.example.ui.components.WorldBiblesAndHistorySection
 
 private sealed interface TreasuryReaderItem {
     data class Scripture(val item: ScripturePassage) : TreasuryReaderItem
@@ -113,6 +118,15 @@ fun TreasuryScreen(
     onAskCompanion: (String) -> Unit,
     onAskCharacterLive: (CompanionMode, String) -> Unit = { _, prompt -> onAskCompanion(prompt) },
     onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit,
+    isListeningVoice: Boolean = false,
+    onSpeakSegment: (id: String, text: String, profile: VoiceProfile, onFinished: (() -> Unit)?) -> Unit = { id, text, profile, _ -> onSpeak(id, text, profile) },
+    onStopSpeaking: () -> Unit = {},
+    onSaveBibleProgress: (dayIndex: Int, segmentIndex: Int) -> Unit = { _, _ -> },
+    onSelectReaderCharacter: (String) -> Unit = {},
+    onMarkDayCompleted: (dayIndex: Int) -> Unit = {},
+    onSelectWorldBible: (String) -> Unit = {},
+    onStartVoiceQuestion: (onFinalTranscript: (String) -> Unit) -> Unit = {},
+    onStopVoiceQuestion: () -> Unit = {},
     requestedTab: Int? = null,
     onConsumeRequestedTab: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -124,7 +138,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 11)
+            selectedTab = requestedTab.coerceIn(0, 16)
             onConsumeRequestedTab()
         }
     }
@@ -219,7 +233,7 @@ fun TreasuryScreen(
                     }
                 }
 
-                if (selectedTab == 6) {
+                if (selectedTab == 11) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
@@ -253,8 +267,8 @@ fun TreasuryScreen(
                     onClick = { selectedTab = 0 },
                     text = {
                         Text(
-                            if (strings.isEs) "Santoral y Santos (${OfflineSaintsCompendium.allSaints.size})"
-                            else "Santoral & Saints (${OfflineSaintsCompendium.allSaints.size})"
+                            if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})"
+                            else "Santoral (${OfflineSaintsCompendium.allSaints.size})"
                         )
                     },
                     modifier = Modifier.testTag("treasury_tab_saints")
@@ -264,6 +278,61 @@ fun TreasuryScreen(
                     onClick = { selectedTab = 1 },
                     text = {
                         Text(
+                            if (strings.isEs) "Museo de Arte y Reliquias"
+                            else "Art Museum & Relics"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_art_museum")
+                )
+                Tab(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    text = {
+                        Text(
+                            if (strings.isEs) "Manuscritos y Códices"
+                            else "Historic Manuscripts"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_manuscripts")
+                )
+                Tab(
+                    selected = selectedTab == 3,
+                    onClick = { selectedTab = 3 },
+                    text = {
+                        Text(
+                            if (strings.isEs) "96+ Biblias e Historia"
+                            else "96+ World Bibles & History"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_world_bibles")
+                )
+                Tab(
+                    selected = selectedTab == 4,
+                    onClick = { selectedTab = 4 },
+                    text = {
+                        Text(
+                            if (strings.isEs) "Lectura Bíblica Diaria"
+                            else "Daily Bible Plan"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_daily_bible_plan")
+                )
+                Tab(
+                    selected = selectedTab == 5,
+                    onClick = { selectedTab = 5 },
+                    text = {
+                        Text(
+                            if (strings.isEs) "Biblioteca de Santos (30)"
+                            else "Saints & Classics (30)"
+                        )
+                    },
+                    modifier = Modifier.testTag("treasury_tab_sacred_library")
+                )
+                Tab(
+                    selected = selectedTab == 6,
+                    onClick = { selectedTab = 6 },
+                    text = {
+                        Text(
                             if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})"
                             else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})"
                         )
@@ -271,8 +340,8 @@ fun TreasuryScreen(
                     modifier = Modifier.testTag("treasury_tab_life_moments")
                 )
                 Tab(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
+                    selected = selectedTab == 7,
+                    onClick = { selectedTab = 7 },
                     text = {
                         Text(
                             if (strings.isEs) "Apariciones (${OfflineApparitionsCompendiumData.allApparitions.size})"
@@ -282,8 +351,8 @@ fun TreasuryScreen(
                     modifier = Modifier.testTag("treasury_tab_apparitions")
                 )
                 Tab(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
+                    selected = selectedTab == 8,
+                    onClick = { selectedTab = 8 },
                     text = {
                         Text(
                             if (strings.isEs) "Oraciones y Rosario (${OfflinePrayersAndRosaryData.prayers.size})"
@@ -293,8 +362,8 @@ fun TreasuryScreen(
                     modifier = Modifier.testTag("treasury_tab_prayers_rosary")
                 )
                 Tab(
-                    selected = selectedTab == 4,
-                    onClick = { selectedTab = 4 },
+                    selected = selectedTab == 9,
+                    onClick = { selectedTab = 9 },
                     text = {
                         Text(
                             if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})"
@@ -304,50 +373,50 @@ fun TreasuryScreen(
                     modifier = Modifier.testTag("treasury_tab_classical_stories")
                 )
                 Tab(
-                    selected = selectedTab == 5,
-                    onClick = { selectedTab = 5 },
+                    selected = selectedTab == 10,
+                    onClick = { selectedTab = 10 },
                     text = { Text(if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF") },
                     modifier = Modifier.testTag("treasury_tab_missal_downloads")
                 )
                 Tab(
-                    selected = selectedTab == 6,
-                    onClick = { selectedTab = 6 },
+                    selected = selectedTab == 11,
+                    onClick = { selectedTab = 11 },
                     text = { Text(strings.tabScriptures) },
                     modifier = Modifier.testTag("treasury_tab_scriptures")
                 )
                 Tab(
-                    selected = selectedTab == 7,
-                    onClick = { selectedTab = 7 },
+                    selected = selectedTab == 12,
+                    onClick = { selectedTab = 12 },
                     text = { Text(if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz") },
                     modifier = Modifier.testTag("treasury_tab_catechism")
                 )
                 Tab(
-                    selected = selectedTab == 8,
-                    onClick = { selectedTab = 8 },
+                    selected = selectedTab == 13,
+                    onClick = { selectedTab = 13 },
                     text = { Text(if (strings.isEs) "Iglesias Locales" else "Local Churches") },
                     modifier = Modifier.testTag("treasury_tab_local_churches")
                 )
                 Tab(
-                    selected = selectedTab == 9,
-                    onClick = { selectedTab = 9 },
+                    selected = selectedTab == 14,
+                    onClick = { selectedTab = 14 },
                     text = { Text(if (strings.isEs) "Enlaces y Videos" else "Links & Videos") },
                     modifier = Modifier.testTag("treasury_tab_resources")
                 )
                 Tab(
-                    selected = selectedTab == 10,
-                    onClick = { selectedTab = 10 },
+                    selected = selectedTab == 15,
+                    onClick = { selectedTab = 15 },
                     text = { Text(if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation") },
                     modifier = Modifier.testTag("treasury_tab_sacraments_prep")
                 )
                 Tab(
-                    selected = selectedTab == 11,
-                    onClick = { selectedTab = 11 },
+                    selected = selectedTab == 16,
+                    onClick = { selectedTab = 16 },
                     text = { Text(if (strings.isEs) "Música Sagrada" else "Sacred Music") },
                     modifier = Modifier.testTag("treasury_tab_sacred_music")
                 )
             }
 
-            if (selectedTab == 6) {
+            if (selectedTab == 11) {
                 // Quick Bible Version Switcher right inside Scriptures tab
                 LazyRow(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp),
@@ -403,6 +472,75 @@ fun TreasuryScreen(
 
                     1 -> {
                         item {
+                            SacredArtMuseumSection(
+                                isEs = strings.isEs,
+                                savedKeys = savedKeys,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    2 -> {
+                        item {
+                            HistoricalManuscriptsSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    3 -> {
+                        item {
+                            WorldBiblesAndHistorySection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                selectedWorldBibleId = prefs.selectedWorldBibleId,
+                                onSelectWorldBible = onSelectWorldBible,
+                                onSpeak = onSpeak,
+                                onAskCharacterLive = onAskCharacterLive
+                            )
+                        }
+                    }
+
+                    4 -> {
+                        item {
+                            DailyBibleReadingPlanSection(
+                                prefs = prefs,
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                isListeningVoice = isListeningVoice,
+                                onSpeakSegment = onSpeakSegment,
+                                onStopSpeaking = onStopSpeaking,
+                                onSaveBibleProgress = onSaveBibleProgress,
+                                onSelectReaderCharacter = onSelectReaderCharacter,
+                                onMarkDayCompleted = onMarkDayCompleted,
+                                onAskCharacterLive = onAskCharacterLive,
+                                onStartVoiceQuestion = onStartVoiceQuestion,
+                                onStopVoiceQuestion = onStopVoiceQuestion
+                            )
+                        }
+                    }
+
+                    5 -> {
+                        item {
+                            SacredLiteratureLibrarySection(
+                                isEs = strings.isEs,
+                                savedKeys = savedKeys,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCharacterLive = onAskCharacterLive
+                            )
+                        }
+                    }
+
+                    6 -> {
+                        item {
                             LifeMomentsScriptureSection(
                                 prefs = prefs,
                                 isEs = strings.isEs,
@@ -416,7 +554,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    2 -> {
+                    7 -> {
                         item {
                             ApparitionsCompendiumSection(
                                 isEs = strings.isEs,
@@ -431,7 +569,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    3 -> {
+                    8 -> {
                         item {
                             PrayersRosaryNovenaContent(
                                 prefs = prefs,
@@ -442,7 +580,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    4 -> {
+                    9 -> {
                         item {
                             ClassicalAnimatedStoriesContent(
                                 prefs = prefs,
@@ -454,7 +592,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    5 -> {
+                    10 -> {
                         item {
                             DailyMassMissalAndResearchSection(
                                 isEs = strings.isEs,
@@ -464,7 +602,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    6 -> {
+                    11 -> {
                         if (filteredScriptures.isEmpty()) {
                             item {
                                 Text(
@@ -506,7 +644,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    7 -> {
+                    12 -> {
                         item {
                             CatechismAndAdultQuizContent(
                                 isEs = strings.isEs,
@@ -516,19 +654,19 @@ fun TreasuryScreen(
                         }
                     }
 
-                    8 -> {
+                    13 -> {
                         item {
                             LocalChurchesSection(isEs = strings.isEs)
                         }
                     }
 
-                    9 -> {
+                    14 -> {
                         item {
                             ExternalResourcesContent(isEs = strings.isEs)
                         }
                     }
 
-                    10 -> {
+                    15 -> {
                         item {
                             SacramentsPrepSection(
                                 prefs = prefs,
@@ -540,7 +678,7 @@ fun TreasuryScreen(
                         }
                     }
 
-                    11 -> {
+                    16 -> {
                         item {
                             SacredMusicSanctuarySection(isEs = strings.isEs)
                         }

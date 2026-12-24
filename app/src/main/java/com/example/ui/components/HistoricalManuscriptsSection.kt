@@ -145,7 +145,7 @@ fun HistoricalManuscriptsSection(
                         .height(140.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.img_manuscript_ancient_bible_open_1798073927011),
+                        painter = painterResource(id = R.drawable.img_sacred_hearth_1798035481162),
                         contentDescription = if (isEs) "Biblia iluminada histórica abierta" else "Historic illuminated Bible codex open on lectern",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -272,7 +272,7 @@ fun HistoricalManuscriptsSection(
                                     summaryEs = "Folios históricos originales relacionados con '$q'. Desliza las páginas y acerca la vista para admirar la caligrafía.",
                                     officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Illuminated_manuscripts",
                                     commonsCategory = "",
-                                    coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+                                    coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
                                     curatedFolios = res.pages
                                 )
                             }

@@ -170,6 +170,72 @@ object OfflineCatechismAndStoriesData {
                     panDirection = PanDirection.ZOOM_IN_CENTER
                 )
             )
+        ),
+        ClassicalAnimatedStory(
+            id = "story_3nephi_children",
+            titleEn = "Jesus Blesses the Little Children in Bountiful (3 Nephi 17)",
+            titleEs = "Jesús Bendice a los Niños Pequeños en Abundancia (3 Nefi 17)",
+            subtitleEn = "The Book of Mormon witness of Christ weeping with joy and angels encircling little children",
+            subtitleEs = "Testimonio del Libro de Mormón sobre Cristo llorando de gozo y ángeles rodeando a los niños",
+            artworkRes = R.drawable.img_kids_angels_chorus_1798052168993,
+            classicalReferenceEn = "Inspired by Sacred Witness of Christ in the Americas (3 Nephi 17:11–24 & Mark 10:13–16)",
+            classicalReferenceEs = "Inspirada en el Testimonio Sagrado de Cristo en las Américas (3 Nefi 17:11–24 y Marcos 10:13–16)",
+            museumUrl = "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/17",
+            museumLabelEn = "Read 3 Nephi 17 (Book of Mormon — Free Official Text)",
+            museumLabelEs = "Leer 3 Nefi 17 (Libro de Mormón — Texto Oficial Gratuito)",
+            scenes = listOf(
+                ClassicalStoryScene(
+                    headingEn = "Have Ye Any That Are Sick Among You?",
+                    headingEs = "¿Tenéis Enfermos Entre Vosotros?",
+                    narrationEn = "After His Resurrection, as recorded in 3 Nephi 17 of the Book of Mormon, the risen Savior felt deep compassion for the gathered families at the temple in Bountiful. He invited them to bring forth the lame, the blind, the sorrowful, and the afflicted—and He healed every one of them with tender love.",
+                    narrationEs = "Después de Su Resurrección, según relata 3 Nefi 17 en el Libro de Mormón, el Salvador resucitado sintió profunda compasión por las familias reunidas en el templo de Abundancia. Invitó a traer a los enfermos, afligidos y tristes, y los sanó a todos con tierno amor.",
+                    scriptureRef = "3 Nephi 17:7–10 • Mark 10:14",
+                    speakerHint = "JESUS",
+                    panDirection = PanDirection.ZOOM_IN_CENTER
+                ),
+                ClassicalStoryScene(
+                    headingEn = "He Took Their Little Children One by One",
+                    headingEs = "Tomó a Sus Niños Pequeños Uno por Uno",
+                    narrationEn = "Jesus wept with joy, took their little children one by one, blessed each child, and prayed unto the Father for them. Then He said, 'Behold your little ones.' As the parents looked upward, they beheld the heavens open and radiant angels descending as if in the midst of fire, encircling the children and ministering to them.",
+                    narrationEs = "Jesús lloró de gozo, tomó a los niños pequeños uno por uno, los bendijo y oró al Padre por ellos. Luego dijo: 'He aquí a vuestros pequeñitos'. Al mirar hacia el cielo, los padres vieron abrirse los cielos y descender ángeles luminosos que rodearon a los niños con paz y amor.",
+                    scriptureRef = "3 Nephi 17:21–24",
+                    speakerHint = "NARRATOR",
+                    panDirection = PanDirection.PAN_UP_TO_LIGHT
+                )
+            )
+        ),
+        ClassicalAnimatedStory(
+            id = "story_king_benjamin_service",
+            titleEn = "King Benjamin's Sermon of Humble Service (Mosiah 2)",
+            titleEs = "El Sermón de Servicio Humilde del Rey Benjamín (Mosíah 2)",
+            subtitleEn = "When ye are in the service of your fellow beings, ye are only in the service of your God",
+            subtitleEs = "Cuando os halláis al servicio de vuestros semejantes, solo estáis al servicio de vuestro Dios",
+            artworkRes = R.drawable.img_hero_sanctuary_1798035482719,
+            classicalReferenceEn = "Inspired by Mosiah 2:17 & Matthew 25:40 — Shared Christian & Latter-day Saint Ethic of Charity",
+            classicalReferenceEs = "Inspirada en Mosíah 2:17 y Mateo 25:40 — Ética compartida de caridad cristiana y de los Santos de los Últimos Días",
+            museumUrl = "https://www.churchofjesuschrist.org/study/scriptures/bofm/mosiah/2",
+            museumLabelEn = "Read Mosiah 2 (Book of Mormon — Free Official Text)",
+            museumLabelEs = "Leer Mosíah 2 (Libro de Mormón — Texto Oficial Gratuito)",
+            scenes = listOf(
+                ClassicalStoryScene(
+                    headingEn = "Families Gather in Tents Facing the Temple",
+                    headingEs = "Familias Reunidas en Tiendas Mirando al Templo",
+                    narrationEn = "In the Book of Mormon, the aging, humble King Benjamin refused to live in luxury or burden his people with heavy taxes. Instead, he labored with his own hands and invited every family to pitch their tents with doors facing the temple to hear a final message of gratitude, repentance, and loving service.",
+                    narrationEs = "En el Libro de Mormón, el humilde rey Benjamín rehusó vivir en lujos o cargar a su pueblo. Trabajó con sus propias manos e invitó a cada familia a colocar las puertas de sus tiendas mirando al templo para escuchar un mensaje de gratitud y servicio amoroso.",
+                    scriptureRef = "Mosiah 2:5–14",
+                    speakerHint = "NARRATOR",
+                    panDirection = PanDirection.PAN_LEFT_TO_RIGHT
+                ),
+                ClassicalStoryScene(
+                    headingEn = "Serving Our Neighbor Serves God",
+                    headingEs = "Servir al Prójimo Es Servir a Dios",
+                    narrationEn = "From his wooden tower, King Benjamin taught a timeless truth cherished alongside Jesus's Gospel: 'When ye are in the service of your fellow beings ye are only in the service of your God.' He urged parents to teach their children to love and serve one another, and never to turn away anyone in need.",
+                    narrationEs = "Desde su torre de madera, el rey Benjamín enseñó una verdad eterna en armonía con el Evangelio de Jesús: 'Cuando os halláis al servicio de vuestros semejantes, solo estáis al servicio de vuestro Dios'. Invitó a los padres a enseñar a sus hijos a amarse y servirse unos a otros.",
+                    scriptureRef = "Mosiah 2:17 • Mosiah 4:14–16",
+                    speakerHint = "NARRATOR",
+                    panDirection = PanDirection.ZOOM_IN_CENTER
+                )
+            )
         )
     ) + OfflineExtendedStoriesData.extraClassicalStories + OfflineClassicalMegaStories.megaClassicalStories
 
@@ -500,6 +566,16 @@ object OfflineCatechismAndStoriesData {
             descriptionEs = "Histórica declaración del Concilio Vaticano II afirmando el respeto, el diálogo y el amor entre todas las creencias.",
             url = "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_decl_19651028_nostra-aetate_en.html",
             sourceName = "Vatican.va"
+        ),
+        ExternalFaithResource(
+            id = "ext_book_of_mormon_lds",
+            type = ExternalResourceType.WEBPAGE,
+            titleEn = "The Book of Mormon — Another Testament of Jesus Christ",
+            titleEs = "El Libro de Mormón — Otro Testamento de Jesucristo",
+            descriptionEn = "Free official online text, audio recordings, and study guides from The Church of Jesus Christ of Latter-day Saints.",
+            descriptionEs = "Texto oficial gratuito en línea, grabaciones de audio y guías de estudio de La Iglesia de Jesucristo de los Santos de los Últimos Días.",
+            url = "https://www.churchofjesuschrist.org/study/scriptures/bofm",
+            sourceName = "ChurchOfJesusChrist.org"
         )
     )
 }

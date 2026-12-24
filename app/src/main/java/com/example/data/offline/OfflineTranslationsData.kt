@@ -293,6 +293,16 @@ object OfflineTranslationsData {
         } else {
             "Family & Earth Care Lens: Turns spiritual wisdom into daily habits—patient listening at home, moral integrity, and gentle stewardship of our planet."
         }
+        InterpretationLens.ETHIOPIAN_ORTHODOX -> if (language == AppLanguage.SPANISH) {
+            "Herencia Etíope Tewahedo (81 Libros): Lee la Escritura en continuidad con el antiguo canon Ge'ez de 81 libros (incluyendo 1 Enoc y Jubileos), destacando la creación, la oración litúrgica y la misericordia divina."
+        } else {
+            "Ethiopian Tewahedo Lens (81-Book Canon): Reads Scripture within the ancient Ge'ez 81-book tradition (including 1 Enoch & Jubilees), emphasizing cosmic wonder, liturgy, and faithful endurance."
+        }
+        InterpretationLens.LATTER_DAY_SAINT -> if (language == AppLanguage.SPANISH) {
+            "Iglesia de Jesucristo (SUD y Libro de Mormón): Une la Biblia y el Libro de Mormón como testigos paralelos de Jesucristo, la guía personal del Espíritu Santo, el servicio desinteresado y el amor eterno en la familia."
+        } else {
+            "Latter-day Saint & Book of Mormon Lens: Unites the Holy Bible and The Book of Mormon as companion witnesses of Jesus Christ, personal revelation through the Holy Ghost, service, and eternal family love."
+        }
     }
 
     val spanishDevotionals: List<DailyDevotional> = listOf(

@@ -151,6 +151,18 @@ enum class InterpretationLens(
         "Familia y Cuidado de la Tierra",
         "Applies teachings to parenting, ethics, kindness, and ecology",
         "Aplica las enseñanzas a la familia, virtudes y cuidado del planeta"
+    ),
+    ETHIOPIAN_ORTHODOX(
+        "Ethiopian Tewahedo (81 Books)",
+        "Ortodoxa Etíope (81 Libros)",
+        "Honors the ancient 81-book Ge'ez canon including 1 Enoch, Jubilees, and Ethiopian Christian heritage",
+        "Honra el antiguo canon Ge'ez de 81 libros incluyendo 1 Enoc, Jubileos y la herencia cristiana etíope"
+    ),
+    LATTER_DAY_SAINT(
+        "Church of Jesus Christ (LDS & Book of Mormon)",
+        "Iglesia de Jesucristo (SUD y Libro de Mormón)",
+        "Reads the Bible alongside The Book of Mormon as another testament of Jesus Christ, eternal families, and living faith",
+        "Lee la Biblia junto al Libro de Mormón como otro testamento de Jesucristo, familias eternas y fe viva"
     );
 
     companion object {
@@ -348,6 +360,13 @@ data class UserPreferencesState(
     val arcadeBestScores: Map<String, Int> = emptyMap(),
     val arcadeHighestStages: Map<String, Int> = emptyMap(),
     val autoCheckUpdatesOnline: Boolean = true,
+    val dailyBibleDayIndex: Int = 0,
+    val dailyBibleSegmentIndex: Int = 0,
+    val dailyBibleReaderCharacter: String = "JESUS",
+    val completedBibleDays: Set<Int> = emptySet(),
+    val selectedWorldBibleId: String = "en_web",
+    val selectedHomeschoolGrade: Int = 0,
+    val completedHomeschoolLessons: Set<String> = emptySet(),
     val subtitlesEnabled: Boolean = true,
     val signLanguageEnabled: Boolean = false,
     val continuousListeningEnabled: Boolean = false,

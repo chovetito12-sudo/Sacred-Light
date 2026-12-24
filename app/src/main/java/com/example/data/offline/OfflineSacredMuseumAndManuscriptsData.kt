@@ -72,7 +72,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "The largest gilded Gothic reliquary in the Western world—fashioned in gold, gilded silver, over 1,000 jewels, and antique cameos—revered for honoring the Biblical Magi who visited the Christ Child.",
             descriptionEs = "El relicario gótico dorado más grande de Occidente, forjado en oro, plata dorada y más de mil gemas en honor a los Reyes Magos que adoraron al Niño Jesús.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Dreikoenigsschrein_Koelner_Dom.jpg/960px-Dreikoenigsschrein_Koelner_Dom.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Shrine_of_the_Three_Kings"
         ),
@@ -86,7 +86,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "One of the most iconic surviving medieval gold reliquaries along the Camino de Santiago pilgrimage route, adorned with rock crystal, emeralds, and filigree.",
             descriptionEs = "Uno de los relicarios medievales de oro más célebres del Camino de Santiago, engastado con cristal de roca, esmeraldas y filigrana.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Reliquary_statue_of_Sainte_Foy_Conques.jpg/760px-Reliquary_statue_of_Sainte_Foy_Conques.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Reliquary_statue_of_Sainte_Foy"
         ),
@@ -114,7 +114,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Exquisite gilded copper and Byzantine cloisonné enamel altarpiece enshrining sacred wood relics of the True Cross with vivid scenes of St. Helena and Emperor Constantine.",
             descriptionEs = "Obra maestra de cobre dorado y esmalte bizantino que resguarda reliquias de la Santa Cruz con escenas de Santa Elena.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Stavelot_Triptych.jpg/960px-Stavelot_Triptych.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Stavelot_Triptych"
         ),
@@ -128,7 +128,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Ancient Middle Eastern polished agate vessel mounted in medieval gold, pearls, and rubies—venerated for centuries as the chalice associated with the Last Supper.",
             descriptionEs = "Antigua copa de ágata del siglo I montada en oro medieval, perlas y rubíes, venerada desde hace siglos como el Santo Cáliz.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Santo_Caliz_Valencia.jpg/760px-Santo_Caliz_Valencia.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Holy_Chalice_of_Valencia"
         ),
@@ -142,7 +142,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Crystal-and-gold ring reliquary housed in Paris since King St. Louis IX built the Sainte-Chapelle in 1248, rescued heroically from the 2019 fire.",
             descriptionEs = "Relicario de oro y cristal custodiado en París desde tiempos de San Luis IX en 1248, rescatado heroicamente en 2019.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Sainte_Couronne_Notre-Dame_de_Paris.jpg/800px-Sainte_Couronne_Notre-Dame_de_Paris.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Crown_of_Thorns_in_Notre-Dame_de_Paris"
         ),
@@ -156,7 +156,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Medieval silver-over-oak arm reliquary sculpted in a gesture of blessing, inlaid with gilded filigree cuffs and cabochon rock crystals.",
             descriptionEs = "Relicario medieval de plata sobre roble esculpido en gesto de bendición, adornado con filigrana dorada y cristales.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Arm_Reliquary_MET_DP210955.jpg/720px-Arm_Reliquary_MET_DP210955.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Arm_reliquaries"
         ),
@@ -170,7 +170,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Ancient herringbone-weave linen cloth revered by millions of pilgrims as a profound contemplative icon of Christ's Passion and Resurrection.",
             descriptionEs = "Antiguo lienzo de lino en espiga venerado por millones de peregrinos como signo contemplativo de la Pasión y Resurrección de Cristo.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_classical_resurrection_garden_1798052166284,
+            fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Turin_shroud_positive_and_negative_displaying_original_color_information_708_x_465_pixels_94_KB.jpg/900px-Turin_shroud_positive_and_negative_displaying_original_color_information_708_x_465_pixels_94_KB.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Shroud_of_Turin"
         ),
@@ -198,7 +198,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Monumental late-Gothic gilded silver reliquary bust crowned with a jewel-studded bishop's miter and detailed narrative reliefs around its pedestal.",
             descriptionEs = "Monumental busto relicario gótico en plata dorada con mitra enjoyada y relieves narrativos en su pedestal.",
             category = MuseumArtCategory.RELICS,
-            fallbackDrawableRes = R.drawable.img_museum_sacred_reliquary_1798073924076,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Buste-reliquaire_de_saint_Lambert_Li%C3%A8ge.jpg/720px-Buste-reliquaire_de_saint_Lambert_Li%C3%A8ge.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Reliquary_busts"
         ),
@@ -214,7 +214,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Carved from a single luminous block of Carrara marble when Michelangelo was only 24, showing the Virgin Mary cradling Jesus with breathtaking serenity and tenderness.",
             descriptionEs = "Esculpida en un solo bloque de mármol de Carrara cuando Miguel Ángel tenía 24 años, reflejando la ternura y paz infinita de la Virgen María.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_museum_marble_statue_1798073924626,
+            fallbackDrawableRes = R.drawable.img_classical_lourdes_grotto_1798052167724,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Michelangelo%27s_Pieta_5450_cropncleaned_edit.jpg/800px-Michelangelo%27s_Pieta_5450_cropncleaned_edit.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Michelangelo%27s_Piet%C3%A0"
         ),
@@ -228,7 +228,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Baroque marble sculpture suspended on sculpted clouds beneath golden rays of hidden skylight, depicting a radiant seraph angel piercing Saint Teresa's heart with divine love.",
             descriptionEs = "Escultura barroca en mármol suspendida sobre nubes bajo rayos dorados, mostrando a un ángel serafín llenando de amor divino el corazón de Santa Teresa.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_museum_marble_statue_1798073924626,
+            fallbackDrawableRes = R.drawable.img_classical_lourdes_grotto_1798052167724,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Ecstasy_of_Saint_Teresa_September_2015-2a.jpg/760px-Ecstasy_of_Saint_Teresa_September_2015-2a.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Ecstasy_of_Saint_Teresa"
         ),
@@ -256,7 +256,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Towering Art Deco soapstone statue standing 98 feet tall with arms outstretched in universal embrace and blessing above the mountains and sea.",
             descriptionEs = "Monumental estatua en piedra jabón de 30 metros con los brazos abiertos en abrazo universal y bendición sobre las montañas y el mar.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_museum_marble_statue_1798073924626,
+            fallbackDrawableRes = R.drawable.img_classical_lourdes_grotto_1798052167724,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/760px-Christ_the_Redeemer_-_Cristo_Redentor.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Cristo_Redentor_(Rio_de_Janeiro)"
         ),
@@ -270,7 +270,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Crowning Rome's ancient fortress above the Tiber, commemorating the 590 AD vision of Saint Michael sheathing his sword in sign of God's mercy ending a great plague.",
             descriptionEs = "Corona el Castillo de Sant'Angelo en Roma, conmemorando la visión del año 590 en que San Miguel envainó su espada en señal de misericordia.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_museum_marble_statue_1798073924626,
+            fallbackDrawableRes = R.drawable.img_classical_lourdes_grotto_1798052167724,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Bronze_statue_of_Michael_the_Archangel_at_Castel_Sant%27Angelo.jpg/760px-Bronze_statue_of_Michael_the_Archangel_at_Castel_Sant%27Angelo.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Statues_of_Archangel_Michael"
         ),
@@ -298,7 +298,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Beloved 19-inch devotional statue of the Child Jesus raising His right hand in blessing while cradling a golden globus cruciger symbolizing peace over all the earth.",
             descriptionEs = "Querida imagen del Niño Jesús alzando su mano derecha para bendecir mientras sostiene el orbe dorado de paz sobre el mundo.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_museum_marble_statue_1798073924626,
+            fallbackDrawableRes = R.drawable.img_classical_lourdes_grotto_1798052167724,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Infant_Jesus_of_Prague.jpg/700px-Infant_Jesus_of_Prague.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Infant_Jesus_of_Prague"
         ),
@@ -312,7 +312,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Ten wind-swept marble angels lining the bridge leading pilgrims toward St. Peter's Basilica, each tenderly bearing a symbol of Christ's Passion.",
             descriptionEs = "Diez ángeles de mármol con vestiduras al viento que escoltan a los peregrinos hacia la Basílica de San Pedro en Roma.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_museum_marble_statue_1798073924626,
+            fallbackDrawableRes = R.drawable.img_classical_lourdes_grotto_1798052167724,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Angelo_con_il_cartiglio_INRI_-_Ponte_Sant%27Angelo.jpg/760px-Angelo_con_il_cartiglio_INRI_-_Ponte_Sant%27Angelo.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Angels_of_Ponte_Sant%27Angelo"
         ),
@@ -326,7 +326,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Carved from Brazilian cedarwood guided by Sister Lúcia's memories of the 1917 apparitions, crowned in gold as a beacon of peace and the Holy Rosary.",
             descriptionEs = "Tallada en cedro del Brasil según el testimonio de Sor Lucía sobre las apariciones de 1917, símbolo mundial de oración por la paz.",
             category = MuseumArtCategory.STATUES,
-            fallbackDrawableRes = R.drawable.img_classical_fatima_sun_1798052164621,
+            fallbackDrawableRes = R.drawable.img_avatar_mary_lourdes_1798070007075,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Nossa_Senhora_de_F%C3%A1tima_-_Capelinha_das_Apari%C3%A7%C3%B5es.jpg/700px-Nossa_Senhora_de_F%C3%A1tima_-_Capelinha_das_Apari%C3%A7%C3%B5es.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Statues_of_Our_Lady_of_F%C3%A1tima"
         ),
@@ -342,7 +342,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Painted in silent prayer by Dominican friar Fra Angelico, uniting luminous rainbow-winged Archangel Gabriel and Mary's serene 'Let it be done unto me.'",
             descriptionEs = "Pintado en oración silenciosa por el Beato Fra Angélico, uniendo las alas tornasoladas de San Gabriel con el sereno 'Sí' de la Virgen María.",
             category = MuseumArtCategory.PAINTINGS,
-            fallbackDrawableRes = R.drawable.img_classical_annunciation_1798052164207,
+            fallbackDrawableRes = R.drawable.img_classical_annunciation_1798037954451,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg/960px-Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Annunciation_by_Fra_Angelico_(San_Marco,_Florence)"
         ),
@@ -356,7 +356,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "High Renaissance oil masterwork showing Mary stepping softly through parted curtains across clouds filled with cherubs, holding the Christ Child with Saint Sixtus and Saint Barbara.",
             descriptionEs = "Obra cumbre del Renacimiento con María caminando sobre nubes rodeadas de querubines junto al Niño Jesús, San Sixto y Santa Bárbara.",
             category = MuseumArtCategory.PAINTINGS,
-            fallbackDrawableRes = R.drawable.img_classical_nativity_1798052165219,
+            fallbackDrawableRes = R.drawable.img_story_nativity_bethlehem_1798067957102,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/RAFAEL_-_Madonna_Sixtina_%28Gem%C3%A4ldegalerie_Alter_Meister%2C_Dresden%2C_1513-14._%C3%93leo_sobre_lienzo%2C_265_x_196_cm%29.jpg/760px-RAFAEL_-_Madonna_Sixtina_%28Gem%C3%A4ldegalerie_Alter_Meister%2C_Dresden%2C_1513-14._%C3%93leo_sobre_lienzo%2C_265_x_196_cm%29.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Sistine_Madonna"
         ),
@@ -370,7 +370,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Rembrandt's final tender masterpiece—warm golden light embraces a weary child kneeling in rags as the Father lays both a strong and a gentle hand upon his shoulders.",
             descriptionEs = "Obra final de Rembrandt donde la luz dorada envuelve al hijo cansado mientras el Padre lo recibe con un abrazo de pura misericordia.",
             category = MuseumArtCategory.PAINTINGS,
-            fallbackDrawableRes = R.drawable.img_story_prodigal_son_1798067981242,
+            fallbackDrawableRes = R.drawable.img_story_loaves_fishes_1798067979215,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg/760px-Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:The_Return_of_the_Prodigal_Son_(Rembrandt)"
         ),
@@ -384,7 +384,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Dramatic shaft of heavenly sunlight cuts across a dim Roman counting room as Christ points directly toward Matthew—inviting an ordinary sinner to become an Apostle.",
             descriptionEs = "Un rayo dramático de luz celestial cruza la habitación mientras Cristo señala a Mateo, llamando a un corazón común a convertirse en Apóstol.",
             category = MuseumArtCategory.PAINTINGS,
-            fallbackDrawableRes = R.drawable.img_classical_good_shepherd_1798052164721,
+            fallbackDrawableRes = R.drawable.img_classical_good_shepherd_1798037955611,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg/960px-The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:The_Calling_of_Saint_Matthew_by_Caravaggio"
         ),
@@ -398,7 +398,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Monumental Renaissance mural uniting architectural perspective directly on the serene face of Jesus at the table where He instituted the Holy Eucharist.",
             descriptionEs = "Mural renacentista cuya perspectiva converge en el rostro sereno de Jesús en la mesa donde instituyó la Sagrada Eucaristía.",
             category = MuseumArtCategory.PAINTINGS,
-            fallbackDrawableRes = R.drawable.img_classical_emmaus_1798052163726,
+            fallbackDrawableRes = R.drawable.img_classical_holy_mass_1798052168275,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg/960px-The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:The_Last_Supper_(Leonardo_da_Vinci)"
         ),
@@ -412,7 +412,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Luminous Spanish Golden Age canvas bathed in golden clouds and joyful cherubs celebrating Mary crowned with stars above the crescent moon.",
             descriptionEs = "Obra luminosa del Siglo de Oro español bañada en nubes doradas y querubines celebrando a la Virgen María sobre la luna creciente.",
             category = MuseumArtCategory.PAINTINGS,
-            fallbackDrawableRes = R.drawable.img_mary_blessing_1798035484418,
+            fallbackDrawableRes = R.drawable.img_avatar_mary_guadalupe_1798069984540,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Murillo_-_Inmaculada_Concepci%C3%B3n_de_los_Venerables_%28Museo_del_Prado%2C_1678%29.jpg/720px-Murillo_-_Inmaculada_Concepci%C3%B3n_de_los_Venerables_%28Museo_del_Prado%2C_1678%29.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Immaculate_Conception_by_Murillo"
         ),
@@ -470,7 +470,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "The oldest surviving icon of Christ Pantocrator—painted in warm beeswax encaustic holding a jeweled Gospel book and offering a timeless blessing.",
             descriptionEs = "El ícono más antiguo conservado de Cristo Pantocrátor, pintado en encáustica sosteniendo los Evangelios y bendiciendo al mundo.",
             category = MuseumArtCategory.ICONS_GLASS,
-            fallbackDrawableRes = R.drawable.img_jesus_radiant_1798035484003,
+            fallbackDrawableRes = R.drawable.img_avatar_jesus_radiant_1798070008345,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Spas_vsederzhitel_sinay.jpg/720px-Spas_vsederzhitel_sinay.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Christ_Pantocrator_(Sinai)"
         ),
@@ -484,7 +484,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             descriptionEn = "Gold-leaf Byzantine icon of Mary cradling the Child Jesus as Archangels Michael and Gabriel watch tenderly overhead.",
             descriptionEs = "Ícono bizantino en pan de oro de María abrazando al Niño Jesús mientras los Arcángeles Miguel y Gabriel velan a su lado.",
             category = MuseumArtCategory.ICONS_GLASS,
-            fallbackDrawableRes = R.drawable.img_mary_blessing_1798035484418,
+            fallbackDrawableRes = R.drawable.img_avatar_mary_guadalupe_1798069984540,
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Our_Lady_of_Perpetual_Help.jpg/740px-Our_Lady_of_Perpetual_Help.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Our_Lady_of_Perpetual_Help"
         ),
@@ -583,7 +583,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Tesoro medieval irlandés de los cuatro Evangelios en latín, célebre por sus espirales celtas microscópicas, ángeles y el resplandeciente monograma Chi Rho de Cristo.",
             officialArchiveUrl = "https://digitalcollections.tcd.ie/concern/works/hm50tr726",
             commonsCategory = "Category:Book_of_Kells",
-            coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+            coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "kells_chi_rho",
@@ -592,7 +592,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "La página iluminada más célebre del arte medieval: las iniciales griegas de Cristo (Chi-Rho-Iota) al inicio de Mateo 1:18, entretejidas con ángeles y espirales doradas.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/KellsFol034rChiRhoMonogram.jpg/900px-KellsFol034rChiRhoMonogram.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:KellsFol034rChiRhoMonogram.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 ),
                 ManuscriptFolioPage(
                     id = "kells_virgin_child",
@@ -601,7 +601,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "La imagen a página completa más antigua conservada de la Virgen y el Niño en un Evangelio occidental, rodeada de cuatro ángeles.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/KellsFol007vMadonnaChild.jpg/900px-KellsFol007vMadonnaChild.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:KellsFol007vMadonnaChild.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 ),
                 ManuscriptFolioPage(
                     id = "kells_st_john",
@@ -610,7 +610,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Retrato geométrico de San Juan Evangelista sosteniendo su pluma y su Evangelio dentro de un marco celta lleno de color.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/KellsFol291vPortraitJohn.jpg/900px-KellsFol291vPortraitJohn.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:KellsFol291vPortraitJohn.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 ),
                 ManuscriptFolioPage(
                     id = "kells_in_principio",
@@ -619,7 +619,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Caligrafía monumental iluminada que abre 'En el principio existía la Palabra' (Juan 1:1) con delicados lazos de tinta y color.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/KellsFol292rIncipJohn.jpg/900px-KellsFol292rIncipJohn.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:KellsFol292rIncipJohn.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 )
             )
         ),
@@ -637,7 +637,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "La histórica primera Biblia impresa por Johannes Gutenberg, uniendo tipografía gótica en dos columnas con bordes dorados, flores y aves pintadas a mano.",
             officialArchiveUrl = "https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html",
             commonsCategory = "Category:Gutenberg_Bible",
-            coverDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011,
+            coverDrawableRes = R.drawable.img_sacred_hearth_1798035481162,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "gutenberg_genesis",
@@ -646,7 +646,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Inicio del Génesis iluminado con hojas de acanto pintadas a mano, pan de oro bruñido e iniciales en rojo bermellón.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg/900px-Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Gutenberg_Bible",
-                    fallbackDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011
+                    fallbackDrawableRes = R.drawable.img_sacred_hearth_1798035481162
                 ),
                 ManuscriptFolioPage(
                     id = "gutenberg_jerome_prologue",
@@ -655,7 +655,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "El célebre ejemplar en pergamino decorado con pavos reales, rosas y delicadas cenefas alrededor de las 42 líneas de Gutenberg.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Gutenberg_bible_Old_Testament_Epistle_of_St_Jerome.jpg/900px-Gutenberg_bible_Old_Testament_Epistle_of_St_Jerome.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:Gutenberg_bible_Old_Testament_Epistle_of_St_Jerome.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011
+                    fallbackDrawableRes = R.drawable.img_sacred_hearth_1798035481162
                 )
             )
         ),
@@ -673,7 +673,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Creado en oración por el obispo Eadfrith, célebre por sus páginas-tapiz con cruces geométricas y cientos de aves doradas entrelazadas.",
             officialArchiveUrl = "https://www.bl.uk/collection-items/lindisfarne-gospels",
             commonsCategory = "Category:Lindisfarne_Gospels",
-            coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+            coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "lindisfarne_carpet",
@@ -682,7 +682,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Deslumbrante página-tapiz con una cruz tejida en trazos rojos, esmeralda, azul y oro.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Lindisfarne_Fol26v_Cross_Carpet.jpg/850px-Lindisfarne_Fol26v_Cross_Carpet.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:Lindisfarne_Fol26v_Cross_Carpet.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 ),
                 ManuscriptFolioPage(
                     id = "lindisfarne_matthew_incipit",
@@ -691,7 +691,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Magnífico inicio del Evangelio de San Mateo mostrando la caligrafía latina y la glosa en inglés antiguo entre líneas.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Lindisfarne_StMatthew_Incipit_f27r.jpg/850px-Lindisfarne_StMatthew_Incipit_f27r.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:Lindisfarne_StMatthew_Incipit_f27r.jpg",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 )
             )
         ),
@@ -709,7 +709,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "La joya de los libros de horas góticos pintada por los hermanos Limbourg, con cielos en lapislázuli, escenas bíblicas y oraciones marianas.",
             officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Tr%C3%A8s_Riches_Heures_du_Duc_de_Berry",
             commonsCategory = "Category:Très_Riches_Heures_du_Duc_de_Berry",
-            coverDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011,
+            coverDrawableRes = R.drawable.img_sacred_hearth_1798035481162,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "trh_annunciation",
@@ -718,7 +718,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Bóvedas azul ultramar y arcos góticos dorados enmarcando la Anunciación a la Virgen María.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Folio_26r_-_The_Annunciation.jpg/850px-Folio_26r_-_The_Annunciation.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/File:Folio_26r_-_The_Annunciation.jpg",
-                    fallbackDrawableRes = R.drawable.img_classical_annunciation_1798052164207
+                    fallbackDrawableRes = R.drawable.img_classical_annunciation_1798037954451
                 ),
                 ManuscriptFolioPage(
                     id = "trh_eden",
@@ -745,7 +745,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Una de las Biblias griegas manuscritas más antiguas del mundo, copiada a cuatro columnas sobre fino pergamino hace más de 1,650 años.",
             officialArchiveUrl = "https://codexsinaiticus.org/en/",
             commonsCategory = "Category:Codex_Sinaiticus",
-            coverDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011,
+            coverDrawableRes = R.drawable.img_sacred_hearth_1798035481162,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "sinaiticus_esther",
@@ -754,7 +754,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Caligrafía griega uncial del siglo IV dispuesta en cuatro columnas impecables por folio.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Codex_Sinaiticus_open_full.jpg/960px-Codex_Sinaiticus_open_full.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Sinaiticus",
-                    fallbackDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011
+                    fallbackDrawableRes = R.drawable.img_sacred_hearth_1798035481162
                 )
             )
         ),
@@ -772,7 +772,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Custodiado en la Biblioteca Vaticana desde al menos 1475, es uno de los manuscritos bíblicos griegos más antiguos y valiosos del mundo.",
             officialArchiveUrl = "https://digi.vatlib.it/view/MSS_Vat.gr.1209",
             commonsCategory = "Category:Codex_Vaticanus",
-            coverDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011,
+            coverDrawableRes = R.drawable.img_sacred_hearth_1798035481162,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "vaticanus_hebrews",
@@ -781,7 +781,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Serena página en pergamino a tres columnas conservando las Sagradas Escrituras en letras unciales griegas.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Codex_Vaticanus_B%2C_2Thess._3%2C11-18%2C_Hebr._1%2C1-2%2C2.jpg/900px-Codex_Vaticanus_B%2C_2Thess._3%2C11-18%2C_Hebr._1%2C1-2%2C2.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Vaticanus",
-                    fallbackDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011
+                    fallbackDrawableRes = R.drawable.img_sacred_hearth_1798035481162
                 )
             )
         ),
@@ -799,7 +799,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Impresionante Evangeliario carolingio escrito por completo en auténtica tinta de oro con arcos románicos y retratos dorados de los Evangelistas.",
             officialArchiveUrl = "https://bibliotheca-laureshamensis-digital.de/en/index.html",
             commonsCategory = "Category:Codex_Aureus_of_Lorsch",
-            coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+            coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "lorsch_christ_majesty",
@@ -808,7 +808,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Iluminación imperial en púrpura y oro de Cristo en Majestad rodeado de los cuatro símbolos de los Evangelios.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Lorscher_Evangeliar_Christus_in_der_Mandorla.jpg/850px-Lorscher_Evangeliar_Christus_in_der_Mandorla.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Aureus_of_Lorsch",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 )
             )
         ),
@@ -826,7 +826,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "La Biblia románica más majestuosa del siglo XII, célebre por sus enormes iniciales iluminadas llenas de historias bíblicas en oro y azul.",
             officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Winchester_Bible",
             commonsCategory = "Category:Winchester_Bible",
-            coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+            coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "winchester_jeremiah",
@@ -835,7 +835,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Miniatura románica repleta de color engastada dentro de la letra inicial dorada del Libro de Jeremías.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Winchester_Bible_f148r_Jeremiah.jpg/850px-Winchester_Bible_f148r_Jeremiah.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Winchester_Bible",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 )
             )
         ),
@@ -853,7 +853,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Célebre por sus 157 miniaturas llenas de calidez humana: la Sagrada Familia en Nazaret, San José carpintero y ángeles tocando arpas.",
             officialArchiveUrl = "https://www.themorgan.org/collection/Hours-of-Catherine-of-Cleves",
             commonsCategory = "Category:Hours_of_Catherine_of_Cleves",
-            coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+            coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "cleves_holy_family",
@@ -862,7 +862,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Tierna miniatura del siglo XV que muestra a la Virgen María, San José y el Niño Jesús compartiendo el hogar en Nazaret.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Hours_of_Catherine_of_Cleves_-_Holy_Family_at_Supper.jpg/850px-Hours_of_Catherine_of_Cleves_-_Holy_Family_at_Supper.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Hours_of_Catherine_of_Cleves",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 )
             )
         ),
@@ -880,7 +880,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Con más de 2,100 años y asombrosamente intacto: los 66 capítulos del profeta Isaías escritos a mano un siglo antes del nacimiento de Jesús.",
             officialArchiveUrl = "https://dss.collections.imj.org.il/isaiah",
             commonsCategory = "Category:Dead_Sea_Scrolls",
-            coverDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011,
+            coverDrawableRes = R.drawable.img_sacred_hearth_1798035481162,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "dss_isaiah_scroll",
@@ -889,7 +889,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Columnas originales del siglo II a. C. conservando las profecías de paz y esperanza de Isaías.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Great_Isaiah_Scroll_Ch_53.jpg/960px-Great_Isaiah_Scroll_Ch_53.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Dead_Sea_Scrolls",
-                    fallbackDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011
+                    fallbackDrawableRes = R.drawable.img_sacred_hearth_1798035481162
                 )
             )
         ),
@@ -907,7 +907,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Uno de los manuscritos ilustrados del Nuevo Testamento más antiguos del mundo, teñido en púrpura imperial y caligrafiado en plata y oro.",
             officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Rossano_Gospels",
             commonsCategory = "Category:Rossano_Gospels",
-            coverDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042,
+            coverDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "rossano_good_samaritan",
@@ -916,7 +916,7 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Miniatura narrativa del siglo VI sobre pergamino púrpura ilustrando la parábola del Buen Samaritano.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/RossanoGospelsFolio007vGoodSamaritan.jpg/850px-RossanoGospelsFolio007vGoodSamaritan.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Rossano_Gospels",
-                    fallbackDrawableRes = R.drawable.img_manuscript_illuminated_folio_1798073926042
+                    fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719
                 )
             )
         ),
@@ -934,7 +934,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             summaryEs = "Explora cientos de folios de Biblias medievales doradas, salterios iluminados y libros corales de catedrales europeas.",
             officialArchiveUrl = "https://digi.vatlib.it/",
             commonsCategory = "Category:Illuminated_Bibles",
-            coverDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011,
+            coverDrawableRes = R.drawable.img_sacred_hearth_1798035481162,
             curatedFolios = listOf(
                 ManuscriptFolioPage(
                     id = "illuminated_bible_sample",
@@ -943,7 +943,169 @@ object OfflineSacredMuseumAndManuscriptsData {
                     captionEs = "Artesanía monástica medieval combinando iniciales en oro bruñido, cenefas florales y versículos sagrados.",
                     imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Bible_historiale_-_BNF_Fr.159_f.1.jpg/850px-Bible_historiale_-_BNF_Fr.159_f.1.jpg",
                     sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Illuminated_Bibles",
-                    fallbackDrawableRes = R.drawable.img_manuscript_ancient_bible_open_1798073927011
+                    fallbackDrawableRes = R.drawable.img_sacred_hearth_1798035481162
+                )
+            )
+        ),
+        HistoricalManuscriptCodex(
+            id = "ms_garima_gospels_ethiopian",
+            titleEn = "The Garima Gospels (Oldest Ethiopian Ge'ez Bible)",
+            titleEs = "Los Evangelios de Garima (Biblia Etíope Ge'ez Más Antigua)",
+            dateAndOriginEn = "c. 390–660 AD • Abba Garima Monastery, Tigray, Ethiopia",
+            dateAndOriginEs = "c. 390–660 d. C. • Monasterio Abba Garima, Etiopía",
+            calligraphyStyleEn = "Ancient Classical Ge'ez Script with Luminous Ethiopian Canon Tables",
+            calligraphyStyleEs = "Escritura Antigua Ge'ez con Tablas Canónicas Iluminadas",
+            libraryEn = "Abba Garima Monastery Heritage Archive (UNESCO Heritage)",
+            libraryEs = "Archivo del Monasterio Abba Garima (Patrimonio Etíope)",
+            summaryEn = "The world's earliest surviving complete illuminated Christian Gospel manuscripts—hand-lettered in ancient Ethiopian Ge'ez with radiant portraits of the Evangelists and gilded arches.",
+            summaryEs = "Los manuscritos iluminados completos de los Evangelios más antiguos del mundo, escritos a mano en antiguo Ge'ez etíope con retratos de los Evangelistas y arcos dorados.",
+            officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Garima_Gospels",
+            commonsCategory = "Category:Garima_Gospels",
+            coverDrawableRes = R.drawable.img_ancient_bibles_codex,
+            curatedFolios = listOf(
+                ManuscriptFolioPage(
+                    id = "garima_canon_table",
+                    folioTitle = "Garima Gospels — Ancient Illuminated Ethiopian Canon Table",
+                    captionEn = "5th–6th century Ge'ez manuscript folio crowned with birds, botanical arches, and luminous pigments.",
+                    captionEs = "Folio etíope del siglo V–VI adornado con aves, arcos florales y pigmentos minerales.",
+                    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Garima_Gospels_canon_table.jpg/800px-Garima_Gospels_canon_table.jpg",
+                    sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Garima_Gospels",
+                    fallbackDrawableRes = R.drawable.img_ancient_bibles_codex
+                )
+            )
+        ),
+        HistoricalManuscriptCodex(
+            id = "ms_rabbula_gospels_aramaic",
+            titleEn = "The Rabbula Gospels (Ancient Syriac Aramaic)",
+            titleEs = "Los Evangelios de Rábula (Arameo Siríaco Antiguo)",
+            dateAndOriginEn = "586 AD • Monastery of St. John of Zagba (Syria)",
+            dateAndOriginEs = "586 d. C. • Monasterio de San Juan de Zagba (Siria)",
+            calligraphyStyleEn = "Classical Syriac Aramaic Estrangela Script & Luminous Miniatures",
+            calligraphyStyleEs = "Caligrafía Aramea Siríaca Estrangela con Miniaturas Luminosas",
+            libraryEn = "Biblioteca Medicea Laurenziana, Florence",
+            libraryEs = "Biblioteca Laurenciana, Florencia",
+            summaryEn = "One of the finest ancient Aramaic-Syriac Peshitta Gospel books ever created—dated precisely to 586 AD by the monk Rabbula with vivid Ascension, Pentecost, and Annunciation paintings.",
+            summaryEs = "Una de las joyas más antiguas de los Evangelios en arameo siríaco Peshitta, fechada en 586 d. C. por el monje Rábula.",
+            officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Rabbula_Gospels",
+            commonsCategory = "Category:Rabbula_Gospels",
+            coverDrawableRes = R.drawable.img_ancient_bibles_codex,
+            curatedFolios = listOf(
+                ManuscriptFolioPage(
+                    id = "rabbula_ascension",
+                    folioTitle = "Rabbula Gospels (586 AD) — Syriac Aramaic Miniature",
+                    captionEn = "Original 6th-century Syriac Aramaic illumination depicting Christ, Holy Mother Mary, and the Apostles.",
+                    captionEs = "Iluminación original del siglo VI en arameo siríaco con Cristo, la Virgen María y los Apóstoles.",
+                    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/RabbulaGospelsFolio13vAscension.jpg/800px-RabbulaGospelsFolio13vAscension.jpg",
+                    sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Rabbula_Gospels",
+                    fallbackDrawableRes = R.drawable.img_ancient_bibles_codex
+                )
+            )
+        ),
+        HistoricalManuscriptCodex(
+            id = "ms_syriac_peshitta_aramaic",
+            titleEn = "Ancient Syriac Peshitta Bible Manuscripts (Aramaic)",
+            titleEs = "Manuscritos Antiguos de la Biblia Peshitta (Arameo)",
+            dateAndOriginEn = "5th–11th Centuries AD • Mesopotamia & Near East",
+            dateAndOriginEs = "Siglos V–XI d. C. • Mesopotamia y Oriente Próximo",
+            calligraphyStyleEn = "Aramaic Estrangela & Serto Calligraphy on Vellum",
+            calligraphyStyleEs = "Caligrafía Aramea Estrangela y Serto sobre Pergamino",
+            libraryEn = "British Library & Wikimedia Syriac Archives",
+            libraryEs = "Biblioteca Británica y Archivos Siríacos",
+            summaryEn = "Original handwritten Aramaic Bibles closely mirroring the native language spoken by Jesus in Galilee, preserved faithfully by Syriac churches for nearly two millennia.",
+            summaryEs = "Biblias manuscritas en arameo muy cercanas al idioma hablado por Jesús en Galilea, preservadas durante casi dos milenios.",
+            officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Peshitta",
+            commonsCategory = "Category:Peshitta",
+            coverDrawableRes = R.drawable.img_ancient_bibles_codex,
+            curatedFolios = listOf(
+                ManuscriptFolioPage(
+                    id = "peshitta_ms_leaf",
+                    folioTitle = "Syriac Peshitta (464 AD, British Library Add. 14425)",
+                    captionEn = "The oldest dated Biblical manuscript in any language—ancient Aramaic columns penned in 464 AD.",
+                    captionEs = "El manuscrito bíblico fechado más antiguo en cualquier idioma: columnas arameas copiadas en el año 464 d. C.",
+                    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/British_Library_Add_MS_14425.jpg/800px-British_Library_Add_MS_14425.jpg",
+                    sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Peshitta",
+                    fallbackDrawableRes = R.drawable.img_ancient_bibles_codex
+                )
+            )
+        ),
+        HistoricalManuscriptCodex(
+            id = "ms_codex_alexandrinus_greek",
+            titleEn = "Codex Alexandrinus (5th-Century Greek Bible)",
+            titleEs = "Códice Alejandrino (Biblia Griega del Siglo V)",
+            dateAndOriginEn = "c. 400–440 AD • Alexandria, Egypt",
+            dateAndOriginEs = "c. 400–440 d. C. • Alejandría, Egipto",
+            calligraphyStyleEn = "Early Greek Uncial Majuscule Script in Two Columns",
+            calligraphyStyleEs = "Escritura Griega Uncial Temprana en Dos Columnas",
+            libraryEn = "The British Library, London",
+            libraryEs = "Biblioteca Británica, Londres",
+            summaryEn = "One of the four Great Uncial Greek Bibles—containing both the Septuagint Old Testament (including Psalm 151 and Odes) and almost the entire Koine Greek New Testament.",
+            summaryEs = "Uno de los cuatro grandes códices bíblicos en griego, con la Septuaginta y casi todo el Nuevo Testamento en griego koiné.",
+            officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Alexandrinus",
+            commonsCategory = "Category:Codex_Alexandrinus",
+            coverDrawableRes = R.drawable.img_ancient_bibles_codex,
+            curatedFolios = listOf(
+                ManuscriptFolioPage(
+                    id = "alexandrinus_luke",
+                    folioTitle = "Codex Alexandrinus — Gospel of Luke in Koine Greek",
+                    captionEn = "5th-century parchment folio penned in clear Greek uncial letters with enlarged chapter initials.",
+                    captionEs = "Folio de pergamino del siglo V escrito en elegantes letras griegas unciales.",
+                    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Codex_Alexandrinus_Luke_12_54-13_4.jpg/800px-Codex_Alexandrinus_Luke_12_54-13_4.jpg",
+                    sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Alexandrinus",
+                    fallbackDrawableRes = R.drawable.img_ancient_bibles_codex
+                )
+            )
+        ),
+        HistoricalManuscriptCodex(
+            id = "ms_codex_amiatinus_latin",
+            titleEn = "Codex Amiatinus (Earliest Complete Latin Vulgate)",
+            titleEs = "Códice Amiatino (Primera Vulgata Latina Completa)",
+            dateAndOriginEn = "c. 700–716 AD • Wearmouth-Jarrow, Northumbria",
+            dateAndOriginEs = "c. 700–716 d. C. • Monasterio de Jarrow, Inglaterra",
+            calligraphyStyleEn = "Monumental Roman Uncial Latin Calligraphy (1,030 Folios)",
+            calligraphyStyleEs = "Caligrafía Latina Uncial Monumental (1,030 Folios)",
+            libraryEn = "Biblioteca Medicea Laurenziana, Florence",
+            libraryEs = "Biblioteca Laurenciana, Florencia",
+            summaryEn = "The earliest surviving complete single-volume manuscript of St. Jerome's Latin Vulgate—weighing over 75 pounds and created as a gift for Rome by Abbot Ceolfrith and St. Bede's monastery.",
+            summaryEs = "El manuscrito completo más antiguo que se conserva de la Vulgata Latina de San Jerónimo, creado en el monasterio de San Beda.",
+            officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Amiatinus",
+            commonsCategory = "Category:Codex_Amiatinus",
+            coverDrawableRes = R.drawable.img_ancient_bibles_codex,
+            curatedFolios = listOf(
+                ManuscriptFolioPage(
+                    id = "amiatinus_ezra",
+                    folioTitle = "Codex Amiatinus (c. 716 AD) — Ezra the Scribe & Sacred Armarium",
+                    captionEn = "Famous full-page miniature depicting the scribe writing Scripture before a cabinet holding the nine volumes of the Latin Bible.",
+                    captionEs = "Famosa miniatura que muestra al escriba copiando la Escritura ante el armario de los libros bíblicos.",
+                    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Codex_Amiatinus_f5r_Ezra.jpg/800px-Codex_Amiatinus_f5r_Ezra.jpg",
+                    sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Codex_Amiatinus",
+                    fallbackDrawableRes = R.drawable.img_ancient_bibles_codex
+                )
+            )
+        ),
+        HistoricalManuscriptCodex(
+            id = "ms_ethiopian_psalter_enoch",
+            titleEn = "Illuminated Ethiopian Ge'ez Psalters & Sacred Codices",
+            titleEs = "Salterios y Códices Etíopes Ge'ez Iluminados",
+            dateAndOriginEn = "14th–18th Centuries • Gondar & Lake Tana Monasteries, Ethiopia",
+            dateAndOriginEs = "Siglos XIV–XVIII • Monasterios de Gondar y Lago Tana, Etiopía",
+            calligraphyStyleEn = "Rubricated Red & Black Ge'ez Script with Geometric Harag Borders",
+            calligraphyStyleEs = "Escritura Ge'ez en Tinta Roja y Negra con Cenefas Harag",
+            libraryEn = "Wikimedia Commons Ethiopian Manuscripts & British Library",
+            libraryEs = "Archivos de Manuscritos Etíopes y Biblioteca Británica",
+            summaryEn = "Hand-bound wooden-board Ethiopian Bible codices featuring the Psalms (Dawit), 1 Enoch, Marian hymns, and radiant geometric harag calligraphy.",
+            summaryEs = "Códices bíblicos etíopes encuadernados en madera con los Salmos (Dawit), 1 Enoc, himnos marianos y ornamentación geométrica harag.",
+            officialArchiveUrl = "https://commons.wikimedia.org/wiki/Category:Ethiopian_illuminated_manuscripts",
+            commonsCategory = "Category:Ethiopian_illuminated_manuscripts",
+            coverDrawableRes = R.drawable.img_ancient_bibles_codex,
+            curatedFolios = listOf(
+                ManuscriptFolioPage(
+                    id = "ethiopian_harag_folio",
+                    folioTitle = "Ethiopian Illuminated Gospel & Ge'ez Calligraphy",
+                    captionEn = "Traditional red and black Ge'ez calligraphy adorned with sacred Ethiopian iconography.",
+                    captionEs = "Caligrafía tradicional Ge'ez en rojo y negro adornada con iconografía sagrada etíope.",
+                    imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Ethiopian_manuscript_Walters_W850.jpg/800px-Ethiopian_manuscript_Walters_W850.jpg",
+                    sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Ethiopian_illuminated_manuscripts",
+                    fallbackDrawableRes = R.drawable.img_ancient_bibles_codex
                 )
             )
         )

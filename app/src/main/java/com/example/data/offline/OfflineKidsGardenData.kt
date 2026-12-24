@@ -397,13 +397,15 @@ object OfflineKidsGardenData {
 
     fun allKidsStoriesFor(language: AppLanguage): List<InteractiveKidsStory> =
         if (language == AppLanguage.SPANISH) {
-            extraGardenStoriesEs +
+            OfflineKidsGardenExtraStories.extraStoriesEs +
+                extraGardenStoriesEs +
                 OfflineKidsGardenMegaStoriesA.storiesFor(language) +
                 OfflineKidsGardenMegaStoriesB.storiesFor(language) +
                 OfflineExtendedStoriesData.extraKidsStoriesEs +
                 OfflineSpanishTraditionData.kidsStoriesEs
         } else {
-            extraGardenStoriesEn +
+            OfflineKidsGardenExtraStories.extraStoriesEn +
+                extraGardenStoriesEn +
                 OfflineKidsGardenMegaStoriesA.storiesFor(language) +
                 OfflineKidsGardenMegaStoriesB.storiesFor(language) +
                 OfflineExtendedStoriesData.extraKidsStoriesEn +
