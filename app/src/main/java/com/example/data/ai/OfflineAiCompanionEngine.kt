@@ -111,7 +111,37 @@ object OfflineAiCompanionEngine {
             )
         }
 
-        // 2. Specific Apparition, Biblical Vision, or Prophecy lookup
+        // 2. Core Faith Primer: Adoration (Latria), Veneration (Dulia), Hyperdulia, meaning of "Catholic"
+        if (listOf("dulia", "hyperdulia", "hiperdulía", "hiperdulia", "latria", "latría", "veneration", "veneración", "veneracion", "meaning of catholic", "what does catholic mean", "significa católico", "significa catolico", "worship mary", "adoran a maría").any { it in lower }) {
+            val body = if (isEs) {
+                "La Adoración (latría) pertenece EXCLUSIVAMENTE a Dios (Mateo 4:10). La Veneración (dulía) es el cariño y respeto hacia los santos y ángeles como hermanos mayores en la fe—nunca adoración divina. La Hiperdulía es la veneración especial a la Virgen María como Madre de Jesús, siempre infinitamente por debajo de la adoración a Dios. Y «Católico» (del griego katholikós) significa «universal»: una fe de amor y respeto abierta a toda la humanidad y a toda la creación. Puedes escuchar esta guía completa al inicio de la pantalla Hoy."
+            } else {
+                "Adoration (latria) belongs to God ALONE (Matthew 4:10). Veneration (dulia) is loving honor and gratitude for saints and angels—never divine worship. Hyperdulia is special honor for Holy Mother Mary as Jesus' mother, still infinitely below worshiping God. And “Catholic” (from Greek katholikos) simply means “universal”—welcoming every human family in Jesus' law of love and respect for everyone and all of God's creation! You can also explore this guide right on the front of the Today screen."
+            }
+            val maryNote = if (isEs) {
+                "Como digo en el Evangelio: «Hagan lo que Él les diga» (Juan 2:5). Toda veneración verdadera siempre conduce a amar a Dios y al prójimo."
+            } else {
+                "As I said at Cana, “Do whatever He tells you” (John 2:5). Every true honor given to the saints points straight to God's love."
+            }
+            return formatTurns(mode, isEs, kidsMode, body, maryNote, "Matthew 4:10 • John 2:5 • Galatians 3:28 • $offlineTag")
+        }
+
+        // 2b. Stigmata quick offline handler
+        if ("stigmata" in lower || "estigma" in lower) {
+            val body = if (isEs) {
+                "Los estigmas son signos visibles o invisibles que recuerdan las llagas de la Pasión de Cristo, vividos con humildad por santos canonizados como San Francisco de Asís, Santa Catalina de Siena, Santa Gema Galgani y San Padre Pío, así como casos históricos menos conocidos en discernimiento. La verdadera santidad siempre se mide por el amor y la misericordia. Abre Tesoro → Apariciones y Estigmas → Estigmas para explorar los 17 perfiles completos."
+            } else {
+                "Religious stigmata are visible or invisible marks recalling the wounds of Christ's Passion—borne with humility by canonized saints like St. Francis of Assisi, St. Catherine of Siena, St. Gemma Galgani, and St. Padre Pio, as well as lesser-known historical cases under discernment. True holiness is always measured by love and humility. Open Treasury → Apparitions & Stigmata → Stigmata to explore all 17 profiles offline!"
+            }
+            val maryNote = if (isEs) {
+                "Las heridas de amor de Jesús nos recuerdan cuán profundamente somos amados y llamados a compadecernos de quienes sufren."
+            } else {
+                "Christ's wounds remind us how deeply we are loved and how tenderly we are called to care for those who suffer."
+            }
+            return formatTurns(mode, isEs, kidsMode, body, maryNote, "Galatians 6:17 • Treasury → Apparitions & Stigmata • $offlineTag")
+        }
+
+        // 2c. Specific Apparition, Biblical Vision, or Prophecy lookup
         matchApparitionVisionOrProphecyReply(lower, isEs, mode, kidsMode, offlineTag)?.let { return it }
 
         // 3. Specific Saint / Blessed / Martyr / Venerable lookup (517 rich + 4,000+ chronological index)
@@ -213,7 +243,37 @@ object OfflineAiCompanionEngine {
             }
         }
 
-        // 2. Apparitions, Visions & Prophecies
+        // 2. Core Faith Primer: Adoration (Latria), Veneration (Dulia), Hyperdulia, meaning of "Catholic"
+        if (listOf("dulia", "hyperdulia", "hiperdulía", "hiperdulia", "latria", "latría", "veneration", "veneración", "veneracion", "meaning of catholic", "what does catholic mean", "significa católico", "significa catolico", "worship mary", "adoran a maría").any { it in lower }) {
+            val body = if (isEs) {
+                "La Adoración (latría) pertenece EXCLUSIVAMENTE a Dios (Mateo 4:10). La Veneración (dulía) es el cariño y respeto hacia los santos y ángeles como hermanos mayores en la fe—nunca adoración divina. La Hiperdulía es la veneración especial a la Virgen María como Madre de Jesús, siempre infinitamente por debajo de la adoración a Dios. Y «Católico» (del griego katholikós) significa «universal»: una fe de amor y respeto abierta a toda la humanidad y a toda la creación. Puedes escuchar esta guía completa al inicio de la pantalla Hoy."
+            } else {
+                "Adoration (latria) belongs to God ALONE (Matthew 4:10). Veneration (dulia) is loving honor and gratitude for saints and angels—never divine worship. Hyperdulia is special honor for Holy Mother Mary as Jesus' mother, still infinitely below worshiping God. And “Catholic” (from Greek katholikos) simply means “universal”—welcoming every human family in Jesus' law of love and respect for everyone and all of God's creation! You can also explore this guide right on the front of the Today screen."
+            }
+            val maryNote = if (isEs) {
+                "Como digo en el Evangelio: «Hagan lo que Él les diga» (Juan 2:5). Toda veneración verdadera siempre conduce a amar a Dios y al prójimo."
+            } else {
+                "As I said at Cana, “Do whatever He tells you” (John 2:5). Every true honor given to the saints points straight to God's love."
+            }
+            return formatTurns(mode, isEs, kidsMode, body, maryNote, "Matthew 4:10 • John 2:5 • Galatians 3:28 • $offlineTag")
+        }
+
+        // 2b. Stigmata quick offline handler
+        if ("stigmata" in lower || "estigma" in lower) {
+            val body = if (isEs) {
+                "Los estigmas son signos visibles o invisibles que recuerdan las llagas de la Pasión de Cristo, vividos con humildad por santos canonizados como San Francisco de Asís, Santa Catalina de Siena, Santa Gema Galgani y San Padre Pío, así como casos históricos menos conocidos en discernimiento. La verdadera santidad siempre se mide por el amor y la misericordia. Abre Tesoro → Apariciones y Estigmas → Estigmas para explorar los 17 perfiles completos."
+            } else {
+                "Religious stigmata are visible or invisible marks recalling the wounds of Christ's Passion—borne with humility by canonized saints like St. Francis of Assisi, St. Catherine of Siena, St. Gemma Galgani, and St. Padre Pio, as well as lesser-known historical cases under discernment. True holiness is always measured by love and humility. Open Treasury → Apparitions & Stigmata → Stigmata to explore all 17 profiles offline!"
+            }
+            val maryNote = if (isEs) {
+                "Las heridas de amor de Jesús nos recuerdan cuán profundamente somos amados y llamados a compadecernos de quienes sufren."
+            } else {
+                "Christ's wounds remind us how deeply we are loved and how tenderly we are called to care for those who suffer."
+            }
+            return formatTurns(mode, isEs, kidsMode, body, maryNote, "Galatians 6:17 • Treasury → Apparitions & Stigmata • $offlineTag")
+        }
+
+        // 2c. Apparitions, Visions & Prophecies
         matchApparitionVisionOrProphecyReply(lower, isEs, mode, kidsMode, offlineTag)?.let { return it }
 
         // 3. Specific Saint / Blessed / Martyr / Venerable lookup across all 517 bundled entries

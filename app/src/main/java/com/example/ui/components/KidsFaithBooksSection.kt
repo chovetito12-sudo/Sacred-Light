@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -348,10 +349,15 @@ private fun KidsFaithBookReaderDialog(
                         imageUriOrPath = coverUri,
                         fallbackDrawableRes = book.fallbackDrawableRes,
                         contentDescription = book.displayTitle(isEs),
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.Fit,
+                        enableFullscreenOnClick = true,
+                        fullscreenTitle = book.displayTitle(isEs),
+                        fullscreenSubtitle = chapterTitle,
+                        showFullscreenBadge = true,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(190.dp)
+                            .height(200.dp)
+                            .background(androidx.compose.ui.graphics.Color(0xFF14110E))
                             .clip(RoundedCornerShape(20.dp))
                     )
 

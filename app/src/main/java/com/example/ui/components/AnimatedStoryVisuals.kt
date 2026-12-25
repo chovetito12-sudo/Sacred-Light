@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -36,6 +37,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -128,6 +130,7 @@ fun AnimatedArtStage(
     val scope = rememberCoroutineScope()
     var tapOrigin by remember { mutableStateOf<Offset?>(null) }
     val tapBurst = remember { Animatable(0f) }
+    var showFullscreenArtwork by remember { mutableStateOf(false) }
 
     val scale = when (panDirection) {
         PanDirection.ZOOM_IN_CENTER -> 1.04f + motion * 0.12f
@@ -215,6 +218,28 @@ fun AnimatedArtStage(
             )
         }
 
+        IconButton(
+            onClick = { showFullscreenArtwork = true },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+        ) {
+            Surface(
+                color = Color(0xB812100D),
+                shape = CircleShape,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Fullscreen,
+                        contentDescription = "View full artwork",
+                        tint = Color(0xFFFFE5A5),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
         // Live scene animation indicator pill
         Surface(
             color = Color(0xCC132640),
@@ -232,6 +257,16 @@ fun AnimatedArtStage(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
+    }
+
+    if (showFullscreenArtwork) {
+        FullscreenArtworkViewerDialog(
+            imageUriOrPath = artworkUrl,
+            fallbackDrawableRes = artworkRes,
+            title = contentDescription,
+            subtitle = badgeLabel,
+            onDismiss = { showFullscreenArtwork = false }
+        )
     }
 }
 

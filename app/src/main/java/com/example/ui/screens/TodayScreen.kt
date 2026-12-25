@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
@@ -99,6 +100,7 @@ import com.example.data.offline.OfflineSaintsCompendium
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.components.CompactMoodMusicBar
+import com.example.ui.components.CoreFaithAndLovePrimerCard
 import com.example.ui.components.PrivacyPolicyDialog
 
 private val aiDevotionalThemesEn = listOf(
@@ -238,6 +240,19 @@ fun TodayScreen(
                             color = Color(0xFFF3ECE1)
                         )
                     }
+                }
+            }
+
+            // Front-of-App Core Faith & Universal Love Primer (Latria, Dulia, Hyperdulia, Catholic, Jesus' Law of Love)
+            if (!prefs.kidsOnlyMode) {
+                item {
+                    CoreFaithAndLovePrimerCard(
+                        isEs = strings.isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak,
+                        onOpenEarthCare = { onOpenTreasuryTab(19) },
+                        onOpenConverse = onOpenConverse
+                    )
                 }
             }
 
@@ -662,6 +677,26 @@ fun TodayScreen(
                                     )
                                 )
                             }
+                            add(
+                                HomeFeatureTileSpec(
+                                    tag = "today_tile_earth_stewardship",
+                                    title = if (strings.isEs) "Tierra, Ciencia y Espacio" else "Earth, Science & Space",
+                                    subtitle = if (strings.isEs) "Ecología, energía limpia, medicina y fauna" else "Groups, pioneers, clean energy, wildlife & space",
+                                    icon = Icons.Rounded.Eco,
+                                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
+                                    onClick = { onOpenTreasuryTab(19) }
+                                )
+                            )
+                            add(
+                                HomeFeatureTileSpec(
+                                    tag = "today_tile_sacred_news",
+                                    title = if (strings.isEs) "Noticias Fe y Tierra" else "Daily Faith & Earth News",
+                                    subtitle = if (strings.isEs) "Noticias diarias, caché offline, guardar e historial" else "Daily Earth, Space & multi-faith news + history",
+                                    icon = Icons.Rounded.Newspaper,
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.80f),
+                                    onClick = { onOpenTreasuryTab(20) }
+                                )
+                            )
                         }
                     }
 

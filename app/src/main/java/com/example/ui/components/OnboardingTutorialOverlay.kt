@@ -40,6 +40,8 @@ import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -47,6 +49,7 @@ import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PrivacyTip
@@ -666,32 +669,62 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     )
 
     FeatureHighlightCard(
-        icon = Icons.Rounded.HistoryEdu,
-        title = if (isEs) "Cronología Completa (4,000+ Santos/Mártires) y $saintsCount Biografías" else "Chronological Timeline (4,000+ Saints/Martyrs) & $saintsCount Biographies",
+        icon = Icons.Rounded.Favorite,
+        title = if (isEs) "Guía Inicial: Adoración, Dulía, Hiperdulía, «Católico» y Amor de Jesús" else "Front-Page Faith Guide: Latria, Dulia, Hyperdulia, “Catholic” & Love",
         body = if (isEs) {
-            "Abre la pestaña dedicada «Cronología Santos (4,000+)» junto al Santoral para recorrer 21 siglos de santos, mártires, beatos y venerables con fechas, patronazgos y enlaces directos a su historia en la app o Wikipedia. Incluye $saintsCount biografías detalladas con retratos reales, $apparitionsCount apariciones ampliadas, $prayersCount oraciones/Rosario y $momentsCount Salmos de consuelo."
+            "Justo al abrir la pantalla Hoy encontrarás una explicación clara y respetuosa de la diferencia entre Adoración (solo a Dios), Veneración/Dulía (santos y ángeles), Hiperdulía (María), el significado universal de «Católico» y el mensaje de amor y respeto de Jesús hacia todos y toda la creación."
         } else {
-            "Open the dedicated “Saints Timeline (4,000+)” tab right next to Santoral to explore 21 centuries of saints, martyrs, blessed & venerables with birth/death years, patronage, feast days & direct links to in-app stories or Wikipedia—plus $saintsCount illustrated full biographies, $apparitionsCount detailed apparitions, $prayersCount prayers/Rosary & $momentsCount Psalms for every feeling."
+            "Right at the front of Today you'll find a clear, welcoming explanation of Adoration (Latria—God alone), Veneration (Dulia), Hyperdulia (Mary), the universal meaning of “Catholic” (Katholikos), and Jesus' message of love and respect for everyone and all creation."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.HistoryEdu,
+        title = if (isEs) "Cronología (4,000+ Santos), $apparitionsCount Apariciones y 17 Estigmas" else "Chronological Saints (4,000+), $apparitionsCount Apparitions & 17 Stigmata",
+        body = if (isEs) {
+            "Recorre 21 siglos en «Cronología Santos (4,000+)», explora $saintsCount biografías ilustradas y descubre $apparitionsCount apariciones (María, Jesús, Santos y Ángeles) más un compendio equilibrado de 17 estigmas religiosos conocidos y menos conocidos."
+        } else {
+            "Browse 21 centuries in “Saints Timeline (4,000+)”, $saintsCount illustrated lives, and $apparitionsCount Marian, Jesus, Saint & Angel apparitions plus a balanced compendium of 17 well-known and lesser-known religious stigmata—alongside $prayersCount prayers/Rosary & $momentsCount Psalms."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Museum,
-        title = if (isEs) "Museo de Arte Sagrado Offline, 18 Códices y $musicTracksCount Pistas Musicales" else "Offline Art Museum, 18 Historic Codices & $musicTracksCount Music Tracks",
+        title = if (isEs) "Arte en Pantalla Completa Sin Recortes, 18 Códices y $musicTracksCount Pistas" else "Full-Screen Uncropped Art Museum, 18 Codices & $musicTracksCount Tracks",
         body = if (isEs) {
-            "Contempla más de 70 pinturas, reliquias y estatuas reales de museos con zoom y reseñas históricas detalladas, pasa folios reales digitalizados de 18 manuscritos antiguos (Rollos del Mar Muerto, Libro de Kells, Códice Sinaítico), y escucha $musicTracksCount pistas sagradas offline + $hymnsCount himnos con la historia de sus creadores."
+            "Toca cualquier pintura u obra en el Museo, Santos, Apariciones, Libros Infantiles o Mapas para abrirla en pantalla completa sin recortes con zoom táctil (1x–5x), pasa folios reales de 18 códices antiguos y disfruta $musicTracksCount pistas sagradas + $hymnsCount himnos con su historia."
         } else {
-            "View 70+ real bundled museum paintings, relics & statues with pinch-zoom and curatorial histories, flip real digitized folio pages of 18 ancient manuscripts (Dead Sea Scrolls, Book of Kells, Codex Sinaiticus), and enjoy $musicTracksCount offline sacred soundtracks + $hymnsCount hymns with full composer creation stories."
+            "Tap any artwork or painting across the Museum, Saints, Apparitions, Kids Books, or Maps to view it uncropped in Full Screen with 1x–5x pinch-zoom, flip real folio pages of 18 ancient codices, and enjoy $musicTracksCount offline tracks + $hymnsCount hymns with composer histories."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Eco,
+        title = if (isEs) "Amor y Cuidado de la Tierra, Ciencia, Medicina, Energía, Fauna y Espacio" else "Earth Care, Science, Medicine, Clean Energy, Wildlife & Space Hub",
+        body = if (isEs) {
+            "En Tesoro → Tierra, Ciencia y Espacio explora organizaciones ambientales con enlaces oficiales, pioneros ecológicos, medicina natural, energías renovables, especies en peligro, acciones prácticas para ayudar al planeta y al prójimo, y el espacio y la tecnología con sentido espiritual."
+        } else {
+            "In Treasury → Earth, Science & Space explore environmental groups with official links, conservation pioneers, natural medicine & earth science, clean energy, endangered species, practical daily care actions, and space & ethical technology through a spiritual lens."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Newspaper,
+        title = if (isEs) "Noticias Diarias (Tierra, Espacio y Todas las Perspectivas de Fe)" else "Daily Revolving News (Earth/Space & All Faith Perspectives)",
+        body = if (isEs) {
+            "Recibe noticias diarias de fuentes públicas confiables sobre medio ambiente, ciencia, espacio y todas las tradiciones religiosas (Católica, Ortodoxa, Protestante, SUD e Interreligiosa). Activa auto-descarga al caché, guarda favoritos en tu teléfono, limpia el caché y recupera cualquier noticia desde el Historial."
+        } else {
+            "Read daily revolving stories from trusted public sources covering Earth, science, space & every faith perspective (Catholic, Orthodox, Protestant, Latter-day Saint & Interfaith). Auto-download to cache, save favorites to your phone, clear cache anytime, and revisit or re-download past stories from History."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Map,
-        title = if (isEs) "Glosario ($glossaryCount+ Términos), Pesos/Medidas Bíblicas y $mapsCount Mapas Históricos" else "Religious Glossary ($glossaryCount+ Terms), Biblical Measures & $mapsCount Maps",
+        title = if (isEs) "Glosario ($glossaryCount+ Términos), Medidas Bíblicas y $mapsCount Mapas" else "Religious Glossary ($glossaryCount+ Terms), Biblical Measures & $mapsCount Maps",
         body = if (isEs) {
-            "En Tesoro → Glosario consulta más de $glossaryCount términos religiosos de la A a la Z con etimologías, usa el convertidor interactivo de Pesos, Medidas y Monedas Bíblicas (codos, talentos, denarios, efas), y explora $mapsCount mapas históricos y pinturas de Tierra Santa 100% offline."
+            "En Tesoro → Glosario consulta más de $glossaryCount términos religiosos de la A a la Z con etimologías, usa el convertidor interactivo de Pesos, Medidas y Monedas Bíblicas, y explora $mapsCount mapas históricos 100% offline."
         } else {
-            "In Treasury → Glossary explore $glossaryCount+ A–Z religious terms with Greek/Hebrew/Latin roots, convert ancient Biblical Weights, Measures & Coinage (cubits, talents, denarii, ephahs), and zoom into $mapsCount original historical Biblical & Holy Land maps 100% offline."
+            "In Treasury → Glossary explore $glossaryCount+ A–Z religious terms with roots, convert ancient Biblical Weights, Measures & Coinage, and zoom into $mapsCount original historical Biblical & Holy Land maps 100% offline."
         }
     )
 
@@ -699,9 +732,9 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
         icon = Icons.Rounded.VideogameAsset,
         title = if (isEs) "Jardín Infantil: 50+ Cuentos Largos, $kidsBooksCount Libros de Fe, Juegos y Homeschool" else "Kids Garden: 50+ Long Stories, $kidsBooksCount Faith Books, Games & Homeschool",
         body = if (isEs) {
-            "Más de 50 cuentos bíblicos ilustrados en pantalla completa, $kidsBooksCount libros infantiles clásicos de fe con varios capítulos offline, 4 aventuras HD-2D de 5 niveles con puntos y rangos, Academia Homeschool K–6 (49 lecciones offline) y Preparación de Primera Comunión y Confirmación."
+            "Más de 50 cuentos bíblicos ilustrados, $kidsBooksCount libros infantiles clásicos de fe offline, 4 aventuras HD-2D de 5 niveles con puntos y rangos, Academia Homeschool K–6 (49 lecciones offline) y Preparación de Primera Comunión y Confirmación."
         } else {
-            "50+ full-length classical-art kids Bible stories in fullscreen, $kidsBooksCount multi-chapter offline Children's Faith Books, 4 multi-level HD-2D Bible games with ranks, K–6 Faith Homeschool Academy (49 offline lessons) & First Communion / Confirmation Prep."
+            "50+ full-length classical-art kids Bible stories, $kidsBooksCount multi-chapter offline Children's Faith Books, 4 multi-level HD-2D Bible games with ranks, K–6 Faith Homeschool Academy (49 offline lessons) & First Communion / Confirmation Prep."
         }
     )
 }

@@ -34,6 +34,8 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
@@ -566,7 +568,7 @@ private fun MuseumArtworkCard(
                     imageUriOrPath = resolvedUri,
                     fallbackDrawableRes = fallbackRes,
                     contentDescription = artwork.title,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                 )
                 Box(
@@ -748,6 +750,10 @@ private fun MuseumLightboxDialog(
                         fallbackDrawableRes = fallbackRes,
                         contentDescription = artwork.title,
                         contentScale = ContentScale.Fit,
+                        enableFullscreenOnClick = true,
+                        fullscreenTitle = artwork.title,
+                        fullscreenSubtitle = artwork.artistAndDate,
+                        showFullscreenBadge = true,
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer(

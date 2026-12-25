@@ -298,5 +298,5 @@ object OfflineApparitionsCompendiumData {
             "Lean la Biblia cada día, perdonen con libertad y caminen como constructores de paz.",
             ART_LOURDES, "Our_Lady_of_Medjugorje", "Apariciones_marianas_de_Medjugorje"
         )
-    ) + OfflineApparitionsCompendiumExtra.extraApparitions).distinctBy { it.id }
+    ) + OfflineApparitionsCompendiumExtra.extraApparitions + OfflineApparitionsAndStigmataExpansion.additionalApparitions).distinctBy { it.id }
 }

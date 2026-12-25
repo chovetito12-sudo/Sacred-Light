@@ -98,7 +98,9 @@ import com.example.ui.components.SacredLiteratureLibrarySection
 import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
 import com.example.data.offline.OfflineReligiousGlossaryData
+import com.example.ui.components.EarthStewardshipSection
 import com.example.ui.components.ReligiousGlossarySection
+import com.example.ui.components.SacredNewsHubSection
 import com.example.ui.components.WorldBiblesAndHistorySection
 
 private sealed interface TreasuryReaderItem {
@@ -141,7 +143,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 18)
+            selectedTab = requestedTab.coerceIn(0, 20)
             onConsumeRequestedTab()
         }
     }
@@ -272,7 +274,7 @@ fun TreasuryScreen(
                     TreasuryTabSpec(4, if (strings.isEs) "Lectura Bíblica Diaria" else "Daily Bible Plan", "treasury_tab_daily_bible_plan", true),
                     TreasuryTabSpec(5, if (strings.isEs) "Biblioteca de Santos (30)" else "Saints & Classics (30)", "treasury_tab_sacred_library", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})" else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})", "treasury_tab_life_moments", true),
-                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones (${OfflineApparitionsCompendiumData.allApparitions.size})" else "Apparitions (${OfflineApparitionsCompendiumData.allApparitions.size})", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
+                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones y Estigmas" else "Apparitions & Stigmata", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
                     TreasuryTabSpec(8, if (strings.isEs) "Oraciones y Rosario (${OfflinePrayersAndRosaryData.prayers.size})" else "Prayers & Rosary (${OfflinePrayersAndRosaryData.prayers.size})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
                     TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})" else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})", "treasury_tab_classical_stories", true),
                     TreasuryTabSpec(10, if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
@@ -282,7 +284,9 @@ fun TreasuryScreen(
                     TreasuryTabSpec(14, if (strings.isEs) "Enlaces y Videos" else "Links & Videos", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada" else "Sacred Music", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
-                    TreasuryTabSpec(17, if (strings.isEs) "Glosario, Medidas y Mapas" else "Glossary, Measures & Maps", "treasury_tab_glossary", true)
+                    TreasuryTabSpec(17, if (strings.isEs) "Glosario, Medidas y Mapas" else "Glossary, Measures & Maps", "treasury_tab_glossary", true),
+                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Ciencia y Espacio" else "Earth, Science & Space", "treasury_tab_earth_stewardship", true),
+                    TreasuryTabSpec(20, if (strings.isEs) "Noticias Fe y Tierra" else "Daily Faith & Earth News", "treasury_tab_sacred_news", true)
                 ).filter { it.visible }
             }
 
@@ -601,6 +605,28 @@ fun TreasuryScreen(
                                 onAskCompanion = onAskCompanion,
                                 onReflectInJournal = onReflectInJournal,
                                 initialViewMode = 2
+                            )
+                        }
+                    }
+
+                    19 -> {
+                        item {
+                            EarthStewardshipSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion,
+                                onOpenDailyNews = { selectedTab = 20 }
+                            )
+                        }
+                    }
+
+                    20 -> {
+                        item {
+                            SacredNewsHubSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak
                             )
                         }
                     }

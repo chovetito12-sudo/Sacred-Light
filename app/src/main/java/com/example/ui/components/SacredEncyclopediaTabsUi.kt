@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -471,20 +472,26 @@ fun KnownArtworkGalleryPanel(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column {
-                    AsyncImage(
-                        model = bundledFallbackRes,
+                    BundledOfflineAssetImage(
+                        imageUriOrPath = null,
+                        fallbackDrawableRes = bundledFallbackRes,
                         contentDescription = subjectDisplayName,
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.Fit,
+                        enableFullscreenOnClick = true,
+                        fullscreenTitle = subjectDisplayName,
+                        fullscreenSubtitle = if (isEs) "Arte Sagrado Clásico" else "Classical Sacred Artwork",
+                        showFullscreenBadge = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(4f / 3f)
+                            .background(androidx.compose.ui.graphics.Color(0xFF14110E))
                             .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                     )
                     Text(
                         text = if (isEs) {
-                            "Arte sagrado clásico incluido offline para $subjectDisplayName. Conéctate a internet para explorar más pinturas históricas de museos."
+                            "Toca la pintura para verla en pantalla completa sin cortes. Arte sagrado incluido offline para $subjectDisplayName."
                         } else {
-                            "Bundled classical sacred artwork for $subjectDisplayName. Connect online anytime to load and cache additional historic museum paintings and archival photographs."
+                            "Tap the painting to open full screen without cropping. Bundled classical sacred artwork for $subjectDisplayName."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(14.dp)
@@ -504,10 +511,15 @@ fun KnownArtworkGalleryPanel(
                             imageUriOrPath = art.imageUrl,
                             fallbackDrawableRes = bundledFallbackRes,
                             contentDescription = art.title,
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
+                            enableFullscreenOnClick = true,
+                            fullscreenTitle = art.title,
+                            fullscreenSubtitle = art.artistAndDate,
+                            showFullscreenBadge = true,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(4f / 3f)
+                                .background(androidx.compose.ui.graphics.Color(0xFF14110E))
                                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                         )
                         Column(

@@ -236,13 +236,14 @@ fun BiblicalHistoricalMapsSection(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(215.dp)
+                            .background(Color(0xFF14110E))
                             .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
                     ) {
                         BundledOfflineAssetImage(
                             imageUriOrPath = assetUri,
                             fallbackDrawableRes = mapItem.fallbackDrawableRes,
                             contentDescription = mapItem.displayTitle(isEs),
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize()
                         )
                         Surface(

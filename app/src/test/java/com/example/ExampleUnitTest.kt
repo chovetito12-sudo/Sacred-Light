@@ -565,4 +565,87 @@ class ExampleUnitTest {
         assertTrue(ezekielVision[0].message.contains("Ezekiel 37"))
         assertTrue(ezekielVision[0].reference.orEmpty().contains("Ezekiel 37"))
     }
+
+    @Test
+    fun v16_apparitions_stigmata_faith_primer_earth_space_and_daily_news_parser() {
+        // 1. Expanded Apparitions (Marian, Jesus, Saints, Angels) & Stigmata (Known + Lesser-Known)
+        val allApps = OfflineApparitionsCompendiumData.allApparitions
+        assertTrue("Expected 60+ apparitions across all kinds, got ${allApps.size}", allApps.size >= 60)
+        assertTrue(
+            "Expected Marian, Jesus, Saint, and Angel apparitions",
+            allApps.any { com.example.data.offline.OfflineApparitionsAndStigmataExpansion.subjectKindFor(it) == com.example.data.offline.ApparitionSubjectKind.MARIAN } &&
+                allApps.any { com.example.data.offline.OfflineApparitionsAndStigmataExpansion.subjectKindFor(it) == com.example.data.offline.ApparitionSubjectKind.JESUS } &&
+                allApps.any { com.example.data.offline.OfflineApparitionsAndStigmataExpansion.subjectKindFor(it) == com.example.data.offline.ApparitionSubjectKind.SAINT } &&
+                allApps.any { com.example.data.offline.OfflineApparitionsAndStigmataExpansion.subjectKindFor(it) == com.example.data.offline.ApparitionSubjectKind.ANGEL }
+        )
+        val stigmata = com.example.data.offline.OfflineApparitionsAndStigmataExpansion.allStigmata
+        assertTrue("Expected 15+ stigmata profiles, got ${stigmata.size}", stigmata.size >= 15)
+        assertTrue(
+            "Expected both canonized/well-known and lesser-known/reported stigmata",
+            stigmata.any { it.recognition == com.example.data.offline.StigmataRecognition.KNOWN_RECOGNIZED } &&
+                stigmata.any { it.recognition == com.example.data.offline.StigmataRecognition.LESSER_KNOWN_REPORTED }
+        )
+
+        // 2. Front-of-App Core Faith & Universal Love Primer
+        val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
+        assertEquals(5, pillars.size)
+        assertTrue(pillars.any { it.id == "adoration_latria" && it.summaryEn.contains("God", ignoreCase = true) })
+        assertTrue(pillars.any { it.id == "dulia_veneration" })
+        assertTrue(pillars.any { it.id == "hyperdulia_mary" })
+        assertTrue(pillars.any { it.id == "meaning_catholic" && it.summaryEn.contains("universal", ignoreCase = true) })
+        assertTrue(pillars.any { it.id == "jesus_love_respect" })
+
+        // 3. Expanded Earth, Environment, Science, Medicine, Energy, Endangered Species, Space & Spirit Hub
+        val earthEntries = com.example.data.offline.OfflineEarthStewardshipData.entries
+        assertTrue("Expected 20+ Earth & Space entries, got ${earthEntries.size}", earthEntries.size >= 20)
+        com.example.data.offline.EarthTopicCategory.entries.forEach { cat ->
+            assertTrue("Expected entries for ${cat.name}", earthEntries.any { it.category == cat })
+        }
+
+        // 4. Daily News Hub Feeds, Offline Fallbacks & RSS/Atom XML Parser
+        val feeds = com.example.data.news.SacredNewsRepository.trustedFeeds
+        assertTrue("Expected feeds for both Earth/Space and Faith desks", feeds.any { it.desk == com.example.data.news.NewsDesk.EARTH_SCIENCE_SPACE } && feeds.any { it.desk == com.example.data.news.NewsDesk.RELIGIOUS_PERSPECTIVES })
+        assertTrue("Expected curated offline news briefs", com.example.data.news.SacredNewsRepository.curatedOfflineFallbackArticles().size >= 8)
+
+        val sampleRss = """
+            <rss version="2.0"><channel>
+              <item>
+                <title><![CDATA[NASA Satellites Track Coral Reef Recovery]]></title>
+                <link>https://earthobservatory.nasa.gov/images/sample</link>
+                <description><![CDATA[<p>New open-access imagery reveals thriving reefs &amp; healthier waters.</p>]]></description>
+                <pubDate>Fri, 25 Dec 2026 08:00:00 GMT</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val parsed = com.example.data.news.SacredNewsRepository.parseRssOrAtomXml(
+            xml = sampleRss,
+            sourceName = "NASA Earth Observatory",
+            desk = com.example.data.news.NewsDesk.EARTH_SCIENCE_SPACE,
+            perspective = com.example.data.news.NewsPerspective.SPACE_TECH
+        )
+        assertEquals(1, parsed.size)
+        assertEquals("NASA Satellites Track Coral Reef Recovery", parsed[0].title)
+        assertEquals("https://earthobservatory.nasa.gov/images/sample", parsed[0].sourceUrl)
+        assertTrue(parsed[0].summary.contains("thriving reefs & healthier waters"))
+
+        // 5. Offline AI responds accurately to Dulia/Hyperdulia/Latria and Stigmata queries
+        val duliaReply = OfflineAiCompanionEngine.generateReply(
+            userMessage = "What is the difference between dulia, hyperdulia, and adoration?",
+            mode = CompanionMode.JESUS,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.DRA
+        )
+        assertTrue(duliaReply[0].message.contains("latria", ignoreCase = true))
+        assertTrue(duliaReply[0].message.contains("Hyperdulia", ignoreCase = true))
+
+        val stigmataReply = OfflineAiCompanionEngine.generateReply(
+            userMessage = "Tell me about religious stigmata",
+            mode = CompanionMode.MARY,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.DRA
+        )
+        assertTrue(stigmataReply[0].message.contains("Padre Pio", ignoreCase = true))
+    }
 }
