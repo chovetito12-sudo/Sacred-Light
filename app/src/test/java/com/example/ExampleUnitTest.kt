@@ -648,4 +648,64 @@ class ExampleUnitTest {
         )
         assertTrue(stigmataReply[0].message.contains("Padre Pio", ignoreCase = true))
     }
+
+    @Test
+    fun v17_expanded_novenas_gutenberg_archive_thumbnails_news_images_and_facebook_contact() {
+        // 1. Expanded Novenas (Well-Known Classics + Lesser-Known Hidden Gems)
+        val novenas = OfflinePrayersAndRosaryData.novenas
+        assertTrue("Expected 40+ complete 9-day novenas, got ${novenas.size}", novenas.size >= 40)
+        assertTrue(
+            "Expected both classic and lesser-known novenas",
+            novenas.count { !it.isLesserKnown } >= 15 && novenas.count { it.isLesserKnown } >= 15
+        )
+        assertTrue(
+            "Every novena must have 9 bilingual intentions and closing prayers",
+            novenas.all { it.dailyIntentionsEn.size == 9 && it.dailyIntentionsEs.size == 9 && it.closingPrayerEn.isNotBlank() }
+        )
+
+        // 2. Gutenberg.org & Archive.org Religious Resources with Thumbnails (Zero 'gutenburg' typos)
+        val resources = OfflineCatechismAndStoriesData.externalResources
+        assertTrue("Expected 20+ external faith resources, got ${resources.size}", resources.size >= 20)
+        assertTrue("Expected Gutenberg.org religious links", resources.count { it.url.contains("gutenberg.org") } >= 6)
+        assertTrue("Expected Archive.org religious links", resources.count { it.url.contains("archive.org") } >= 6)
+        assertTrue("No 'gutenburg' typo allowed", resources.none { it.url.contains("gutenburg", ignoreCase = true) || it.titleEn.contains("gutenburg", ignoreCase = true) })
+        assertTrue("Every external resource must have a visual thumbnail", resources.all { it.thumbnailRes != 0 })
+        assertEquals("Archive.org", com.example.data.model.ResearchSource.INTERNET_ARCHIVE.labelEn)
+        assertEquals("Gutenberg.org", com.example.data.model.ResearchSource.PROJECT_GUTENBERG.labelEn)
+
+        // 3. News RSS/Atom Thumbnail Extraction & Fallback Artwork
+        val rssWithImage = """
+            <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+              <item>
+                <title>Forest Wildlife Sanctuary Expands</title>
+                <link>https://news.mongabay.com/example</link>
+                <media:thumbnail url="https://images.example.org/forest_thumb.jpg" />
+                <description>Protected corridors help endangered birds recover.</description>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val parsed = com.example.data.news.SacredNewsRepository.parseRssOrAtomXml(
+            xml = rssWithImage,
+            sourceName = "Mongabay",
+            desk = com.example.data.news.NewsDesk.EARTH_SCIENCE_SPACE,
+            perspective = com.example.data.news.NewsPerspective.WILDLIFE_NATURE
+        )
+        assertEquals(1, parsed.size)
+        assertEquals("https://images.example.org/forest_thumb.jpg", parsed[0].imageUrl)
+        com.example.data.news.NewsPerspective.entries.forEach { p ->
+            assertTrue("Expected fallback drawable for $p", com.example.data.news.SacredNewsRepository.fallbackArtworkResFor(p) != 0)
+        }
+
+        // 4. Developer Facebook Profile added to Contacts & Privacy Policy
+        assertEquals(
+            "https://www.facebook.com/profile.php?id=61585885597790",
+            AppUpdateAndSupportHelper.DEVELOPER_FACEBOOK_URL
+        )
+        assertTrue(
+            com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(false)
+                .contains("61585885597790")
+        )
+        val htmlText = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(htmlText.contains("https://www.facebook.com/profile.php?id=61585885597790"))
+    }
 }

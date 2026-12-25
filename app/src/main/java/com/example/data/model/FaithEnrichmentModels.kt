@@ -58,7 +58,11 @@ data class NovenaGuide(
     val dailyIntentionsEn: List<String>,
     val dailyIntentionsEs: List<String>,
     val closingPrayerEn: String,
-    val closingPrayerEs: String
+    val closingPrayerEs: String,
+    val isLesserKnown: Boolean = false,
+    val feastDayEn: String = "",
+    val feastDayEs: String = "",
+    @param:DrawableRes val artworkRes: Int = 0
 )
 
 // --- CLASSICAL ANIMATED BIBLE STORIES (ADULT) ---
@@ -125,6 +129,7 @@ data class QuizQuestion(
 )
 
 enum class ExternalResourceType(val labelEn: String, val labelEs: String) {
+    GUTENBERG_ARCHIVE("Gutenberg.org & Archive.org", "Gutenberg.org y Archive.org"),
     WEBPAGE("Webpage & Study", "Sitio Web y Estudio"),
     VIDEO_FILM("Videos & Films", "Videos y Películas"),
     ART_MUSEUM("Classical Art", "Arte Clásico"),
@@ -139,7 +144,8 @@ data class ExternalFaithResource(
     val descriptionEn: String,
     val descriptionEs: String,
     val url: String,
-    val sourceName: String
+    val sourceName: String,
+    @param:DrawableRes val thumbnailRes: Int = 0
 )
 
 // --- SAINT JUAN DIEGO'S KIDS GARDEN (LIAISON, KID FRIENDS, CHERUBIM, SERAPHIM & ANGELS) ---

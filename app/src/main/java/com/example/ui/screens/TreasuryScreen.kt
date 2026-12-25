@@ -267,6 +267,7 @@ fun TreasuryScreen(
                 data class TreasuryTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
                 listOf(
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})" else "Santoral (${OfflineSaintsCompendium.allSaints.size})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", true),
                     TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos (4,000+)" else "Saints Timeline (4,000+)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
                     TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices" else "Historic Manuscripts", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
@@ -275,18 +276,17 @@ fun TreasuryScreen(
                     TreasuryTabSpec(5, if (strings.isEs) "Biblioteca de Santos (30)" else "Saints & Classics (30)", "treasury_tab_sacred_library", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})" else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})", "treasury_tab_life_moments", true),
                     TreasuryTabSpec(7, if (strings.isEs) "Apariciones y Estigmas" else "Apparitions & Stigmata", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
-                    TreasuryTabSpec(8, if (strings.isEs) "Oraciones y Rosario (${OfflinePrayersAndRosaryData.prayers.size})" else "Prayers & Rosary (${OfflinePrayersAndRosaryData.prayers.size})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
+                    TreasuryTabSpec(8, if (strings.isEs) "Oraciones y Novenas (${OfflinePrayersAndRosaryData.novenas.size})" else "Prayers & Novenas (${OfflinePrayersAndRosaryData.novenas.size})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
                     TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})" else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})", "treasury_tab_classical_stories", true),
-                    TreasuryTabSpec(10, if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(10, if (strings.isEs) "Misal, Gutenberg y Archive.org" else "Missal, Gutenberg & Archive.org", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(11, strings.tabScriptures, "treasury_tab_scriptures", true),
                     TreasuryTabSpec(12, if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz", "treasury_tab_catechism", true),
                     TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
-                    TreasuryTabSpec(14, if (strings.isEs) "Enlaces y Videos" else "Links & Videos", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(14, if (strings.isEs) "Gutenberg, Archive y Enlaces" else "Gutenberg, Archive & Links", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada" else "Sacred Music", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
                     TreasuryTabSpec(17, if (strings.isEs) "Glosario, Medidas y Mapas" else "Glossary, Measures & Maps", "treasury_tab_glossary", true),
-                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Ciencia y Espacio" else "Earth, Science & Space", "treasury_tab_earth_stewardship", true),
-                    TreasuryTabSpec(20, if (strings.isEs) "Noticias Fe y Tierra" else "Daily Faith & Earth News", "treasury_tab_sacred_news", true)
+                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Ciencia y Espacio" else "Earth, Science & Space", "treasury_tab_earth_stewardship", true)
                 ).filter { it.visible }
             }
 
@@ -306,10 +306,35 @@ fun TreasuryScreen(
                 edgePadding = 12.dp
             ) {
                 allTreasuryTabs.forEach { tabSpec ->
+                    val isNewsTab = tabSpec.id == 20
                     Tab(
                         selected = selectedTab == tabSpec.id,
                         onClick = { selectedTab = tabSpec.id },
-                        text = { Text(tabSpec.label) },
+                        text = {
+                            if (isNewsTab) {
+                                Surface(
+                                    color = if (selectedTab == 20) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    },
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text(
+                                        text = tabSpec.label,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = if (selectedTab == 20) {
+                                            MaterialTheme.colorScheme.onPrimary
+                                        } else {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        },
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                    )
+                                }
+                            } else {
+                                Text(tabSpec.label)
+                            }
+                        },
                         modifier = Modifier.testTag(tabSpec.tag)
                     )
                 }

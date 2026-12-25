@@ -52,6 +52,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -336,7 +338,18 @@ fun SacredNewsHubSection(
                         }
                     }
                 } else {
-                    deskArticles.forEach { article ->
+                    val leadArticle = deskArticles.first()
+                    FeaturedNewsHeroCard(
+                        article = leadArticle,
+                        isEs = isEs,
+                        isSaved = savedIds.contains(leadArticle.id),
+                        onOpen = { readerArticle = leadArticle },
+                        onToggleSave = {
+                            newsState = SacredNewsRepository.toggleSaveArticleToPhone(context, leadArticle)
+                        },
+                        onExport = { SacredNewsRepository.shareOrExportArticle(context, leadArticle) }
+                    )
+                    deskArticles.drop(1).forEach { article ->
                         NewsArticleCard(
                             article = article,
                             isEs = isEs,
@@ -473,6 +486,19 @@ fun SacredNewsHubSection(
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                BundledOfflineAssetImage(
+                    imageUriOrPath = activeArticle.imageUrl,
+                    fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(activeArticle.perspective),
+                    contentDescription = activeArticle.title,
+                    contentScale = ContentScale.Crop,
+                    enableFullscreenOnClick = true,
+                    fullscreenTitle = activeArticle.title,
+                    fullscreenSubtitle = activeArticle.sourceName,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(192.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                )
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.primaryContainer
@@ -565,6 +591,105 @@ fun SacredNewsHubSection(
 }
 
 @Composable
+private fun FeaturedNewsHeroCard(
+    article: NewsArticle,
+    isEs: Boolean,
+    isSaved: Boolean,
+    onOpen: () -> Unit,
+    onToggleSave: () -> Unit,
+    onExport: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .testTag("news_featured_hero_card")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            BundledOfflineAssetImage(
+                imageUriOrPath = article.imageUrl,
+                fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(article.perspective),
+                contentDescription = article.title,
+                contentScale = ContentScale.Crop,
+                enableFullscreenOnClick = true,
+                fullscreenTitle = article.title,
+                fullscreenSubtitle = article.sourceName,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(188.dp)
+            )
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "${if (isEs) "DESTACADO" else "FEATURED"} • ${article.sourceName}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Row {
+                        IconButton(onClick = onExport) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = if (isEs) "Exportar o compartir" else "Export or share",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(onClick = onToggleSave) {
+                            Icon(
+                                imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                contentDescription = if (isSaved) {
+                                    if (isEs) "Quitar de guardados" else "Remove from saved"
+                                } else {
+                                    if (isEs) "Guardar en el teléfono" else "Save to phone"
+                                },
+                                tint = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = article.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${if (isEs) article.perspective.labelEs else article.perspective.labelEn} • ${article.publishedDate}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun NewsArticleCard(
     article: NewsArticle,
     isEs: Boolean,
@@ -583,7 +708,7 @@ private fun NewsArticleCard(
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -592,7 +717,8 @@ private fun NewsArticleCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                    modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Text(
                         text = "${article.sourceName} • ${if (isEs) article.perspective.labelEs else article.perspective.labelEn}",
@@ -623,25 +749,48 @@ private fun NewsArticleCard(
                     }
                 }
             }
-            Text(
-                text = article.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = article.summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = article.publishedDate,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                BundledOfflineAssetImage(
+                    imageUriOrPath = article.imageUrl,
+                    fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(article.perspective),
+                    contentDescription = article.title,
+                    contentScale = ContentScale.Crop,
+                    enableFullscreenOnClick = true,
+                    fullscreenTitle = article.title,
+                    fullscreenSubtitle = article.sourceName,
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = article.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = article.summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = article.publishedDate,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
         }
     }
 }
@@ -663,25 +812,50 @@ private fun HistoryEntryCard(
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "${entry.sourceName} • ${if (isEs) entry.perspective.labelEs else entry.perspective.labelEn} • ${entry.publishedDate}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = entry.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = entry.snippet,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                BundledOfflineAssetImage(
+                    imageUriOrPath = entry.imageUrl,
+                    fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(entry.perspective),
+                    contentDescription = entry.title,
+                    contentScale = ContentScale.Crop,
+                    enableFullscreenOnClick = true,
+                    fullscreenTitle = entry.title,
+                    fullscreenSubtitle = entry.sourceName,
+                    modifier = Modifier
+                        .size(62.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "${entry.sourceName} • ${if (isEs) entry.perspective.labelEs else entry.perspective.labelEn} • ${entry.publishedDate}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = entry.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = entry.snippet,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)

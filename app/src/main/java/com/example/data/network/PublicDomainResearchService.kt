@@ -73,9 +73,9 @@ object PublicDomainResearchService {
             val doc = docs.optJSONObject(i) ?: continue
             val identifier = doc.optString("identifier").takeIf { it.isNotBlank() } ?: continue
             val title = extractJsonString(doc.opt("title")).ifBlank { identifier }
-            val creator = extractJsonString(doc.opt("creator")).ifBlank { "Internet Archive Public Collection" }
+            val creator = extractJsonString(doc.opt("creator")).ifBlank { "Archive.org Public Collection" }
             val description = stripHtml(extractJsonString(doc.opt("description")))
-                .ifBlank { "Free public-access edition hosted on Internet Archive (archive.org)." }
+                .ifBlank { "Free public-access edition hosted on Archive.org." }
                 .take(260)
             val mediaType = doc.optString("mediatype", "texts")
             val thumb = "https://archive.org/services/img/$identifier"

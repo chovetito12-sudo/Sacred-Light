@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
@@ -101,6 +102,7 @@ import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.components.CompactMoodMusicBar
 import com.example.ui.components.CoreFaithAndLovePrimerCard
+import com.example.ui.components.FrontPageDailyNewsPreviewCard
 import com.example.ui.components.PrivacyPolicyDialog
 
 private val aiDevotionalThemesEn = listOf(
@@ -252,6 +254,14 @@ fun TodayScreen(
                         onSpeak = onSpeak,
                         onOpenEarthCare = { onOpenTreasuryTab(19) },
                         onOpenConverse = onOpenConverse
+                    )
+                }
+
+                // Front-Page Daily News Preview (Earth, Science, Space & Multi-Perspective Faith News)
+                item {
+                    FrontPageDailyNewsPreviewCard(
+                        isEs = strings.isEs,
+                        onOpenFullNews = { onOpenTreasuryTab(20) }
                     )
                 }
             }
@@ -1267,8 +1277,24 @@ fun TodayScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
-                                Text(if (strings.isEs) "Contacto" else "Email Us")
+                                Text(if (strings.isEs) "Correo" else "Email Us")
                             }
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                AppUpdateAndSupportHelper.openDeveloperFacebook(context, strings.isEs)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("today_contact_facebook_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Public,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (strings.isEs) "Facebook del Creador" else "Creator Facebook Profile")
                         }
                         OutlinedButton(
                             onClick = { showPrivacyPolicy = true },

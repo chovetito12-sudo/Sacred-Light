@@ -81,7 +81,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Cantado cada noche con velas encendidas en las procesiones de Lourdes y Fátima alrededor del mundo.",
             offlineLyricExcerpt = "Immaculate Mary, your praises we sing; you reign now in splendor with Jesus our King. Ave, Ave, Ave Maria!",
             matchingOfflineTrack = SacredMusicTrack.MARIAN_LULLABY,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Immaculate+Mary%22+hymn&and%5B%5D=mediatype%3A%22audio%22"
         ),
         PublicSacredMusicEntry(
@@ -96,7 +96,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Amado en todo México y América cada 12 de diciembre, celebrando a San Juan Diego y las rosas del Tepeyac.",
             offlineLyricExcerpt = "Desde el cielo una hermosa mañana, la Guadalupana bajó al Tepeyac. / From heaven one beautiful morning, Our Lady of Guadalupe came down to Tepeyac!",
             matchingOfflineTrack = SacredMusicTrack.SNES_TEPEYAC_QUEST,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22La+Guadalupana%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
 
@@ -188,7 +188,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Horas de canto gregoriano sereno en dominio público para oración, lectura bíblica y descanso.",
             offlineLyricExcerpt = "Kyrie eleison, Christe eleison... Gloria in excelsis Deo, et in terra pax hominibus bonae voluntatis.",
             matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_CHORALE,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=Gregorian+Chant&and%5B%5D=mediatype%3A%22audio%22"
         ),
 
@@ -205,7 +205,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Un himno universal de perdón, nuevos comienzos y gratitud amado por cristianos de todo el mundo.",
             offlineLyricExcerpt = "Amazing grace! How sweet the sound that saved a wretch like me! I once was lost, but now am found; was blind, but now I see.",
             matchingOfflineTrack = SacredMusicTrack.AMAZING_GRACE_CHORALE,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=Amazing+Grace+hymn&and%5B%5D=mediatype%3A%22audio%22"
         ),
         PublicSacredMusicEntry(
@@ -220,7 +220,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Nacido en la Irlanda de San Patricio, pidiendo a Dios que sea nuestra luz de día y de noche.",
             offlineLyricExcerpt = "Be Thou my Vision, O Lord of my heart; naught be all else to me, save that Thou art. Thou my best thought, by day or by night.",
             matchingOfflineTrack = SacredMusicTrack.BE_THOU_MY_VISION_HARP,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Be+Thou+My+Vision%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
         PublicSacredMusicEntry(
@@ -250,7 +250,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Uno de los himnos de alabanza más queridos cantados en parroquias católicas y cristianas.",
             offlineLyricExcerpt = "Holy God, we praise Thy name; Lord of all, we bow before Thee! All on earth Thy scepter claim, all in heaven above adore Thee!",
             matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_CHORALE,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Holy+God+We+Praise+Thy+Name%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
         PublicSacredMusicEntry(
@@ -615,7 +615,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEs = "Inspirado en Mateo 5:14—recuerda a cada niño que su bondad ilumina toda la casa y la escuela.",
             offlineLyricExcerpt = "This little light of mine, I'm gonna let it shine! Everywhere I go, I'm gonna let it shine, let it shine, let it shine!",
             matchingOfflineTrack = SacredMusicTrack.SNES_GALILEE_RPG,
-            publicAccessSource = "Internet Archive",
+            publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22This+Little+Light+of+Mine%22&and%5B%5D=mediatype%3A%22audio%22"
         )
     )

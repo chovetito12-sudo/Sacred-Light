@@ -61,6 +61,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -1004,11 +1005,16 @@ fun ExternalResourcesContent(
             var showOfflineNote by remember(res.id) { mutableStateOf(false) }
             val title = if (isEs) res.titleEs else res.titleEn
             val desc = if (isEs) res.descriptionEs else res.descriptionEn
-            val icon = when (res.type) {
-                ExternalResourceType.VIDEO_FILM -> Icons.Rounded.SmartDisplay
-                ExternalResourceType.ART_MUSEUM -> Icons.Rounded.Museum
-                ExternalResourceType.INTERFAITH_EARTH -> Icons.Rounded.Public
-                ExternalResourceType.WEBPAGE -> Icons.AutoMirrored.Rounded.OpenInNew
+            val fallbackThumbRes = if (res.thumbnailRes != 0) {
+                res.thumbnailRes
+            } else {
+                when (res.type) {
+                    ExternalResourceType.GUTENBERG_ARCHIVE -> com.example.R.drawable.img_sacred_library_banner
+                    ExternalResourceType.VIDEO_FILM -> com.example.R.drawable.img_classical_calming_storm_1798037956329
+                    ExternalResourceType.ART_MUSEUM -> com.example.R.drawable.img_museum_marble_pieta_statue
+                    ExternalResourceType.INTERFAITH_EARTH -> com.example.R.drawable.img_earth_garden_1798035484558
+                    ExternalResourceType.WEBPAGE -> com.example.R.drawable.img_ancient_bibles_codex
+                }
             }
 
             Card(
@@ -1021,20 +1027,24 @@ fun ExternalResourcesContent(
                     .testTag("external_resource_${res.id}")
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                        BundledOfflineAssetImage(
+                            imageUriOrPath = null,
+                            fallbackDrawableRes = fallbackThumbRes,
+                            contentDescription = title,
+                            contentScale = ContentScale.Crop,
+                            enableFullscreenOnClick = true,
+                            fullscreenTitle = title,
+                            fullscreenSubtitle = res.sourceName,
                             modifier = Modifier
-                                .padding(top = 2.dp)
-                                .size(24.dp)
+                                .size(76.dp)
+                                .clip(RoundedCornerShape(14.dp))
                         )
                         Column(
                             modifier = Modifier.weight(1f),

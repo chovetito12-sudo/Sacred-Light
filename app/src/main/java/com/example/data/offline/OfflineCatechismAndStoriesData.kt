@@ -489,6 +489,185 @@ object OfflineCatechismAndStoriesData {
     )
 
     val externalResources: List<ExternalFaithResource> = listOf(
+        // === GUTENBERG.ORG FREE PUBLIC-DOMAIN RELIGIOUS LIBRARIES ===
+        ExternalFaithResource(
+            id = "ext_gutenberg_home_religion",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — Christianity & World Religion Bookshelf",
+            titleEs = "Gutenberg.org — Biblioteca Gratuita de Cristianismo y Religión",
+            descriptionEn = "Thousands of completely free public-domain Bibles, saints' autobiographies, theology classics, and historical sermons in EPUB, Kindle, HTML, and TXT on gutenberg.org.",
+            descriptionEs = "Miles de Biblias, vidas de santos, obras clásicas de teología y libros espirituales gratuitos de dominio público en EPUB, HTML y TXT en gutenberg.org.",
+            url = "https://www.gutenberg.org/ebooks/bookshelf/20",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_sacred_library_banner
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_douay_rheims",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — Douay-Rheims Catholic Bible (73 Books)",
+            titleEs = "Gutenberg.org — Biblia Católica Douay-Rheims (73 Libros)",
+            descriptionEn = "Complete historic Catholic English translation of the Latin Vulgate with all 73 Old and New Testament books free to read or download on gutenberg.org.",
+            descriptionEs = "Traducción católica clásica completa de la Vulgata Latina con los 73 libros disponible gratis para leer o descargar en gutenberg.org.",
+            url = "https://www.gutenberg.org/ebooks/1581",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_ancient_bibles_codex
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_kjv_bible",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — King James Version (KJV) Complete Bible",
+            titleEs = "Gutenberg.org — Biblia Completa King James (KJV)",
+            descriptionEn = "Full historic 1611 literary text of the King James Bible free in plain text, HTML, and EPUB formats on gutenberg.org.",
+            descriptionEs = "Texto completo histórico de la Biblia King James en formatos gratuitos EPUB, HTML y TXT en gutenberg.org.",
+            url = "https://www.gutenberg.org/ebooks/10",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_ancient_bibles_codex
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_augustine_confessions",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — The Confessions of St. Augustine",
+            titleEs = "Gutenberg.org — Las Confesiones de San Agustín",
+            descriptionEn = "Saint Augustine's timeless 4th-century spiritual autobiography of mercy, conversion, and restless hearts finding rest in God.",
+            descriptionEs = "La célebre autobiografía espiritual de San Agustín sobre la misericordia, la conversión y el descanso del corazón en Dios.",
+            url = "https://www.gutenberg.org/ebooks/3296",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_saint_peter_paul
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_imitation_christ",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — The Imitation of Christ (Thomas à Kempis)",
+            titleEs = "Gutenberg.org — La Imitación de Cristo (Tomás de Kempis)",
+            descriptionEn = "One of the most beloved Christian devotional books in history, guiding readers in humility, inner peace, and walking closely with Jesus.",
+            descriptionEs = "Uno de los libros devocionales más leídos de la historia sobre humildad, paz interior y seguimiento diario de Jesús.",
+            url = "https://www.gutenberg.org/ebooks/1653",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_classical_good_shepherd_1798037955611
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_little_flowers",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — The Little Flowers of St. Francis of Assisi",
+            titleEs = "Gutenberg.org — Las Florecillas de San Francisco de Asís",
+            descriptionEn = "Joyful medieval stories of Brother Francis preaching to the birds, making peace with the Wolf of Gubbio, and loving all creation.",
+            descriptionEs = "Relatos medievales llenos de ternura sobre San Francisco predicando a las aves, el lobo de Gubbio y el amor a la creación.",
+            url = "https://www.gutenberg.org/ebooks/2720",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_saint_francis_assisi
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_summa_aquinas",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — Summa Theologica (St. Thomas Aquinas)",
+            titleEs = "Gutenberg.org — Suma Teológica (Santo Tomás de Aquino)",
+            descriptionEn = "The landmark medieval masterwork harmonizing faith, reason, virtue ethics, and Sacred Scripture free on gutenberg.org.",
+            descriptionEs = "Obra cumbre de Santo Tomás de Aquino que armoniza fe, razón, virtudes y Sagrada Escritura gratis en gutenberg.org.",
+            url = "https://www.gutenberg.org/ebooks/17611",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_sacred_library_banner
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_therese_soul",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — Story of a Soul (St. Thérèse of Lisieux)",
+            titleEs = "Gutenberg.org — Historia de un Alma (Santa Teresita de Lisieux)",
+            descriptionEn = "St. Thérèse's beloved autobiography sharing her 'Little Way' of trust, childlike confidence, and doing small daily acts with great love.",
+            descriptionEs = "La entrañable autobiografía de Santa Teresita y su 'Caminito' de confianza sencilla y pequeños actos hechos con gran amor.",
+            url = "https://www.gutenberg.org/ebooks/16772",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_saint_therese_roses
+        ),
+        ExternalFaithResource(
+            id = "ext_gutenberg_pilgrim_progress",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Gutenberg.org — The Pilgrim's Progress & Foxe's Martyrs",
+            titleEs = "Gutenberg.org — El Progreso del Peregrino (John Bunyan)",
+            descriptionEn = "Classic Christian allegory of courage, hope, and faithful friendship on the journey toward the Celestial City, free on gutenberg.org.",
+            descriptionEs = "Alegoría clásica cristiana sobre la valentía, la esperanza y la amistad fiel en el viaje hacia la Ciudad Celestial en gutenberg.org.",
+            url = "https://www.gutenberg.org/ebooks/131",
+            sourceName = "Gutenberg.org",
+            thumbnailRes = R.drawable.img_kids_stories_banner_1798035484369
+        ),
+        // === ARCHIVE.ORG FREE PUBLIC-DOMAIN RELIGIOUS ARCHIVES ===
+        ExternalFaithResource(
+            id = "ext_archive_religion_hub",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — World Religion & Spirituality Digital Library",
+            titleEs = "Archive.org — Biblioteca Digital de Religión y Espiritualidad",
+            descriptionEn = "Explore millions of digitized sacred texts, historic Bibles, theological journals, sermons, and interfaith books completely free on archive.org.",
+            descriptionEs = "Explora millones de textos sagrados digitalizados, Biblias históricas, libros teológicos y archivos interreligiosos gratis en archive.org.",
+            url = "https://archive.org/details/religion",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_sacred_library_banner
+        ),
+        ExternalFaithResource(
+            id = "ext_archive_catholic_encyclopedia",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — The Catholic Encyclopedia (Complete 15 Volumes)",
+            titleEs = "Archive.org — La Enciclopedia Católica (15 Volúmenes Completos)",
+            descriptionEn = "Full scanned public-domain 1913 reference encyclopedia covering Church history, saints, councils, liturgy, Scripture, and sacred art on archive.org.",
+            descriptionEs = "Enciclopedia histórica completa en dominio público sobre historia de la Iglesia, santos, concilios, liturgia y arte sagrado en archive.org.",
+            url = "https://archive.org/search?query=The+Catholic+Encyclopedia+1913",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_classical_holy_mass_1798052168275
+        ),
+        ExternalFaithResource(
+            id = "ext_archive_church_fathers",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — Early Church Fathers (38-Volume Public Archive)",
+            titleEs = "Archive.org — Padres de la Iglesia Primitiva (38 Volúmenes)",
+            descriptionEn = "Ante-Nicene, Nicene, and Post-Nicene Fathers (Ignatius, Irenaeus, Athanasius, Chrysostom, Jerome, Augustine) downloadable as PDF/EPUB on archive.org.",
+            descriptionEs = "Escritos completos de los Padres de la Iglesia (Ignacio, Ireneo, Atanasio, Crisóstomo, Jerónimo, Agustín) en PDF/EPUB en archive.org.",
+            url = "https://archive.org/search?query=Ante-Nicene+Fathers+Philip+Schaff",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_ancient_bibles_codex
+        ),
+        ExternalFaithResource(
+            id = "ext_archive_butler_saints",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — Butler's Lives of the Saints & Martyrs",
+            titleEs = "Archive.org — Vidas de los Santos y Mártires (Alban Butler)",
+            descriptionEn = "Classic 12-month biographical treasury of thousands of historical saints, martyrs, and confessors organized by feast day on archive.org.",
+            descriptionEs = "Tesoro biográfico clásico de los 12 meses con miles de santos, mártires y confesores ordenados por fiesta en archive.org.",
+            url = "https://archive.org/search?query=Butler+Lives+of+the+Saints",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_classical_saints_communion_1798052165971
+        ),
+        ExternalFaithResource(
+            id = "ext_archive_gregorian_audio",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — Gregorian Chant & Sacred Hymns Audio Collection",
+            titleEs = "Archive.org — Archivo de Audio: Canto Gregoriano e Himnos Sagrados",
+            descriptionEn = "Stream or download public-domain monastery choirs, Bach sacred cantatas, Palestrina polyphony, and traditional hymns on archive.org.",
+            descriptionEs = "Escucha o descarga coros monásticos en dominio público, cantatas sagradas de Bach, polifonía de Palestrina e himnos en archive.org.",
+            url = "https://archive.org/search?query=Gregorian+Chant+sacred+hymns&and%5B%5D=mediatype%3A%22audio%22",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_museum_stained_glass_cathedral
+        ),
+        ExternalFaithResource(
+            id = "ext_archive_illuminated_codices",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — Illuminated Biblical Manuscripts & Ancient Codices",
+            titleEs = "Archive.org — Manuscritos Bíblicos Iluminados y Códices Antiguos",
+            descriptionEn = "High-resolution digitized medieval Books of Hours, Psalters, Gutenberg folios, and ancient Hebrew/Greek/Latin manuscripts on archive.org.",
+            descriptionEs = "Libros de Horas medievales, Salterios, folios de Gutenberg y manuscritos bíblicos antiguos en alta resolución en archive.org.",
+            url = "https://archive.org/search?query=Illuminated+Biblical+Manuscripts+Codex",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_ancient_bibles_codex
+        ),
+        ExternalFaithResource(
+            id = "ext_archive_kids_bible_books",
+            type = ExternalResourceType.GUTENBERG_ARCHIVE,
+            titleEn = "Archive.org — Classic Illustrated Children's Bible Storybooks",
+            titleEs = "Archive.org — Libros Ilustrados Clásicos de Historias Bíblicas Infantiles",
+            descriptionEn = "Wholesome public-domain children's illustrated Bible storybooks and classic family faith readers freely accessible on archive.org.",
+            descriptionEs = "Libros infantiles clásicos de dominio público con historias bíblicas ilustradas y lecturas familiares en archive.org.",
+            url = "https://archive.org/search?query=Children+Bible+Stories+illustrated",
+            sourceName = "Archive.org",
+            thumbnailRes = R.drawable.img_juan_diego_garden_1798037980907
+        ),
+        // === OFFICIAL STUDY, VIDEO, MUSEUMS & EARTH CARE ===
         ExternalFaithResource(
             id = "ext_vatican_ccc",
             type = ExternalResourceType.WEBPAGE,
@@ -497,7 +676,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Official online text of the full Catholic Catechism covering the Creed, Sacraments, Virtues, and Christian Prayer.",
             descriptionEs = "Texto oficial en línea del Catecismo completo sobre el Credo, Sacramentos, Virtudes y Oración.",
             url = "https://www.vatican.va/archive/ENG0015/_INDEX.HTM",
-            sourceName = "Holy See • Vatican.va"
+            sourceName = "Holy See • Vatican.va",
+            thumbnailRes = R.drawable.img_classical_holy_mass_1798052168275
         ),
         ExternalFaithResource(
             id = "ext_usccb_readings",
@@ -507,7 +687,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Daily lectionary readings, audio reflections, and study introductions in English and Spanish.",
             descriptionEs = "Lecturas diarias de la Escritura, reflexiones y guías de estudio en inglés y español.",
             url = "https://bible.usccb.org/",
-            sourceName = "USCCB"
+            sourceName = "USCCB",
+            thumbnailRes = R.drawable.img_hero_sanctuary_1798035482719
         ),
         ExternalFaithResource(
             id = "ext_bible_project",
@@ -517,7 +698,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Award-winning, free animated explainer videos walking through every book and theme of the Bible for families and adults.",
             descriptionEs = "Videos animados gratuitos que explican de manera visual y clara cada libro y tema de la Biblia.",
             url = "https://bibleproject.com/",
-            sourceName = "BibleProject"
+            sourceName = "BibleProject",
+            thumbnailRes = R.drawable.img_story_creation_garden_1798067957974
         ),
         ExternalFaithResource(
             id = "ext_the_chosen",
@@ -527,7 +709,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Widely acclaimed multi-season series portraying Jesus, Mary, and the disciples with warmth and human depth.",
             descriptionEs = "Reconocida serie que retrata a Jesús, María y los discípulos con cercanía y calidez humana.",
             url = "https://www.thechosen.tv/",
-            sourceName = "The Chosen"
+            sourceName = "The Chosen",
+            thumbnailRes = R.drawable.img_classical_calming_storm_1798037956329
         ),
         ExternalFaithResource(
             id = "ext_vatican_museums",
@@ -537,7 +720,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Explore works by Raphael, Fra Angelico, Caravaggio, Michelangelo, and Renaissance Biblical art online.",
             descriptionEs = "Explora en línea obras de Rafael, Fra Angélico, Caravaggio, Miguel Ángel y arte bíblico clásico.",
             url = "https://www.museivaticani.va/content/museivaticani/en/collezioni.html",
-            sourceName = "Musei Vaticani"
+            sourceName = "Musei Vaticani",
+            thumbnailRes = R.drawable.img_museum_marble_pieta_statue
         ),
         ExternalFaithResource(
             id = "ext_national_gallery",
@@ -547,7 +731,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Curated high-resolution museum paintings by Botticelli, Rembrandt, Leonardo, and Rubens illustrating Gospel stories.",
             descriptionEs = "Pinturas clásicas en alta resolución de Botticelli, Rembrandt, Leonardo y Rubens sobre el Evangelio.",
             url = "https://www.nationalgallery.org.uk/paintings/learn-about-art",
-            sourceName = "The National Gallery"
+            sourceName = "The National Gallery",
+            thumbnailRes = R.drawable.img_museum_golden_reliquary_chalice
         ),
         ExternalFaithResource(
             id = "ext_laudato_si",
@@ -557,7 +742,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Global Catholic & ecumenical movement inspired by St. Francis uniting faith communities to care for Earth and all life.",
             descriptionEs = "Movimiento mundial inspirado en San Francisco que une comunidades para cuidar la Tierra y toda vida.",
             url = "https://laudatosimovement.org/",
-            sourceName = "Laudato Si' Movement"
+            sourceName = "Laudato Si' Movement",
+            thumbnailRes = R.drawable.img_earth_garden_1798035484558
         ),
         ExternalFaithResource(
             id = "ext_nostra_aetate",
@@ -567,7 +753,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Historic Vatican II declaration affirming love, mutual respect, and dignity among people of all spiritual beliefs.",
             descriptionEs = "Histórica declaración del Concilio Vaticano II afirmando el respeto, el diálogo y el amor entre todas las creencias.",
             url = "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_decl_19651028_nostra-aetate_en.html",
-            sourceName = "Vatican.va"
+            sourceName = "Vatican.va",
+            thumbnailRes = R.drawable.img_classical_guadalupe_roses_1798052163654
         ),
         ExternalFaithResource(
             id = "ext_book_of_mormon_lds",
@@ -577,7 +764,8 @@ object OfflineCatechismAndStoriesData {
             descriptionEn = "Free official online text, audio recordings, and study guides from The Church of Jesus Christ of Latter-day Saints.",
             descriptionEs = "Texto oficial gratuito en línea, grabaciones de audio y guías de estudio de La Iglesia de Jesucristo de los Santos de los Últimos Días.",
             url = "https://www.churchofjesuschrist.org/study/scriptures/bofm",
-            sourceName = "ChurchOfJesusChrist.org"
+            sourceName = "ChurchOfJesusChrist.org",
+            thumbnailRes = R.drawable.img_sacred_hearth_1798035481162
         )
     )
 }

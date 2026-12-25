@@ -47,12 +47,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.model.PrayerCategory
 import com.example.data.model.RosaryMysterySet
 import com.example.data.model.UserPreferencesState
@@ -366,14 +368,109 @@ private fun InteractiveNovenasList(
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
 ) {
+    var searchQuery by remember { mutableStateOf("") }
+    var filterMode by remember { mutableIntStateOf(0) } // 0 = All, 1 = Classic/Well-Known, 2 = Lesser-Known / Hidden Gems
+    val allNovenas = OfflinePrayersAndRosaryData.novenas
+    val classicCount = remember(allNovenas) { allNovenas.count { !it.isLesserKnown } }
+    val hiddenCount = remember(allNovenas) { allNovenas.count { it.isLesserKnown } }
+
+    val filteredNovenas = remember(searchQuery, filterMode, isEs, allNovenas) {
+        val q = searchQuery.trim()
+        allNovenas.filter { n ->
+            val matchesFilter = when (filterMode) {
+                1 -> !n.isLesserKnown
+                2 -> n.isLesserKnown
+                else -> true
+            }
+            val matchesQuery = q.isEmpty() ||
+                n.titleEn.contains(q, ignoreCase = true) ||
+                n.titleEs.contains(q, ignoreCase = true) ||
+                n.patronEn.contains(q, ignoreCase = true) ||
+                n.patronEs.contains(q, ignoreCase = true) ||
+                n.overviewEn.contains(q, ignoreCase = true) ||
+                n.overviewEs.contains(q, ignoreCase = true) ||
+                n.feastDayEn.contains(q, ignoreCase = true) ||
+                n.feastDayEs.contains(q, ignoreCase = true)
+            matchesFilter && matchesQuery
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OfflinePrayersAndRosaryData.novenas.forEach { novena ->
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = {
+                Text(
+                    if (isEs) "Buscar entre ${allNovenas.size} novenas conocidas y menos conocidas (ej. San Expedito, Santa Dimpna, Guadalupe)..."
+                    else "Search ${allNovenas.size} known & hidden-gem novenas (e.g., Expeditus, Dymphna, Guadalupe, healing)..."
+                )
+            },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Rounded.Close, contentDescription = if (isEs) "Limpiar" else "Clear")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("novenas_search_input")
+        )
+
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = filterMode == 0,
+                    onClick = { filterMode = 0 },
+                    label = { Text(if (isEs) "Todas (${allNovenas.size})" else "All (${allNovenas.size})") },
+                    modifier = Modifier.testTag("novena_filter_all")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = filterMode == 1,
+                    onClick = { filterMode = 1 },
+                    label = { Text(if (isEs) "Clásicas ($classicCount)" else "Well-Known Classics ($classicCount)") },
+                    modifier = Modifier.testTag("novena_filter_classic")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = filterMode == 2,
+                    onClick = { filterMode = 2 },
+                    label = { Text(if (isEs) "Joyas Poco Conocidas ($hiddenCount)" else "Lesser-Known Gems ($hiddenCount)") },
+                    modifier = Modifier.testTag("novena_filter_hidden")
+                )
+            }
+        }
+
+        Text(
+            text = if (isEs) "Mostrando ${filteredNovenas.size} de ${allNovenas.size} novenas completas de 9 días (100% sin conexión)"
+            else "Showing ${filteredNovenas.size} of ${allNovenas.size} complete 9-day novenas (100% offline)",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.secondary
+        )
+
+        filteredNovenas.forEach { novena ->
             var selectedDay by remember(novena.id) { mutableIntStateOf(0) } // 0..8
             val title = if (isEs) novena.titleEs else novena.titleEn
             val patron = if (isEs) novena.patronEs else novena.patronEn
             val overview = if (isEs) novena.overviewEs else novena.overviewEn
             val intentions = if (isEs) novena.dailyIntentionsEs else novena.dailyIntentionsEn
             val closing = if (isEs) novena.closingPrayerEs else novena.closingPrayerEn
+            val feastDay = if (isEs) novena.feastDayEs else novena.feastDayEn
+            val thumbRes = if (novena.artworkRes != 0) novena.artworkRes else when {
+                novena.id.contains("guadalupe") || novena.id.contains("mary") || novena.id.contains("lady") || novena.id.contains("fatima") || novena.id.contains("lourdes") || novena.id.contains("carmel") || novena.id.contains("knot") -> R.drawable.img_classical_guadalupe_roses_1798052163654
+                novena.id.contains("francis") || novena.id.contains("earth") || novena.id.contains("isidore") || novena.id.contains("fiacre") -> R.drawable.img_saint_francis_assisi
+                novena.id.contains("joseph") -> R.drawable.img_story_nativity_bethlehem_1798067957102
+                novena.id.contains("therese") -> R.drawable.img_saint_therese_roses
+                novena.id.contains("michael") || novena.id.contains("angel") || novena.id.contains("raphael") -> R.drawable.img_saint_michael_archangel
+                novena.id.contains("heart") || novena.id.contains("mercy") || novena.id.contains("infant") || novena.id.contains("jesus") -> R.drawable.img_classical_good_shepherd_1798037955611
+                else -> R.drawable.img_hero_sanctuary_1798035482719
+            }
             val audioId = "novena_${novena.id}_$selectedDay"
             val isSpeaking = speakingId == audioId
 
@@ -381,27 +478,80 @@ private fun InteractiveNovenasList(
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("novena_card_${novena.id}")
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = patron.uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
+                        BundledOfflineAssetImage(
+                            imageUriOrPath = null,
+                            fallbackDrawableRes = thumbRes,
+                            contentDescription = title,
+                            contentScale = ContentScale.Crop,
+                            enableFullscreenOnClick = true,
+                            fullscreenTitle = title,
+                            fullscreenSubtitle = patron,
+                            modifier = Modifier
+                                .size(68.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    color = if (novena.isLesserKnown) {
+                                        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f)
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                                    },
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text(
+                                        text = if (novena.isLesserKnown) {
+                                            if (isEs) "Joya Poco Conocida" else "Hidden Gem"
+                                        } else {
+                                            if (isEs) "Novena Clásica" else "Classic Novena"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (novena.isLesserKnown) {
+                                            MaterialTheme.colorScheme.onTertiaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        },
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                                if (feastDay.isNotBlank()) {
+                                    Text(
+                                        text = feastDay,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                }
+                            }
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = patron,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary
                             )
                         }
                         FilledTonalButton(
@@ -419,7 +569,7 @@ private fun InteractiveNovenasList(
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(4.dp))
                             Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Orar" else "Pray"))
                         }
                     }

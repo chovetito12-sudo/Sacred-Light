@@ -1,5 +1,6 @@
 package com.example.data.offline
 
+import com.example.R
 import com.example.data.model.NovenaGuide
 import com.example.data.model.PrayerCategory
 import com.example.data.model.RosaryMystery
@@ -163,7 +164,10 @@ object OfflinePrayersAndRosaryData {
                 "Día 9: Caminar bajo el manto de María sembrando paz."
             ),
             closingPrayerEn = "Sweet Mother of Guadalupe, hold our families and every neighbor on earth in the crossing of your arms. Lead us gently to your Son Jesus in love and peace. Amen.",
-            closingPrayerEs = "Dulce Madre de Guadalupe, guarda a nuestras familias y a cada hermano de la tierra en el cruce de tus brazos. Guíanos con ternura hacia tu Hijo Jesús. Amén."
+            closingPrayerEs = "Dulce Madre de Guadalupe, guarda a nuestras familias y a cada hermano de la tierra en el cruce de tus brazos. Guíanos con ternura hacia tu Hijo Jesús. Amén.",
+            feastDayEn = "December 12",
+            feastDayEs = "12 de diciembre",
+            artworkRes = R.drawable.img_classical_guadalupe_roses_1798052163654
         ),
         NovenaGuide(
             id = "nov_sacred_heart",
@@ -196,7 +200,10 @@ object OfflinePrayersAndRosaryData {
                 "Día 9: Hacer de nuestro corazón un hogar de amor sin condiciones."
             ),
             closingPrayerEn = "Jesus, meek and humble of heart, make our hearts gentle, forgiving, and radiant like Yours. Amen.",
-            closingPrayerEs = "Jesús, manso y humilde de corazón, haz nuestro corazón tierno, misericordioso y semejante al tuyo. Amén."
+            closingPrayerEs = "Jesús, manso y humilde de corazón, haz nuestro corazón tierno, misericordioso y semejante al tuyo. Amén.",
+            feastDayEn = "Friday after Corpus Christi",
+            feastDayEs = "Viernes tras Corpus Christi",
+            artworkRes = R.drawable.img_classical_good_shepherd_1798037955611
         ),
         NovenaGuide(
             id = "nov_st_francis_earth",
@@ -229,7 +236,10 @@ object OfflinePrayersAndRosaryData {
                 "Día 9: Ser instrumentos de paz en cada paso."
             ),
             closingPrayerEn = "Praised be You, my Lord, through all Your creatures. Help us guard our common home and love every living being with peace. Amen.",
-            closingPrayerEs = "Alabado seas, mi Señor, por todas tus criaturas. Ayúdanos a cuidar nuestra casa común y amar toda vida en paz. Amén."
+            closingPrayerEs = "Alabado seas, mi Señor, por todas tus criaturas. Ayúdanos a cuidar nuestra casa común y amar toda vida en paz. Amén.",
+            feastDayEn = "October 4",
+            feastDayEs = "4 de octubre",
+            artworkRes = R.drawable.img_saint_francis_assisi
         ),
         NovenaGuide(
             id = "nov_st_jude",
@@ -262,7 +272,10 @@ object OfflinePrayersAndRosaryData {
                 "Día 9: Dar gracias con fe por la paz y los nuevos comienzos."
             ),
             closingPrayerEn = "Faithful friend St. Jude, walk beside us in challenging hours and point our hearts toward the mercy and hope of Christ. Amen.",
-            closingPrayerEs = "Fiel amigo San Judas, acompáñanos en las horas difíciles y guía nuestro corazón hacia la misericordia y esperanza de Cristo. Amén."
+            closingPrayerEs = "Fiel amigo San Judas, acompáñanos en las horas difíciles y guía nuestro corazón hacia la misericordia y esperanza de Cristo. Amén.",
+            feastDayEn = "October 28",
+            feastDayEs = "28 de octubre",
+            artworkRes = R.drawable.img_hero_sanctuary_1798035482719
         )
-    ) + OfflineMassivePrayersAndNovenasData.extraNovenas
+    ) + OfflineMassivePrayersAndNovenasData.extraNovenas + OfflineExpandedNovenasTreasury.allExtraNovenas
 }

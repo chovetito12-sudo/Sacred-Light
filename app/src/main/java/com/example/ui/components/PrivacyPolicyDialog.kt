@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -100,8 +101,8 @@ object SacredLightPrivacyPolicyContent {
         PrivacyPolicySectionItem(
             titleEn = "7. Contact Developer Support",
             titleEs = "7. Contacto y Soporte",
-            bodyEn = "Developer Contact: ${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}\nPackage Name: $PACKAGE_ID\nA standalone web page version (docs/privacy-policy.html) is also included in the app project ready to host on GitHub Pages or Google Sites for your Google Play Console Privacy Policy URL.",
-            bodyEs = "Contacto del desarrollador: ${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}\nPaquete: $PACKAGE_ID\nTambién se incluye una página web lista para publicar (docs/privacy-policy.html) para tu URL de Política de Privacidad en Google Play Console."
+            bodyEn = "Developer Email: ${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}\nDeveloper Facebook: ${AppUpdateAndSupportHelper.DEVELOPER_FACEBOOK_URL}\nPackage Name: $PACKAGE_ID\nA standalone web page version (docs/privacy-policy.html) is also included in the app project ready to host on GitHub Pages or Google Sites for your Google Play Console Privacy Policy URL.",
+            bodyEs = "Correo del desarrollador: ${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}\nFacebook del desarrollador: ${AppUpdateAndSupportHelper.DEVELOPER_FACEBOOK_URL}\nPaquete: $PACKAGE_ID\nTambién se incluye una página web lista para publicar (docs/privacy-policy.html) para tu URL de Política de Privacidad en Google Play Console."
         )
     )
 
@@ -266,8 +267,20 @@ fun PrivacyPolicyDialog(
                                 ) {
                                     Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(if (isEs) "Contacto" else "Contact")
+                                    Text(if (isEs) "Correo" else "Email")
                                 }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    AppUpdateAndSupportHelper.openDeveloperFacebook(context, isEs)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("privacy_facebook_support_button")
+                            ) {
+                                Icon(Icons.Rounded.Public, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isEs) "Facebook del Creador" else "Creator Facebook Profile")
                             }
                         }
                     }

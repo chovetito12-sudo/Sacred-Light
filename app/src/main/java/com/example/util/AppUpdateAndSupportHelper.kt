@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  */
 object AppUpdateAndSupportHelper {
     const val DEVELOPER_CONTACT_EMAIL: String = "chovetito12@gmail.com"
+    const val DEVELOPER_FACEBOOK_URL: String = "https://www.facebook.com/profile.php?id=61585885597790"
 
     /**
      * Observes whether the device currently has an active internet-capable network.
@@ -189,6 +190,28 @@ object AppUpdateAndSupportHelper {
             ).show()
         } catch (_: Throwable) {
             // Clipboard unavailable.
+        }
+    }
+
+    /**
+     * Opens the creator's official Facebook profile in the Facebook app or web browser.
+     */
+    fun openDeveloperFacebook(context: Context, isEs: Boolean = false) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DEVELOPER_FACEBOOK_URL)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Throwable) {
+            Toast.makeText(
+                context,
+                if (isEs) {
+                    "No se pudo abrir Facebook en este dispositivo."
+                } else {
+                    "Could not open Facebook on this device."
+                },
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 }

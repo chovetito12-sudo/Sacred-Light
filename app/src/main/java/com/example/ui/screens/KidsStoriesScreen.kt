@@ -946,7 +946,8 @@ private fun InteractiveStoryPlayer(
                     subjectDisplayName = story.title,
                     primaryArtworkUrl = artUrl,
                     bundledFallbackRes = artRes,
-                    isEs = strings.isEs
+                    isEs = strings.isEs,
+                    kidSafeOnly = true
                 )
             } else {
                 LinearProgressIndicator(

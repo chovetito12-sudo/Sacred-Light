@@ -9,6 +9,8 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import androidx.annotation.DrawableRes
+import com.example.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -44,7 +46,8 @@ data class NewsArticle(
     val desk: NewsDesk,
     val perspective: NewsPerspective,
     val fetchedEpochMs: Long = System.currentTimeMillis(),
-    val isLiveFetched: Boolean = true
+    val isLiveFetched: Boolean = true,
+    val imageUrl: String? = null
 )
 
 data class NewsHistoryEntry(
@@ -56,7 +59,8 @@ data class NewsHistoryEntry(
     val publishedDate: String,
     val desk: NewsDesk,
     val perspective: NewsPerspective,
-    val firstSeenEpochMs: Long
+    val firstSeenEpochMs: Long,
+    val imageUrl: String? = null
 )
 
 data class NewsFeedSource(
@@ -349,7 +353,8 @@ object SacredNewsRepository {
             desk = entry.desk,
             perspective = entry.perspective,
             fetchedEpochMs = System.currentTimeMillis(),
-            isLiveFetched = fetchedText != null
+            isLiveFetched = fetchedText != null,
+            imageUrl = entry.imageUrl
         )
         if (savePermanently) {
             toggleSaveArticleToPhone(context, article)
@@ -374,7 +379,8 @@ object SacredNewsRepository {
                     publishedDate = a.publishedDate,
                     desk = a.desk,
                     perspective = a.perspective,
-                    firstSeenEpochMs = now
+                    firstSeenEpochMs = now,
+                    imageUrl = a.imageUrl
                 )
             }
         }
@@ -395,6 +401,7 @@ object SacredNewsRepository {
                         put("desk", e.desk.name)
                         put("perspective", e.perspective.name)
                         put("firstSeenEpochMs", e.firstSeenEpochMs)
+                        if (!e.imageUrl.isNullOrBlank()) put("imageUrl", e.imageUrl)
                     }
                 )
             }
@@ -425,7 +432,8 @@ object SacredNewsRepository {
                             desk = desk,
                             perspective = perspective,
                             fetchedEpochMs = o.optLong("fetchedEpochMs", 0L),
-                            isLiveFetched = o.optBoolean("isLiveFetched", true)
+                            isLiveFetched = o.optBoolean("isLiveFetched", true),
+                            imageUrl = o.optString("imageUrl", "").takeIf { it.isNotBlank() }
                         )
                     )
                 }
@@ -450,6 +458,7 @@ object SacredNewsRepository {
                         put("perspective", a.perspective.name)
                         put("fetchedEpochMs", a.fetchedEpochMs)
                         put("isLiveFetched", a.isLiveFetched)
+                        if (!a.imageUrl.isNullOrBlank()) put("imageUrl", a.imageUrl)
                     }
                 )
             }
@@ -478,7 +487,8 @@ object SacredNewsRepository {
                             publishedDate = o.optString("publishedDate"),
                             desk = desk,
                             perspective = perspective,
-                            firstSeenEpochMs = o.optLong("firstSeenEpochMs", 0L)
+                            firstSeenEpochMs = o.optLong("firstSeenEpochMs", 0L),
+                            imageUrl = o.optString("imageUrl", "").takeIf { it.isNotBlank() }
                         )
                     )
                 }
@@ -564,6 +574,7 @@ object SacredNewsRepository {
                     .ifBlank { extractTag(block, "dc:date") }
             ).take(32).ifBlank { todayKey() }
 
+            val imageUrl = extractImageUrl(block, rawDesc)
             val stableId = "news_${perspective.name.lowercase()}_${(link.ifBlank { title }).hashCode().toUInt()}"
             results.add(
                 NewsArticle(
@@ -576,11 +587,44 @@ object SacredNewsRepository {
                     publishedDate = pubDate,
                     desk = desk,
                     perspective = perspective,
-                    isLiveFetched = true
+                    isLiveFetched = true,
+                    imageUrl = imageUrl
                 )
             )
         }
         return results
+    }
+
+    private fun extractImageUrl(block: String, rawDesc: String): String? {
+        val candidates = listOf(
+            Regex("<media:thumbnail[^>]*url=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
+            Regex("<media:content[^>]*url=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
+            Regex("<enclosure[^>]*type=[\"']image/[^\"']*[\"'][^>]*url=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
+            Regex("<enclosure[^>]*url=[\"']([^\"']+)[\"'][^>]*type=[\"']image/[^\"']*[\"'][^>]*>", RegexOption.IGNORE_CASE),
+            Regex("<img[^>]*src=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE)
+        )
+        val combined = "$block\n$rawDesc"
+        for (pattern in candidates) {
+            val url = pattern.find(combined)?.groupValues?.getOrNull(1)?.trim()
+                ?.replace("&amp;", "&")
+            if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
+                return url
+            }
+        }
+        return null
+    }
+
+    @DrawableRes
+    fun fallbackArtworkResFor(perspective: NewsPerspective): Int = when (perspective) {
+        NewsPerspective.ENVIRONMENT_CLIMATE -> R.drawable.img_earth_garden_1798035484558
+        NewsPerspective.WILDLIFE_NATURE -> R.drawable.img_story_creation_garden_1798067957974
+        NewsPerspective.SCIENCE_MEDICINE_ENERGY -> R.drawable.img_homeschool_earth_care
+        NewsPerspective.SPACE_TECH -> R.drawable.img_kids_angels_chorus_1798052168993
+        NewsPerspective.CATHOLIC -> R.drawable.img_avatar_mary_guadalupe_1798069984540
+        NewsPerspective.ORTHODOX -> R.drawable.img_classical_holy_mass_1798052168275
+        NewsPerspective.PROTESTANT -> R.drawable.img_ancient_bibles_codex
+        NewsPerspective.LATTER_DAY_SAINT -> R.drawable.img_hero_sanctuary_1798035482719
+        NewsPerspective.INTERFAITH_PEACE -> R.drawable.img_sacred_hearth_1798035481162
     }
 
     private fun extractTag(block: String, tagName: String): String {

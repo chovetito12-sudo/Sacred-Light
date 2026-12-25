@@ -180,7 +180,12 @@ fun DailyMassMissalAndResearchSection(
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                    OfflineExtendedPrayersAndMissalData.officialMissalAndCatechismLinks.forEach { link ->
+                    OfflineExtendedPrayersAndMissalData.officialMissalAndCatechismLinks.forEachIndexed { idx, link ->
+                        val linkThumb = when (idx % 3) {
+                            0 -> R.drawable.img_classical_holy_mass_1798052168275
+                            1 -> R.drawable.img_ancient_bibles_codex
+                            else -> R.drawable.img_sacred_library_banner
+                        }
                         Surface(
                             color = MaterialTheme.colorScheme.surface,
                             shape = RoundedCornerShape(12.dp),
@@ -194,10 +199,19 @@ fun DailyMassMissalAndResearchSection(
                                 }
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
+                                BundledOfflineAssetImage(
+                                    imageUriOrPath = null,
+                                    fallbackDrawableRes = linkThumb,
+                                    contentDescription = if (isEs) link.titleEs else link.titleEn,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(50.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = if (isEs) link.titleEs else link.titleEn,
@@ -323,36 +337,61 @@ fun DailyMassMissalAndResearchSection(
                 }
             }
         } else {
-            // Free Public-Domain Search & Downloads (Internet Archive, Wikipedia/Commons, Project Gutenberg)
+            // Free Public-Domain Search & Downloads (Archive.org, Wikipedia/Commons, Gutenberg.org)
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
+                Column(
                     modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LibraryBooks,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Column {
-                        Text(
-                            text = if (isEs) "Biblioteca Pública Gratuita (PDF, TXT, EPUB e Imágenes)" else "Free Public-Domain Library (PDF, TXT, EPUB & Artwork)",
-                            style = MaterialTheme.typography.titleSmall
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.LibraryBooks,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(24.dp)
                         )
-                        Text(
-                            text = if (isEs) {
-                                "Busca y descarga libros, santos, misales, catecismos y pinturas desde Internet Archive, Wikipedia y Project Gutenberg."
-                            } else {
-                                "Search & download free saints biographies, catechisms, missals, ebooks & sacred paintings from Internet Archive, Wikipedia & Project Gutenberg."
-                            },
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        Column {
+                            Text(
+                                text = if (isEs) "Archive.org y Gutenberg.org (PDF, EPUB, TXT e Imágenes)" else "Archive.org & Gutenberg.org Free Library (PDF, EPUB, TXT & Art)",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                text = if (isEs) {
+                                    "Busca y descarga Biblias, santos, misales, catecismos y arte sagrado gratis desde archive.org, gutenberg.org y Wikipedia."
+                                } else {
+                                    "Search & download free Bibles, saints biographies, catechisms, missals, ebooks & sacred art directly from archive.org, gutenberg.org & Wikipedia."
+                                },
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = { PublicDomainDownloader.openInBrowser(context, "https://www.gutenberg.org/ebooks/bookshelf/20") },
+                            modifier = Modifier.weight(1f).testTag("open_gutenberg_org_direct_button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Gutenberg.org", maxLines = 1)
+                        }
+                        FilledTonalButton(
+                            onClick = { PublicDomainDownloader.openInBrowser(context, "https://archive.org/details/religion") },
+                            modifier = Modifier.weight(1f).testTag("open_archive_org_direct_button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Archive.org", maxLines = 1)
+                        }
                     }
                 }
             }
@@ -366,7 +405,7 @@ fun DailyMassMissalAndResearchSection(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = {
-                        Text(if (isEs) "Buscar en Archive, Wikipedia, Gutenberg..." else "Search Archive.org, Wikipedia, Gutenberg...")
+                        Text(if (isEs) "Buscar en archive.org, gutenberg.org, Wikipedia..." else "Search archive.org, gutenberg.org, Wikipedia...")
                     },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
@@ -484,16 +523,23 @@ fun DailyMassMissalAndResearchSection(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
-                                if (!item.thumbnailUrl.isNullOrBlank()) {
-                                    AsyncImage(
-                                        model = item.thumbnailUrl,
-                                        contentDescription = item.title,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(68.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                    )
+                                val fallbackArtRes = when (item.source) {
+                                    ResearchSource.INTERNET_ARCHIVE -> R.drawable.img_sacred_library_banner
+                                    ResearchSource.PROJECT_GUTENBERG -> R.drawable.img_ancient_bibles_codex
+                                    ResearchSource.WIKIPEDIA -> R.drawable.img_classical_saints_communion_1798052165971
                                 }
+                                BundledOfflineAssetImage(
+                                    imageUriOrPath = item.thumbnailUrl,
+                                    fallbackDrawableRes = fallbackArtRes,
+                                    contentDescription = item.title,
+                                    contentScale = ContentScale.Crop,
+                                    enableFullscreenOnClick = true,
+                                    fullscreenTitle = item.title,
+                                    fullscreenSubtitle = item.creator,
+                                    modifier = Modifier
+                                        .size(72.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                )
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(3.dp)

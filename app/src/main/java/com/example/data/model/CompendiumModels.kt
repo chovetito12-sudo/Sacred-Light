@@ -129,9 +129,9 @@ data class MassMissalPart(
 )
 
 enum class ResearchSource(val labelEn: String, val labelEs: String) {
-    INTERNET_ARCHIVE("Internet Archive", "Internet Archive"),
+    INTERNET_ARCHIVE("Archive.org", "Archive.org"),
     WIKIPEDIA("Wikipedia & Commons", "Wikipedia y Commons"),
-    PROJECT_GUTENBERG("Project Gutenberg", "Project Gutenberg")
+    PROJECT_GUTENBERG("Gutenberg.org", "Gutenberg.org")
 }
 
 data class DownloadableAsset(

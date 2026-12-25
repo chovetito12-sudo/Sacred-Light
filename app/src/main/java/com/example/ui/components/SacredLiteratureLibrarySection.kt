@@ -206,15 +206,35 @@ fun SacredLiteratureLibrarySection(
                     .fillMaxWidth()
                     .testTag("sacred_book_card_${book.id}")
             ) {
+                val bookThumbRes = when (book.category) {
+                    SacredLiteratureCategory.SAINTS_MYSTICS -> R.drawable.img_saint_therese_roses
+                    SacredLiteratureCategory.CHURCH_FATHERS -> R.drawable.img_sacred_library_banner
+                    SacredLiteratureCategory.DEVOTIONAL_CLASSICS -> R.drawable.img_classical_good_shepherd_1798037955611
+                    SacredLiteratureCategory.MARIAN_GUADALUPE -> R.drawable.img_classical_guadalupe_roses_1798052163654
+                    SacredLiteratureCategory.ANCIENT_TRADITIONS -> R.drawable.img_ancient_bibles_codex
+                    SacredLiteratureCategory.ALL -> R.drawable.img_sacred_library_banner
+                }
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.Top
                     ) {
+                        BundledOfflineAssetImage(
+                            imageUriOrPath = null,
+                            fallbackDrawableRes = bookThumbRes,
+                            contentDescription = title,
+                            contentScale = ContentScale.Crop,
+                            enableFullscreenOnClick = true,
+                            fullscreenTitle = title,
+                            fullscreenSubtitle = "$author • ${book.year}",
+                            modifier = Modifier
+                                .size(68.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                        )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = title,

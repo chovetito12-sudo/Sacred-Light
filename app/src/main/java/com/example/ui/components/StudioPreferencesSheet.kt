@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SignLanguage
@@ -1247,6 +1248,23 @@ fun StudioPreferencesSheet(
                             Spacer(Modifier.width(6.dp))
                             Text(if (isEs) "Copiar Correo" else "Copy Email")
                         }
+                    }
+
+                    FilledTonalButton(
+                        onClick = {
+                            AppUpdateAndSupportHelper.openDeveloperFacebook(context, isEs)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("studio_facebook_developer_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Public,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isEs) "Perfil de Facebook del Creador" else "Creator Facebook Profile")
                     }
 
                     OutlinedButton(

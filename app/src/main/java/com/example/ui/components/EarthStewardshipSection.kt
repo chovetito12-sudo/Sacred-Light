@@ -43,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
@@ -193,6 +195,15 @@ fun EarthStewardshipSection(
             val isExpanded = expandedId == entry.id
             val audioId = "earth_${entry.id}"
             val isSpeaking = speakingId == audioId
+            val earthThumbRes = when (entry.category) {
+                EarthTopicCategory.GROUPS -> R.drawable.img_earth_garden_1798035484558
+                EarthTopicCategory.PIONEERS -> R.drawable.img_saint_francis_assisi
+                EarthTopicCategory.SCIENCE_MEDICINE -> R.drawable.img_homeschool_earth_care
+                EarthTopicCategory.CLEAN_ENERGY -> R.drawable.img_hero_sanctuary_1798035482719
+                EarthTopicCategory.ENDANGERED_SPECIES -> R.drawable.img_story_creation_garden_1798067957974
+                EarthTopicCategory.HOW_TO_HELP -> R.drawable.img_story_good_samaritan
+                EarthTopicCategory.SPACE_TECH_SPIRIT -> R.drawable.img_kids_angels_chorus_1798052168993
+            }
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -209,8 +220,20 @@ fun EarthStewardshipSection(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        BundledOfflineAssetImage(
+                            imageUriOrPath = null,
+                            fallbackDrawableRes = earthThumbRes,
+                            contentDescription = entry.displayTitle(isEs),
+                            contentScale = ContentScale.Crop,
+                            enableFullscreenOnClick = true,
+                            fullscreenTitle = entry.displayTitle(isEs),
+                            fullscreenSubtitle = if (isEs) entry.category.labelEs else entry.category.labelEn,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                        )
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(3.dp)

@@ -380,17 +380,28 @@ fun KnownArtworkGalleryPanel(
     primaryArtworkUrl: String?,
     @DrawableRes bundledFallbackRes: Int,
     isEs: Boolean,
+    kidSafeOnly: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val initialOfflineArt = remember(cacheKey, subjectDisplayName, primaryArtworkUrl) {
+    val initialOfflineArt = remember(cacheKey, subjectDisplayName, primaryArtworkUrl, kidSafeOnly) {
         if (!primaryArtworkUrl.isNullOrBlank()) {
             listOf(
                 KnownSacredArtwork(
                     id = "${cacheKey}_primary_offline",
                     title = subjectDisplayName,
-                    artistAndDate = if (isEs) "Obra Histórica / Retrato Incluido Offline" else "Bundled Offline Historic Painting / Portrait",
-                    description = if (isEs) {
+                    artistAndDate = if (kidSafeOnly) {
+                        if (isEs) "Ilustración Infantil Segura Incluida Offline" else "Kid-Safe Storybook Illustration (Offline)"
+                    } else {
+                        if (isEs) "Obra Histórica / Retrato Incluido Offline" else "Bundled Offline Historic Painting / Portrait"
+                    },
+                    description = if (kidSafeOnly) {
+                        if (isEs) {
+                            "Ilustración infantil 100% apta para toda la familia de $subjectDisplayName, verificada e incluida sin conexión en el Jardín Infantil de San Juan Diego."
+                        } else {
+                            "100% family-friendly, kid-safe storybook illustration of $subjectDisplayName verified and bundled offline inside Saint Juan Diego's Kids Garden."
+                        }
+                    } else if (isEs) {
                         "Pintura clásica, ícono o retrato histórico de archivo de $subjectDisplayName incluido dentro de la app para consulta 100% sin conexión."
                     } else {
                         "Verified public-domain historic painting, statue, icon, or archival portrait of $subjectDisplayName bundled directly inside the app for 100% offline viewing."
@@ -404,9 +415,13 @@ fun KnownArtworkGalleryPanel(
         }
     }
     var artworks by remember(cacheKey) { mutableStateOf(initialOfflineArt) }
-    var isLoading by remember(cacheKey) { mutableStateOf(true) }
+    var isLoading by remember(cacheKey) { mutableStateOf(!kidSafeOnly) }
 
-    LaunchedEffect(cacheKey, subjectNameEn, primaryArtworkUrl) {
+    LaunchedEffect(cacheKey, subjectNameEn, primaryArtworkUrl, kidSafeOnly) {
+        if (kidSafeOnly) {
+            isLoading = false
+            return@LaunchedEffect
+        }
         isLoading = true
         val loaded = SacredEncyclopediaService.loadKnownArtworks(
             context = context,
