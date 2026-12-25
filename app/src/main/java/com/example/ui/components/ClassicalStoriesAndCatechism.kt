@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -25,8 +29,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
@@ -61,11 +68,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.example.data.model.ClassicalAnimatedStory
 import com.example.data.model.ExternalResourceType
 import com.example.data.model.UserPreferencesState
+import com.example.data.offline.OfflineBundledArtResolver
 import com.example.data.offline.OfflineCatechismAndStoriesData
 import com.example.data.offline.OfflineClassicalMegaStories
+import com.example.data.offline.PublicDomainArtEntry
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 
@@ -89,6 +101,7 @@ fun ClassicalAnimatedStoriesContent(
     modifier: Modifier = Modifier
 ) {
     var activeStory by remember { mutableStateOf<ClassicalAnimatedStory?>(null) }
+    var activeGalleryArt by remember { mutableStateOf<PublicDomainArtEntry?>(null) }
 
     val context = LocalContext.current
     val classicalStories = OfflineCatechismAndStoriesData.classicalAnimatedStories
@@ -141,24 +154,41 @@ fun ClassicalAnimatedStoriesContent(
                     val artTitle = if (isEs) art.titleEs else art.titleEn
                     val artMuseum = if (isEs) art.museumEs else art.museumEn
                     val artNote = if (isEs) art.storyNoteEs else art.storyNoteEn
+                    val offlineArtUri = remember(art.id) {
+                        OfflineBundledArtResolver.museumAssetUri(context, art.id)
+                    }
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
                         modifier = Modifier
                             .width(248.dp)
-                            .clickable { openSafeExternalUrl(context, art.publicAccessUrl) }
+                            .clickable { activeGalleryArt = art }
                             .testTag("museum_art_card_${art.id}")
                     ) {
                         Column {
-                            Image(
-                                painter = painterResource(id = art.previewArtRes),
-                                contentDescription = artTitle,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(126.dp)
-                            )
+                            if (offlineArtUri != null) {
+                                AsyncImage(
+                                    model = OfflineBundledArtResolver.buildSacredImageRequest(context, offlineArtUri),
+                                    placeholder = painterResource(id = art.previewArtRes),
+                                    error = painterResource(id = art.previewArtRes),
+                                    fallback = painterResource(id = art.previewArtRes),
+                                    contentDescription = artTitle,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(136.dp)
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(id = art.previewArtRes),
+                                    contentDescription = artTitle,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(136.dp)
+                                )
+                            }
                             Column(
                                 modifier = Modifier.padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -185,23 +215,134 @@ fun ClassicalAnimatedStoriesContent(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 3
                                 )
-                                OutlinedButton(
-                                    onClick = { openSafeExternalUrl(context, art.publicAccessUrl) },
+                                FilledTonalButton(
+                                    onClick = { activeGalleryArt = art },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(top = 4.dp)
                                 ) {
                                     Text(
-                                        text = if (isEs) "Abrir en Museo" else "View Public Art",
+                                        text = if (isEs) "Ver Obra Offline" else "Inspect Offline Art",
                                         style = MaterialTheme.typography.labelMedium
                                     )
-                                    Spacer(Modifier.width(4.dp))
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(14.dp)
-                                    )
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // In-App Offline HD Artwork Viewer Dialog for Public-Domain Museum Masterworks
+        activeGalleryArt?.let { art ->
+            val artTitle = if (isEs) art.titleEs else art.titleEn
+            val artMuseum = if (isEs) art.museumEs else art.museumEn
+            val artNote = if (isEs) art.storyNoteEs else art.storyNoteEn
+            val offlineArtUri = remember(art.id) {
+                OfflineBundledArtResolver.museumAssetUri(context, art.id)
+            }
+            val audioId = "classical_gallery_${art.id}"
+            val isSpeaking = speakingId == audioId
+            Dialog(
+                onDismissRequest = { activeGalleryArt = null },
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = artTitle,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = { activeGalleryArt = null }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = if (isEs) "Cerrar" else "Close"
+                                )
+                            }
+                        }
+                        if (offlineArtUri != null) {
+                            AsyncImage(
+                                model = OfflineBundledArtResolver.buildSacredImageRequest(context, offlineArtUri),
+                                placeholder = painterResource(id = art.previewArtRes),
+                                error = painterResource(id = art.previewArtRes),
+                                fallback = painterResource(id = art.previewArtRes),
+                                contentDescription = artTitle,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(300.dp)
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(id = art.previewArtRes),
+                                contentDescription = artTitle,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(300.dp)
+                            )
+                        }
+                        Text(
+                            text = "${art.artistAndYear} • $artMuseum",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = artNote,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    onSpeak(
+                                        audioId,
+                                        "$artTitle. ${art.artistAndYear}. $artNote",
+                                        VoiceProfile.Narrator
+                                    )
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar" else "Listen"))
+                            }
+                            OutlinedButton(
+                                onClick = { openSafeExternalUrl(context, art.publicAccessUrl) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(if (isEs) "Archivo Web" else "Web Archive")
+                                Spacer(Modifier.width(4.dp))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp)
+                                )
                             }
                         }
                     }
@@ -294,22 +435,58 @@ fun ClassicalAnimatedStoriesContent(
 
     val selected = activeStory
     if (selected != null) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = { activeStory = null },
-            sheetState = sheetState
-        ) {
-            ClassicalStoryTheaterSheet(
-                story = selected,
-                prefs = prefs,
-                isEs = isEs,
-                speakingId = speakingId,
-                onSpeak = onSpeak,
-                onAskCompanion = { prompt ->
-                    activeStory = null
-                    onAskCompanion(prompt)
+        var isFullScreen by remember(selected.id) { mutableStateOf(true) }
+        if (isFullScreen) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { activeStory = null },
+                properties = androidx.compose.ui.window.DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false
+                )
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+                ) {
+                    ClassicalStoryTheaterSheet(
+                        story = selected,
+                        prefs = prefs,
+                        isEs = isEs,
+                        speakingId = speakingId,
+                        isFullScreen = true,
+                        onToggleFullScreen = { isFullScreen = false },
+                        onClose = { activeStory = null },
+                        onSpeak = onSpeak,
+                        onAskCompanion = { prompt ->
+                            activeStory = null
+                            onAskCompanion(prompt)
+                        }
+                    )
                 }
-            )
+            }
+        } else {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
+                onDismissRequest = { activeStory = null },
+                sheetState = sheetState
+            ) {
+                ClassicalStoryTheaterSheet(
+                    story = selected,
+                    prefs = prefs,
+                    isEs = isEs,
+                    speakingId = speakingId,
+                    isFullScreen = false,
+                    onToggleFullScreen = { isFullScreen = true },
+                    onClose = { activeStory = null },
+                    onSpeak = onSpeak,
+                    onAskCompanion = { prompt ->
+                        activeStory = null
+                        onAskCompanion(prompt)
+                    }
+                )
+            }
         }
     }
 }
@@ -320,15 +497,26 @@ private fun ClassicalStoryTheaterSheet(
     prefs: UserPreferencesState,
     isEs: Boolean,
     speakingId: String?,
+    isFullScreen: Boolean = true,
+    onToggleFullScreen: () -> Unit = {},
+    onClose: () -> Unit = {},
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onAskCompanion: (String) -> Unit
 ) {
     val context = LocalContext.current
+    var storyTab by remember(story.id) { mutableIntStateOf(0) }
     var sceneIdx by remember(story.id) { mutableIntStateOf(0) }
     val scene = story.scenes[sceneIdx]
     val title = if (isEs) story.titleEs else story.titleEn
     val heading = if (isEs) scene.headingEs else scene.headingEn
-    val narration = if (isEs) scene.narrationEs else scene.narrationEn
+    val narration = remember(story.id, sceneIdx, isEs) {
+        com.example.data.offline.OfflineDeepStoriesExpansion.deepenClassicalSceneText(
+            story = story,
+            scene = scene,
+            sceneIdx = sceneIdx,
+            isEs = isEs
+        )
+    }
     val artRef = if (isEs) story.classicalReferenceEs else story.classicalReferenceEn
     val museumLabel = if (isEs) story.museumLabelEs else story.museumLabelEn
 
@@ -340,6 +528,40 @@ private fun ClassicalStoryTheaterSheet(
     val audioId = "classical_${story.id}_$sceneIdx"
     val isSpeaking = speakingId == audioId
 
+    val wikiTopicSlugEn = remember(story.id, story.titleEn) {
+        val low = "${story.id} ${story.titleEn}".lowercase()
+        when {
+            "annunciation" in low -> "Annunciation"
+            "shepherd" in low -> "Good_Shepherd"
+            "storm" in low -> "Calming_the_storm"
+            "guadalupe" in low -> "Our_Lady_of_Guadalupe"
+            "lourdes" in low -> "Our_Lady_of_Lourdes"
+            "prodigal" in low -> "Parable_of_the_Prodigal_Son"
+            "pentecost" in low -> "Pentecost"
+            "samaritan" in low -> "Parable_of_the_Good_Samaritan"
+            "nativity" in low || "bethlehem" in low -> "Nativity_of_Jesus"
+            "stephen" in low -> "Saint_Stephen"
+            "perpetua" in low -> "Perpetua_and_Felicity"
+            "david" in low -> "David"
+            "daniel" in low -> "Daniel_in_the_lions'_den"
+            "esther" in low -> "Esther"
+            "ruth" in low -> "Ruth_(biblical_figure)"
+            "moses" in low || "exodus" in low || "red sea" in low -> "Crossing_the_Red_Sea"
+            "jonah" in low -> "Jonah"
+            "noah" in low || "ark" in low -> "Noah's_Ark"
+            "loaves" in low || "fishes" in low -> "Feeding_the_multitude"
+            "zacchaeus" in low -> "Zacchaeus"
+            "paul" in low -> "Paul_the_Apostle"
+            "peter" in low -> "Saint_Peter"
+            "francis" in low -> "Francis_of_Assisi"
+            "elijah" in low -> "Elijah"
+            "job" in low -> "Book_of_Job"
+            "joseph" in low -> "Joseph_(Genesis)"
+            "mass" in low || "eucharist" in low -> "Eucharist"
+            else -> story.titleEn.replace(" ", "_")
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -347,6 +569,31 @@ private fun ClassicalStoryTheaterSheet(
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            FilledTonalButton(
+                onClick = onToggleFullScreen,
+                modifier = Modifier.testTag("classical_story_fullscreen_toggle")
+            ) {
+                Text(
+                    if (isFullScreen) {
+                        if (isEs) "Salir Pantalla Completa" else "Exit Full Screen"
+                    } else {
+                        if (isEs) "Pantalla Completa" else "Full Screen"
+                    }
+                )
+            }
+            OutlinedButton(
+                onClick = onClose,
+                modifier = Modifier.testTag("classical_story_close_button")
+            ) {
+                Text(if (isEs) "Cerrar" else "Close")
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -373,96 +620,177 @@ private fun ClassicalStoryTheaterSheet(
             }
         }
 
-        AnimatedArtStage(
-            artworkRes = story.artworkRes,
-            contentDescription = title,
-            panDirection = scene.panDirection,
-            isKidsStyle = false,
-            badgeLabel = scene.scriptureRef,
-            sceneHeading = heading,
-            sceneText = "$title. $narration",
-            speakerHint = scene.speakerHint,
-            isSpeaking = isSpeaking,
-            isEs = isEs
-        )
-
-        CompactMoodMusicBar(
-            recommendedTrack = SacredMusicTrack.forStoryOrMood(
-                "$title $heading $narration",
-                isKids = false
-            ),
-            isEs = isEs
-        )
-
-        Text(
-            text = heading,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = narration,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = { if (sceneIdx > 0) sceneIdx -= 1 },
-                enabled = sceneIdx > 0,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(if (isEs) "Anterior" else "Previous")
+        // 3-Tab Switcher: Animated Story | Full History & Encyclopedia | Known Artwork
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = storyTab == 0,
+                    onClick = { storyTab = 0 },
+                    label = { Text(if (isEs) "Historia Animada" else "Animated Story") },
+                    modifier = Modifier.testTag("classical_tab_story")
+                )
             }
-            Button(
-                onClick = { sceneIdx = (sceneIdx + 1) % story.scenes.size },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    if (sceneIdx < story.scenes.lastIndex) {
-                        if (isEs) "Siguiente Escena" else "Next Scene"
-                    } else {
-                        if (isEs) "Repetir Historia" else "Replay Story"
-                    }
+            item {
+                FilterChip(
+                    selected = storyTab == 1,
+                    onClick = { storyTab = 1 },
+                    label = { Text(if (isEs) "Historia Completa y Datos" else "Full History & Data") },
+                    modifier = Modifier.testTag("classical_tab_encyclopedia")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = storyTab == 2,
+                    onClick = { storyTab = 2 },
+                    label = { Text(if (isEs) "Obras Clásicas" else "Known Artwork") },
+                    modifier = Modifier.testTag("classical_tab_artwork")
                 )
             }
         }
 
-        // Classical Artwork Provenance & Museum Link
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(Icons.Rounded.Museum, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
-                    Text(
-                        text = if (isEs) "Inspiración en Pintura Clásica" else "Classical Painting Reference",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
+        when (storyTab) {
+            0 -> {
+                AnimatedArtStage(
+                    artworkRes = story.artworkRes,
+                    contentDescription = title,
+                    panDirection = scene.panDirection,
+                    isKidsStyle = false,
+                    badgeLabel = scene.scriptureRef,
+                    sceneHeading = heading,
+                    sceneText = "$title. $narration",
+                    speakerHint = scene.speakerHint,
+                    isSpeaking = isSpeaking,
+                    isEs = isEs,
+                    modifier = if (isFullScreen) Modifier.height(280.dp) else Modifier
+                )
+
+                CompactMoodMusicBar(
+                    recommendedTrack = SacredMusicTrack.forStoryOrMood(
+                        "$title $heading $narration",
+                        isKids = false
+                    ),
+                    isEs = isEs
+                )
+
                 Text(
-                    text = artRef,
-                    style = MaterialTheme.typography.bodySmall,
+                    text = heading,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = narration,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                OutlinedButton(
-                    onClick = { openSafeExternalUrl(context, story.museumUrl) },
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { if (sceneIdx > 0) sceneIdx -= 1 },
+                        enabled = sceneIdx > 0,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (isEs) "Anterior" else "Previous")
+                    }
+                    Button(
+                        onClick = { sceneIdx = (sceneIdx + 1) % story.scenes.size },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            if (sceneIdx < story.scenes.lastIndex) {
+                                if (isEs) "Siguiente Escena" else "Next Scene"
+                            } else {
+                                if (isEs) "Repetir Historia" else "Replay Story"
+                            }
+                        )
+                    }
+                }
+
+                // Classical Artwork Provenance & Museum Link
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(museumLabel, modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(Icons.Rounded.Museum, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+                            Text(
+                                text = if (isEs) "Inspiración en Pintura Clásica" else "Classical Painting Reference",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                        Text(
+                            text = artRef,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        OutlinedButton(
+                            onClick = { openSafeExternalUrl(context, story.museumUrl) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(museumLabel, modifier = Modifier.weight(1f))
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                    }
                 }
+            }
+
+            1 -> {
+                val allScenesSummary = remember(story.id, isEs) {
+                    story.scenes.mapIndexed { idx, sc ->
+                        val h = if (isEs) sc.headingEs else sc.headingEn
+                        val body = com.example.data.offline.OfflineDeepStoriesExpansion.deepenClassicalSceneText(
+                            story = story,
+                            scene = sc,
+                            sceneIdx = idx,
+                            isEs = isEs
+                        )
+                        "${idx + 1}. $h (${sc.scriptureRef})\n$body"
+                    }.joinToString("\n\n")
+                }
+                val facts = remember(story.id, isEs) {
+                    listOf(
+                        EncyclopediaFactItem("Subject", "Tema", title),
+                        EncyclopediaFactItem("Scripture Reference", "Referencia Bíblica", story.scenes.map { it.scriptureRef }.distinct().joinToString(" • ")),
+                        EncyclopediaFactItem("Overview", "Resumen", if (isEs) story.subtitleEs else story.subtitleEn),
+                        EncyclopediaFactItem("Classical Art Reference", "Obra Clásica", artRef),
+                        EncyclopediaFactItem("Museum Heritage", "Museo", museumLabel)
+                    )
+                }
+                FullEncyclopediaHistoryPanel(
+                    cacheKey = "classical_${story.id}",
+                    subjectTitle = title,
+                    wikiSlugEn = wikiTopicSlugEn,
+                    wikiSlugEs = wikiTopicSlugEn,
+                    isEs = isEs,
+                    facts = facts,
+                    offlineFallbackDeepNotes = allScenesSummary,
+                    audioId = "encyclopedia_classical_${story.id}",
+                    voiceProfile = VoiceProfile.Narrator,
+                    speakingId = speakingId,
+                    onSpeak = onSpeak
+                )
+            }
+
+            2 -> {
+                KnownArtworkGalleryPanel(
+                    cacheKey = "classical_${story.id}",
+                    subjectNameEn = wikiTopicSlugEn.replace("_", " "),
+                    subjectDisplayName = title,
+                    primaryArtworkUrl = null,
+                    bundledFallbackRes = story.artworkRes,
+                    isEs = isEs
+                )
             }
         }
 
@@ -673,6 +1001,7 @@ fun ExternalResourcesContent(
         }
 
         filtered.forEach { res ->
+            var showOfflineNote by remember(res.id) { mutableStateOf(false) }
             val title = if (isEs) res.titleEs else res.titleEn
             val desc = if (isEs) res.descriptionEs else res.descriptionEn
             val icon = when (res.type) {
@@ -688,48 +1017,108 @@ fun ExternalResourcesContent(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { openSafeExternalUrl(context, res.url) }
+                    .clickable { showOfflineNote = !showOfflineNote }
                     .testTag("external_resource_${res.id}")
             ) {
-                Row(
+                Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(24.dp)
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = res.sourceName.uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = desc,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = { openSafeExternalUrl(context, res.url) }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                            contentDescription = if (isEs) "Abrir enlace externo" else "Open external link",
-                            tint = MaterialTheme.colorScheme.primary
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(top = 2.dp)
+                                .size(24.dp)
                         )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = res.sourceName.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                Surface(
+                                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text(
+                                        text = if (isEs) "Guía Offline" else "Offline Guide",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = desc,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { openSafeExternalUrl(context, res.url) }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                contentDescription = if (isEs) "Abrir enlace externo" else "Open external link",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = showOfflineNote) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) {
+                                        "Resumen Integrado Sin Internet (${res.sourceName})"
+                                    } else {
+                                        "Built-In Offline Study Summary (${res.sourceName})"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) {
+                                        "$desc — Este recurso está incluido en tu biblioteca desde la instalación para consulta rápida offline. También puedes abrir la fuente completa cuando tengas conexión a internet."
+                                    } else {
+                                        "$desc — Included directly inside Sacred Light from installation for instant offline study, and paired with direct free web access whenever you go online."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                                OutlinedButton(
+                                    onClick = { openSafeExternalUrl(context, res.url) },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(if (isEs) "Abrir Fuente en Línea" else "Open Full Online Source")
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -62,8 +62,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.model.BookmarkType
+import com.example.data.model.CanonizationStatus
 import com.example.data.model.CompendiumSaint
 import com.example.data.model.CompendiumSortOrder
 import com.example.data.model.PanDirection
@@ -94,6 +96,7 @@ fun SaintsCompendiumAndSantoralSection(
     var selectedDay by remember { mutableStateOf<Int?>(todayDay) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(SaintCategory.ALL) }
+    var selectedCanonizationStatus by remember { mutableStateOf(CanonizationStatus.ALL) }
     var sortOrder by remember { mutableStateOf(CompendiumSortOrder.CALENDAR) }
     var activeSaint by remember { mutableStateOf<CompendiumSaint?>(null) }
 
@@ -110,13 +113,17 @@ fun SaintsCompendiumAndSantoralSection(
         }
     }
 
-    val filteredCompendium = remember(searchQuery, selectedCategory, sortOrder, isEs) {
+    val filteredCompendium = remember(searchQuery, selectedCategory, selectedCanonizationStatus, sortOrder, isEs) {
         val q = searchQuery.trim()
         val base = allSaints.filter { s ->
             val catMatch = when (selectedCategory) {
                 SaintCategory.ALL -> true
                 SaintCategory.MARTYRS -> s.isMartyr || s.category == SaintCategory.MARTYRS
                 else -> s.category == selectedCategory
+            }
+            val statusMatch = when (selectedCanonizationStatus) {
+                CanonizationStatus.ALL -> true
+                else -> s.canonizationStatus == selectedCanonizationStatus
             }
             val queryMatch = q.isEmpty() ||
                 s.nameEn.contains(q, ignoreCase = true) ||
@@ -127,7 +134,7 @@ fun SaintsCompendiumAndSantoralSection(
                 s.patronageEs.contains(q, ignoreCase = true) ||
                 s.eraPlaceEn.contains(q, ignoreCase = true) ||
                 s.eraPlaceEs.contains(q, ignoreCase = true)
-            catMatch && queryMatch
+            catMatch && statusMatch && queryMatch
         }
         when (sortOrder) {
             CompendiumSortOrder.CALENDAR -> base.sortedWith(compareBy<CompendiumSaint> { it.month }.thenBy { it.day }.thenBy { it.displayName(isEs) })
@@ -139,14 +146,14 @@ fun SaintsCompendiumAndSantoralSection(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Animated Hero Banner
         AnimatedArtStage(
-            artworkRes = R.drawable.img_classical_saints_communion_1798052165971,
-            contentDescription = if (isEs) "Comunión de los Santos y Mártires en luz dorada" else "Communion of Saints and Martyrs in golden radiance",
+            artworkRes = R.drawable.img_saint_blessed_witnesses,
+            contentDescription = if (isEs) "Comunión de los Santos, Beatos, Venerables y Mártires en luz dorada" else "Communion of Canonized Saints, Beatified, Venerables & Martyrs in golden radiance",
             panDirection = PanDirection.ZOOM_IN_CENTER,
             isKidsStyle = false,
             badgeLabel = if (isEs) {
-                "Santoral y Compendio • ${allSaints.size} Santos y Mártires"
+                "Santoral y Compendio • ${allSaints.size} Santos, Beatos y Testigos"
             } else {
-                "Santoral & Compendium • ${allSaints.size} Saints & Martyrs"
+                "Santoral & Compendium • ${allSaints.size} Saints, Blessed & Witnesses"
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -325,6 +332,21 @@ fun SaintsCompendiumAndSantoralSection(
             }
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(CanonizationStatus.entries) { status ->
+                    val count = when (status) {
+                        CanonizationStatus.ALL -> allSaints.size
+                        else -> allSaints.count { it.canonizationStatus == status }
+                    }
+                    FilterChip(
+                        selected = selectedCanonizationStatus == status,
+                        onClick = { selectedCanonizationStatus = status },
+                        label = { Text("${if (isEs) status.labelEs else status.labelEn} ($count)") },
+                        modifier = Modifier.testTag("saints_status_${status.name.lowercase()}")
+                    )
+                }
+            }
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(SaintCategory.entries) { cat ->
                     FilterChip(
                         selected = selectedCategory == cat,
@@ -337,9 +359,9 @@ fun SaintsCompendiumAndSantoralSection(
 
             Text(
                 text = if (isEs) {
-                    "Mostrando ${filteredCompendium.size} de ${allSaints.size} santos y mártires"
+                    "Mostrando ${filteredCompendium.size} de ${allSaints.size} santos canonizados, beatos, venerables y mártires (100% offline)"
                 } else {
-                    "Showing ${filteredCompendium.size} of ${allSaints.size} saints & martyrs"
+                    "Showing ${filteredCompendium.size} of ${allSaints.size} canonized saints, beatified, venerables & martyrs (100% offline)"
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -380,6 +402,14 @@ fun SaintsCompendiumAndSantoralSection(
             }
             val feastStr = OfflineSaintsCompendium.formatFeastDate(selected.month, selected.day, isEs)
 
+            var detailTab by remember(selected.id) { mutableIntStateOf(0) }
+            val resolvedPortraitUrl = remember(selected.id) {
+                OfflineSaintsCompendium.saintPortraitUrlFor(selected, context)
+            }
+            val bundledFallback = remember(selected.id) {
+                OfflineSaintsCompendium.bundledArtworkFallbackFor(selected)
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -388,15 +418,20 @@ fun SaintsCompendiumAndSantoralSection(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 AnimatedArtStage(
-                    artworkRes = selected.artworkRes,
+                    artworkRes = bundledFallback,
+                    artworkUrl = resolvedPortraitUrl,
                     contentDescription = selected.displayName(isEs),
                     panDirection = if (selected.isMartyr) PanDirection.PAN_LEFT_TO_RIGHT else PanDirection.ZOOM_IN_CENTER,
                     isKidsStyle = false,
-                    badgeLabel = "$feastStr • ${selected.yearDied} AD",
+                    badgeLabel = "$feastStr • ${selected.yearDied} AD • ${if (isEs) selected.canonizationStatus.badgeEs else selected.canonizationStatus.badgeEn}",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(186.dp)
+                        .height(220.dp)
                 )
+
+                val chronicle = remember(selected.id) {
+                    com.example.data.offline.OfflineDeepSaintChronicles.chronicleFor(selected)
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -416,11 +451,7 @@ fun SaintsCompendiumAndSantoralSection(
                     }
                     FilledTonalButton(
                         onClick = {
-                            val narration = if (isEs) {
-                                "${selected.nameEs}, fiesta el $feastStr. ${selected.bioEs} ${selected.animatedSceneEs} ${selected.quoteEs}"
-                            } else {
-                                "${selected.nameEn}, feast day $feastStr. ${selected.bioEn} ${selected.animatedSceneEn} ${selected.quoteEn}"
-                            }
+                            val narration = chronicle.fullNarration(selected, feastStr, isEs)
                             onSpeak(audioId, narration, voiceProfile)
                         },
                         modifier = Modifier.testTag("saint_detail_listen_button")
@@ -431,7 +462,10 @@ fun SaintsCompendiumAndSantoralSection(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar" else "Listen"))
+                        Text(
+                            if (isSpeaking) (if (isEs) "Detener" else "Stop")
+                            else (if (isEs) "Escuchar Crónica" else "Listen Full Story")
+                        )
                     }
                 }
 
@@ -471,49 +505,213 @@ fun SaintsCompendiumAndSantoralSection(
                     }
                 }
 
-                Text(
-                    text = (if (isEs) "Patronazgo: " else "Patronage: ") + selected.displayPatronage(isEs),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-
-                Text(
-                    text = selected.displayBio(isEs),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-
-                Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = if (isEs) "Escena Histórica Animada" else "Animated Story Moment",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.tertiary
+                // 3-Tab Switcher: Story Summary | Full Encyclopedia & History | Known Artwork
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(
+                            selected = detailTab == 0,
+                            onClick = { detailTab = 0 },
+                            label = { Text(if (isEs) "Resumen y Crónica" else "Story & Summary") },
+                            modifier = Modifier.testTag("saint_detail_tab_summary")
                         )
-                        Text(
-                            text = selected.displayScene(isEs),
-                            style = MaterialTheme.typography.bodyMedium
+                    }
+                    item {
+                        FilterChip(
+                            selected = detailTab == 1,
+                            onClick = { detailTab = 1 },
+                            label = { Text(if (isEs) "Enciclopedia e Historia" else "Full History & Data") },
+                            modifier = Modifier.testTag("saint_detail_tab_encyclopedia")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = detailTab == 2,
+                            onClick = { detailTab = 2 },
+                            label = { Text(if (isEs) "Arte y Retratos" else "Known Artwork") },
+                            modifier = Modifier.testTag("saint_detail_tab_artwork")
                         )
                     }
                 }
 
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "“${selected.displayQuote(isEs)}”",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontStyle = FontStyle.Italic,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                when (detailTab) {
+                    0 -> {
+                        Text(
+                            text = (if (isEs) "Patronazgo: " else "Patronage: ") + selected.displayPatronage(isEs),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+
+                        Text(
+                            text = selected.displayBio(isEs),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+
+                        // Chapter 1: Early Life & Calling
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "1. Orígenes y Vocación" else "1. Early Life & Calling",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) chronicle.earlyLifeEs else chronicle.earlyLifeEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        // Chapter 2: Pivotal Trials, Miracles & Witness
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.42f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "2. Pruebas, Milagros y Testimonio" else "2. Pivotal Trials, Miracles & Witness",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                                Text(
+                                    text = if (isEs) chronicle.ministryAndTrialsEs else chronicle.ministryAndTrialsEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        // Chapter 3: Living Dialogue Moment (multi-character narration)
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "3. Escena y Diálogo Vivo" else "3. Living Dialogue Moment",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) chronicle.dialogueMomentEs else chronicle.dialogueMomentEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        // Chapter 4: Legacy, Virtues & Scripture
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "4. Legado Espiritual • ${chronicle.scriptureRef}" else "4. Spiritual Legacy & Virtues • ${chronicle.scriptureRef}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                Text(
+                                    text = if (isEs) chronicle.legacyAndVirtuesEs else chronicle.legacyAndVirtuesEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        // Historic Quote
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "“${selected.displayQuote(isEs)}”",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontStyle = FontStyle.Italic,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
+
+                        // Chapter 5: Closing Prayer
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "5. Oración de Intercesión" else "5. Closing Prayer",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                                Text(
+                                    text = if (isEs) chronicle.prayerEs else chronicle.prayerEn,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontStyle = FontStyle.Italic
+                                )
+                            }
+                        }
+                    }
+
+                    1 -> {
+                        val facts = remember(selected.id, isEs) {
+                            listOf(
+                                EncyclopediaFactItem("Full Name", "Nombre", selected.displayName(isEs)),
+                                EncyclopediaFactItem("Title / Vocation", "Título / Vocación", selected.displayTitle(isEs)),
+                                EncyclopediaFactItem("Canonization", "Reconocimiento", if (isEs) selected.canonizationStatus.labelEs else selected.canonizationStatus.labelEn),
+                                EncyclopediaFactItem("Feast Day", "Festividad", feastStr),
+                                EncyclopediaFactItem("Era & Origin", "Época y Lugar", "${selected.displayEra(isEs)} (d. ${selected.yearDied} AD)"),
+                                EncyclopediaFactItem("Category", "Categoría", if (isEs) selected.category.labelEs else selected.category.labelEn),
+                                EncyclopediaFactItem("Martyrdom", "Martirio", if (selected.isMartyr) (if (isEs) "Sí — Mártir de la Fe" else "Yes — Martyr of the Faith") else (if (isEs) "Confesor / Testigo" else "Confessor / Witness")),
+                                EncyclopediaFactItem("Patronage", "Patronazgo", selected.displayPatronage(isEs)),
+                                EncyclopediaFactItem("Scripture Anchor", "Cita Bíblica", chronicle.scriptureRef)
+                            )
+                        }
+                        FullEncyclopediaHistoryPanel(
+                            cacheKey = "saint_${selected.id}",
+                            subjectTitle = selected.displayName(isEs),
+                            wikiSlugEn = selected.wikiSlugEn,
+                            wikiSlugEs = selected.wikiSlugEs,
+                            isEs = isEs,
+                            facts = facts,
+                            offlineFallbackDeepNotes = chronicle.fullNarration(selected, feastStr, isEs),
+                            entryIdForOfflineAsset = selected.id,
+                            audioId = "encyclopedia_saint_${selected.id}",
+                            voiceProfile = voiceProfile,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
+                    }
+
+                    2 -> {
+                        KnownArtworkGalleryPanel(
+                            cacheKey = "saint_${selected.id}",
+                            subjectNameEn = selected.nameEn,
+                            subjectDisplayName = selected.displayName(isEs),
+                            primaryArtworkUrl = resolvedPortraitUrl,
+                            bundledFallbackRes = bundledFallback,
+                            isEs = isEs
+                        )
+                    }
                 }
 
                 // External references (Wikipedia + Internet Archive)
@@ -611,14 +809,31 @@ private fun CompendiumSaintRowCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top
         ) {
-            Image(
-                painter = painterResource(id = saint.artworkRes),
-                contentDescription = saint.displayName(isEs),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(14.dp))
-            )
+            val ctx = LocalContext.current
+            val fallbackRes = remember(saint.id) { OfflineSaintsCompendium.bundledArtworkFallbackFor(saint) }
+            val portraitUrl = remember(saint.id) { OfflineSaintsCompendium.saintPortraitUrlFor(saint, ctx) }
+            if (portraitUrl != null) {
+                AsyncImage(
+                    model = com.example.data.encyclopedia.SacredEncyclopediaService.buildWikimediaImageRequest(ctx, portraitUrl),
+                    contentDescription = saint.displayName(isEs),
+                    placeholder = painterResource(id = fallbackRes),
+                    error = painterResource(id = fallbackRes),
+                    fallback = painterResource(id = fallbackRes),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = fallbackRes),
+                    contentDescription = saint.displayName(isEs),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                )
+            }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -637,6 +852,21 @@ private fun CompendiumSaintRowCard(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
+                    }
+                    if (saint.canonizationStatus != CanonizationStatus.CANONIZED) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = if (isEs) saint.canonizationStatus.badgeEs else saint.canonizationStatus.badgeEn,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                     if (saint.isMartyr) {
                         Surface(

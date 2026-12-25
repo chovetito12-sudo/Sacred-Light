@@ -79,6 +79,7 @@ import com.example.R
 import com.example.auth.AuthScreen
 import com.example.auth.signOutUser
 import com.example.data.ai.SpiritualAiService
+import com.example.data.model.AppFeatureModule
 import com.example.data.model.AppLanguage
 import com.example.data.model.BookmarkType
 import com.example.data.model.UserPreferencesState
@@ -99,6 +100,7 @@ import com.example.ui.screens.JournalScreen
 import com.example.ui.screens.KidsStoriesScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.screens.TreasuryScreen
+import com.example.ui.theme.SacredLightTheme
 import com.example.util.AppUpdateAndSupportHelper
 import com.example.viewmodel.DataUiState
 import com.example.viewmodel.SacredLightViewModel
@@ -157,45 +159,50 @@ fun SacredLightApp() {
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        val sessionKey = currentUser?.uid ?: "local_guest"
-        key(sessionKey) {
-            AuthenticatedSacredLightShell(
-                currentUserId = currentUser?.uid,
-                onSignedOut = { currentUser = null },
-                onRequestSignIn = { showOptionalAuthScreen = true }
-            )
-        }
+    SacredLightTheme(
+        themeStyle = rootPrefs.themeStyle,
+        guiLayout = rootPrefs.guiLayout
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            val sessionKey = currentUser?.uid ?: "local_guest"
+            key(sessionKey) {
+                AuthenticatedSacredLightShell(
+                    currentUserId = currentUser?.uid,
+                    onSignedOut = { currentUser = null },
+                    onRequestSignIn = { showOptionalAuthScreen = true }
+                )
+            }
 
-        if (showOptionalAuthScreen && currentUser == null) {
-            AuthScreen(
-                onAuthSuccess = {
-                    currentUser = Firebase.auth.currentUser
-                    showOptionalAuthScreen = false
-                },
-                onContinueWithoutSignIn = { showOptionalAuthScreen = false }
-            )
-        }
+            if (showOptionalAuthScreen && currentUser == null) {
+                AuthScreen(
+                    onAuthSuccess = {
+                        currentUser = Firebase.auth.currentUser
+                        showOptionalAuthScreen = false
+                    },
+                    onContinueWithoutSignIn = { showOptionalAuthScreen = false }
+                )
+            }
 
-        // Show initial installation welcome tutorial immediately upon first launch
-        if (rootPrefsLoaded && rootPrefs.shouldShowInitialTutorial) {
-            OnboardingTutorialOverlay(
-                initialPrefs = rootPrefs,
-                onSkip = {
-                    scope.launch { rootPrefsRepo.setOnboardingCompleted(true) }
-                },
-                onComplete = { lang, ageGroup, kidsOnly, subtitles, signLang, reminderOn, remHour, remMin ->
-                    scope.launch {
-                        rootPrefsRepo.setLanguage(lang)
-                        rootPrefsRepo.setUserAgeGroup(ageGroup)
-                        rootPrefsRepo.setKidsOnlyMode(kidsOnly)
-                        rootPrefsRepo.setSubtitlesEnabled(subtitles)
-                        rootPrefsRepo.setSignLanguageEnabled(signLang)
-                        rootPrefsRepo.setDailyReminder(reminderOn, remHour, remMin)
-                        rootPrefsRepo.setOnboardingCompleted(true)
+            // Show initial installation welcome tutorial immediately upon first launch
+            if (rootPrefsLoaded && rootPrefs.shouldShowInitialTutorial) {
+                OnboardingTutorialOverlay(
+                    initialPrefs = rootPrefs,
+                    onSkip = {
+                        scope.launch { rootPrefsRepo.setOnboardingCompleted(true) }
+                    },
+                    onComplete = { lang, ageGroup, kidsOnly, subtitles, signLang, reminderOn, remHour, remMin ->
+                        scope.launch {
+                            rootPrefsRepo.setLanguage(lang)
+                            rootPrefsRepo.setUserAgeGroup(ageGroup)
+                            rootPrefsRepo.setKidsOnlyMode(kidsOnly)
+                            rootPrefsRepo.setSubtitlesEnabled(subtitles)
+                            rootPrefsRepo.setSignLanguageEnabled(signLang)
+                            rootPrefsRepo.setDailyReminder(reminderOn, remHour, remMin)
+                            rootPrefsRepo.setOnboardingCompleted(true)
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }
@@ -272,6 +279,11 @@ private fun AuthenticatedSacredLightShell(
     val isOnline by remember(context) {
         AppUpdateAndSupportHelper.observeOnlineStatus(context.applicationContext)
     }.collectAsStateWithLifecycle(initialValue = false)
+    val offlineChatMode by viewModel.offlineChatMode.collectAsStateWithLifecycle()
+
+    LaunchedEffect(isOnline) {
+        viewModel.updateOnlineStatus(isOnline)
+    }
 
     var currentDestination by remember { mutableStateOf(SacredDestination.TODAY) }
     var requestedTreasuryTab by remember { mutableStateOf<Int?>(null) }
@@ -282,17 +294,26 @@ private fun AuthenticatedSacredLightShell(
     var showOnboardingReplay by remember { mutableStateOf(false) }
     var dismissedOnlineUpdateBanner by remember { mutableStateOf(false) }
 
-    val visibleDestinations = remember(prefs.kidsOnlyMode) {
+    val visibleDestinations = remember(prefs.kidsOnlyMode, prefs.disabledFeatures) {
         if (prefs.kidsOnlyMode) {
             listOf(SacredDestination.KIDS, SacredDestination.CONVERSE, SacredDestination.TODAY)
         } else {
-            SacredDestination.entries
+            SacredDestination.entries.filter { dest ->
+                when (dest) {
+                    SacredDestination.TODAY, SacredDestination.TREASURY -> true
+                    SacredDestination.CONVERSE -> prefs.isFeatureEnabled(AppFeatureModule.CONVERSE_AI)
+                    SacredDestination.KIDS -> prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN) ||
+                        prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL) ||
+                        prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)
+                    SacredDestination.JOURNAL -> prefs.isFeatureEnabled(AppFeatureModule.JOURNAL)
+                }
+            }
         }
     }
 
-    LaunchedEffect(prefs.kidsOnlyMode) {
-        if (prefs.kidsOnlyMode && currentDestination !in visibleDestinations) {
-            currentDestination = SacredDestination.KIDS
+    LaunchedEffect(prefs.kidsOnlyMode, visibleDestinations) {
+        if (currentDestination !in visibleDestinations) {
+            currentDestination = if (prefs.kidsOnlyMode) SacredDestination.KIDS else SacredDestination.TODAY
         }
     }
 
@@ -312,6 +333,10 @@ private fun AuthenticatedSacredLightShell(
 
     LaunchedEffect(prefs.customVoiceOverrides) {
         audioManager.updateCustomVoiceOverrides(prefs.customVoiceOverrides)
+    }
+
+    LaunchedEffect(prefs.jesusVoice, prefs.maryVoice) {
+        audioManager.updateVoicePresets(prefs.jesusVoice, prefs.maryVoice)
     }
 
     LaunchedEffect(
@@ -465,6 +490,14 @@ private fun AuthenticatedSacredLightShell(
             },
             isOnline = isOnline,
             onToggleAutoCheckUpdates = { viewModel.setAutoCheckUpdatesOnline(it) },
+            onSelectThemeStyle = { viewModel.setThemeStyle(it) },
+            onSelectGuiLayout = { viewModel.setGuiLayout(it) },
+            onToggleFeatureModule = { featureId, enabled ->
+                viewModel.setFeatureEnabled(featureId, enabled)
+            },
+            onApplyCustomizationPreset = { preset ->
+                viewModel.applyCustomizationPreset(preset)
+            },
             onReplayTutorial = { showOnboardingReplay = true },
             onPreviewVoice = { id, text, profile, lang ->
                 audioManager.speak(id, text, profile, lang)
@@ -774,10 +807,13 @@ private fun AuthenticatedSacredLightShell(
                             partialTranscript = partialTranscript,
                             voiceError = voiceError,
                             connectedAudioDeviceLabel = connectedAudioDeviceLabel,
+                            isOnline = isOnline,
+                            offlineChatMode = offlineChatMode,
                             onSelectMode = { viewModel.setCompanionMode(it) },
                             onSelectAvatar = { slotKey, avatarId ->
                                 viewModel.setSelectedAvatar(slotKey, avatarId)
                             },
+                            onToggleOfflineChatMode = { viewModel.setOfflineChatMode(it) },
                             onToggleAutoSpeak = { viewModel.toggleAutoSpeak(it) },
                             onToggleContinuousListening = { viewModel.toggleContinuousListening(it) },
                             onSendMessage = { viewModel.handleSpokenVoiceInput(it) },

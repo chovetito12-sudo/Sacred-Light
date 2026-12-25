@@ -1,5 +1,6 @@
 package com.example.data.offline
 
+import com.example.R
 import com.example.data.model.CompendiumSaint
 import com.example.data.model.SaintVoiceCatalog
 import com.example.media.VoiceProfile
@@ -14,9 +15,80 @@ object OfflineSaintsCompendium {
             OfflineSaintsCompendiumD.janToMarExtra +
             OfflineSaintsCompendiumE.aprToJunExtra +
             OfflineSaintsCompendiumF.julToSepExtra +
-            OfflineSaintsCompendiumG.octToDecExtra)
+            OfflineSaintsCompendiumG.octToDecExtra +
+            OfflineSaintsCompendiumH.beatifiedAndGlobalSaints +
+            OfflineSaintsCompendiumI.venerablesAndNonCanonizedWitnesses)
             .distinctBy { it.id }
             .sortedWith(compareBy<CompendiumSaint> { it.month }.thenBy { it.day }.thenBy { it.nameEn })
+    }
+
+    /**
+     * Resolves authentic, LIVE-VERIFIED public-domain saint paintings, statues, icons & historic
+     * portraits (495+ verified Wikimedia Commons URLs bundled in `assets/encyclopedia/verified_saint_media.json`),
+     * falling back cleanly to curated famous portraits when context is not supplied.
+     */
+    fun saintPortraitUrlFor(saint: CompendiumSaint, context: android.content.Context? = null): String? {
+        if (context != null) {
+            OfflineBundledArtResolver.saintAssetUri(context, saint.id)?.let { return it }
+            com.example.data.encyclopedia.SacredEncyclopediaService
+                .verifiedArtworkUrl(context, saint.id)
+                ?.let { return it }
+        }
+        if (!saint.artworkUrl.isNullOrBlank()) return saint.artworkUrl
+        val n = saint.nameEn.lowercase()
+        return when {
+            "francis of assisi" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Cimabue_-_San_Francesco_%28Assisi%29.jpg/440px-Cimabue_-_San_Francesco_%28Assisi%29.jpg"
+            "thérèse" in n || "therese of lisieux" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Th%C3%A9r%C3%A8se_de_Lisieux_1895.jpg/440px-Th%C3%A9r%C3%A8se_de_Lisieux_1895.jpg"
+            "joan of arc" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Joan_of_arc_miniature_graded.jpg/440px-Joan_of_arc_miniature_graded.jpg"
+            "thomas aquinas" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/St-thomas-aquinas.jpg/440px-St-thomas-aquinas.jpg"
+            "augustine of hippo" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Saint_Augustine_by_Philippe_de_Champaigne.jpg/440px-Saint_Augustine_by_Philippe_de_Champaigne.jpg"
+            "catherine of siena" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Giovanni_Battista_Tiepolo_-_Saint_Catherine_of_Siena_-_Kunsthistorisches_Museum.jpg/440px-Giovanni_Battista_Tiepolo_-_Saint_Catherine_of_Siena_-_Kunsthistorisches_Museum.jpg"
+            "teresa of ávila" in n || "teresa of avila" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Teresa_of_Avila_by_Peter_Paul_Rubens.jpg/440px-Teresa_of_Avila_by_Peter_Paul_Rubens.jpg"
+            "bernadette" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Bernadette_Soubirous_1863.jpg/440px-Bernadette_Soubirous_1863.jpg"
+            "padre pio" in n || "pio of pietrelcina" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Padre_Pio_da_Pietrelcina.jpg/440px-Padre_Pio_da_Pietrelcina.jpg"
+            "maximilian kolbe" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Maksymilian_Maria_Kolbe_1939.jpg/440px-Maksymilian_Maria_Kolbe_1939.jpg"
+            "mother teresa" in n || "teresa of calcutta" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Mother_Teresa_1.jpg/440px-Mother_Teresa_1.jpg"
+            "juan diego" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/San_Juan_Diego_Cuauhtlatoatzin.jpg/440px-San_Juan_Diego_Cuauhtlatoatzin.jpg"
+            "oscar romero" in n || "óscar romero" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Oscar_Romero.jpg/440px-Oscar_Romero.jpg"
+            "faustina" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Faustyna_Kowalska.jpg/440px-Faustyna_Kowalska.jpg"
+            "john bosco" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Don_Bosco_1880.jpg/440px-Don_Bosco_1880.jpg"
+            "john paul ii" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Johannes_Paulus_II_1993.jpg/440px-Johannes_Paulus_II_1993.jpg"
+            "josephine bakhita" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Giuseppina_Bakhita.jpg/440px-Giuseppina_Bakhita.jpg"
+            "kateri tekakwitha" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Kateri_Tekakwitha_1690.jpg/440px-Kateri_Tekakwitha_1690.jpg"
+            "martin de porres" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/San_Mart%C3%ADn_de_Porres.jpg/440px-San_Mart%C3%ADn_de_Porres.jpg"
+            "rose of lima" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Santa_Rosa_de_Lima_%28Murillo%29.jpg/440px-Santa_Rosa_de_Lima_%28Murillo%29.jpg"
+            "damien of molokai" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Father_Damien_1889.jpg/440px-Father_Damien_1889.jpg"
+            "elizabeth ann seton" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Elizabeth_Ann_Seton.jpg/440px-Elizabeth_Ann_Seton.jpg"
+            "michael" in n && "archangel" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Guido_Reni_-_St._Michael_the_Archangel.jpg/440px-Guido_Reni_-_St._Michael_the_Archangel.jpg"
+            "hildegard" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Hildegard_von_Bingen.jpg/440px-Hildegard_von_Bingen.jpg"
+            "anthony of padua" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Murillo_-_Saint_Anthony_of_Padua_with_the_Infant_Christ.jpg/440px-Murillo_-_Saint_Anthony_of_Padua_with_the_Infant_Christ.jpg"
+            "clare of assisi" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Simone_Martini_-_Saint_Clare_of_Assisi.jpg/440px-Simone_Martini_-_Saint_Clare_of_Assisi.jpg"
+            "patrick" in n && "ireland" in saint.eraPlaceEn.lowercase() -> "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/St_Patrick_stained_glass.jpg/440px-St_Patrick_stained_glass.jpg"
+            "ignatius of loyola" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Ignatius_of_Loyola_by_Jacopino_del_Conte.jpg/440px-Ignatius_of_Loyola_by_Jacopino_del_Conte.jpg"
+            "john henry newman" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/John_Henry_Newman_by_John_Everett_Millais.jpg/440px-John_Henry_Newman_by_John_Everett_Millais.jpg"
+            "edith stein" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Edith_Stein_1938.jpg/440px-Edith_Stein_1938.jpg"
+            "frances xavier cabrini" in n -> "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Frances_Xavier_Cabrini.jpg/440px-Frances_Xavier_Cabrini.jpg"
+            else -> null
+        }
+    }
+
+    /**
+     * Picks an authentic, subject-matched bundled classical saint portrait when offline.
+     */
+    fun bundledArtworkFallbackFor(saint: CompendiumSaint): Int {
+        val n = saint.nameEn.lowercase()
+        val t = saint.titleEn.lowercase()
+        return when {
+            "joan of arc" in n -> R.drawable.img_saint_joan_of_arc
+            "patrick" in n || "boniface" in n || "ambrose" in n || "augustine" in n || "nicholas" in n || "bishop" in t || "archbishop" in t -> R.drawable.img_saint_patrick_bishop
+            "peter" in n || "paul" in n || "andrew" in n || "james" in n || "john" in n && "apostle" in t || "matthew" in n || "luke" in n || "mark" in n || "jude" in n || "thomas" in n && "apostle" in t || "apostle" in t -> R.drawable.img_saint_peter_paul
+            "padre pio" in n || "pio" in n || "anthony" in n || "benedict" in n || "dominic" in n || "ignatius" in n || "maximilian" in n || "friar" in t || "monk" in t || "abbot" in t || "priest" in t -> R.drawable.img_saint_padre_pio_friar
+            "francis of assisi" in n || "clare of assisi" in n || "seraphim" in n || "cuthbert" in n -> R.drawable.img_saint_francis_assisi
+            "thérèse" in n || "therese" in n || "rose of lima" in n || "bernadette" in n || "catherine" in n || "teresa" in n || "clare" in n || "faustina" in n || "hildegard" in n || "rita" in n || saint.isFemale && !saint.isMartyr -> R.drawable.img_saint_therese_roses
+            "michael" in n || "gabriel" in n || "raphael" in n || "george" in n -> R.drawable.img_saint_michael_archangel
+            saint.isMartyr -> R.drawable.img_saint_martyrs_crown
+            else -> saint.artworkRes
+        }
     }
 
     val monthNamesEn = listOf(

@@ -20,18 +20,21 @@ data class CuratedSacredArtwork(
     val remoteHdUrl: String,
     val sourcePageUrl: String
 ) {
-    fun toLiveArtwork(isEs: Boolean): LiveMuseumArtwork = LiveMuseumArtwork(
-        id = id,
-        title = if (isEs) titleEs else titleEn,
-        artistAndDate = artistAndYear,
-        institution = if (isEs) locationEs else locationEn,
-        mediumOrNotes = if (isEs) descriptionEs else descriptionEn,
-        imageUrl = remoteHdUrl,
-        sourcePageUrl = sourcePageUrl,
-        category = category,
-        fallbackDrawableRes = fallbackDrawableRes,
-        isOfflineBundled = true
-    )
+    fun toLiveArtwork(isEs: Boolean, context: android.content.Context? = null): LiveMuseumArtwork {
+        val offlineUri = context?.let { OfflineBundledArtResolver.museumAssetUri(it, id) }
+        return LiveMuseumArtwork(
+            id = id,
+            title = if (isEs) titleEs else titleEn,
+            artistAndDate = artistAndYear,
+            institution = if (isEs) locationEs else locationEn,
+            mediumOrNotes = if (isEs) descriptionEs else descriptionEn,
+            imageUrl = offlineUri ?: remoteHdUrl,
+            sourcePageUrl = sourcePageUrl,
+            category = category,
+            fallbackDrawableRes = fallbackDrawableRes,
+            isOfflineBundled = true
+        )
+    }
 }
 
 data class HistoricalManuscriptCodex(
@@ -560,7 +563,7 @@ object OfflineSacredMuseumAndManuscriptsData {
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Sagrada_Familia_nave_roof_detail.jpg/800px-Sagrada_Familia_nave_roof_detail.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Interior_of_Sagrada_Fam%C3%ADlia"
         )
-    )
+    ) + OfflineSacredMuseumExpansionData.extraCuratedArtworks
 
     /**
      * 12 Legendary Historical Illuminated Manuscripts & Ancient Bibles —

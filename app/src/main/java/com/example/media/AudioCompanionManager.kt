@@ -121,14 +121,17 @@ data class LiveSubtitleState(
     val snippetText: String,
     val highlightStart: Int = 0,
     val highlightEnd: Int = 0,
-    val signConcept: SignConcept = SignConcept.WELCOME
+    val signConcept: SignConcept = SignConcept.WELCOME,
+    val spokenWord: String = "",
+    val fingerspellLetter: Char? = null
 )
 
 private data class QueuedUtteranceMeta(
     val speakerName: String,
     val voiceTag: String,
     val text: String,
-    val clearOnDone: Boolean
+    val clearOnDone: Boolean,
+    val speechRate: Float = 0.94f
 )
 
 private data class PendingSpokenTurn(
@@ -149,11 +152,16 @@ class AudioCompanionManager(context: Context) {
     private val utteranceMeta = mutableMapOf<String, QueuedUtteranceMeta>()
     private val pendingTurnQueue = ArrayDeque<PendingSpokenTurn>()
     private var customVoiceOverrides: Map<String, String> = emptyMap()
+    private var activeJesusPreset: JesusVoicePreset = JesusVoicePreset.WARM_SHEPHERD
+    private var activeMaryPreset: MaryVoicePreset = MaryVoicePreset.TENDER_MOTHER
 
     private var continuousListeningActive = false
     private var continuousTranscriptCallback: ((String) -> Unit)? = null
     private var onPlaybackSequenceComplete: (() -> Unit)? = null
     private var pendingRelistenRunnable: Runnable? = null
+    private var wordFallbackRunnable: Runnable? = null
+    private var realRangeSeenForId: String? = null
+    private var activeRootSpeakingId: String? = null
 
     private val _speakingId = MutableStateFlow<String?>(null)
     val speakingId: StateFlow<String?> = _speakingId.asStateFlow()
@@ -190,12 +198,15 @@ class AudioCompanionManager(context: Context) {
                         val id = utteranceId ?: return
                         val meta = utteranceMeta[id] ?: return
                         mainHandler.post {
+                            val firstWordEnd = meta.text.indexOfFirst { it.isWhitespace() }
+                                .takeIf { it > 0 } ?: meta.text.length.coerceAtMost(24)
                             _subtitleState.value = buildSubtitle(
                                 utteranceId = id,
                                 meta = meta,
                                 rangeStart = 0,
-                                rangeEnd = meta.text.indexOf(' ').coerceAtLeast(meta.text.length.coerceAtMost(24))
+                                rangeEnd = firstWordEnd
                             )
+                            startWordProgressFallback(id, meta)
                         }
                     }
 
@@ -203,6 +214,8 @@ class AudioCompanionManager(context: Context) {
                         val id = utteranceId ?: return
                         val meta = utteranceMeta[id] ?: return
                         mainHandler.post {
+                            realRangeSeenForId = id
+                            stopWordProgressFallback()
                             _subtitleState.value = buildSubtitle(
                                 utteranceId = id,
                                 meta = meta,
@@ -216,13 +229,18 @@ class AudioCompanionManager(context: Context) {
                         val id = utteranceId ?: return
                         val meta = utteranceMeta.remove(id)
                         mainHandler.post {
+                            stopWordProgressFallback()
                             if (pendingTurnQueue.isNotEmpty()) {
                                 playNextQueuedTurn()
                                 return@post
                             }
                             if (meta == null || meta.clearOnDone) {
-                                if (_speakingId.value == id || _speakingId.value?.startsWith("seq_") == true) {
+                                if (_speakingId.value == id ||
+                                    _speakingId.value == activeRootSpeakingId ||
+                                    _speakingId.value?.startsWith("seq_") == true
+                                ) {
                                     _speakingId.value = null
+                                    activeRootSpeakingId = null
                                 }
                                 if (_subtitleState.value?.utteranceId == id) {
                                     _subtitleState.value = null
@@ -239,12 +257,17 @@ class AudioCompanionManager(context: Context) {
                         val id = utteranceId ?: return
                         utteranceMeta.remove(id)
                         mainHandler.post {
+                            stopWordProgressFallback()
                             if (pendingTurnQueue.isNotEmpty()) {
                                 playNextQueuedTurn()
                                 return@post
                             }
-                            if (_speakingId.value == id || _speakingId.value?.startsWith("seq_") == true) {
+                            if (_speakingId.value == id ||
+                                _speakingId.value == activeRootSpeakingId ||
+                                _speakingId.value?.startsWith("seq_") == true
+                            ) {
                                 _speakingId.value = null
+                                activeRootSpeakingId = null
                             }
                             if (_subtitleState.value?.utteranceId == id) {
                                 _subtitleState.value = null
@@ -252,6 +275,12 @@ class AudioCompanionManager(context: Context) {
                         }
                     }
                 })
+                // If an utterance was requested right during startup before TTS finished initializing, play it now with exact gender matching.
+                mainHandler.post {
+                    if (pendingTurnQueue.isNotEmpty()) {
+                        playNextQueuedTurn()
+                    }
+                }
             } else {
                 Log.w(TAG, "TextToSpeech initialization returned status=$status")
             }
@@ -297,6 +326,11 @@ class AudioCompanionManager(context: Context) {
 
     fun updateCustomVoiceOverrides(overrides: Map<String, String>) {
         customVoiceOverrides = overrides
+    }
+
+    fun updateVoicePresets(jesus: JesusVoicePreset, mary: MaryVoicePreset) {
+        activeJesusPreset = jesus
+        activeMaryPreset = mary
     }
 
     fun availableVoicesFor(language: AppLanguage): List<InstalledTtsVoice> {
@@ -376,65 +410,15 @@ class AudioCompanionManager(context: Context) {
         }
     }
 
-    private enum class VoiceGender { MALE, FEMALE, UNKNOWN }
+    internal enum class VoiceGender { MALE, FEMALE, UNKNOWN }
 
-    /**
-     * Accurately classifies Google TTS, Samsung TTS & Android voice genders across English and Spanish.
-     * Verified Google Android Speech Services Spanish codes:
-     *   FEMALE: es-us-x-sfb, es-us-x-esf, es-es-x-eea, es-es-x-eec, es-es-x-eed
-     *   MALE:   es-us-x-esd, es-es-x-eef, es-es-x-eee
-     * Verified English codes:
-     *   FEMALE: en-us-x-sfg, sfb, tpf, tpc, iob, iog, en-gb-x-gba, gbc, en-au-x-aua, auc
-     *   MALE:   en-us-x-iol, iom, tpd, en-gb-x-gbb, gbd, rjs, fis, en-au-x-aub, aud
-     */
     private fun classifyVoiceGender(voice: Voice): VoiceGender {
-        val name = voice.name.lowercase(Locale.ROOT)
         val features = try {
-            voice.features?.joinToString(" ")?.lowercase(Locale.ROOT).orEmpty()
+            voice.features?.joinToString(" ").orEmpty()
         } catch (_: Exception) {
             ""
         }
-
-        // Check female BEFORE male because "female" contains the substring "male"!
-        if (name.contains("female") || features.contains("female") ||
-            name.contains("mujer") || name.contains("femenin") ||
-            name.contains("-f-") || name.contains("_f_")
-        ) {
-            return VoiceGender.FEMALE
-        }
-        if (name.contains("male") || features.contains("male") ||
-            name.contains("hombre") || name.contains("masculin") ||
-            name.contains("-m-") || name.contains("_m_")
-        ) {
-            return VoiceGender.MALE
-        }
-
-        val femaleCodes = listOf(
-            // English Google TTS female voices
-            "-sfg-", "-sfb-", "-tpf-", "-tpc-", "-iob-", "-iog-",
-            "-gba-", "-gbc-", "-aua-", "-auc-", "-ena-", "-end-", "-usf-",
-            // Spanish Google TTS female voices (es-us-x-sfb, es-us-x-esf, es-es-x-eea/eec/eed)
-            "-esf-", "-eea-", "-eec-", "-eed-", "-esg-", "-mxc-", "-mxd-",
-            // Common OEM / Samsung / Polly / Azure female voice names
-            "elena", "monica", "paulina", "lucia", "sofia", "marisol", "conchita",
-            "penelope", "lupe", "dalia", "paloma", "samantha", "victoria", "karen",
-            "joanna", "salli", "kendra", "jenny"
-        )
-        val maleCodes = listOf(
-            // English Google TTS male voices
-            "-iol-", "-iom-", "-tpd-", "-gbb-", "-gbd-", "-rjs-", "-fis-",
-            "-aub-", "-aud-", "-enc-", "-ene-", "-usm-",
-            // Spanish Google TTS male voices (es-us-x-esd, es-es-x-eef/eee)
-            "-esd-", "-eef-", "-eee-", "-mxa-", "-mxb-",
-            // Common OEM / Samsung / Polly / Azure male voice names
-            "jorge", "carlos", "diego", "enrique", "miguel", "andres", "alvaro",
-            "sergio", "tomas", "matthew", "joey", "justin", "daniel", "arthur", "alex"
-        )
-
-        if (femaleCodes.any { name.contains(it) }) return VoiceGender.FEMALE
-        if (maleCodes.any { name.contains(it) }) return VoiceGender.MALE
-
-        return VoiceGender.UNKNOWN
+        return VoiceGenderClassifier.classify(voice.name, features)
     }
 
     private fun isDeviceOnline(): Boolean {
@@ -452,16 +436,6 @@ class AudioCompanionManager(context: Context) {
         val engine = tts ?: return
         val wantsGentleSpanishAccent = (profile as? VoiceProfile.Saint)?.signature?.spanishAccentWarmth == true
 
-        if (wantsGentleSpanishAccent && language == AppLanguage.SPANISH) {
-            val mxLocale = Locale.forLanguageTag("es-MX")
-            val res = engine.setLanguage(mxLocale)
-            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                applyLanguageLocale(language)
-            }
-        } else {
-            applyLanguageLocale(language)
-        }
-
         val langPrefix = language.code
         val online = isDeviceOnline()
         val allLangVoices = try {
@@ -471,9 +445,10 @@ class AudioCompanionManager(context: Context) {
                         (!v.isNetworkConnectionRequired || online)
                 }
                 ?.sortedWith(
-                    compareByDescending<Voice> { it.quality }
-                        .thenBy { it.isNetworkConnectionRequired }
+                    compareBy<Voice> { it.isNetworkConnectionRequired }
+                        .thenByDescending { it.quality }
                         .thenBy { it.latency }
+                        .thenBy { it.name }
                 )
                 .orEmpty()
         } catch (_: Exception) {
@@ -500,6 +475,11 @@ class AudioCompanionManager(context: Context) {
                 false -> VoiceGender.MALE
                 null -> VoiceGender.UNKNOWN
             }
+            val oppositeGender = when (desiredGender) {
+                VoiceGender.FEMALE -> VoiceGender.MALE
+                VoiceGender.MALE -> VoiceGender.FEMALE
+                VoiceGender.UNKNOWN -> VoiceGender.UNKNOWN
+            }
 
             val genderPool = if (desiredGender != VoiceGender.UNKNOWN) {
                 allLangVoices.filter { classifyVoiceGender(it) == desiredGender }
@@ -509,8 +489,6 @@ class AudioCompanionManager(context: Context) {
 
             if (genderPool.isNotEmpty()) {
                 matchedRequestedGender = true
-                // Deduplicate Google TTS "-local" vs "-network" pairs of the SAME speaker so different presets
-                // pick genuinely distinct voice actors instead of clones of the same voice.
                 val distinctSpeakers = genderPool.distinctBy { voice ->
                     voice.name
                         .lowercase(Locale.ROOT)
@@ -528,28 +506,47 @@ class AudioCompanionManager(context: Context) {
                 } else {
                     distinctSpeakers
                 }
-                // Use all distinct matching-gender speakers across regions (e.g. en-US/GB/AU or es-US/ES/MX)
-                // whenever the single region has fewer than 3 distinct voices so every preset sounds distinct!
-                val selectionPool = if (regionalPool.size >= 3) regionalPool else distinctSpeakers
+                val selectionPool = if (regionalPool.size >= 2) regionalPool else distinctSpeakers
                 val slot = kotlin.math.abs(profile.voiceSlotSeed) % selectionPool.size
                 chosen = selectionPool[slot]
             } else {
-                chosen = allLangVoices.firstOrNull()
+                // Never pick an opposite-gender voice if any neutral/unknown voice exists
+                val nonOpposite = if (oppositeGender != VoiceGender.UNKNOWN) {
+                    allLangVoices.filter { classifyVoiceGender(it) != oppositeGender }
+                } else {
+                    allLangVoices
+                }
+                chosen = nonOpposite.firstOrNull() ?: allLangVoices.firstOrNull()
             }
         }
 
+        // Apply locale FIRST only if no specific Voice object was found, OR set voice directly
+        // so engine.setLanguage() never overwrites the gender-matched voice back to system default!
         if (chosen != null) {
             try {
+                // Ensure engine locale matches the chosen voice's own locale first, then lock the exact Voice
+                engine.language = chosen.locale
                 engine.voice = chosen
             } catch (_: Exception) {
+                applyLanguageLocale(language)
+            }
+        } else {
+            if (wantsGentleSpanishAccent && language == AppLanguage.SPANISH) {
+                val mxLocale = Locale.forLanguageTag("es-MX")
+                val res = engine.setLanguage(mxLocale)
+                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    applyLanguageLocale(language)
+                }
+            } else {
+                applyLanguageLocale(language)
             }
         }
 
         // Preserve clearly audible pitch & pace differences across all character presets while
-        // still enforcing unmistakable male/female differentiation when a gender voice pack is missing.
+        // enforcing unmistakable male/female vocal timbre if the device lacks a matching gender pack.
         val effectivePitch = when {
-            profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.78f).coerceIn(0.68f, 0.84f)
-            profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.12f).coerceIn(1.06f, 1.22f)
+            profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.75f).coerceIn(0.66f, 0.80f)
+            profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.15f).coerceIn(1.10f, 1.24f)
             else -> profile.pitch.coerceIn(0.72f, 1.22f)
         }
         val effectiveRate = profile.rate.coerceIn(0.76f, 1.14f)
@@ -572,35 +569,58 @@ class AudioCompanionManager(context: Context) {
         text: String,
         profile: VoiceProfile = VoiceProfile.Narrator,
         language: AppLanguage = currentLanguage,
+        enableMultiVoiceDialogue: Boolean = true,
         onFinished: (() -> Unit)? = null
     ) {
-        if (!ttsReady) return
         if (_speakingId.value == id) {
             stopSpeaking()
             return
         }
-        val engine = tts ?: return
-        pendingTurnQueue.clear()
-        onPlaybackSequenceComplete = onFinished
-        engine.stop()
-        utteranceMeta.clear()
-
-        currentLanguage = language
-        selectBestVoiceFor(profile, language)
+        if (profile is VoiceProfile.Jesus) activeJesusPreset = profile.preset
+        if (profile is VoiceProfile.Mary) activeMaryPreset = profile.preset
 
         val cleanText = prepareNaturalSpeechText(text)
-        val speakerName = if (language == AppLanguage.SPANISH) profile.speakerLabelEs else profile.speakerLabelEn
-        val voiceTag = if (language == AppLanguage.SPANISH) profile.voiceTagEs else profile.voiceTagEn
-        val meta = QueuedUtteranceMeta(
-            speakerName = speakerName,
-            voiceTag = voiceTag,
-            text = cleanText,
-            clearOnDone = true
-        )
-        utteranceMeta[id] = meta
+        if (cleanText.isBlank()) {
+            onFinished?.invoke()
+            return
+        }
+        currentLanguage = language
+        stopWordProgressFallback()
+
+        val castSegments = if (enableMultiVoiceDialogue) {
+            DialogueVoiceParser.parse(
+                rawText = cleanText,
+                defaultProfile = profile,
+                language = language,
+                jesusPreset = activeJesusPreset,
+                maryPreset = activeMaryPreset
+            )
+        } else {
+            listOf(CastSpeechSegment(cleanText, profile))
+        }
+
+        pendingTurnQueue.clear()
+        tts?.stop()
+        utteranceMeta.clear()
+        onPlaybackSequenceComplete = onFinished
+        activeRootSpeakingId = id
         _speakingId.value = id
-        _subtitleState.value = buildSubtitle(id, meta, 0, cleanText.length.coerceAtMost(28))
-        engine.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, id)
+
+        castSegments.forEachIndexed { idx, segment ->
+            val turnUtteranceId = if (idx == castSegments.lastIndex) id else "${id}_cast_$idx"
+            pendingTurnQueue.addLast(
+                PendingSpokenTurn(
+                    utteranceId = turnUtteranceId,
+                    text = segment.text,
+                    profile = segment.profile,
+                    language = language
+                )
+            )
+        }
+
+        if (ttsReady) {
+            playNextQueuedTurn()
+        }
     }
 
     fun speakTurnSequence(
@@ -610,19 +630,22 @@ class AudioCompanionManager(context: Context) {
         language: AppLanguage = currentLanguage,
         onSequenceFinished: (() -> Unit)? = null
     ) {
-        if (!ttsReady || turns.isEmpty()) {
+        if (turns.isEmpty()) {
             onSequenceFinished?.invoke()
             return
         }
-        val engine = tts ?: return
+        activeJesusPreset = jesusPreset
+        activeMaryPreset = maryPreset
         pauseListeningOnly()
+        stopWordProgressFallback()
         pendingTurnQueue.clear()
-        engine.stop()
+        tts?.stop()
         utteranceMeta.clear()
         currentLanguage = language
         onPlaybackSequenceComplete = onSequenceFinished
 
         val sequenceId = "seq_${UUID.randomUUID()}"
+        activeRootSpeakingId = sequenceId
         _speakingId.value = sequenceId
 
         turns.forEachIndexed { index, (sender, text) ->
@@ -646,7 +669,9 @@ class AudioCompanionManager(context: Context) {
                 )
             )
         }
-        playNextQueuedTurn()
+        if (ttsReady) {
+            playNextQueuedTurn()
+        }
     }
 
     private fun playNextQueuedTurn() {
@@ -654,6 +679,8 @@ class AudioCompanionManager(context: Context) {
         val next = pendingTurnQueue.removeFirstOrNull() ?: return
         val isLast = pendingTurnQueue.isEmpty()
 
+        stopWordProgressFallback()
+        realRangeSeenForId = null
         selectBestVoiceFor(next.profile, next.language)
 
         val speakerName = if (next.language == AppLanguage.SPANISH) next.profile.speakerLabelEs else next.profile.speakerLabelEn
@@ -662,20 +689,68 @@ class AudioCompanionManager(context: Context) {
             speakerName = speakerName,
             voiceTag = voiceTag,
             text = next.text,
-            clearOnDone = isLast
+            clearOnDone = isLast,
+            speechRate = next.profile.rate.coerceIn(0.76f, 1.14f)
         )
         utteranceMeta[next.utteranceId] = meta
-        _subtitleState.value = buildSubtitle(next.utteranceId, meta, 0, next.text.length.coerceAtMost(28))
+        val firstWordEnd = next.text.indexOfFirst { it.isWhitespace() }
+            .takeIf { it > 0 } ?: next.text.length.coerceAtMost(24)
+        _subtitleState.value = buildSubtitle(next.utteranceId, meta, 0, firstWordEnd)
         engine.speak(next.text, TextToSpeech.QUEUE_FLUSH, null, next.utteranceId)
     }
 
     fun stopSpeaking() {
+        stopWordProgressFallback()
         pendingTurnQueue.clear()
         onPlaybackSequenceComplete = null
+        activeRootSpeakingId = null
         tts?.stop()
         utteranceMeta.clear()
         _speakingId.value = null
         _subtitleState.value = null
+    }
+
+    private fun stopWordProgressFallback() {
+        wordFallbackRunnable?.let { mainHandler.removeCallbacks(it) }
+        wordFallbackRunnable = null
+    }
+
+    private fun startWordProgressFallback(utteranceId: String, meta: QueuedUtteranceMeta) {
+        stopWordProgressFallback()
+        val wordSpans = Regex("\\S+").findAll(meta.text).map { it.range }.toList()
+        if (wordSpans.size <= 1) return
+
+        var wordIndex = 0
+        val stepRunnable = object : Runnable {
+            override fun run() {
+                if (realRangeSeenForId == utteranceId || utteranceMeta[utteranceId] == null) {
+                    return
+                }
+                wordIndex++
+                if (wordIndex >= wordSpans.size) return
+                val span = wordSpans[wordIndex]
+                _subtitleState.value = buildSubtitle(
+                    utteranceId = utteranceId,
+                    meta = meta,
+                    rangeStart = span.first,
+                    rangeEnd = (span.last + 1).coerceAtMost(meta.text.length)
+                )
+                val token = meta.text.substring(span.first, (span.last + 1).coerceAtMost(meta.text.length))
+                // Estimate natural word duration (~370ms base adjusted by word length, punctuation, and speech rate)
+                val baseMs = (240L + token.length * 32L).coerceIn(240L, 640L)
+                val pauseBonus = when {
+                    token.endsWith('.') || token.endsWith('!') || token.endsWith('?') -> 280L
+                    token.endsWith(',') || token.endsWith(';') || token.endsWith(':') -> 140L
+                    else -> 0L
+                }
+                val delayMs = ((baseMs + pauseBonus) / meta.speechRate.coerceAtLeast(0.7f)).toLong().coerceIn(210L, 950L)
+                wordFallbackRunnable = this
+                mainHandler.postDelayed(this, delayMs)
+            }
+        }
+        wordFallbackRunnable = stepRunnable
+        val initialDelay = (360L / meta.speechRate.coerceAtLeast(0.7f)).toLong().coerceIn(220L, 520L)
+        mainHandler.postDelayed(stepRunnable, initialDelay)
     }
 
     private fun buildSubtitle(
@@ -699,10 +774,17 @@ class AudioCompanionManager(context: Context) {
         val relStart = (safeStart - windowStart).coerceIn(0, snippet.length)
         val relEnd = (safeEnd - windowStart).coerceIn(relStart, snippet.length)
 
-        val conceptWindowStart = (safeStart - 16).coerceAtLeast(0)
-        val conceptWindowEnd = (safeEnd + 32).coerceAtMost(full.length)
+        val rawActiveWord = full.substring(safeStart, safeEnd).trim()
+            .ifBlank { snippet.substringBefore(' ').trim() }
+        val cleanSpokenWord = rawActiveWord.trim { !it.isLetter() }
+
+        val conceptWindowStart = (safeStart - 18).coerceAtLeast(0)
+        val conceptWindowEnd = (safeEnd + 28).coerceAtMost(full.length)
         val conceptSlice = full.substring(conceptWindowStart, conceptWindowEnd)
-        val signConcept = SignConcept.detectFromText(conceptSlice.ifBlank { snippet })
+        val (signConcept, fingerspellLetter) = SignConcept.detectFromWordAndContext(
+            spokenWord = cleanSpokenWord,
+            contextPhrase = conceptSlice.ifBlank { snippet }
+        )
 
         return LiveSubtitleState(
             utteranceId = utteranceId,
@@ -712,7 +794,9 @@ class AudioCompanionManager(context: Context) {
             snippetText = snippet.ifEmpty { full.take(120) },
             highlightStart = relStart,
             highlightEnd = relEnd,
-            signConcept = signConcept
+            signConcept = signConcept,
+            spokenWord = cleanSpokenWord,
+            fingerspellLetter = fingerspellLetter
         )
     }
 
@@ -918,5 +1002,82 @@ class AudioCompanionManager(context: Context) {
             } catch (_: Exception) {
             }
         }
+    }
+}
+
+/**
+ * Token-aware voice gender classifier covering Google Speech Services (with or without
+ * -local/-network suffixes), Samsung TTS, AOSP/Pixel, Polly & Azure EN/ES voices.
+ */
+internal object VoiceGenderClassifier {
+    private val TOKEN_SPLIT_REGEX = Regex("[^a-z0-9]+")
+
+    private val FEMALE_TOKENS = setOf(
+        // Google TTS English female voice codes
+        "sfg", "sfb", "tpf", "tpc", "iob", "iog",
+        "gba", "gbc", "aua", "auc", "ena", "end", "usf", "ief", "ing", "inc", "ine",
+        // Google TTS Spanish female voice codes
+        "esf", "eea", "eec", "eed", "esg", "mxc", "mxd", "esb", "esa",
+        // Samsung / OEM / generic female codes
+        "female", "mujer", "femenina", "femenino", "f", "sf", "f00", "f01", "f02", "f03", "f04", "f1", "f2",
+        // Named voices
+        "elena", "monica", "paulina", "lucia", "sofia", "marisol", "conchita",
+        "penelope", "lupe", "dalia", "paloma", "samantha", "victoria", "karen",
+        "joanna", "salli", "kendra", "jenny", "carmen", "valeria", "isabella",
+        "maria", "clara", "hannah", "aria", "emma", "olivia", "ava", "sophia", "mia"
+    )
+
+    private val MALE_TOKENS = setOf(
+        // Google TTS English male voice codes
+        "iol", "iom", "tpd", "gbb", "gbd", "rjs", "fis",
+        "aub", "aud", "enc", "ene", "usm", "iem", "ind", "inf",
+        // Google TTS Spanish male voice codes
+        "esd", "eef", "eee", "mxa", "mxb", "esc", "ese",
+        // Samsung / OEM / generic male codes
+        "male", "hombre", "masculino", "masculina", "m", "sm", "m00", "m01", "m02", "m03", "m04", "m1", "m2",
+        // Named voices
+        "jorge", "carlos", "diego", "enrique", "miguel", "andres", "alvaro",
+        "sergio", "tomas", "matthew", "joey", "justin", "daniel", "arthur", "alex",
+        "david", "gabriel", "mateo", "rafael", "jose", "antonio", "pedro", "lucas",
+        "noah", "liam", "ethan", "james", "william"
+    )
+
+    fun classify(voiceName: String, featuresRaw: String = ""): AudioCompanionManager.VoiceGender {
+        val lowerName = voiceName.lowercase(Locale.ROOT)
+        val lowerFeatures = featuresRaw.lowercase(Locale.ROOT)
+        val combinedTokens = (lowerName.split(TOKEN_SPLIT_REGEX) + lowerFeatures.split(TOKEN_SPLIT_REGEX))
+            .filter { it.isNotBlank() }
+            .toSet()
+
+        // Explicit female indicators first (since "female" contains "male")
+        if ("female" in combinedTokens || lowerName.contains("female") || lowerFeatures.contains("female") ||
+            lowerName.contains("femenin") || lowerName.contains("mujer")
+        ) {
+            return AudioCompanionManager.VoiceGender.FEMALE
+        }
+        if ("male" in combinedTokens || lowerFeatures.contains("gender=male") ||
+            lowerName.contains("masculin") || lowerName.contains("hombre")
+        ) {
+            return AudioCompanionManager.VoiceGender.MALE
+        }
+
+        if (combinedTokens.any { it in FEMALE_TOKENS }) {
+            return AudioCompanionManager.VoiceGender.FEMALE
+        }
+        if (combinedTokens.any { it in MALE_TOKENS }) {
+            return AudioCompanionManager.VoiceGender.MALE
+        }
+
+        // Substring check for compound names without delimiters (e.g. "SamsungFemale01", "en-US-SMTm00", "en-US-SMTf00")
+        if (lowerName.contains("smtf") || lowerName.endsWith("f00") || lowerName.endsWith("f01")) {
+            return AudioCompanionManager.VoiceGender.FEMALE
+        }
+        if (lowerName.contains("smtm") || lowerName.endsWith("m00") || lowerName.endsWith("m01")) {
+            return AudioCompanionManager.VoiceGender.MALE
+        }
+        if (lowerName.contains("male") && !lowerName.contains("female")) {
+            return AudioCompanionManager.VoiceGender.MALE
+        }
+        return AudioCompanionManager.VoiceGender.UNKNOWN
     }
 }

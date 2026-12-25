@@ -118,7 +118,7 @@ data class ManuscriptPagesBatch(
  */
 object SacredMuseumApiService {
 
-    private const val USER_AGENT = "SacredLightAndroidApp/2.4 (contact: chovetito12@gmail.com)"
+    private const val USER_AGENT = "SacredLightAndroidApp/13.0 (https://sacredlight.app; chovetito12@gmail.com)"
     private const val TIMEOUT_MS = 12_000
 
     /**
@@ -208,7 +208,7 @@ object SacredMuseumApiService {
             val endpoint = "https://commons.wikimedia.org/w/api.php" +
                 "?action=query&format=json&generator=categorymembers" +
                 "&gcmtitle=$encodedCat&gcmtype=file&gcmlimit=$limit$continueParam" +
-                "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1100"
+                "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=960"
 
             val jsonText = httpGet(endpoint)
             val root = JSONObject(jsonText)
@@ -282,7 +282,7 @@ object SacredMuseumApiService {
             val endpoint = "https://commons.wikimedia.org/w/api.php" +
                 "?action=query&format=json&generator=search" +
                 "&gsrnamespace=6&gsrsearch=$encodedQ&gsrlimit=$limit&gsroffset=$offset" +
-                "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1100"
+                "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=960"
 
             val jsonText = httpGet(endpoint)
             val root = JSONObject(jsonText)
@@ -346,7 +346,7 @@ object SacredMuseumApiService {
         val endpoint = "https://commons.wikimedia.org/w/api.php" +
             "?action=query&format=json&generator=categorymembers" +
             "&gcmtitle=$encodedCat&gcmtype=file&gcmlimit=$limit$continueParam" +
-            "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=840"
+            "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500"
 
         val jsonText = httpGet(endpoint)
         val root = JSONObject(jsonText)
@@ -371,7 +371,7 @@ object SacredMuseumApiService {
         val endpoint = "https://commons.wikimedia.org/w/api.php" +
             "?action=query&format=json&generator=search" +
             "&gsrnamespace=6&gsrsearch=$encodedQ&gsrlimit=$limit&gsroffset=$offset" +
-            "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=840"
+            "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500"
 
         val jsonText = httpGet(endpoint)
         val root = JSONObject(jsonText)

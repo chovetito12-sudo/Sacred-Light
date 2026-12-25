@@ -70,9 +70,21 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import com.example.BuildConfig
+import com.example.data.model.AppFeatureModule
+import com.example.data.model.AppGuiLayout
 import com.example.data.model.AppLanguage
+import com.example.data.model.AppThemeStyle
 import com.example.data.model.BibleTranslation
+import com.example.data.model.FeatureCustomizationPreset
 import com.example.data.model.InterpretationLens
 import com.example.data.model.JesusVoicePreset
 import com.example.data.model.MaryVoicePreset
@@ -117,6 +129,10 @@ fun StudioPreferencesSheet(
     onSetCustomVoiceOverride: (characterKey: String, language: AppLanguage, voiceId: String?) -> Unit = { _, _, _ -> },
     isOnline: Boolean = false,
     onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
+    onSelectThemeStyle: (AppThemeStyle) -> Unit = {},
+    onSelectGuiLayout: (AppGuiLayout) -> Unit = {},
+    onToggleFeatureModule: (featureId: String, enabled: Boolean) -> Unit = { _, _ -> },
+    onApplyCustomizationPreset: (FeatureCustomizationPreset) -> Unit = {},
     onReplayTutorial: () -> Unit,
     onPreviewVoice: (id: String, text: String, profile: VoiceProfile, language: AppLanguage) -> Unit
 ) {
@@ -200,6 +216,204 @@ fun StudioPreferencesSheet(
                             .weight(1f)
                             .testTag("studio_lang_${lang.code}")
                     )
+                }
+            }
+
+            HorizontalDivider()
+
+            // 1B. THEMES, GUI LAYOUT & FEATURE CUSTOMIZER
+            var showIndividualFeatureToggles by remember { mutableStateOf(false) }
+            StudioSectionHeader(
+                icon = Icons.Rounded.Palette,
+                title = if (isEs) "Temas Visuales (${AppThemeStyle.entries.size})" else "Visual Themes (${AppThemeStyle.entries.size})"
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(AppThemeStyle.entries) { style ->
+                    val selected = prefs.themeStyle == style
+                    Surface(
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        ),
+                        modifier = Modifier
+                            .width(164.dp)
+                            .clickable { onSelectThemeStyle(style) }
+                            .testTag("studio_theme_${style.name.lowercase()}")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(style.primaryPreviewHex))
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(style.surfacePreviewHex))
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(style.accentPreviewHex))
+                                )
+                            }
+                            Text(
+                                text = if (isEs) style.labelEs else style.labelEn,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = if (isEs) style.subtitleEs else style.subtitleEn,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2
+                            )
+                        }
+                    }
+                }
+            }
+
+            StudioSectionHeader(
+                icon = Icons.Rounded.DashboardCustomize,
+                title = if (isEs) "Estilo de Interfaz (GUI) y Presets" else "GUI Layout & Experience Style"
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppGuiLayout.entries.forEach { layout ->
+                    val selected = prefs.guiLayout == layout
+                    Surface(
+                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(
+                            width = if (selected) 1.6.dp else 1.dp,
+                            color = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelectGuiLayout(layout) }
+                            .testTag("studio_gui_${layout.name.lowercase()}")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = if (isEs) layout.labelEs else layout.labelEn,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (isEs) layout.descEs else layout.descEn,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Quick 1-Tap Feature Presets + Individual Feature Hide/Show Switchboard
+            StudioSectionHeader(
+                icon = Icons.Rounded.Tune,
+                title = if (isEs) "Personalizar Funciones (Ocultar o Mostrar)" else "Customize Features (Remove What You Don't Need)"
+            )
+            Text(
+                text = if (isEs) {
+                    "Elige un perfil rápido o desactiva cualquier sección que no necesites para simplificar la app a tu gusto."
+                } else {
+                    "Pick a 1-tap preset or turn off any tab or section you don't need—making the app as simple or full-featured as you want."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(FeatureCustomizationPreset.entries) { preset ->
+                    val active = prefs.disabledFeatures == preset.disabledFeatureIds
+                    FilterChip(
+                        selected = active,
+                        onClick = { onApplyCustomizationPreset(preset) },
+                        label = {
+                            Text(
+                                text = if (isEs) preset.labelEs else preset.labelEn,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        modifier = Modifier.testTag("studio_preset_${preset.name.lowercase()}")
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = { showIndividualFeatureToggles = !showIndividualFeatureToggles },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("studio_toggle_feature_list")
+            ) {
+                val activeCount = AppFeatureModule.entries.count { prefs.isFeatureEnabled(it) }
+                Text(
+                    text = if (showIndividualFeatureToggles) {
+                        if (isEs) "Ocultar lista de funciones ($activeCount/${AppFeatureModule.entries.size} activas)"
+                        else "Hide Feature Switches ($activeCount/${AppFeatureModule.entries.size} Active)"
+                    } else {
+                        if (isEs) "Activar / Quitar funciones individuales ($activeCount/${AppFeatureModule.entries.size} activas)"
+                        else "Choose Individual Features to Keep or Hide ($activeCount/${AppFeatureModule.entries.size} Active)"
+                    }
+                )
+            }
+
+            if (showIndividualFeatureToggles) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AppFeatureModule.entries.forEach { module ->
+                        val enabled = prefs.isFeatureEnabled(module)
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                    Text(
+                                        text = if (isEs) module.labelEs else module.labelEn,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = if (isEs) module.descEs else module.descEn,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(
+                                    checked = enabled,
+                                    onCheckedChange = { onToggleFeatureModule(module.id, it) },
+                                    modifier = Modifier.testTag("studio_feature_switch_${module.id}")
+                                )
+                            }
+                        }
+                    }
                 }
             }
 

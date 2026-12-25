@@ -57,8 +57,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.encyclopedia.SacredEncyclopediaService
 import com.example.data.model.ApparitionStatus
 import com.example.data.model.BookmarkType
 import com.example.data.model.CompendiumApparition
@@ -199,14 +202,29 @@ fun ApparitionsCompendiumSection(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Image(
-                        painter = painterResource(id = app.artworkRes),
-                        contentDescription = app.displayTitle(isEs),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                    )
+                    val verifiedUrl = remember(app.id) { SacredEncyclopediaService.verifiedArtworkUrl(context, app.id) }
+                    if (verifiedUrl != null) {
+                        AsyncImage(
+                            model = SacredEncyclopediaService.buildWikimediaImageRequest(context, verifiedUrl),
+                            contentDescription = app.displayTitle(isEs),
+                            placeholder = painterResource(id = app.artworkRes),
+                            error = painterResource(id = app.artworkRes),
+                            fallback = painterResource(id = app.artworkRes),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(id = app.artworkRes),
+                            contentDescription = app.displayTitle(isEs),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                        )
+                    }
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -299,6 +317,10 @@ fun ApparitionsCompendiumSection(
         ) {
             val audioId = "apparition_detail_${selected.id}"
             val isSpeaking = speakingId == audioId
+            var detailTab by remember(selected.id) { mutableIntStateOf(0) }
+            val verifiedUrl = remember(selected.id) {
+                SacredEncyclopediaService.verifiedArtworkUrl(context, selected.id)
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -308,13 +330,14 @@ fun ApparitionsCompendiumSection(
             ) {
                 AnimatedArtStage(
                     artworkRes = selected.artworkRes,
+                    artworkUrl = verifiedUrl,
                     contentDescription = selected.displayTitle(isEs),
                     panDirection = PanDirection.ZOOM_IN_CENTER,
                     isKidsStyle = false,
                     badgeLabel = "${selected.displayLocation(isEs)} • ${selected.year}",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(186.dp)
+                        .height(206.dp)
                 )
 
                 Row(
@@ -354,49 +377,119 @@ fun ApparitionsCompendiumSection(
                     }
                 }
 
-                Text(
-                    text = (if (isEs) "Vidente(s): " else "Visionary: ") + selected.displayVisionary(isEs),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-
-                Text(
-                    text = selected.displaySummary(isEs),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = if (isEs) "Corazón del Mensaje" else "Heart of the Message",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
+                // 3-Tab Switcher: Summary & Message | Full History & Data | Known Artwork & Shrine
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(
+                            selected = detailTab == 0,
+                            onClick = { detailTab = 0 },
+                            label = { Text(if (isEs) "Resumen y Mensaje" else "Summary & Message") },
+                            modifier = Modifier.testTag("apparition_tab_summary")
                         )
-                        Text(
-                            text = selected.displayMessage(isEs),
-                            style = MaterialTheme.typography.bodyMedium
+                    }
+                    item {
+                        FilterChip(
+                            selected = detailTab == 1,
+                            onClick = { detailTab = 1 },
+                            label = { Text(if (isEs) "Historia Completa y Datos" else "Full History & Data") },
+                            modifier = Modifier.testTag("apparition_tab_encyclopedia")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = detailTab == 2,
+                            onClick = { detailTab = 2 },
+                            label = { Text(if (isEs) "Arte y Santuario" else "Known Artwork") },
+                            modifier = Modifier.testTag("apparition_tab_artwork")
                         )
                     }
                 }
 
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "“${selected.displayQuote(isEs)}”",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontStyle = FontStyle.Italic,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                when (detailTab) {
+                    0 -> {
+                        Text(
+                            text = (if (isEs) "Vidente(s): " else "Visionary: ") + selected.displayVisionary(isEs),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+
+                        Text(
+                            text = selected.displaySummary(isEs),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "Corazón del Mensaje" else "Heart of the Message",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = selected.displayMessage(isEs),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "“${selected.displayQuote(isEs)}”",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontStyle = FontStyle.Italic,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
+                    }
+
+                    1 -> {
+                        val facts = remember(selected.id, isEs) {
+                            listOf(
+                                EncyclopediaFactItem("Apparition", "Aparición", selected.displayTitle(isEs)),
+                                EncyclopediaFactItem("Year", "Año", selected.year.toString()),
+                                EncyclopediaFactItem("Location", "Lugar", selected.displayLocation(isEs)),
+                                EncyclopediaFactItem("Visionary(s)", "Vidente(s)", selected.displayVisionary(isEs)),
+                                EncyclopediaFactItem("Church Status", "Estado Eclesial", if (isEs) selected.status.labelEs else selected.status.labelEn),
+                                EncyclopediaFactItem("Core Message", "Mensaje Central", selected.displayMessage(isEs))
+                            )
+                        }
+                        FullEncyclopediaHistoryPanel(
+                            cacheKey = "app_${selected.id}",
+                            subjectTitle = selected.displayTitle(isEs),
+                            wikiSlugEn = selected.wikiSlugEn,
+                            wikiSlugEs = selected.wikiSlugEs,
+                            isEs = isEs,
+                            facts = facts,
+                            offlineFallbackDeepNotes = "${selected.displaySummary(isEs)}\n\n${selected.displayMessage(isEs)}",
+                            entryIdForOfflineAsset = selected.id,
+                            audioId = "encyclopedia_app_${selected.id}",
+                            voiceProfile = VoiceProfile.Mary(maryVoicePreset),
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
+                    }
+
+                    2 -> {
+                        KnownArtworkGalleryPanel(
+                            cacheKey = "app_${selected.id}",
+                            subjectNameEn = selected.titleEn,
+                            subjectDisplayName = selected.displayTitle(isEs),
+                            primaryArtworkUrl = verifiedUrl,
+                            bundledFallbackRes = selected.artworkRes,
+                            isEs = isEs
+                        )
+                    }
                 }
 
                 Row(

@@ -4,13 +4,17 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.data.model.AppGuiLayout
+import com.example.data.model.AppThemeStyle
 
-private val LightColorScheme = lightColorScheme(
+private val SanctuaryParchmentScheme = lightColorScheme(
     primary = MarianIndigo,
     onPrimary = Color.White,
     primaryContainer = MarianSkySoft,
@@ -37,7 +41,7 @@ private val LightColorScheme = lightColorScheme(
     onErrorContainer = Color(0xFF410E0B)
 )
 
-private val DarkColorScheme = darkColorScheme(
+private val CathedralMidnightScheme = darkColorScheme(
     primary = Color(0xFFA9C7EB),
     onPrimary = MarianIndigoDark,
     primaryContainer = Color(0xFF25446E),
@@ -64,22 +68,178 @@ private val DarkColorScheme = darkColorScheme(
     onErrorContainer = ErrorContainerLight
 )
 
+private val AssisiMeadowScheme = lightColorScheme(
+    primary = Color(0xFF2B5B44),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD8EDE0),
+    onPrimaryContainer = Color(0xFF103322),
+    secondary = Color(0xFFB57C24),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF9E9C6),
+    onSecondaryContainer = Color(0xFF442A04),
+    tertiary = Color(0xFF6E5035),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF2E2D4),
+    onTertiaryContainer = Color(0xFF332010),
+    background = Color(0xFFF6F8F2),
+    onBackground = Color(0xFF1C271F),
+    surface = Color(0xFFFCFDF9),
+    onSurface = Color(0xFF1C271F),
+    surfaceVariant = Color(0xFFE9EFE4),
+    onSurfaceVariant = Color(0xFF48594D),
+    outline = Color(0xFFBCC8B8),
+    outlineVariant = Color(0xFFDCE4D8),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val GuadalupeRoseScheme = lightColorScheme(
+    primary = Color(0xFF7D2E46),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFADCE4),
+    onPrimaryContainer = Color(0xFF3F0F20),
+    secondary = Color(0xFF1D6A73),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD1EFF2),
+    onSecondaryContainer = Color(0xFF0A343A),
+    tertiary = Color(0xFFB8862D),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFBF0D5),
+    onTertiaryContainer = Color(0xFF452E06),
+    background = Color(0xFFFDF6F6),
+    onBackground = Color(0xFF2B1920),
+    surface = Color(0xFFFFFBFB),
+    onSurface = Color(0xFF2B1920),
+    surfaceVariant = Color(0xFFF4E6E8),
+    onSurfaceVariant = Color(0xFF634850),
+    outline = Color(0xFFD7BDC3),
+    outlineVariant = Color(0xFFECDCE0),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val VaticanRoyalScheme = lightColorScheme(
+    primary = Color(0xFF7C5410),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFF9E6B8),
+    onPrimaryContainer = Color(0xFF382200),
+    secondary = Color(0xFF8C2733),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFADBD9),
+    onSecondaryContainer = Color(0xFF420A12),
+    tertiary = Color(0xFF25436B),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDCE7F7),
+    onTertiaryContainer = Color(0xFF102542),
+    background = Color(0xFFFCF9F0),
+    onBackground = Color(0xFF261E14),
+    surface = Color(0xFFFFFDF7),
+    onSurface = Color(0xFF261E14),
+    surfaceVariant = Color(0xFFF2EBD8),
+    onSurfaceVariant = Color(0xFF5D503C),
+    outline = Color(0xFFD4C6A9),
+    outlineVariant = Color(0xFFE9DFCA),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val HighContrastDaylightScheme = lightColorScheme(
+    primary = Color(0xFF0A1F44),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD6E4FF),
+    onPrimaryContainer = Color(0xFF00112E),
+    secondary = Color(0xFF7A4F00),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE7B3),
+    onSecondaryContainer = Color(0xFF2E1B00),
+    tertiary = Color(0xFF0E4D2F),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFCFF2DD),
+    onTertiaryContainer = Color(0xFF042616),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF090D14),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF090D14),
+    surfaceVariant = Color(0xFFEBF0F7),
+    onSurfaceVariant = Color(0xFF1F2A3A),
+    outline = Color(0xFF475569),
+    outlineVariant = Color(0xFF94A3B8),
+    error = Color(0xFF9B1C1C),
+    onError = Color.White,
+    errorContainer = Color(0xFFFDE8E8),
+    onErrorContainer = Color(0xFF3F0606)
+)
+
 val SacredShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(28.dp)
 )
 
+private fun scaledTypography(base: Typography, scale: Float): Typography {
+    if (scale == 1.0f) return base
+    return Typography(
+        displayLarge = base.displayLarge.copy(fontSize = (base.displayLarge.fontSize.value * scale).sp, lineHeight = (base.displayLarge.lineHeight.value * scale).sp),
+        displayMedium = base.displayMedium.copy(fontSize = (base.displayMedium.fontSize.value * scale).sp, lineHeight = (base.displayMedium.lineHeight.value * scale).sp),
+        displaySmall = base.displaySmall.copy(fontSize = (base.displaySmall.fontSize.value * scale).sp, lineHeight = (base.displaySmall.lineHeight.value * scale).sp),
+        headlineLarge = base.headlineLarge.copy(fontSize = (base.headlineLarge.fontSize.value * scale).sp, lineHeight = (base.headlineLarge.lineHeight.value * scale).sp),
+        headlineMedium = base.headlineMedium.copy(fontSize = (base.headlineMedium.fontSize.value * scale).sp, lineHeight = (base.headlineMedium.lineHeight.value * scale).sp),
+        headlineSmall = base.headlineSmall.copy(fontSize = (base.headlineSmall.fontSize.value * scale).sp, lineHeight = (base.headlineSmall.lineHeight.value * scale).sp),
+        titleLarge = base.titleLarge.copy(fontSize = (base.titleLarge.fontSize.value * scale).sp, lineHeight = (base.titleLarge.lineHeight.value * scale).sp),
+        titleMedium = base.titleMedium.copy(fontSize = (base.titleMedium.fontSize.value * scale).sp, lineHeight = (base.titleMedium.lineHeight.value * scale).sp),
+        titleSmall = base.titleSmall.copy(fontSize = (base.titleSmall.fontSize.value * scale).sp, lineHeight = (base.titleSmall.lineHeight.value * scale).sp),
+        bodyLarge = base.bodyLarge.copy(fontSize = (base.bodyLarge.fontSize.value * scale).sp, lineHeight = (base.bodyLarge.lineHeight.value * scale).sp),
+        bodyMedium = base.bodyMedium.copy(fontSize = (base.bodyMedium.fontSize.value * scale).sp, lineHeight = (base.bodyMedium.lineHeight.value * scale).sp),
+        bodySmall = base.bodySmall.copy(fontSize = (base.bodySmall.fontSize.value * scale).sp, lineHeight = (base.bodySmall.lineHeight.value * scale).sp),
+        labelLarge = base.labelLarge.copy(fontSize = (base.labelLarge.fontSize.value * scale).sp, lineHeight = (base.labelLarge.lineHeight.value * scale).sp),
+        labelMedium = base.labelMedium.copy(fontSize = (base.labelMedium.fontSize.value * scale).sp, lineHeight = (base.labelMedium.lineHeight.value * scale).sp),
+        labelSmall = base.labelSmall.copy(fontSize = (base.labelSmall.fontSize.value * scale).sp, lineHeight = (base.labelSmall.lineHeight.value * scale).sp)
+    )
+}
+
 @Composable
 fun SacredLightTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    themeStyle: AppThemeStyle = AppThemeStyle.SANCTUARY_PARCHMENT,
+    guiLayout: AppGuiLayout = AppGuiLayout.FULL_SANCTUARY,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val colorScheme = when (themeStyle) {
+        AppThemeStyle.SANCTUARY_PARCHMENT -> if (darkTheme) CathedralMidnightScheme else SanctuaryParchmentScheme
+        AppThemeStyle.CATHEDRAL_MIDNIGHT -> CathedralMidnightScheme
+        AppThemeStyle.ASSISI_MEADOW -> AssisiMeadowScheme
+        AppThemeStyle.GUADALUPE_ROSE -> GuadalupeRoseScheme
+        AppThemeStyle.VATICAN_ROYAL -> VaticanRoyalScheme
+        AppThemeStyle.HIGH_CONTRAST_DAYLIGHT -> HighContrastDaylightScheme
+    }
+    val typographyScale = when (guiLayout) {
+        AppGuiLayout.SIMPLE_CALM -> 1.12f
+        AppGuiLayout.COMPACT_SCHOLAR -> 0.94f
+        else -> 1.0f
+    }
+    val shapes = when (guiLayout) {
+        AppGuiLayout.SIMPLE_CALM -> Shapes(
+            small = RoundedCornerShape(16.dp),
+            medium = RoundedCornerShape(24.dp),
+            large = RoundedCornerShape(32.dp)
+        )
+        AppGuiLayout.COMPACT_SCHOLAR -> Shapes(
+            small = RoundedCornerShape(8.dp),
+            medium = RoundedCornerShape(12.dp),
+            large = RoundedCornerShape(18.dp)
+        )
+        else -> SacredShapes
+    }
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
-        shapes = SacredShapes,
+        typography = scaledTypography(Typography, typographyScale),
+        shapes = shapes,
         content = content
     )
 }

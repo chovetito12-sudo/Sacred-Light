@@ -221,20 +221,61 @@ object OfflineKidsGardenData {
         "kids_daniel_lions" -> R.drawable.img_story_daniel_lions_1798068002475
         "kids_baby_jesus_angels" -> R.drawable.img_story_nativity_bethlehem_1798067957102
         "kids_lost_sheep" -> R.drawable.img_classical_good_shepherd_1798037955611
-        "kids_good_samaritan", "kids_good_neighbor" -> R.drawable.img_hero_sanctuary_1798035482719
+        "kids_good_samaritan", "kids_good_neighbor" -> R.drawable.img_story_good_samaritan
         "kids_young_mary" -> R.drawable.img_classical_annunciation_1798037954451
         "kids_joseph_coat" -> R.drawable.img_kids_stories_banner_1798035484369
         "kids_queen_esther" -> R.drawable.img_classical_saints_communion_1798052165971
         "kids_ruth_naomi" -> R.drawable.img_earth_garden_1798035484558
         "kids_samuel_listening" -> R.drawable.img_story_pentecost_dove_1798068006120
-        "kids_francis_wolf", "kids_francis_birds" -> R.drawable.img_earth_garden_1798035484558
+        "kids_francis_wolf", "kids_francis_birds" -> R.drawable.img_saint_francis_assisi
         "kids_st_nicholas_gold" -> R.drawable.img_sacred_hearth_1798035481162
-        "kids_st_martin_cloak" -> R.drawable.img_classical_saints_communion_1798052165971
-        "kids_st_rose_lima", "kids_st_therese_roses" -> R.drawable.img_classical_guadalupe_roses_1798052163654
+        "kids_st_martin_cloak" -> R.drawable.img_saint_blessed_witnesses
+        "kids_st_rose_lima", "kids_st_therese_roses" -> R.drawable.img_saint_therese_roses
         "kids_st_patrick_shamrock" -> R.drawable.img_story_creation_garden_1798067957974
         "kids_st_bernadette_lourdes" -> R.drawable.img_classical_lourdes_grotto_1798052167724
-        "kids_st_kateri_forest" -> R.drawable.img_story_sycamore_tree_1798068007621
-        else -> R.drawable.img_kids_angels_chorus_1798052168993
+        "kids_st_kateri_forest" -> R.drawable.img_saint_blessed_witnesses
+        "kids_prodigal_son_full" -> R.drawable.img_story_prodigal_son_embrace
+        "kids_pentecost_fire_full" -> R.drawable.img_story_pentecost_upper_room
+        "kids_elijah_carmel_full" -> R.drawable.img_classical_calming_storm_1798037956329
+        "kids_road_to_emmaus_full" -> R.drawable.img_classical_good_shepherd_1798037955611
+        "kids_esther_courage_full" -> R.drawable.img_classical_saints_communion_1798052165971
+        "kids_ruth_loyalty_full" -> R.drawable.img_earth_garden_1798035484558
+        "kids_joseph_forgives_full" -> R.drawable.img_kids_stories_banner_1798035484369
+        "kids_joan_of_arc_full" -> R.drawable.img_saint_michael_archangel
+        "kids_kolbe_love_full" -> R.drawable.img_saint_blessed_witnesses
+        "kids_bakhita_freedom_full" -> R.drawable.img_saint_therese_roses
+        "kids_st_michael_angels", "kids_archangels_light" -> R.drawable.img_saint_michael_archangel
+        else -> when {
+            storyId.contains("prodigal") -> R.drawable.img_story_prodigal_son_embrace
+            storyId.contains("pentecost") -> R.drawable.img_story_pentecost_upper_room
+            storyId.contains("francis") || storyId.contains("earth") || storyId.contains("animal") || storyId.contains("garden") -> R.drawable.img_saint_francis_assisi
+            storyId.contains("therese") || storyId.contains("rose") || storyId.contains("compassion") -> R.drawable.img_saint_therese_roses
+            storyId.contains("michael") || storyId.contains("angel") -> R.drawable.img_saint_michael_archangel
+            storyId.contains("samaritan") || storyId.contains("neighbor") || storyId.contains("love") -> R.drawable.img_story_good_samaritan
+            storyId.contains("saint") || storyId.contains("blessed") -> R.drawable.img_saint_blessed_witnesses
+            else -> R.drawable.img_kids_angels_chorus_1798052168993
+        }
+    }
+
+    /**
+     * Optional real public-domain saint & biblical artwork URLs (Wikimedia Commons) paired
+     * with bundled offline drawables so stories show authentic classic art online and seamlessly
+     * display bundled artwork offline.
+     */
+    fun storyArtworkUrlFor(storyId: String): String? = when (storyId) {
+        "kids_francis_wolf", "kids_francis_birds" ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Giotto_-_Legend_of_St_Francis_-_-15-_-_Sermon_to_the_Birds.jpg/800px-Giotto_-_Legend_of_St_Francis_-_-15-_-_Sermon_to_the_Birds.jpg"
+        "kids_st_therese_roses" ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Th%C3%A9r%C3%A8se_de_Lisieux_%281895%29.jpg/640px-Th%C3%A9r%C3%A8se_de_Lisieux_%281895%29.jpg"
+        "kids_st_bernadette_lourdes" ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Bernadette_Soubirous_c1863.jpg/640px-Bernadette_Soubirous_c1863.jpg"
+        "kids_st_martin_cloak" ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/El_Greco_-_St_Martin_and_the_Beggar_-_WGA10539.jpg/640px-El_Greco_-_St_Martin_and_the_Beggar_-_WGA10539.jpg"
+        "kids_st_nicholas_gold" ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Gentile_da_Fabriano_-_St_Nicholas_Gives_Gold_to_the_Three_Poor_Maidens_-_WGA08571.jpg/800px-Gentile_da_Fabriano_-_St_Nicholas_Gives_Gold_to_the_Three_Poor_Maidens_-_WGA08571.jpg"
+        "kids_juan_diego_roses" ->
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Virgen_de_guadalupe1.jpg/640px-Virgen_de_guadalupe1.jpg"
+        else -> null
     }
 
     private val extraGardenStoriesEn: List<InteractiveKidsStory> = listOf(
@@ -395,22 +436,29 @@ object OfflineKidsGardenData {
         )
     )
 
-    fun allKidsStoriesFor(language: AppLanguage): List<InteractiveKidsStory> =
-        if (language == AppLanguage.SPANISH) {
-            OfflineKidsGardenExtraStories.extraStoriesEs +
+    fun allKidsStoriesFor(language: AppLanguage): List<InteractiveKidsStory> {
+        val isEs = language == AppLanguage.SPANISH
+        val raw = if (isEs) {
+            OfflineDeepStoriesExpansion.expandedKidsStoriesEs +
+                OfflineKidsGardenExtraStories.extraStoriesEs +
                 extraGardenStoriesEs +
                 OfflineKidsGardenMegaStoriesA.storiesFor(language) +
                 OfflineKidsGardenMegaStoriesB.storiesFor(language) +
                 OfflineExtendedStoriesData.extraKidsStoriesEs +
                 OfflineSpanishTraditionData.kidsStoriesEs
         } else {
-            OfflineKidsGardenExtraStories.extraStoriesEn +
+            OfflineDeepStoriesExpansion.expandedKidsStoriesEn +
+                OfflineKidsGardenExtraStories.extraStoriesEn +
                 extraGardenStoriesEn +
                 OfflineKidsGardenMegaStoriesA.storiesFor(language) +
                 OfflineKidsGardenMegaStoriesB.storiesFor(language) +
                 OfflineExtendedStoriesData.extraKidsStoriesEn +
                 OfflineTraditionData.kidsStories
         }
+        return raw.distinctBy { it.id }.map { story ->
+            OfflineDeepStoriesExpansion.deepenExistingKidsStory(story, isEs)
+        }
+    }
 
     val kidsBibleLessons: List<KidsBibleLesson> = listOf(
         KidsBibleLesson(

@@ -71,6 +71,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
+import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
 /**
@@ -92,6 +93,7 @@ fun AnimatedArtStage(
     speakerHint: String = "",
     isSpeaking: Boolean = false,
     isEs: Boolean = false,
+    artworkUrl: String? = null,
     modifier: Modifier = Modifier
 ) {
     val choreography = remember(sceneHeading, sceneText, speakerHint, isKidsStyle) {
@@ -158,19 +160,40 @@ fun AnimatedArtStage(
                 }
             }
     ) {
-        Image(
-            painter = painterResource(id = artworkRes),
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = size.width * offsetXFraction
-                    translationY = size.height * offsetYFraction
-                }
-        )
+        if (!artworkUrl.isNullOrBlank()) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val fallbackPainter = painterResource(id = artworkRes)
+            AsyncImage(
+                model = com.example.data.encyclopedia.SacredEncyclopediaService.buildWikimediaImageRequest(ctx, artworkUrl),
+                contentDescription = contentDescription,
+                placeholder = fallbackPainter,
+                error = fallbackPainter,
+                fallback = fallbackPainter,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = size.width * offsetXFraction
+                        translationY = size.height * offsetYFraction
+                    }
+            )
+        } else {
+            Image(
+                painter = painterResource(id = artworkRes),
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = size.width * offsetXFraction
+                        translationY = size.height * offsetYFraction
+                    }
+            )
+        }
 
         // Gentle bottom vignette for crisp foreground character & badge contrast
         Box(

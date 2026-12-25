@@ -9,11 +9,14 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.R
+import com.example.data.model.AppGuiLayout
 import com.example.data.model.AppLanguage
+import com.example.data.model.AppThemeStyle
 import com.example.data.model.BibleTranslation
 import com.example.data.model.BookmarkType
 import com.example.data.model.ChatMessageRecord
 import com.example.data.model.CompanionMode
+import com.example.data.model.FeatureCustomizationPreset
 import com.example.data.model.InterpretationLens
 import com.example.data.model.JesusVoicePreset
 import com.example.data.model.JournalCategory
@@ -83,6 +86,9 @@ class PreferencesRepository(private val context: Context) {
     private val selectedWorldBibleIdKey = stringPreferencesKey("selected_world_bible_id")
     private val selectedHomeschoolGradeKey = intPreferencesKey("selected_homeschool_grade")
     private val completedHomeschoolLessonsKey = stringPreferencesKey("completed_homeschool_lessons_csv")
+    private val themeStyleKey = stringPreferencesKey("app_theme_style")
+    private val guiLayoutKey = stringPreferencesKey("app_gui_layout")
+    private val disabledFeaturesKey = stringPreferencesKey("disabled_features_csv")
     private val arcadeGameIds = listOf(
         "game_tepeyac_roses",
         "game_noah_jonah_voyage",
@@ -164,7 +170,15 @@ class PreferencesRepository(private val context: Context) {
                 continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
                 dailyReminderEnabled = prefs[dailyReminderEnabledKey] ?: false,
                 dailyReminderHour = prefs[dailyReminderHourKey] ?: 8,
-                dailyReminderMinute = prefs[dailyReminderMinuteKey] ?: 0
+                dailyReminderMinute = prefs[dailyReminderMinuteKey] ?: 0,
+                themeStyle = AppThemeStyle.fromName(prefs[themeStyleKey]),
+                guiLayout = AppGuiLayout.fromName(prefs[guiLayoutKey]),
+                disabledFeatures = prefs[disabledFeaturesKey]
+                    ?.split(",")
+                    ?.map { it.trim() }
+                    ?.filter { it.isNotEmpty() }
+                    ?.toSet()
+                    ?: emptySet()
             )
         }
 
@@ -335,6 +349,38 @@ class PreferencesRepository(private val context: Context) {
                 ?: mutableSetOf()
             if (lessonId in current) current.remove(lessonId) else current.add(lessonId)
             prefs[completedHomeschoolLessonsKey] = current.sorted().joinToString(",")
+        }
+    }
+
+    suspend fun setThemeStyle(style: AppThemeStyle) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[themeStyleKey] = style.name
+        }
+    }
+
+    suspend fun setGuiLayout(layout: AppGuiLayout) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[guiLayoutKey] = layout.name
+        }
+    }
+
+    suspend fun setFeatureEnabled(featureId: String, enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            val current = prefs[disabledFeaturesKey]
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            if (enabled) current.remove(featureId) else current.add(featureId)
+            prefs[disabledFeaturesKey] = current.sorted().joinToString(",")
+        }
+    }
+
+    suspend fun applyCustomizationPreset(preset: FeatureCustomizationPreset) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[guiLayoutKey] = preset.recommendedLayout.name
+            prefs[disabledFeaturesKey] = preset.disabledFeatureIds.sorted().joinToString(",")
         }
     }
 }

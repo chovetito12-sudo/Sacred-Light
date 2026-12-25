@@ -72,6 +72,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Button
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.example.data.model.AvatarCharacterSlot
 import com.example.data.model.CompanionAvatarCatalog
 import com.example.data.model.CompanionAvatarOption
@@ -143,7 +151,7 @@ enum class CompanionEmotion(
  * - Animated lip-sync indicator & rhythmic speaking mouth resonance synced to TTS & subtitles
  * - Dynamic gestures, halo shimmer, open-arm blessing motion & body-language breathing
  * - Emotion reactivity driven by user input & mood
- * - Live Headset / Bluetooth Hands-Free badge + 32-Avatar Gallery Picker button!
+ * - Live Headset / Bluetooth Hands-Free badge + smooth 32-Avatar Gallery Picker dialog
  */
 @Composable
 fun LivingCompanionAvatarStage(
@@ -161,7 +169,13 @@ fun LivingCompanionAvatarStage(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(true) }
-    var showPickerSheet by remember { mutableStateOf(false) }
+    var pickerSlotToOpen by remember { mutableStateOf<AvatarCharacterSlot?>(null) }
+
+    val defaultSlotForMode = when (companionMode) {
+        CompanionMode.MARY -> AvatarCharacterSlot.MARY
+        CompanionMode.JUAN_DIEGO -> AvatarCharacterSlot.JUAN_DIEGO
+        CompanionMode.JESUS, CompanionMode.BOTH -> AvatarCharacterSlot.JESUS
+    }
 
     val emotion = remember(latestUserText, latestReplyText, isListeningVoice, isSpeaking) {
         CompanionEmotion.detect(latestUserText, latestReplyText, isListeningVoice, isSpeaking)
@@ -196,7 +210,6 @@ fun LivingCompanionAvatarStage(
         label = "avatar_halo"
     )
 
-    // Combine real subtitle word-progress seed + smooth oscillation for natural lip-sync cadence
     val wordSeed = (subtitleState?.highlightStart ?: 0) % 7
     val lipOpenness = if (isSpeaking) {
         (0.25f + 0.75f * abs(sin(lipCycle + wordSeed * 0.65f))).coerceIn(0.15f, 1f)
@@ -214,7 +227,6 @@ fun LivingCompanionAvatarStage(
             .testTag("living_companion_avatar_stage")
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Compact Top Strip: Emotion + Bluetooth/Headset status + Choose Avatar + Collapse
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -278,7 +290,7 @@ fun LivingCompanionAvatarStage(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
-                        onClick = { showPickerSheet = true },
+                        onClick = { pickerSlotToOpen = defaultSlotForMode },
                         modifier = Modifier.testTag("choose_avatar_button")
                     ) {
                         Icon(
@@ -314,69 +326,73 @@ fun LivingCompanionAvatarStage(
                             AnimatedPortraitAvatarBubble(
                                 avatar = jesusAvatar,
                                 title = if (isEs) "Jesús" else "Jesus",
+                                subtitle = if (isEs) jesusAvatar.nameEs else jesusAvatar.nameEn,
                                 emotion = emotion,
                                 isTalking = jesusTalking || (isSpeaking && !maryTalking),
                                 isListening = isListeningVoice,
                                 breath = breath,
                                 lipOpenness = lipOpenness,
                                 haloSpin = haloSpin,
-                                onTap = { showPickerSheet = true }
+                                onTap = { pickerSlotToOpen = AvatarCharacterSlot.JESUS }
                             )
                             AnimatedPortraitAvatarBubble(
                                 avatar = maryAvatar,
                                 title = if (isEs) "Madre María" else "Mother Mary",
+                                subtitle = if (isEs) maryAvatar.nameEs else maryAvatar.nameEn,
                                 emotion = emotion,
                                 isTalking = maryTalking,
                                 isListening = isListeningVoice,
                                 breath = breath,
                                 lipOpenness = lipOpenness,
                                 haloSpin = haloSpin,
-                                onTap = { showPickerSheet = true }
+                                onTap = { pickerSlotToOpen = AvatarCharacterSlot.MARY }
                             )
                         }
                         CompanionMode.JESUS -> {
                             AnimatedPortraitAvatarBubble(
                                 avatar = jesusAvatar,
                                 title = if (isEs) "Jesús" else "Jesus",
+                                subtitle = if (isEs) jesusAvatar.nameEs else jesusAvatar.nameEn,
                                 emotion = emotion,
                                 isTalking = isSpeaking,
                                 isListening = isListeningVoice,
                                 breath = breath,
                                 lipOpenness = lipOpenness,
                                 haloSpin = haloSpin,
-                                onTap = { showPickerSheet = true }
+                                onTap = { pickerSlotToOpen = AvatarCharacterSlot.JESUS }
                             )
                         }
                         CompanionMode.MARY -> {
                             AnimatedPortraitAvatarBubble(
                                 avatar = maryAvatar,
                                 title = if (isEs) "Santísima Madre María" else "Holy Mother Mary",
+                                subtitle = if (isEs) maryAvatar.nameEs else maryAvatar.nameEn,
                                 emotion = emotion,
                                 isTalking = isSpeaking,
                                 isListening = isListeningVoice,
                                 breath = breath,
                                 lipOpenness = lipOpenness,
                                 haloSpin = haloSpin,
-                                onTap = { showPickerSheet = true }
+                                onTap = { pickerSlotToOpen = AvatarCharacterSlot.MARY }
                             )
                         }
                         CompanionMode.JUAN_DIEGO -> {
                             AnimatedPortraitAvatarBubble(
                                 avatar = juanAvatar,
                                 title = if (isEs) "San Juan Diego" else "Saint Juan Diego",
+                                subtitle = if (isEs) juanAvatar.nameEs else juanAvatar.nameEn,
                                 emotion = emotion,
                                 isTalking = juanTalking || isSpeaking,
                                 isListening = isListeningVoice,
                                 breath = breath,
                                 lipOpenness = lipOpenness,
                                 haloSpin = haloSpin,
-                                onTap = { showPickerSheet = true }
+                                onTap = { pickerSlotToOpen = AvatarCharacterSlot.JUAN_DIEGO }
                             )
                         }
                     }
                 }
 
-                // Body-Language / Gesture & Choose Avatar Footer
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -393,7 +409,7 @@ fun LivingCompanionAvatarStage(
                         modifier = Modifier.weight(1f)
                     )
                     FilledTonalButton(
-                        onClick = { showPickerSheet = true },
+                        onClick = { pickerSlotToOpen = defaultSlotForMode },
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("open_avatar_gallery_pill")
                     ) {
@@ -407,12 +423,14 @@ fun LivingCompanionAvatarStage(
         }
     }
 
-    if (showPickerSheet) {
+    val openSlot = pickerSlotToOpen
+    if (openSlot != null) {
         AvatarGalleryPickerSheet(
+            initialSlot = openSlot,
             selectedAvatars = selectedAvatars,
             isEs = isEs,
             onSelectAvatar = onSelectAvatar,
-            onDismiss = { showPickerSheet = false }
+            onDismiss = { pickerSlotToOpen = null }
         )
     }
 }
@@ -421,6 +439,7 @@ fun LivingCompanionAvatarStage(
 private fun AnimatedPortraitAvatarBubble(
     avatar: CompanionAvatarOption,
     title: String,
+    subtitle: String,
     emotion: CompanionEmotion,
     isTalking: Boolean,
     isListening: Boolean,
@@ -449,13 +468,11 @@ private fun AnimatedPortraitAvatarBubble(
             modifier = Modifier.size(124.dp),
             contentAlignment = Alignment.Center
         ) {
-            // Sacred Radiant Halo, Emotion Particles & Gestural Blessing Glow Canvas
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val cx = size.width / 2f
                 val cy = size.height / 2f
                 val outerR = size.minDimension * 0.49f
 
-                // Outer emotion & holiness aura
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -470,7 +487,6 @@ private fun AnimatedPortraitAvatarBubble(
                     center = Offset(cx, cy)
                 )
 
-                // Slowly rotating sacred halo rays
                 for (i in 0 until 12) {
                     val deg = haloSpin + i * 30f
                     val rad = deg * PI / 180.0
@@ -485,7 +501,6 @@ private fun AnimatedPortraitAvatarBubble(
                     )
                 }
 
-                // Active listening / speaking acoustic ring
                 if (isTalking || isListening) {
                     drawCircle(
                         color = if (isListening) Color(0xFF72B6F7) else emotion.tintColor,
@@ -496,9 +511,8 @@ private fun AnimatedPortraitAvatarBubble(
                 }
             }
 
-            // Portrait image with breathing body-language motion & warm tilt
-            Image(
-                painter = painterResource(id = avatar.portraitRes),
+            AsyncImage(
+                model = avatar.portraitRes,
                 contentDescription = title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -512,7 +526,6 @@ private fun AnimatedPortraitAvatarBubble(
                     .clip(CircleShape)
             )
 
-            // Expressive Lip-Sync Mouth Waveform & Blessing Hand Gesture Overlay Badge
             Canvas(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -522,7 +535,6 @@ private fun AnimatedPortraitAvatarBubble(
             ) {
                 val w = size.width
                 val h = size.height
-                // Soft dark glass capsule behind expressive mouth/lip-sync animation
                 drawRoundRect(
                     color = Color(0xCC122338),
                     topLeft = Offset(0f, 0f),
@@ -530,7 +542,6 @@ private fun AnimatedPortraitAvatarBubble(
                     cornerRadius = CornerRadius(h / 2f)
                 )
                 if (isTalking) {
-                    // Animated lip-sync bars + expressive mouth aperture synced to TTS voice!
                     val bars = 5
                     val gap = w / (bars + 2)
                     for (b in 0 until bars) {
@@ -546,7 +557,6 @@ private fun AnimatedPortraitAvatarBubble(
                         )
                     }
                 } else {
-                    // Gentle serene smile curve reflecting current emotional warmth
                     val smileDrop = when (emotion) {
                         CompanionEmotion.JOYFUL_SMILE -> 5.dp.toPx()
                         CompanionEmotion.COMPASSIONATE_COMFORT -> 2.8.dp.toPx()
@@ -572,135 +582,223 @@ private fun AnimatedPortraitAvatarBubble(
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = avatar.nameEn,
+            text = subtitle,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AvatarGalleryPickerSheet(
     selectedAvatars: Map<String, String>,
     isEs: Boolean,
     onSelectAvatar: (slotKey: String, avatarId: String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    initialSlot: AvatarCharacterSlot = AvatarCharacterSlot.JESUS
 ) {
-    var activeSlot by remember { mutableStateOf(AvatarCharacterSlot.JESUS) }
+    var activeSlot by remember(initialSlot) { mutableStateOf(initialSlot) }
+    // Optimistic local copy so taps highlight immediately without waiting for DataStore round-trip
+    var localSelections by remember(selectedAvatars) { mutableStateOf(selectedAvatars) }
     val slotAvatars = remember(activeSlot) { CompanionAvatarCatalog.avatarsFor(activeSlot) }
-    val currentId = CompanionAvatarCatalog.selectedOrDefault(activeSlot, selectedAvatars).id
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val currentOption = CompanionAvatarCatalog.selectedOrDefault(activeSlot, localSelections)
 
-    ModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismiss,
-        sheetState = sheetState
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
     ) {
-        Column(
+        Surface(
+            color = MaterialTheme.colorScheme.background,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .fillMaxSize()
+                .testTag("avatar_gallery_dialog")
         ) {
-            Text(
-                text = if (isEs) "Galería de Avatares (32 Estilos Sin Conexión)" else "Character Avatar Gallery (32 Offline Styles)",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = if (isEs) {
-                    "Personaliza la apariencia en pantalla de Jesús, Madre María, San Juan Diego y los Ángeles y Santos."
-                } else {
-                    "Choose from 8 unique bundled avatars each for Jesus, Holy Mother Mary, Saint Juan Diego & Angels/Saints."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(AvatarCharacterSlot.entries) { slot ->
-                    FilterChip(
-                        selected = activeSlot == slot,
-                        onClick = { activeSlot = slot },
-                        label = { Text(if (isEs) slot.labelEs else slot.labelEn) },
-                        modifier = Modifier.testTag("avatar_slot_${slot.key}")
-                    )
-                }
-            }
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(360.dp)
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(slotAvatars, key = { it.id }) { option ->
-                    val isSelected = option.id == currentId
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
+                // Header Row with clear Close button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isEs) "Galería de Avatares (32 Estilos)" else "Character Avatar Gallery (32 Styles)",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "Toca cualquier estilo para cambiar el avatar al instante."
                             } else {
-                                MaterialTheme.colorScheme.surface
-                            }
-                        ),
-                        border = BorderStroke(
-                            width = if (isSelected) 2.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectAvatar(activeSlot.key, option.id) }
-                            .testTag("avatar_option_${option.id}")
+                                "Tap any portrait below to update your companion immediately."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.testTag("avatar_gallery_close_button")
                     ) {
-                        Column(
-                            modifier = Modifier.padding(10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Box {
-                                Image(
-                                    painter = painterResource(id = option.portraitRes),
-                                    contentDescription = if (isEs) option.nameEs else option.nameEn,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(86.dp)
-                                        .clip(CircleShape)
-                                )
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.CheckCircle,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .size(22.dp)
-                                            .background(MaterialTheme.colorScheme.surface, CircleShape)
-                                    )
-                                }
-                            }
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = if (isEs) "Cerrar galería de avatares" else "Close avatar gallery"
+                        )
+                    }
+                }
+
+                // Active Character Preview Strip
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, Color(currentOption.haloColorHex)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        AsyncImage(
+                            model = currentOption.portraitRes,
+                            contentDescription = if (isEs) currentOption.nameEs else currentOption.nameEn,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(60.dp)
+                                .clip(CircleShape)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isEs) option.nameEs else option.nameEn,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                text = if (isEs) "Seleccionado para ${activeSlot.labelEs}" else "Selected for ${activeSlot.labelEn}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = if (isEs) option.styleTagEs else option.styleTagEn,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                text = if (isEs) currentOption.nameEs else currentOption.nameEn,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (isEs) currentOption.styleTagEs else currentOption.styleTagEn,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
+
+                // Character Slot Selector Tabs
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(AvatarCharacterSlot.entries) { slot ->
+                        FilterChip(
+                            selected = activeSlot == slot,
+                            onClick = { activeSlot = slot },
+                            label = { Text(if (isEs) slot.labelEs else slot.labelEn) },
+                            modifier = Modifier.testTag("avatar_slot_${slot.key}")
+                        )
+                    }
+                }
+
+                // Smooth non-conflicting scrollable grid using Coil AsyncImage
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
+                    items(slotAvatars, key = { it.id }) { option ->
+                        val isSelected = option.id == currentOption.id
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                }
+                            ),
+                            border = BorderStroke(
+                                width = if (isSelected) 2.5.dp else 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    localSelections = localSelections + (activeSlot.key to option.id)
+                                    onSelectAvatar(activeSlot.key, option.id)
+                                }
+                                .testTag("avatar_option_${option.id}")
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box {
+                                    AsyncImage(
+                                        model = option.portraitRes,
+                                        contentDescription = if (isEs) option.nameEs else option.nameEn,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(92.dp)
+                                            .clip(CircleShape)
+                                    )
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = if (isEs) "Seleccionado" else "Selected",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .size(24.dp)
+                                                .background(MaterialTheme.colorScheme.surface, CircleShape)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = if (isEs) option.nameEs else option.nameEn,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (isEs) option.styleTagEs else option.styleTagEn,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("avatar_gallery_done_button")
+                ) {
+                    Text(if (isEs) "Listo • Aplicar Avatar" else "Done • Apply Avatar")
+                }
             }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }

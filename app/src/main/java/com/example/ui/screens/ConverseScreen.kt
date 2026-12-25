@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Hearing
@@ -171,8 +172,11 @@ fun ConverseScreen(
     partialTranscript: String,
     voiceError: String?,
     connectedAudioDeviceLabel: String? = null,
+    isOnline: Boolean = true,
+    offlineChatMode: Boolean = false,
     onSelectMode: (CompanionMode) -> Unit,
     onSelectAvatar: (slotKey: String, avatarId: String) -> Unit = { _, _ -> },
+    onToggleOfflineChatMode: (Boolean) -> Unit = {},
     onToggleAutoSpeak: (Boolean) -> Unit,
     onToggleContinuousListening: (Boolean) -> Unit,
     onSendMessage: (String) -> Unit,
@@ -432,6 +436,30 @@ fun ConverseScreen(
                                     )
                                 },
                                 modifier = Modifier.testTag("converse_hands_free_chip")
+                            )
+                        }
+                        item {
+                            val activeOffline = !isOnline || offlineChatMode
+                            FilterChip(
+                                selected = activeOffline,
+                                onClick = { onToggleOfflineChatMode(!offlineChatMode) },
+                                label = {
+                                    Text(
+                                        when {
+                                            !isOnline -> if (strings.isEs) "Chat Offline (Activo)" else "Offline AI (Active)"
+                                            offlineChatMode -> if (strings.isEs) "IA Instantánea Offline: Sí" else "Instant Offline AI: On"
+                                            else -> if (strings.isEs) "Modo IA Offline" else "Offline AI Chat"
+                                        }
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CloudOff,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                modifier = Modifier.testTag("converse_offline_chat_chip")
                             )
                         }
                         item {

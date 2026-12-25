@@ -1,10 +1,20 @@
 package com.example
 
+import com.example.data.ai.OfflineAiCompanionEngine
+import com.example.data.model.AppFeatureModule
+import com.example.data.model.AppGuiLayout
 import com.example.data.model.AppLanguage
+import com.example.data.model.AppThemeStyle
 import com.example.data.model.ArcadeRankTier
 import com.example.data.model.AvatarCharacterSlot
+import com.example.data.model.BibleTranslation
+import com.example.data.model.CanonizationStatus
 import com.example.data.model.CompanionAvatarCatalog
+import com.example.data.model.CompanionMode
+import com.example.data.model.FeatureCustomizationPreset
 import com.example.data.model.InterpretationLens
+import com.example.data.model.MessageSender
+import com.example.data.model.SignConcept
 import com.example.data.museum.MuseumArtCategory
 import com.example.data.offline.BibleReaderCharacter
 import com.example.data.offline.HomeschoolGrade
@@ -14,6 +24,7 @@ import com.example.data.offline.OfflineApparitionsCompendiumData
 import com.example.data.offline.OfflineCatechismAndStoriesData
 import com.example.data.offline.OfflineClassicalMegaStories
 import com.example.data.offline.OfflineDailyBiblePlanData
+import com.example.data.offline.OfflineDeepSaintChronicles
 import com.example.data.offline.OfflineHomeschoolCurriculumData
 import com.example.data.offline.OfflineKidsGardenData
 import com.example.data.offline.OfflineLifeMomentsScriptureData
@@ -25,7 +36,11 @@ import com.example.data.offline.OfflineSacredMusicLibraryData
 import com.example.data.offline.OfflineSaintsCompendium
 import com.example.data.offline.OfflineWorldBiblesAndHistoryData
 import com.example.data.offline.WorldBibleGroup
+import com.example.media.AudioCompanionManager
+import com.example.media.DialogueVoiceParser
 import com.example.media.SacredMusicTrack
+import com.example.media.VoiceGenderClassifier
+import com.example.media.VoiceProfile
 import com.example.ui.components.CompanionEmotion
 import com.example.ui.components.SideScrollerAdventure
 import com.example.ui.components.StoryActorKind
@@ -38,10 +53,17 @@ import org.junit.Test
 
 class ExampleUnitTest {
     @Test
-    fun v2_5_offline_compendiums_world_bibles_homeschool_library_and_games_are_loaded() {
-        assertEquals("2.5", BuildConfig.VERSION_NAME)
+    fun v11_offline_compendiums_world_bibles_homeschool_library_and_games_are_loaded() {
+        assertTrue("Expected versionCode >= 11", BuildConfig.VERSION_CODE >= 11)
+        assertTrue("Expected non-blank versionName", BuildConfig.VERSION_NAME.isNotBlank())
         assertEquals("chovetito12@gmail.com", AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL)
-        assertTrue("Expected 300+ saints", OfflineSaintsCompendium.allSaints.size >= 300)
+        assertTrue("Expected 420+ saints/blessed/venerables", OfflineSaintsCompendium.allSaints.size >= 420)
+        assertTrue(
+            "Expected canonized, beatified, and non-canonized entries",
+            OfflineSaintsCompendium.allSaints.count { it.canonizationStatus == CanonizationStatus.CANONIZED } >= 300 &&
+                OfflineSaintsCompendium.allSaints.count { it.canonizationStatus == CanonizationStatus.BEATIFIED } >= 30 &&
+                OfflineSaintsCompendium.allSaints.count { it.canonizationStatus == CanonizationStatus.NON_CANONIZED } >= 50
+        )
         assertTrue("Expected today's saints non-empty", OfflineSaintsCompendium.todaysSaints().isNotEmpty())
         assertTrue("Expected 40+ apparitions", OfflineApparitionsCompendiumData.allApparitions.size >= 40)
         assertTrue("Expected 65+ prayers", OfflinePrayersAndRosaryData.prayers.size >= 65)
@@ -58,14 +80,14 @@ class ExampleUnitTest {
         assertTrue("Expected 22+ classical stories incl. Book of Mormon", OfflineCatechismAndStoriesData.classicalAnimatedStories.size >= 22)
         assertTrue("Expected 8+ public domain museum works", OfflineClassicalMegaStories.publicDomainMasterworks.size >= 8)
 
-        // v2.5 World Bibles (50+ EN, 30+ ES, Aramaic, Greek, Latin, Ethiopian 81-Book, Book of Mormon LDS) & Bible History
+        // Expanded World Bibles (65 EN, 38 ES, Aramaic, Greek, Latin, Ethiopian 81-Book, Book of Mormon LDS) + 16 Full Offline Chapters
         assertTrue(
-            "Expected 50+ English Bible translations",
-            OfflineWorldBiblesAndHistoryData.editionsForGroup(WorldBibleGroup.ENGLISH).size >= 50
+            "Expected 60+ English Bible translations",
+            OfflineWorldBiblesAndHistoryData.editionsForGroup(WorldBibleGroup.ENGLISH).size >= 60
         )
         assertTrue(
-            "Expected 30+ Spanish Bible translations",
-            OfflineWorldBiblesAndHistoryData.editionsForGroup(WorldBibleGroup.SPANISH).size >= 30
+            "Expected 35+ Spanish Bible translations",
+            OfflineWorldBiblesAndHistoryData.editionsForGroup(WorldBibleGroup.SPANISH).size >= 35
         )
         assertTrue(
             "Expected Aramaic, Greek, Latin, Ethiopian & Book of Mormon editions",
@@ -75,7 +97,8 @@ class ExampleUnitTest {
                 OfflineWorldBiblesAndHistoryData.editionsForGroup(WorldBibleGroup.ETHIOPIAN).isNotEmpty() &&
                 OfflineWorldBiblesAndHistoryData.editionsForGroup(WorldBibleGroup.BOOK_OF_MORMON).isNotEmpty()
         )
-        assertTrue("Expected 95+ total world Bible editions", OfflineWorldBiblesAndHistoryData.allWorldEditions.size >= 95)
+        assertTrue("Expected 115+ total world Bible editions", OfflineWorldBiblesAndHistoryData.allWorldEditions.size >= 115)
+        assertTrue("Expected 16 full offline Bible chapters", OfflineWorldBiblesAndHistoryData.offlineFullBibleChapters.size >= 16)
         assertTrue("Expected 4+ Ethiopian canon books", OfflineWorldBiblesAndHistoryData.ethiopianUniqueBooks.size >= 4)
         assertTrue("Expected 6+ Book of Mormon passages", OfflineWorldBiblesAndHistoryData.bookOfMormonPassages.size >= 6)
         assertTrue("Expected 5+ Bible history chapters", OfflineWorldBiblesAndHistoryData.bibleHistoryChapters.size >= 5)
@@ -85,25 +108,25 @@ class ExampleUnitTest {
                 InterpretationLens.entries.contains(InterpretationLens.LATTER_DAY_SAINT)
         )
 
-        // v2.5 Grand Sacred Art Museum & 18 Historic Manuscripts (incl. Garima Gospels, Rabbula, Peshitta, Alexandrinus, Amiatinus)
+        // Expanded Grand Sacred Art Museum (60+ offline works) & 18 Historic Manuscripts
         assertTrue(
-            "Expected 25+ curated offline museum works",
-            OfflineSacredMuseumAndManuscriptsData.curatedArtworks.size >= 25
+            "Expected 60+ curated offline museum works",
+            OfflineSacredMuseumAndManuscriptsData.curatedArtworks.size >= 60
         )
         assertTrue(
-            "Expected 8+ curated sacred relics",
-            OfflineSacredMuseumAndManuscriptsData.curatedArtworks.count { it.category == MuseumArtCategory.RELICS } >= 8
+            "Expected 12+ curated sacred relics",
+            OfflineSacredMuseumAndManuscriptsData.curatedArtworks.count { it.category == MuseumArtCategory.RELICS } >= 12
         )
         assertTrue(
-            "Expected 8+ curated sacred statues",
-            OfflineSacredMuseumAndManuscriptsData.curatedArtworks.count { it.category == MuseumArtCategory.STATUES } >= 8
+            "Expected 12+ curated sacred statues",
+            OfflineSacredMuseumAndManuscriptsData.curatedArtworks.count { it.category == MuseumArtCategory.STATUES } >= 12
         )
         assertEquals(18, OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.size)
 
-        // v2.5 30-Book Offline Saints & Christian Classics Literature Library
+        // 30-Book Offline Saints & Christian Classics Literature Library
         assertEquals(30, OfflineSacredLiteratureData.books.size)
 
-        // v2.5 Complete K–6 Faith-Based Homeschool Academy (7 Grades × 7 Subjects = 49 Offline Lessons)
+        // Complete K–6 Faith-Based Homeschool Academy (7 Grades × 7 Subjects = 49 Offline Lessons)
         assertEquals(7, HomeschoolGrade.entries.size)
         assertEquals(7, HomeschoolSubject.entries.size)
         assertEquals(49, OfflineHomeschoolCurriculumData.allLessons.size)
@@ -122,14 +145,15 @@ class ExampleUnitTest {
 
         val kidsEn = OfflineKidsGardenData.allKidsStoriesFor(AppLanguage.ENGLISH)
         val kidsEs = OfflineKidsGardenData.allKidsStoriesFor(AppLanguage.SPANISH)
-        assertTrue("Expected 32+ EN kids stories, got ${kidsEn.size}", kidsEn.size >= 32)
-        assertTrue("Expected 32+ ES kids stories, got ${kidsEs.size}", kidsEs.size >= 32)
+        assertTrue("Expected 42+ EN kids stories, got ${kidsEn.size}", kidsEn.size >= 42)
+        assertTrue("Expected 42+ ES kids stories, got ${kidsEs.size}", kidsEs.size >= 42)
         assertEquals("All EN kids story IDs must be unique", kidsEn.size, kidsEn.map { it.id }.toSet().size)
         assertEquals("All ES kids story IDs must be unique", kidsEs.size, kidsEs.map { it.id }.toSet().size)
+        assertTrue("All EN kids stories must have deeply detailed scenes", kidsEn.all { s -> s.scenes.all { it.narration.length >= 200 } })
 
-        // Sacred Music & Free-Access Catholic/Christian Library
-        assertEquals(14, SacredMusicTrack.entries.size)
-        assertTrue("Expected 24+ free-access Catholic & Christian music entries", OfflineSacredMusicLibraryData.publicAccessHymns.size >= 24)
+        // Expanded Offline Sacred Music (24 procedural tracks & 38 hymns with offline lyrics)
+        assertEquals(24, SacredMusicTrack.entries.size)
+        assertTrue("Expected 38+ offline/free-access Catholic & Christian music entries", OfflineSacredMusicLibraryData.publicAccessHymns.size >= 38)
         assertEquals(
             SacredMusicTrack.HEROIC_RED_SEA,
             SacredMusicTrack.forStoryOrMood("Moses parts the Red Sea with courage", isKids = false)
@@ -199,5 +223,163 @@ class ExampleUnitTest {
             isKidsStyle = true
         )
         assertEquals(StoryActorKind.JUAN_DIEGO_ROSES, rosesPlan.primaryActor)
+    }
+
+    @Test
+    fun voice_gender_classifier_accurately_detects_male_and_female_voices() {
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("en-us-x-iol"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("en-us-x-iom-local"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("en-us-x-tpd-network"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-us-x-esd"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-es-x-eef-local"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("en-US-SMTm00"))
+
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("en-us-x-sfg"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("en-us-x-tpf-local"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-us-x-sfb"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-es-x-eea-local"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("en-US-SMTf00"))
+    }
+
+    @Test
+    fun offline_ai_companion_engine_responds_instantly_across_modes_and_topics() {
+        val bothTurns = OfflineAiCompanionEngine.generateReply(
+            userMessage = "I am feeling anxious and overwhelmed today",
+            mode = CompanionMode.BOTH,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.DRA
+        )
+        assertEquals(2, bothTurns.size)
+        assertEquals(MessageSender.JESUS, bothTurns[0].sender)
+        assertEquals(MessageSender.MARY, bothTurns[1].sender)
+        assertTrue(bothTurns[0].reference.orEmpty().contains("Offline"))
+
+        val saintTurns = OfflineAiCompanionEngine.generateReply(
+            userMessage = "Tell me about Blessed Carlo Acutis",
+            mode = CompanionMode.JESUS,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.KJV
+        )
+        assertEquals(1, saintTurns.size)
+        assertTrue(saintTurns[0].message.contains("Carlo Acutis"))
+
+        val helpTurns = OfflineAiCompanionEngine.generateReply(
+            userMessage = "¿Dónde cambio las voces y el avatar de lengua de señas en los ajustes?",
+            mode = CompanionMode.JUAN_DIEGO,
+            kidsMode = true,
+            language = AppLanguage.SPANISH,
+            translation = BibleTranslation.WEB
+        )
+        assertEquals(1, helpTurns.size)
+        assertEquals(MessageSender.JUAN_DIEGO, helpTurns[0].sender)
+        assertTrue(helpTurns[0].reference.orEmpty().contains("Sin internet"))
+    }
+
+    @Test
+    fun multi_character_dialogue_parser_switches_voices_for_speaking_characters() {
+        val storyText = "At sunrise on Tepeyac Hill, Holy Mother Mary said: \"Do not let your heart be troubled, my littlest son.\" Then Jesus smiled and answered: \"Peace I leave with you always!\""
+        val segments = DialogueVoiceParser.parse(
+            rawText = storyText,
+            defaultProfile = VoiceProfile.Narrator,
+            language = AppLanguage.ENGLISH
+        )
+        assertTrue("Expected multiple cast voice segments, got ${segments.size}", segments.size >= 3)
+        assertTrue("Expected a Mary voice segment", segments.any { it.profile is VoiceProfile.Mary })
+        assertTrue("Expected a Jesus voice segment", segments.any { it.profile is VoiceProfile.Jesus })
+
+        val spanishText = "En el jardín, la Virgen María susurró: «Lleva estas rosas con alegría». Y San Juan Diego respondió: «Gracias, Madre mía»."
+        val esSegments = DialogueVoiceParser.parse(
+            rawText = spanishText,
+            defaultProfile = VoiceProfile.Narrator,
+            language = AppLanguage.SPANISH
+        )
+        assertTrue("Expected Spanish cast switching", esSegments.size >= 3)
+        assertTrue("Expected Mary segment in Spanish", esSegments.any { it.profile is VoiceProfile.Mary })
+    }
+
+    @Test
+    fun word_synced_sign_language_themes_layouts_customizer_and_deep_chronicles() {
+        // 39 Sign Language concepts with exact word matching + fingerspelling fallback
+        assertEquals(39, SignConcept.entries.size)
+        assertEquals(SignConcept.PEACE, SignConcept.detectFromWordAndContext("peace", "May peace be with you").first)
+        assertEquals(SignConcept.LOVE, SignConcept.detectFromWordAndContext("amor", "El amor es paciente").first)
+        assertEquals(SignConcept.JESUS, SignConcept.detectFromWordAndContext("Jesus", "Jesus blessed the children").first)
+        val spellResult = SignConcept.detectFromWordAndContext("Zacchaeus", "Zacchaeus walked along the road")
+        assertEquals(SignConcept.FINGERSPELL, spellResult.first)
+        assertEquals('Z', spellResult.second)
+
+        // 6 Visual Themes, 4 GUI Layouts, 14 Modular Feature Toggles, 4 Presets
+        assertEquals(6, AppThemeStyle.entries.size)
+        assertEquals(4, AppGuiLayout.entries.size)
+        assertEquals(14, AppFeatureModule.entries.size)
+        assertEquals(4, FeatureCustomizationPreset.entries.size)
+
+        // Every single saint in the 420+ compendium has a rich multi-chapter DeepSaintChronicle
+        OfflineSaintsCompendium.allSaints.forEach { saint ->
+            val chronicle = OfflineDeepSaintChronicles.chronicleFor(saint)
+            assertTrue("Expected deep earlyLife for ${saint.id}", chronicle.earlyLifeEn.length >= 100)
+            assertTrue("Expected deep dialogueMoment for ${saint.id}", chronicle.dialogueMomentEn.length >= 80)
+            assertTrue("Expected closing prayer for ${saint.id}", chronicle.prayerEn.isNotBlank())
+        }
+    }
+
+    @Test
+    fun complete_offline_bibles_encyclopedia_parser_and_saint_artworks() {
+        // 12 complete public-domain offline Bibles bundled in assets/bibles/
+        assertEquals(12, com.example.data.offline.CompleteOfflineBibleRepository.editions.size)
+        val totalBundledVerses = com.example.data.offline.CompleteOfflineBibleRepository.editions.sumOf { it.verseCount }
+        assertTrue("Expected 300,000+ complete offline Bible verses, got $totalBundledVerses", totalBundledVerses >= 300_000)
+        assertEquals("cpdv", com.example.data.offline.CompleteOfflineBibleRepository.closestCompleteIdFor("en_nabre", false))
+        assertEquals("spaplatense", com.example.data.offline.CompleteOfflineBibleRepository.closestCompleteIdFor("es_straubinger", true))
+        assertEquals("peshitta", com.example.data.offline.CompleteOfflineBibleRepository.closestCompleteIdFor("ar_peshitta", false))
+        assertEquals("bom", com.example.data.offline.CompleteOfflineBibleRepository.closestCompleteIdFor("lds_bom", false))
+
+        // Wikipedia multi-section plaintext parser cleanly splits sections & drops boilerplate
+        val sampleWiki = """
+            Saint Francis of Assisi was an Italian mystic and Catholic friar who founded the Franciscans.
+
+            == Early life ==
+            Born Giovanni di Pietro di Bernardone in Assisi in 1181, he grew up in a prosperous silk merchant family before experiencing a profound spiritual conversion.
+
+            == Ministry ==
+            He rebuilt San Damiano, embraced the lepers, and wrote the Canticle of the Creatures celebrating all creation.
+
+            == References ==
+            1. Celano biography.
+        """.trimIndent()
+        val (lead, sections) = com.example.data.encyclopedia.SacredEncyclopediaService.parseWikiPlaintextSections(sampleWiki)
+        assertTrue(lead.contains("Italian mystic"))
+        assertEquals(2, sections.size)
+        assertEquals("Early life", sections[0].heading)
+        assertEquals("Ministry", sections[1].heading)
+
+        // Authentic newly bundled saint portraits resolve properly offline
+        val joan = OfflineSaintsCompendium.allSaints.first { it.nameEn.contains("Joan of Arc", ignoreCase = true) }
+        assertEquals(R.drawable.img_saint_joan_of_arc, OfflineSaintsCompendium.bundledArtworkFallbackFor(joan))
+        val patrick = OfflineSaintsCompendium.allSaints.first { it.nameEn.contains("Patrick", ignoreCase = true) && it.eraPlaceEn.contains("Ireland", ignoreCase = true) }
+        assertEquals(R.drawable.img_saint_patrick_bishop, OfflineSaintsCompendium.bundledArtworkFallbackFor(patrick))
+    }
+
+    @Test
+    fun offline_art_bundle_manifests_and_files_are_complete() {
+        val assetsRoot = java.io.File("src/main/assets")
+        val saintsManifest = java.io.File(assetsRoot, "offline_art/saints_manifest.json")
+        val museumManifest = java.io.File(assetsRoot, "offline_art/museum_manifest.json")
+        val manuscriptManifest = java.io.File(assetsRoot, "offline_art/manuscript_manifest.json")
+
+        assertTrue("saints_manifest.json must exist", saintsManifest.exists())
+        assertTrue("museum_manifest.json must exist", museumManifest.exists())
+        assertTrue("manuscript_manifest.json must exist", manuscriptManifest.exists())
+
+        val saintsFiles = java.io.File(assetsRoot, "offline_art/saints").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
+        val museumFiles = java.io.File(assetsRoot, "offline_art/museum").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
+        val manuscriptFiles = java.io.File(assetsRoot, "offline_art/manuscripts").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
+
+        assertTrue("Expected 480+ bundled offline saint/apparition portraits, got ${saintsFiles.size}", saintsFiles.size >= 480)
+        assertTrue("Expected 65+ bundled offline museum artworks, got ${museumFiles.size}", museumFiles.size >= 65)
+        assertTrue("Expected 80+ bundled offline distinct manuscript folio scans, got ${manuscriptFiles.size}", manuscriptFiles.size >= 80)
+        assertTrue("Every bundled offline image must be non-empty", (saintsFiles + museumFiles + manuscriptFiles).all { it.length() > 1500 })
     }
 }

@@ -237,7 +237,9 @@ object OfflineCatechismAndStoriesData {
                 )
             )
         )
-    ) + OfflineExtendedStoriesData.extraClassicalStories + OfflineClassicalMegaStories.megaClassicalStories
+    ) + OfflineDeepStoriesExpansion.expandedClassicalBibleStories +
+        OfflineExtendedStoriesData.extraClassicalStories +
+        OfflineClassicalMegaStories.megaClassicalStories
 
     val catechismChapters: List<CatechismChapter> = listOf(
         CatechismChapter(

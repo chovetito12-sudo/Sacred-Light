@@ -192,6 +192,126 @@ enum class SacredMusicTrack(
         melodyMidi = intArrayOf(67, 69, 67, 64, 67, 69, 67, 64, 74, 74, 71, 71, 72, 72, 67, 67, 69, 69, 72, 71, 69, 67, 69, 67, 64, 74, 74, 77, 74, 71, 72, 76),
         bassMidi = intArrayOf(48, 48, 48, 48, 48, 48, 48, 48, 43, 43, 43, 43, 48, 48, 48, 48, 41, 41, 41, 41, 48, 48, 48, 48, 48, 43, 43, 43, 43, 43, 48, 48),
         arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    GREGORIAN_VESPERS(
+        titleEn = "Benedictine Vespers Chant",
+        titleEs = "Vísperas Gregorianas Benedictinas",
+        moodEn = "Evening Prayer, Monastic Peace & Lectio Divina",
+        moodEs = "Oración Vespertina y Paz Monástica",
+        bpm = 64,
+        isRetroGame = false,
+        // Modal D Dorian monastic chant contour
+        melodyMidi = intArrayOf(62, 65, 67, 69, 69, 67, 65, 64, 62, 64, 65, 67, 65, 64, 62, 62),
+        bassMidi = intArrayOf(38, 38, 38, 45, 45, 43, 41, 41, 38, 38, 41, 43, 41, 40, 38, 38),
+        arpOffsets = intArrayOf(0, 7, 12, 14)
+    ),
+    DAVID_GOLDEN_HARP(
+        titleEn = "King David's Golden Harp",
+        titleEs = "El Arpa Dorada del Rey David",
+        moodEn = "Psalms, Anxiety Relief & Gentle Healing",
+        moodEs = "Salmos, Calma y Sanación del Corazón",
+        bpm = 78,
+        isRetroGame = false,
+        // Flowing A flat / G major pentatonic harp
+        melodyMidi = intArrayOf(67, 69, 71, 74, 76, 74, 71, 69, 67, 64, 67, 71, 74, 79, 76, 74),
+        bassMidi = intArrayOf(43, 43, 47, 47, 48, 48, 50, 50, 40, 40, 43, 43, 48, 48, 50, 43),
+        arpOffsets = intArrayOf(0, 4, 7, 14)
+    ),
+    CATHEDRAL_ORGAN_TOCCATA(
+        titleEn = "St. Peter's Basilica Processional",
+        titleEs = "Procesional de la Basílica de San Pedro",
+        moodEn = "Solemn Sunday Worship & Grandeur",
+        moodEs = "Liturgia Dominical y Solemnidad",
+        bpm = 88,
+        isRetroGame = false,
+        // Noble C major processional hymn
+        melodyMidi = intArrayOf(60, 64, 67, 72, 76, 74, 72, 71, 69, 72, 74, 76, 77, 76, 74, 72),
+        bassMidi = intArrayOf(36, 36, 40, 40, 43, 43, 47, 47, 45, 45, 41, 41, 43, 43, 36, 36),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    GUADALUPE_SERENADE(
+        titleEn = "Tepeyac Rose Guitar & Harp",
+        titleEs = "Serenata de Rosas del Tepeyac",
+        moodEn = "Our Lady of Guadalupe & Latin Devotion",
+        moodEs = "Virgen de Guadalupe y Devoción Latina",
+        bpm = 86,
+        isRetroGame = false,
+        // Warm 6/8 lyrical Spanish Marian serenade in F major
+        melodyMidi = intArrayOf(65, 69, 72, 74, 72, 70, 69, 67, 65, 67, 69, 72, 74, 77, 76, 72),
+        bassMidi = intArrayOf(41, 45, 48, 46, 48, 41, 45, 48, 41, 46, 48, 45, 46, 48, 41, 41),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    ASSISI_WOODLAND_FLUTE(
+        titleEn = "Assisi Meadow & Brother Sun",
+        titleEs = "Pradera de Asís y Hermano Sol",
+        moodEn = "St. Francis, Creation Care & Homeschool Focus",
+        moodEs = "San Francisco, Naturaleza y Estudio",
+        bpm = 90,
+        isRetroGame = false,
+        // Bright pastoral G major flute & strings
+        melodyMidi = intArrayOf(71, 74, 76, 79, 76, 74, 71, 67, 69, 71, 74, 76, 74, 71, 69, 67),
+        bassMidi = intArrayOf(43, 43, 48, 48, 43, 43, 50, 50, 45, 45, 47, 47, 48, 50, 43, 43),
+        arpOffsets = intArrayOf(0, 7, 11, 14)
+    ),
+    ST_CECILIA_STRINGS(
+        titleEn = "Saint Cecilia Chamber Adagio",
+        titleEs = "Adagio de Cuerdas de Santa Cecilia",
+        moodEn = "Sacred Art Museum & Manuscript Viewing",
+        moodEs = "Museo de Arte Sagrado y Manuscritos",
+        bpm = 70,
+        isRetroGame = false,
+        // Expressive E minor / G major baroque strings
+        melodyMidi = intArrayOf(64, 67, 71, 72, 71, 69, 67, 66, 64, 67, 71, 76, 74, 72, 71, 71),
+        bassMidi = intArrayOf(40, 40, 43, 43, 48, 48, 47, 47, 40, 40, 45, 45, 47, 47, 40, 40),
+        arpOffsets = intArrayOf(0, 3, 7, 12)
+    ),
+    BYZANTINE_CHERUBIC(
+        titleEn = "Byzantine Cherubic Hymn (Mount Sinai)",
+        titleEs = "Himno Querúbico Bizantino (Monte Sinaí)",
+        moodEn = "Icons, Eastern Liturgy & Deep Stillness",
+        moodEs = "Íconos, Liturgia Oriental y Silencio",
+        bpm = 62,
+        isRetroGame = false,
+        // Ancient Byzantine harmonic drone & chant
+        melodyMidi = intArrayOf(64, 65, 68, 69, 71, 69, 68, 65, 64, 65, 68, 69, 68, 65, 64, 64),
+        bassMidi = intArrayOf(40, 40, 40, 40, 45, 45, 40, 40, 40, 40, 41, 41, 40, 40, 40, 40),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    MIDNIGHT_MASS_BELLS(
+        titleEn = "Bethlehem Starlight Chimes",
+        titleEs = "Campanas Estrelladas de Belén",
+        moodEn = "Advent, Christmas Eve & Candlelight Peace",
+        moodEs = "Adviento, Nochebuena y Velas",
+        bpm = 76,
+        isRetroGame = false,
+        // Crystalline F major holiday carillon
+        melodyMidi = intArrayOf(72, 74, 76, 77, 76, 74, 72, 69, 70, 72, 74, 77, 76, 74, 72, 72),
+        bassMidi = intArrayOf(41, 41, 48, 48, 46, 46, 41, 41, 46, 46, 48, 48, 41, 48, 41, 41),
+        arpOffsets = intArrayOf(0, 4, 7, 16)
+    ),
+    ETHIOPIAN_KRAR_HYMN(
+        titleEn = "Lalibela Krar Lyre Praise",
+        titleEs = "Alabanza Etíope de Arpa Krar (Lalibela)",
+        moodEn = "Ethiopian 81-Book Bible & Ancient Praise",
+        moodEs = "Biblia Etíope y Alabanza Antigua",
+        bpm = 84,
+        isRetroGame = false,
+        // Warm Tizita major pentatonic Ethiopian lyre scale
+        melodyMidi = intArrayOf(60, 62, 64, 67, 69, 67, 64, 62, 60, 64, 67, 72, 69, 67, 64, 60),
+        bassMidi = intArrayOf(48, 48, 43, 43, 45, 45, 43, 43, 48, 48, 45, 45, 43, 43, 48, 48),
+        arpOffsets = intArrayOf(0, 4, 7, 9)
+    ),
+    CELTIC_ABBEY_HARP(
+        titleEn = "Iona & Kells Celtic Abbey Harp",
+        titleEs = "Arpa Celta de la Abadía de Kells",
+        moodEn = "Illuminated Manuscripts & St. Patrick Blessing",
+        moodEs = "Manuscritos Iluminados y Bendición Celta",
+        bpm = 80,
+        isRetroGame = false,
+        // Lush D major Celtic harp arpeggiation
+        melodyMidi = intArrayOf(62, 66, 69, 71, 74, 71, 69, 66, 64, 67, 69, 71, 69, 66, 64, 62),
+        bassMidi = intArrayOf(38, 38, 45, 45, 43, 43, 38, 38, 40, 40, 43, 43, 45, 45, 38, 38),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
     );
 
     companion object {
@@ -200,19 +320,27 @@ enum class SacredMusicTrack(
             return when {
                 low.contains("whale") || low.contains("ballena") || low.contains("ark") || low.contains("arca") || low.contains("jonah") || low.contains("jonás") || low.contains("storm") || low.contains("tormenta") ->
                     if (isKids) SNES_OCEAN_VOYAGE else SHEPHERD_FLUTE
-                low.contains("red sea") || low.contains("mar rojo") || low.contains("moses") || low.contains("moisés") || low.contains("david") || low.contains("esther") || low.contains("ester") ->
+                low.contains("red sea") || low.contains("mar rojo") || low.contains("moses") || low.contains("moisés") || low.contains("esther") || low.contains("ester") || low.contains("joan") || low.contains("juana") ->
                     HEROIC_RED_SEA
+                low.contains("david") || low.contains("psalm") || low.contains("salmo") || low.contains("prodigal") || low.contains("pródigo") ->
+                    DAVID_GOLDEN_HARP
                 low.contains("juan diego") || low.contains("tepeyac") || low.contains("guadalupe") ->
-                    if (isKids) SNES_TEPEYAC_QUEST else MARIAN_LULLABY
+                    if (isKids) SNES_TEPEYAC_QUEST else GUADALUPE_SERENADE
                 low.contains("mary") || low.contains("maría") || low.contains("rosary") || low.contains("rosario") || low.contains("fatima") || low.contains("fátima") || low.contains("annunciation") ->
                     MARIAN_LULLABY
                 low.contains("lourdes") || low.contains("bernadette") || low.contains("lion") || low.contains("león") || low.contains("daniel") || low.contains("night") || low.contains("noche") ->
                     PEACEFUL_LIONS_NIGHT
+                low.contains("ethiopia") || low.contains("etíope") || low.contains("enoch") || low.contains("lalibela") ->
+                    ETHIOPIAN_KRAR_HYMN
+                low.contains("patrick") || low.contains("patricio") || low.contains("kells") || low.contains("celtic") ->
+                    CELTIC_ABBEY_HARP
                 low.contains("angel") || low.contains("ángel") || low.contains("seraph") || low.contains("cherub") || low.contains("bethlehem") || low.contains("belén") || low.contains("nativity") || low.contains("pentecost") ->
                     JOYFUL_ANGELS_CANTICLE
                 low.contains("communion") || low.contains("comunión") || low.contains("confirmation") || low.contains("confirmación") || low.contains("mass") || low.contains("misa") || low.contains("eucharist") || low.contains("emmaus") ->
                     CATHEDRAL_CHORALE
-                low.contains("francis") || low.contains("francisco") || low.contains("shepherd") || low.contains("pastor") || low.contains("sheep") || low.contains("oveja") || low.contains("psalm") || low.contains("salmo") ->
+                low.contains("francis") || low.contains("francisco") || low.contains("creation") || low.contains("earth") || low.contains("tierra") ->
+                    if (isKids) SNES_GALILEE_RPG else ASSISI_WOODLAND_FLUTE
+                low.contains("shepherd") || low.contains("pastor") || low.contains("sheep") || low.contains("oveja") ->
                     if (isKids) SNES_GALILEE_RPG else SHEPHERD_FLUTE
                 else -> if (isKids) SNES_GALILEE_RPG else DAWN_HARP
             }

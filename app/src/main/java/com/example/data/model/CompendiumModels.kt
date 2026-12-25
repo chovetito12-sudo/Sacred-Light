@@ -12,6 +12,18 @@ enum class SaintCategory(val labelEn: String, val labelEs: String) {
     MARIAN_VISIONARIES("Marian Visionaries", "Videntes Marianos")
 }
 
+enum class CanonizationStatus(
+    val labelEn: String,
+    val labelEs: String,
+    val badgeEn: String,
+    val badgeEs: String
+) {
+    ALL("All Statuses", "Todos los Estados", "All", "Todos"),
+    CANONIZED("Canonized Saints", "Santos Canonizados", "Canonized Saint", "Santo Canonizado"),
+    BEATIFIED("Beatified / Blessed", "Beatos / Beatificados", "Beatified / Blessed", "Beato / Beatificado"),
+    NON_CANONIZED("Venerable & Non-Canonized", "Venerables y No Canonizados", "Venerable / Witness", "Venerable / Testigo")
+}
+
 enum class CompendiumSortOrder(val labelEn: String, val labelEs: String) {
     CALENDAR("Santoral (Jan–Dec)", "Santoral (Ene–Dic)"),
     ALPHABETICAL("Alphabetical (A–Z)", "Alfabético (A–Z)"),
@@ -43,7 +55,9 @@ data class CompendiumSaint(
     @DrawableRes val artworkRes: Int,
     val wikiSlugEn: String,
     val wikiSlugEs: String = wikiSlugEn,
-    val spanishAccentWarmth: Boolean = false
+    val spanishAccentWarmth: Boolean = false,
+    val canonizationStatus: CanonizationStatus = CanonizationStatus.CANONIZED,
+    val artworkUrl: String? = null
 ) {
     fun displayName(isEs: Boolean) = if (isEs) nameEs else nameEn
     fun displayTitle(isEs: Boolean) = if (isEs) titleEs else titleEn

@@ -267,36 +267,403 @@ enum class SignConcept(
 ) {
     WELCOME("WELCOME", "BIENVENIDO", "Open hand sweeps warmly inward", "Mano abierta acogiendo hacia el pecho"),
     PEACE("PEACE", "PAZ", "Palms gently press outward & down", "Manos descienden suavemente en calma"),
-    LOVE("LOVE", "AMOR", "Arms crossed tenderly over heart", "Brazos cruzados suavemente sobre el corazón"),
-    PRAY("PRAY", "ORAR", "Palms joined together in stillness", "Palmas unidas con serenidad"),
-    FAMILY("FAMILY", "FAMILIA", "Hands trace a warm circle together", "Manos trazan un círculo cálido"),
+    LOVE("LOVE", "AMOR", "ASL I-Love-You / arms over heart", "Seña Te Amo / brazos sobre el corazón"),
+    PRAY("PRAY", "ORAR", "Palms joined together in stillness", "Palmas unidas en oración serena"),
+    FAMILY("FAMILY", "FAMILIA", "F-hands trace a warm circle together", "Manos en F trazan un círculo cálido"),
     EARTH("EARTH", "TIERRA", "Cradling the living globe gently", "Acunando la tierra viva con cuidado"),
     THANK_YOU("THANK YOU", "GRACIAS", "Hand touches chin & offers forward", "Mano desde la barbilla hacia adelante"),
-    LIGHT("LIGHT / HOPE", "LUZ / ESPERANZA", "Hands open upward like sunrise", "Manos se abren hacia lo alto como el alba"),
-    JESUS("JESUS", "JESÚS", "Gentle palm-to-palm sign of Jesus", "Seña suave en las palmas por Jesús"),
+    LIGHT("LIGHT / SUN", "LUZ / SOL", "Hands open upward like sunrise", "Manos se abren hacia lo alto como el alba"),
+    JESUS("JESUS", "JESÚS", "Middle finger gently touches each palm", "Dedo medio toca suavemente cada palma"),
     MARY("MOTHER MARY", "MADRE MARÍA", "Graceful hand near brow & heart", "Mano tierna cerca de la frente y corazón"),
     KINDNESS("KINDNESS", "BONDAD", "Soft circular motion over chest", "Movimiento circular suave sobre el pecho"),
-    LISTEN("LISTEN", "ESCUCHAR", "Hand cups gently near ear", "Mano cerca del oído escuchando");
+    LISTEN("LISTEN", "ESCUCHAR", "Hand cups gently near ear", "Mano ahuecada cerca del oído escuchando"),
+    GOD("GOD / HEAVEN", "DIOS / CIELO", "Open hand rises upward toward heaven", "Mano abierta se eleva hacia el cielo"),
+    FATHER("FATHER", "PADRE", "Open thumb taps forehead gently", "Pulgar abierto toca la frente con respeto"),
+    CHILD("CHILD / KIDS", "NIÑO / HIJO", "Flat hand gently pats child-height air", "Mano plana desciende suavemente indicando niño"),
+    FRIEND("FRIEND", "AMIGO", "Index fingers gently link together", "Dedos índices se enlazan en amistad"),
+    HELP("HELP / SERVE", "AYUDAR / SERVIR", "Supportive palm lifts fist upward", "Palma de apoyo eleva la otra mano"),
+    FORGIVE("FORGIVE / MERCY", "PERDONAR / MISERICORDIA", "Fingertips brush gently off open palm", "Dedos limpian suavemente la palma abierta"),
+    JOY("JOY / HAPPY", "ALEGRÍA / FELIZ", "Open hands brush upward over chest", "Manos abiertas suben alegres por el pecho"),
+    COMFORT("COMFORT / SAD", "CONSUELO / TRISTE", "Gentle hands stroke downward with empathy", "Manos suaves descienden con compasión"),
+    BRAVE("BRAVE / STRONG", "VALIENTE / FUERTE", "Fists draw forward with steady strength", "Puños firmes muestran valor y fortaleza"),
+    WATER("WATER / SEA", "AGUA / MAR", "W-fingers tap chin & flow like waves", "Mano ondula suavemente como agua viva"),
+    BREAD("BREAD / FOOD", "PAN / COMIDA", "Cradled hand slices warm bread gently", "Mano comparte el pan suavemente"),
+    BOOK("BIBLE / READ", "BIBLIA / LEER", "Palms open outward like a sacred book", "Palmas se abren como un libro sagrado"),
+    SPEAK("SPEAK / SAY", "HABLAR / DECIR", "Index finger moves forward from lips", "Dedo índice sale suavemente de los labios"),
+    WALK("WALK / GO", "CAMINAR / IR", "Flat palms step forward in rhythm", "Manos avanzan paso a paso con calma"),
+    HOME("HOME / HOUSE", "HOGAR / CASA", "Fingertips meet overhead like a roof", "Puntas de dedos forman un techo protector"),
+    ANIMAL("ANIMALS / BIRDS", "ANIMALES / AVES", "Hands flutter gently like bird wings", "Manos aletean suavemente como aves"),
+    MUSIC("MUSIC / SING", "MÚSICA / CANTAR", "Hand conducts melody smoothly over arm", "Mano fluye marcando melodía y canto"),
+    KING("KING / CROWN", "REY / CORONA", "Hands place a radiant crown above head", "Manos dibujan una corona luminosa"),
+    ANGEL("ANGEL / SPIRIT", "ÁNGEL / ESPÍRITU", "Open hands spread like glowing wings", "Manos abiertas se extienden como alas"),
+    CROSS("CROSS / SACRIFICE", "CRUZ / SACRIFICIO", "Fingers trace a reverent cross in front", "Mano traza una cruz reverente al frente"),
+    HOPE("HOPE / TRUST", "ESPERANZA / FE", "Hand beckons gently from brow forward", "Manos invitan a confiar y esperar"),
+    NIGHT("NIGHT / SLEEP", "NOCHE / DORMIR", "Hand arches softly like setting moon", "Mano desciende suave como la noche"),
+    YES_AMEN("YES / AMEN", "SÍ / AMÉN", "Fist nods gently in faithful agreement", "Mano asiente suavemente en amén"),
+    QUESTION("ASK / WHY", "PREGUNTAR / POR QUÉ", "Curved index finger arcs curiously", "Índice dibuja una pregunta abierta"),
+    GIVE("GIVE / SHARE", "DAR / COMPARTIR", "Cupped hands offer a gift outward", "Manos abiertas ofrecen un don"),
+    HEAL("HEAL / BLESS", "SANAR / BENDECIR", "Hands unfold from heart outward in blessing", "Manos se abren desde el corazón bendiciendo"),
+    FINGERSPELL("FINGERSPELL", "DELETREO MANUAL", "Signing individual letters of the spoken word", "Deletreando letras de la palabra hablada");
 
     companion object {
-        fun detectFromText(text: String): SignConcept {
-            val lower = text.lowercase()
+        private val STOP_WORDS = setOf(
+            "the", "a", "an", "and", "or", "but", "of", "to", "in", "on", "at", "by", "for", "with",
+            "from", "as", "is", "are", "was", "were", "be", "been", "being", "that", "this", "these",
+            "those", "it", "its", "he", "she", "they", "them", "their", "his", "her", "my", "your",
+            "our", "we", "you", "i", "me", "him", "who", "which", "when", "where", "then", "than",
+            "so", "if", "into", "out", "up", "down", "over", "under", "very", "just", "also", "not",
+            "el", "la", "los", "las", "un", "una", "unos", "unas", "y", "o", "pero", "de", "del",
+            "al", "a", "en", "con", "por", "para", "su", "sus", "mi", "tu", "se", "que", "es", "son",
+            "fue", "era", "como", "muy", "más", "mas", "sin", "sobre", "entre", "hasta", "desde"
+        )
+
+        private fun matchSingleToken(raw: String): SignConcept? {
+            val w = raw.lowercase().trim { !it.isLetter() }
+            if (w.length < 2) return null
             return when {
-                lower.contains("peace") || lower.contains("paz") || lower.contains("calm") || lower.contains("calma") -> PEACE
-                lower.contains("love") || lower.contains("amor") || lower.contains("heart") || lower.contains("corazón") || lower.contains("amar") -> LOVE
-                lower.contains("pray") || lower.contains("orar") || lower.contains("oración") || lower.contains("amen") || lower.contains("amén") -> PRAY
-                lower.contains("earth") || lower.contains("tierra") || lower.contains("bird") || lower.contains("tree") || lower.contains("nature") || lower.contains("creación") || lower.contains("naturaleza") -> EARTH
-                lower.contains("family") || lower.contains("familia") || lower.contains("home") || lower.contains("hogar") || lower.contains("children") || lower.contains("niños") -> FAMILY
-                lower.contains("thank") || lower.contains("gracia") || lower.contains("gratitud") -> THANK_YOU
-                lower.contains("jesus") || lower.contains("jesús") || lower.contains("christ") || lower.contains("cristo") -> JESUS
-                lower.contains("mary") || lower.contains("maría") || lower.contains("mother") || lower.contains("madre") || lower.contains("guadalupe") -> MARY
-                lower.contains("kind") || lower.contains("mercy") || lower.contains("forgiv") || lower.contains("bondad") || lower.contains("misericordia") || lower.contains("perdón") -> KINDNESS
-                lower.contains("light") || lower.contains("hope") || lower.contains("luz") || lower.contains("esperanza") || lower.contains("joy") || lower.contains("alegría") -> LIGHT
-                lower.contains("listen") || lower.contains("hear") || lower.contains("escuch") -> LISTEN
-                else -> WELCOME
+                w == "jesus" || w == "jesús" || w.startsWith("christ") || w.startsWith("cristo") || w == "messiah" || w == "mesías" || w == "savior" || w == "salvador" -> JESUS
+                w == "mary" || w == "maría" || w == "maria" || w.startsWith("mother") || w.startsWith("madre") || w == "guadalupe" || w == "virgin" || w == "virgen" || w == "mama" || w == "mamá" -> MARY
+                w == "god" || w == "dios" || w == "lord" || w == "señor" || w == "senor" || w.startsWith("heaven") || w.startsWith("cielo") || w == "divine" || w == "holy" || w == "santo" || w == "santa" || w == "sacred" || w == "sagrado" -> GOD
+                w.startsWith("father") || w.startsWith("padre") || w == "dad" || w == "papá" || w == "abba" -> FATHER
+                w.startsWith("angel") || w.startsWith("ángel") || w.startsWith("spirit") || w.startsWith("espíritu") || w == "gabriel" || w == "michael" || w == "miguel" || w == "raphael" || w == "rafael" || w == "wing" || w == "alas" -> ANGEL
+                w.startsWith("peace") || w == "paz" || w.startsWith("calm") || w.startsWith("quiet") || w.startsWith("still") || w.startsWith("seren") || w.startsWith("rest") || w.startsWith("descans") -> PEACE
+                w.startsWith("love") || w.startsWith("amor") || w.startsWith("amar") || w.startsWith("heart") || w.startsWith("coraz") || w.startsWith("beloved") || w.startsWith("amad") -> LOVE
+                w.startsWith("pray") || w.startsWith("orar") || w.startsWith("oraci") || w.startsWith("rosar") || w.startsWith("worship") || w.startsWith("ador") || w.startsWith("praise") || w.startsWith("alab") -> PRAY
+                w.startsWith("amen") || w.startsWith("amén") || w == "yes" || w == "sí" || w == "true" || w == "verdad" || w == "indeed" -> YES_AMEN
+                w.startsWith("famil") || w.startsWith("brother") || w.startsWith("sister") || w.startsWith("herman") || w.startsWith("parent") || w.startsWith("padres") -> FAMILY
+                w.startsWith("child") || w.startsWith("kid") || w.startsWith("son") || w.startsWith("daughter") || w.startsWith("boy") || w.startsWith("girl") || w.startsWith("niñ") || w.startsWith("hij") || w.startsWith("baby") || w.startsWith("bebé") -> CHILD
+                w.startsWith("friend") || w.startsWith("amig") || w.startsWith("neighbor") || w.startsWith("prójim") || w.startsWith("compan") || w.startsWith("disci") -> FRIEND
+                w.startsWith("earth") || w.startsWith("tierra") || w.startsWith("world") || w.startsWith("mundo") || w.startsWith("tree") || w.startsWith("árbol") || w.startsWith("garden") || w.startsWith("jardín") || w.startsWith("flower") || w.startsWith("flor") || w.startsWith("rose") || w.startsWith("rosa") || w.startsWith("nature") || w.startsWith("naturalez") || w.startsWith("creat") || w.startsWith("plant") || w.startsWith("mountain") || w.startsWith("monte") -> EARTH
+                w.startsWith("bird") || w.startsWith("ave") || w.startsWith("pájar") || w.startsWith("animal") || w.startsWith("sheep") || w.startsWith("ovej") || w.startsWith("lamb") || w.startsWith("corder") || w.startsWith("lion") || w.startsWith("león") || w.startsWith("dove") || w.startsWith("paloma") || w.startsWith("fish") || w.startsWith("pez") || w.startsWith("wolf") || w.startsWith("lobo") || w.startsWith("shepherd") || w.startsWith("pastor") -> ANIMAL
+                w.startsWith("water") || w.startsWith("agua") || w.startsWith("sea") || w.startsWith("mar") || w.startsWith("river") || w.startsWith("río") || w.startsWith("rain") || w.startsWith("lluvia") || w.startsWith("storm") || w.startsWith("tormenta") || w.startsWith("wave") || w.startsWith("ola") || w.startsWith("flood") || w.startsWith("diluvio") || w.startsWith("bapti") || w.startsWith("bautis") -> WATER
+                w.startsWith("bread") || w == "pan" || w.startsWith("food") || w.startsWith("comid") || w.startsWith("eat") || w.startsWith("comer") || w.startsWith("feast") || w.startsWith("banquet") || w.startsWith("hungry") || w.startsWith("hambre") || w.startsWith("wine") || w.startsWith("vino") || w.startsWith("manna") -> BREAD
+                w.startsWith("bible") || w.startsWith("bibli") || w.startsWith("scriptur") || w.startsWith("escritur") || w.startsWith("book") || w.startsWith("libro") || w.startsWith("read") || w.startsWith("leer") || w.startsWith("story") || w.startsWith("histori") || w.startsWith("psalm") || w.startsWith("salmo") || w.startsWith("gospel") || w.startsWith("evangeli") || w.startsWith("scroll") || w.startsWith("teach") || w.startsWith("enseñ") || w.startsWith("wisdom") || w.startsWith("sabidur") -> BOOK
+                w.startsWith("thank") || w.startsWith("gracia") || w.startsWith("gratit") -> THANK_YOU
+                w.startsWith("light") || w == "luz" || w.startsWith("sun") || w == "sol" || w.startsWith("star") || w.startsWith("estrell") || w.startsWith("shine") || w.startsWith("brill") || w.startsWith("fire") || w.startsWith("fuego") || w.startsWith("flame") || w.startsWith("llama") || w.startsWith("glow") || w.startsWith("glory") || w.startsWith("gloria") || w.startsWith("morning") || w.startsWith("mañana") || w.startsWith("dawn") || w.startsWith("alba") -> LIGHT
+                w.startsWith("help") || w.startsWith("ayud") || w.startsWith("serv") || w.startsWith("care") || w.startsWith("cuid") || w.startsWith("protect") || w.startsWith("proteg") || w.startsWith("save") || w.startsWith("salv") -> HELP
+                w.startsWith("forgiv") || w.startsWith("perdón") || w.startsWith("perdon") || w.startsWith("merc") || w.startsWith("misericor") || w.startsWith("grace") || w.startsWith("cleans") -> FORGIVE
+                w.startsWith("kind") || w.startsWith("bondad") || w.startsWith("gentle") || w.startsWith("tiern") || w.startsWith("compassion") || w.startsWith("compasi") || w.startsWith("humbl") || w.startsWith("humild") || w.startsWith("sweet") || w.startsWith("dulce") -> KINDNESS
+                w.startsWith("joy") || w.startsWith("alegr") || w.startsWith("happ") || w.startsWith("feliz") || w.startsWith("smile") || w.startsWith("sonr") || w.startsWith("rejoic") || w.startsWith("gozo") || w.startsWith("celebrat") || w.startsWith("laugh") -> JOY
+                w.startsWith("sad") || w.startsWith("trist") || w.startsWith("cry") || w.startsWith("llor") || w.startsWith("tear") || w.startsWith("lágrim") || w.startsWith("sorrow") || w.startsWith("dolor") || w.startsWith("grief") || w.startsWith("comfort") || w.startsWith("consuel") || w.startsWith("afraid") || w.startsWith("fear") || w.startsWith("miedo") || w.startsWith("temor") || w.startsWith("anxi") || w.startsWith("alone") || w.startsWith("solo") -> COMFORT
+                w.startsWith("brave") || w.startsWith("valien") || w.startsWith("courag") || w.startsWith("valor") || w.startsWith("strong") || w.startsWith("fuert") || w.startsWith("strength") || w.startsWith("fortalez") || w.startsWith("power") || w.startsWith("poder") || w.startsWith("victory") || w.startsWith("victori") || w.startsWith("hero") || w.startsWith("giant") || w.startsWith("goliath") -> BRAVE
+                w.startsWith("listen") || w.startsWith("hear") || w.startsWith("escuch") || w.startsWith("oír") || w.startsWith("oir") || w.startsWith("sound") || w.startsWith("voice") || w.startsWith("voz") -> LISTEN
+                w.startsWith("speak") || w.startsWith("spoke") || w.startsWith("said") || w == "say" || w.startsWith("tell") || w.startsWith("told") || w.startsWith("word") || w.startsWith("habl") || w.startsWith("dijo") || w.startsWith("decir") || w.startsWith("palabr") || w.startsWith("whisper") || w.startsWith("susurr") || w.startsWith("call") || w.startsWith("llam") || w.startsWith("answer") || w.startsWith("respond") || w.startsWith("proclaim") -> SPEAK
+                w.startsWith("walk") || w.startsWith("camin") || w.startsWith("journey") || w.startsWith("viaj") || w.startsWith("follow") || w.startsWith("segu") || w.startsWith("path") || w.startsWith("road") || w.startsWith("send") || w.startsWith("come") || w.startsWith("ven") || w == "go" || w.startsWith("went") || w.startsWith("run") || w.startsWith("corr") || w.startsWith("travel") -> WALK
+                w.startsWith("home") || w.startsWith("hogar") || w.startsWith("house") || w.startsWith("casa") || w.startsWith("church") || w.startsWith("iglesi") || w.startsWith("temple") || w.startsWith("templo") || w.startsWith("chapel") || w.startsWith("capill") || w.startsWith("city") || w.startsWith("ciudad") || w.startsWith("village") || w.startsWith("pueblo") || w.startsWith("room") || w.startsWith("ark") || w.startsWith("arca") -> HOME
+                w.startsWith("music") || w.startsWith("músic") || w.startsWith("sing") || w.startsWith("sang") || w.startsWith("song") || w.startsWith("cant") || w.startsWith("hymn") || w.startsWith("himno") || w.startsWith("harp") || w.startsWith("arpa") || w.startsWith("choir") || w.startsWith("coro") -> MUSIC
+                w.startsWith("king") || w == "rey" || w.startsWith("queen") || w.startsWith("reina") || w.startsWith("crown") || w.startsWith("coron") || w.startsWith("throne") || w.startsWith("trono") || w.startsWith("kingdom") || w.startsWith("reino") || w.startsWith("royal") || w.startsWith("gold") || w.startsWith("oro") -> KING
+                w.startsWith("cross") || w == "cruz" || w.startsWith("crucif") || w.startsWith("martyr") || w.startsWith("mártir") || w.startsWith("sacrif") || w.startsWith("suffer") || w.startsWith("sufr") || w.startsWith("blood") || w.startsWith("sangre") -> CROSS
+                w.startsWith("hope") || w.startsWith("esperanz") || w.startsWith("faith") || w == "fe" || w.startsWith("trust") || w.startsWith("confi") || w.startsWith("believ") || w.startsWith("creer") || w.startsWith("promis") || w.startsWith("promes") -> HOPE
+                w.startsWith("night") || w.startsWith("noch") || w.startsWith("sleep") || w.startsWith("dorm") || w.startsWith("dream") || w.startsWith("sueñ") || w.startsWith("dark") || w.startsWith("oscur") || w.startsWith("moon") || w.startsWith("luna") || w.startsWith("evening") -> NIGHT
+                w.startsWith("ask") || w.startsWith("question") || w.startsWith("pregunt") || w == "why" || w == "what" || w == "how" || w.startsWith("wonder") || w.startsWith("por qué") -> QUESTION
+                w.startsWith("give") || w.startsWith("gave") || w.startsWith("gift") || w.startsWith("share") || w.startsWith("dar") || w.startsWith("regal") || w.startsWith("compart") || w.startsWith("offer") || w.startsWith("ofrec") || w.startsWith("poor") || w.startsWith("pobre") -> GIVE
+                w.startsWith("heal") || w.startsWith("sanar") || w.startsWith("sanó") || w.startsWith("curar") || w.startsWith("bless") || w.startsWith("bendec") || w.startsWith("bendit") || w.startsWith("miracl") || w.startsWith("milagr") || w.startsWith("sick") || w.startsWith("enferm") || w.startsWith("life") || w.startsWith("vida") || w.startsWith("risen") || w.startsWith("resurr") -> HEAL
+                w.startsWith("welcom") || w.startsWith("bienven") || w.startsWith("hello") || w == "hola" || w.startsWith("greet") || w.startsWith("salud") || w.startsWith("open") || w.startsWith("abrir") -> WELCOME
+                else -> null
             }
         }
+
+        fun detectFromWordAndContext(spokenWord: String, contextPhrase: String): Pair<SignConcept, Char?> {
+            val cleanedWord = spokenWord.trim { !it.isLetter() }
+            // 1. Direct match on the exact word currently being spoken!
+            matchSingleToken(cleanedWord)?.let { return it to null }
+
+            // 2. If it's a capitalized name/place (proper noun) or rich non-stop content word not in our 38-sign set,
+            //    actively fingerspell its initial letter so the avatar reacts to every name & unique word!
+            val lowerWord = cleanedWord.lowercase()
+            if (cleanedWord.length >= 3 && lowerWord !in STOP_WORDS) {
+                val isProperNoun = cleanedWord.first().isUpperCase()
+                if (isProperNoun) {
+                    return FINGERSPELL to cleanedWord.first().uppercaseChar()
+                }
+            }
+
+            // 3. Otherwise scan the nearest words in the immediate phrase (closest words first)
+            val tokens = contextPhrase.split(Regex("[^\\p{L}]+")).filter { it.length >= 2 }
+            for (token in tokens) {
+                matchSingleToken(token)?.let { return it to null }
+            }
+
+            // 4. For any remaining meaningful content word, fingerspell its lead letter rather than freezing on WELCOME!
+            if (cleanedWord.length >= 4 && lowerWord !in STOP_WORDS) {
+                return FINGERSPELL to cleanedWord.first().uppercaseChar()
+            }
+
+            return WELCOME to null
+        }
+
+        fun detectFromText(text: String): SignConcept {
+            val tokens = text.split(Regex("[^\\p{L}]+")).filter { it.length >= 2 }
+            for (token in tokens) {
+                matchSingleToken(token)?.let { return it }
+            }
+            return WELCOME
+        }
     }
+}
+
+enum class AppThemeStyle(
+    val labelEn: String,
+    val labelEs: String,
+    val subtitleEn: String,
+    val subtitleEs: String,
+    val primaryPreviewHex: Long,
+    val surfacePreviewHex: Long,
+    val accentPreviewHex: Long
+) {
+    SANCTUARY_PARCHMENT(
+        "Sanctuary Parchment",
+        "Pergamino del Santuario",
+        "Warm ivory manuscript & Marian indigo",
+        "Marfil cálido de pergamino e índigo mariano",
+        0xFF213C66, 0xFFFBF8F2, 0xFFB8862D
+    ),
+    CATHEDRAL_MIDNIGHT(
+        "Cathedral Midnight",
+        "Catedral de Medianoche",
+        "Peaceful dark night reading with candle gold",
+        "Modo oscuro sereno con luz dorada de vela",
+        0xFF0E1A2E, 0xFF142138, 0xFFE8BC62
+    ),
+    ASSISI_MEADOW(
+        "Assisi Olive Meadow",
+        "Pradera de Asís",
+        "Franciscan sage green, earth warmth & sunlit cream",
+        "Verde oliva franciscano, tierra cálida y crema solar",
+        0xFF2E5A44, 0xFFF6F8F2, 0xFFC59032
+    ),
+    GUADALUPE_ROSE(
+        "Guadalupe Tilma Rose",
+        "Rosa de Guadalupe",
+        "Tepeyac deep rose, turquoise mantle & gold stars",
+        "Rosa de Tepeyac, manto turquesa y estrellas doradas",
+        0xFF7D2E46, 0xFFFDF6F6, 0xFF246A73
+    ),
+    VATICAN_ROYAL(
+        "Vatican Royal Gold",
+        "Oro Real Vaticano",
+        "Illuminated royal gold, crimson velvet & alabaster",
+        "Oro iluminado, terciopelo carmesí y alabastro",
+        0xFF7A5311, 0xFFFCF9F0, 0xFF8C2733
+    ),
+    HIGH_CONTRAST_DAYLIGHT(
+        "High-Contrast Clarity",
+        "Alto Contraste Claro",
+        "Ultra-crisp readability for low vision & bright sun",
+        "Lectura ultra nítida para baja visión y sol brillante",
+        0xFF0A1931, 0xFFFFFFFF, 0xFF8F5D00
+    );
+
+    companion object {
+        fun fromName(name: String?): AppThemeStyle =
+            entries.firstOrNull { it.name == name } ?: SANCTUARY_PARCHMENT
+    }
+}
+
+enum class AppGuiLayout(
+    val labelEn: String,
+    val labelEs: String,
+    val descEn: String,
+    val descEs: String
+) {
+    FULL_SANCTUARY(
+        "Classic Sanctuary",
+        "Santuario Clásico",
+        "Balanced full experience with all tabs & rich cards",
+        "Experiencia completa y equilibrada con pestañas y tarjetas"
+    ),
+    SIMPLE_CALM(
+        "Simple & Easy Mode",
+        "Modo Sencillo y Claro",
+        "Larger text, bigger buttons & distraction-free daily essentials",
+        "Texto más grande, botones amplios y lo esencial sin distracciones"
+    ),
+    VISUAL_TILE_HUB(
+        "Visual Tile Dashboard",
+        "Panel Visual de Tarjetas",
+        "Iconic 2-column picture tile hub on Home for fast 1-tap access",
+        "Cuadrícula visual de 2 columnas en Inicio para acceso en 1 toque"
+    ),
+    COMPACT_SCHOLAR(
+        "Scholar Reading View",
+        "Vista de Estudio Compacta",
+        "Cleaner typography & denser reading layout for deep study",
+        "Tipografía compacta ideal para estudio bíblico e histórico"
+    );
+
+    companion object {
+        fun fromName(name: String?): AppGuiLayout =
+            entries.firstOrNull { it.name == name } ?: FULL_SANCTUARY
+    }
+}
+
+enum class AppFeatureModule(
+    val id: String,
+    val labelEn: String,
+    val labelEs: String,
+    val descEn: String,
+    val descEs: String
+) {
+    CONVERSE_AI(
+        "converse_ai",
+        "AI Voice & Chat Companion",
+        "Compañero de Voz y Chat IA",
+        "Talk with Jesus, Mary & Saints about Scripture or life",
+        "Conversa con Jesús, María y Santos sobre la Escritura"
+    ),
+    KIDS_GARDEN(
+        "kids_garden",
+        "Kids Garden & Stories",
+        "Jardín Infantil e Historias",
+        "Animated stories, angel friends & family garden tab",
+        "Historias animadas, ángeles y pestaña del Jardín Infantil"
+    ),
+    HOMESCHOOL(
+        "homeschool",
+        "K–6 Faith Homeschool",
+        "Escuela en Casa K–6",
+        "Complete Kindergarten–6th grade Christian & Catholic curriculum",
+        "Currículo completo K–6 con estética cristiana y católica"
+    ),
+    ARCADE_GAMES(
+        "arcade_games",
+        "Faith Arcade & Quizzes",
+        "Juegos de Fe y Quizzes",
+        "HD-2D quests, Bible trivia & virtue mini-games",
+        "Juegos HD-2D, trivias bíblicas y mini-juegos de virtudes"
+    ),
+    ART_MUSEUM(
+        "art_museum",
+        "Grand Sacred Art Museum",
+        "Gran Museo de Arte Sagrado",
+        "Paintings, relics, statues & stained glass gallery",
+        "Pinturas, reliquias, estatuas y vitrales sagrados"
+    ),
+    MANUSCRIPTS(
+        "manuscripts",
+        "Historical Manuscripts & Scrolls",
+        "Manuscritos e Historias Antiguas",
+        "Page-turning illuminated codices & ancient Bibles",
+        "Códices iluminados y Biblias antiguas página por página"
+    ),
+    WORLD_BIBLES(
+        "world_bibles",
+        "100+ World Bibles & History",
+        "100+ Biblias del Mundo e Historia",
+        "English, Spanish, Greek, Aramaic, Latin, Ethiopian & LDS editions",
+        "Ediciones en inglés, español, griego, arameo, latín, etíope y SUD"
+    ),
+    SAINTS_COMPENDIUM(
+        "saints_compendium",
+        "Saints & Martyrs Compendium",
+        "Compendio de Santos y Mártires",
+        "420+ canonized, beatified & martyr full biographies",
+        "Más de 420 biografías completas de santos, beatos y mártires"
+    ),
+    SACRED_MUSIC(
+        "sacred_music",
+        "Sacred Music & Hymns Player",
+        "Música Sagrada e Himnos",
+        "24 offline instrumental tracks & 36+ hymns with lyrics",
+        "24 pistas instrumentales y más de 36 himnos sin internet"
+    ),
+    JOURNAL(
+        "journal",
+        "Gratitude & Reflection Journal",
+        "Diario de Gratitud y Reflexión",
+        "Private personal prayer & blessing entries tab",
+        "Pestaña personal de diario de oración y bendiciones"
+    ),
+    APPARITIONS(
+        "apparitions",
+        "Marian Apparitions & Miracles",
+        "Apariciones Marianas y Milagros",
+        "Guadalupe, Lourdes, Fátima & historic visions",
+        "Guadalupe, Lourdes, Fátima y visiones históricas"
+    ),
+    PRAYERS_ROSARY(
+        "prayers_rosary",
+        "Rosary, Novenas & Prayers",
+        "Rosario, Novenas y Oraciones",
+        "Interactive Rosary beads, novenas & emotional psalms",
+        "Rosario interactivo, novenas y salmos emocionales"
+    ),
+    OFFLINE_LIBRARY(
+        "offline_library",
+        "Classic Saints Literature Library",
+        "Biblioteca de Literatura Clásica",
+        "Offline writings of Augustine, Aquinas, Teresa & Francis",
+        "Obras sin internet de Agustín, Tomás, Teresa y Francisco"
+    ),
+    SACRAMENTS_CHURCHES(
+        "sacraments_churches",
+        "Sacraments & Church Finder",
+        "Sacramentos y Buscador de Iglesias",
+        "Confession, First Communion prep & nearby churches",
+        "Preparación sacramental y directorio de iglesias"
+    );
+
+    companion object {
+        fun fromId(id: String): AppFeatureModule? = entries.firstOrNull { it.id == id }
+    }
+}
+
+enum class FeatureCustomizationPreset(
+    val labelEn: String,
+    val labelEs: String,
+    val descEn: String,
+    val descEs: String,
+    val recommendedLayout: AppGuiLayout,
+    val disabledFeatureIds: Set<String>
+) {
+    FULL_FEATURED(
+        "Full Sanctuary (All Features)",
+        "Santuario Completo (Todo)",
+        "Keep every museum, Bible, story, game, music & homeschool feature active",
+        "Mantiene activos todos los museos, Biblias, historias, juegos y escuela",
+        AppGuiLayout.FULL_SANCTUARY,
+        emptySet()
+    ),
+    SIMPLE_PRAYER_BIBLE(
+        "Simple Prayer & Bible",
+        "Oración y Biblia Sencilla",
+        "Clean & peaceful: Daily Readings, Prayers, Music & Journal only",
+        "Limpio y sereno: Lecturas Diarias, Oraciones, Música y Diario",
+        AppGuiLayout.SIMPLE_CALM,
+        setOf(
+            AppFeatureModule.KIDS_GARDEN.id,
+            AppFeatureModule.HOMESCHOOL.id,
+            AppFeatureModule.ARCADE_GAMES.id,
+            AppFeatureModule.ART_MUSEUM.id,
+            AppFeatureModule.MANUSCRIPTS.id,
+            AppFeatureModule.APPARITIONS.id,
+            AppFeatureModule.SACRAMENTS_CHURCHES.id
+        )
+    ),
+    FAMILY_AND_KIDS(
+        "Family, Kids & Homeschool",
+        "Familia, Niños y Escuela",
+        "Highlights Kids Stories, K–6 Homeschool, Games, Music & Daily Bible",
+        "Destaca Historias Infantiles, Escuela K–6, Juegos, Música y Biblia",
+        AppGuiLayout.VISUAL_TILE_HUB,
+        setOf(
+            AppFeatureModule.MANUSCRIPTS.id,
+            AppFeatureModule.OFFLINE_LIBRARY.id,
+            AppFeatureModule.SACRAMENTS_CHURCHES.id
+        )
+    ),
+    SCHOLAR_AND_HISTORY(
+        "Scholar, Bibles & Museum",
+        "Estudio, Biblias y Museo",
+        "Focused on 100+ Bibles, Manuscripts, Art Museum, Saints & Classic Literature",
+        "Enfocado en 100+ Biblias, Manuscritos, Museo, Santos y Literatura",
+        AppGuiLayout.COMPACT_SCHOLAR,
+        setOf(
+            AppFeatureModule.KIDS_GARDEN.id,
+            AppFeatureModule.HOMESCHOOL.id,
+            AppFeatureModule.ARCADE_GAMES.id
+        )
+    )
 }
 
 enum class UserAgeGroup(
@@ -372,13 +739,19 @@ data class UserPreferencesState(
     val continuousListeningEnabled: Boolean = false,
     val dailyReminderEnabled: Boolean = false,
     val dailyReminderHour: Int = 8,
-    val dailyReminderMinute: Int = 0
+    val dailyReminderMinute: Int = 0,
+    val themeStyle: AppThemeStyle = AppThemeStyle.SANCTUARY_PARCHMENT,
+    val guiLayout: AppGuiLayout = AppGuiLayout.FULL_SANCTUARY,
+    val disabledFeatures: Set<String> = emptySet()
 ) {
     val activeTranslation: BibleTranslation
         get() = if (language == AppLanguage.SPANISH) spanishTranslation else englishTranslation
 
     val shouldShowInitialTutorial: Boolean
         get() = !onboardingCompleted || tutorialVersionSeen < CURRENT_TUTORIAL_VERSION
+
+    fun isFeatureEnabled(module: AppFeatureModule): Boolean =
+        module.id !in disabledFeatures
 
     fun voiceOverrideFor(characterKey: String, lang: AppLanguage = language): String? =
         customVoiceOverrides["${characterKey}_${lang.code}"]?.takeIf { it.isNotBlank() }

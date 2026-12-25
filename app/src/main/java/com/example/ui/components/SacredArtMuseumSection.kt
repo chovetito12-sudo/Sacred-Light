@@ -137,7 +137,7 @@ fun SacredArtMuseumSection(
                     art.locationEn.contains(q, ignoreCase = true)
                 catOk && searchOk
             }
-            .map { it.toLiveArtwork(isEs) }
+            .map { it.toLiveArtwork(isEs, context) }
     }
 
     fun loadMuseumBatch(reset: Boolean) {
@@ -180,7 +180,7 @@ fun SacredArtMuseumSection(
     }
 
     val allDisplayedArtworks = remember(curatedOffline, liveItems) {
-        (curatedOffline + liveItems).distinctBy { it.imageUrl }
+        (curatedOffline + liveItems).distinctBy { it.imageUrl.ifBlank { it.id } }
     }
 
     Column(
@@ -551,13 +551,18 @@ private fun MuseumArtworkCard(
                     .height(148.dp)
                     .background(Color(0xFF1A1612))
             ) {
+                val resolvedUri = remember(artwork.id, artwork.imageUrl) {
+                    com.example.data.offline.OfflineBundledArtResolver.museumAssetUri(context, artwork.id)
+                        ?: artwork.imageUrl
+                }
                 AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(artwork.imageUrl)
-                        .crossfade(true)
-                        .build(),
+                    model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
+                        context = context,
+                        imageUriOrUrl = resolvedUri
+                    ),
                     placeholder = painterResource(id = fallbackRes),
                     error = painterResource(id = fallbackRes),
+                    fallback = painterResource(id = fallbackRes),
                     contentDescription = artwork.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -732,13 +737,18 @@ private fun MuseumLightboxDialog(
                         },
                     contentAlignment = Alignment.Center
                 ) {
+                    val resolvedUri = remember(artwork.id, artwork.imageUrl) {
+                        com.example.data.offline.OfflineBundledArtResolver.museumAssetUri(context, artwork.id)
+                            ?: artwork.imageUrl
+                    }
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(artwork.imageUrl)
-                            .crossfade(true)
-                            .build(),
+                        model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
+                            context = context,
+                            imageUriOrUrl = resolvedUri
+                        ),
                         placeholder = painterResource(id = fallbackRes),
                         error = painterResource(id = fallbackRes),
+                        fallback = painterResource(id = fallbackRes),
                         contentDescription = artwork.title,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier

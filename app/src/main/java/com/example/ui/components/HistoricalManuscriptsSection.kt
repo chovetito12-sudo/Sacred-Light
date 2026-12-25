@@ -330,7 +330,12 @@ private fun ManuscriptCodexCard(
     onOpenReader: () -> Unit
 ) {
     val context = LocalContext.current
-    val previewImageUrl = codex.curatedFolios.firstOrNull()?.imageUrl
+    val bundledFolios = remember(codex.id) {
+        com.example.data.offline.OfflineBundledArtResolver.bundledFoliosForCodex(context, codex)
+    }
+    val previewImageUrl = remember(codex.id) {
+        com.example.data.offline.OfflineBundledArtResolver.codexCoverUri(context, codex)
+    }
 
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -354,14 +359,15 @@ private fun ManuscriptCodexCard(
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color(0xFF1F1810))
             ) {
-                if (previewImageUrl != null) {
+                if (previewImageUrl.isNotBlank()) {
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(previewImageUrl)
-                            .crossfade(true)
-                            .build(),
+                        model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
+                            context = context,
+                            imageUriOrUrl = previewImageUrl
+                        ),
                         placeholder = painterResource(id = codex.coverDrawableRes),
                         error = painterResource(id = codex.coverDrawableRes),
+                        fallback = painterResource(id = codex.coverDrawableRes),
                         contentDescription = if (isEs) codex.titleEs else codex.titleEn,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -372,6 +378,18 @@ private fun ManuscriptCodexCard(
                         contentDescription = if (isEs) codex.titleEs else codex.titleEn,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
+                    )
+                }
+                Surface(
+                    color = Color(0xCC120F0A),
+                    shape = RoundedCornerShape(topEnd = 8.dp),
+                    modifier = Modifier.align(Alignment.BottomStart)
+                ) {
+                    Text(
+                        text = if (isEs) "${bundledFolios.size} offline" else "${bundledFolios.size} offline",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFFFE7A8),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
             }
@@ -446,12 +464,15 @@ private fun ManuscriptFolioReaderDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var pages by remember(codex.id) { mutableStateOf(codex.curatedFolios) }
+    val bundledOfflineFolios = remember(codex.id) {
+        com.example.data.offline.OfflineBundledArtResolver.bundledFoliosForCodex(context, codex)
+    }
+    var pages by remember(codex.id) { mutableStateOf(bundledOfflineFolios) }
     var nextContinueToken by remember(codex.id) { mutableStateOf<String?>(null) }
     var hasMoreArchivePages by remember(codex.id) { mutableStateOf(codex.commonsCategory.isNotBlank()) }
     var isLoadingArchive by remember(codex.id) { mutableStateOf(false) }
 
-    // Fetch real digitized pages from Wikimedia Commons category immediately on open
+    // Fetch additional live digitized pages from Wikimedia Commons category when online
     LaunchedEffect(codex.id) {
         if (codex.commonsCategory.isNotBlank()) {
             isLoadingArchive = true
@@ -463,7 +484,7 @@ private fun ManuscriptFolioReaderDialog(
                 limit = 32
             )
             if (batch.pages.isNotEmpty()) {
-                pages = (codex.curatedFolios + batch.pages).distinctBy { it.imageUrl }
+                pages = (bundledOfflineFolios + batch.pages).distinctBy { it.imageUrl }
             }
             nextContinueToken = batch.nextContinueToken
             hasMoreArchivePages = batch.hasMore
@@ -581,12 +602,13 @@ private fun ManuscriptFolioReaderDialog(
                                 contentAlignment = Alignment.Center
                             ) {
                                 AsyncImage(
-                                    model = ImageRequest.Builder(context)
-                                        .data(folio.imageUrl)
-                                        .crossfade(true)
-                                        .build(),
+                                    model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
+                                        context = context,
+                                        imageUriOrUrl = folio.imageUrl
+                                    ),
                                     placeholder = painterResource(id = fallbackRes),
                                     error = painterResource(id = fallbackRes),
+                                    fallback = painterResource(id = fallbackRes),
                                     contentDescription = folio.folioTitle,
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier
@@ -718,12 +740,13 @@ private fun ManuscriptFolioReaderDialog(
                                         }
                                 ) {
                                     AsyncImage(
-                                        model = ImageRequest.Builder(context)
-                                            .data(folio.imageUrl)
-                                            .crossfade(false)
-                                            .build(),
+                                        model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
+                                            context = context,
+                                            imageUriOrUrl = folio.imageUrl
+                                        ),
                                         placeholder = painterResource(id = folio.fallbackDrawableRes ?: codex.coverDrawableRes),
                                         error = painterResource(id = folio.fallbackDrawableRes ?: codex.coverDrawableRes),
+                                        fallback = painterResource(id = folio.fallbackDrawableRes ?: codex.coverDrawableRes),
                                         contentDescription = folio.folioTitle,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()

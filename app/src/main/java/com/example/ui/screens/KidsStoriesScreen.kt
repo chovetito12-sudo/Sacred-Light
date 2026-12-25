@@ -40,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -63,10 +64,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.model.AppFeatureModule
 import com.example.data.model.BookmarkType
 import com.example.data.model.CompanionMode
 import com.example.data.model.InteractiveKidsStory
@@ -81,6 +92,8 @@ import com.example.media.VoiceProfile
 import com.example.ui.components.ActiveHd2dGame
 import com.example.ui.components.AnimatedArtStage
 import com.example.ui.components.CompactMoodMusicBar
+import com.example.ui.components.EncyclopediaFactItem
+import com.example.ui.components.FullEncyclopediaHistoryPanel
 import com.example.ui.components.GardenFriendsAndAngelsStrip
 import com.example.ui.components.Hd2dSideScrollerGamePlay
 import com.example.ui.components.Hd2dTopDownRpgPlay
@@ -88,6 +101,7 @@ import com.example.ui.components.HomeschoolAcademySection
 import com.example.ui.components.InteractiveQuizCard
 import com.example.ui.components.KidsBibleLessonCard
 import com.example.ui.components.KidsHd2dArcadeHub
+import com.example.ui.components.KnownArtworkGalleryPanel
 import com.example.ui.components.VirtueMatchMemoryGame
 
 @Composable
@@ -135,47 +149,141 @@ fun KidsStoriesScreen(
         bookmarks.map { "${it.itemType}:${it.itemId}" }.toSet()
     }
 
+    var isFullScreenMode by remember(activeStoryId, activeHd2dGame) { mutableStateOf(true) }
+
     if (activeHd2dGame != null) {
         val currentGame = activeHd2dGame!!
-        BackHandler { activeHd2dGame = null }
-        Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Box(modifier = Modifier.fillMaxSize().widthIn(max = 720.dp)) {
-                when (currentGame) {
-                    is ActiveHd2dGame.SideScroller -> Hd2dSideScrollerGamePlay(
-                        adventure = currentGame.game,
-                        isEs = isEs,
-                        onStageClearedPoints = onRecordArcadeProgress,
-                        onWinVirtue = onEarnVirtue,
-                        onClose = { activeHd2dGame = null }
-                    )
-                    is ActiveHd2dGame.TopDownRpg -> Hd2dTopDownRpgPlay(
-                        adventure = currentGame.game,
-                        isEs = isEs,
-                        onStageClearedPoints = onRecordArcadeProgress,
-                        onWinVirtue = onEarnVirtue,
-                        onClose = { activeHd2dGame = null }
-                    )
+        val renderGameContent: @Composable (Boolean) -> Unit = { fullScreen ->
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (fullScreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier)
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        FilledTonalButton(
+                            onClick = { isFullScreenMode = !fullScreen },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag("game_fullscreen_toggle_button")
+                        ) {
+                            Icon(
+                                imageVector = if (fullScreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (fullScreen) {
+                                    if (isEs) "Salir Pantalla Completa" else "Exit Full Screen"
+                                } else {
+                                    if (isEs) "Pantalla Completa" else "Full Screen"
+                                }
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { activeHd2dGame = null },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag("game_exit_to_garden_button")
+                        ) {
+                            Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (isEs) "Cerrar Juego" else "Close Game")
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize().widthIn(max = 760.dp)) {
+                            when (currentGame) {
+                                is ActiveHd2dGame.SideScroller -> Hd2dSideScrollerGamePlay(
+                                    adventure = currentGame.game,
+                                    isEs = isEs,
+                                    onStageClearedPoints = onRecordArcadeProgress,
+                                    onWinVirtue = onEarnVirtue,
+                                    onClose = { activeHd2dGame = null }
+                                )
+                                is ActiveHd2dGame.TopDownRpg -> Hd2dTopDownRpgPlay(
+                                    adventure = currentGame.game,
+                                    isEs = isEs,
+                                    onStageClearedPoints = onRecordArcadeProgress,
+                                    onWinVirtue = onEarnVirtue,
+                                    onClose = { activeHd2dGame = null }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
+
+        if (isFullScreenMode) {
+            Dialog(
+                onDismissRequest = { activeHd2dGame = null },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false
+                )
+            ) {
+                renderGameContent(true)
+            }
+        } else {
+            BackHandler { activeHd2dGame = null }
+            Box(modifier = modifier.fillMaxSize()) {
+                renderGameContent(false)
+            }
+        }
     } else if (currentStory != null) {
-        BackHandler { activeStoryId = null }
-        InteractiveStoryPlayer(
-            story = currentStory,
-            strings = strings,
-            speakingId = speakingId,
-            onBack = { activeStoryId = null },
-            onEarnVirtue = onEarnVirtue,
-            onSpeak = onSpeak,
-            onAskCompanion = { prompt ->
-                activeStoryId = null
-                onAskCompanion(prompt)
-            },
-            modifier = modifier
-        )
+        val renderStoryContent: @Composable (Boolean) -> Unit = { fullScreen ->
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (fullScreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier)
+            ) {
+                InteractiveStoryPlayer(
+                    story = currentStory,
+                    strings = strings,
+                    speakingId = speakingId,
+                    isFullScreen = fullScreen,
+                    onToggleFullScreen = { isFullScreenMode = !fullScreen },
+                    onBack = { activeStoryId = null },
+                    onEarnVirtue = onEarnVirtue,
+                    onSpeak = onSpeak,
+                    onAskCompanion = { prompt ->
+                        activeStoryId = null
+                        onAskCompanion(prompt)
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+
+        if (isFullScreenMode) {
+            Dialog(
+                onDismissRequest = { activeStoryId = null },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false
+                )
+            ) {
+                renderStoryContent(true)
+            }
+        } else {
+            BackHandler { activeStoryId = null }
+            Box(modifier = modifier.fillMaxSize()) {
+                renderStoryContent(false)
+            }
+        }
     } else {
         Box(
             modifier = modifier.fillMaxSize(),
@@ -186,34 +294,38 @@ fun KidsStoriesScreen(
                     .fillMaxSize()
                     .widthIn(max = 720.dp)
             ) {
+                val visibleKidsTabs = remember(isEs, stories.size, prefs.disabledFeatures) {
+                    data class KidsTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
+                    listOf(
+                        KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(1, if (isEs) "Juegos y Quiz" else "Games & Quiz", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
+                        KidsTabSpec(2, if (isEs) "Biblia y Ángeles" else "Bible & Angels", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(3, if (isEs) "Escuela K–6" else "K–6 Homeschool", "garden_tab_homeschool", prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL))
+                    ).filter { it.visible }.ifEmpty {
+                        listOf(KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", true))
+                    }
+                }
+                val activeKidsTabIdx = remember(selectedTab, visibleKidsTabs) {
+                    val idx = visibleKidsTabs.indexOfFirst { it.id == selectedTab }
+                    if (idx >= 0) idx else 0
+                }
+                LaunchedEffect(visibleKidsTabs) {
+                    if (visibleKidsTabs.none { it.id == selectedTab }) {
+                        selectedTab = visibleKidsTabs.first().id
+                    }
+                }
                 PrimaryScrollableTabRow(
-                    selectedTabIndex = selectedTab,
+                    selectedTabIndex = activeKidsTabIdx,
                     edgePadding = 12.dp
                 ) {
-                    Tab(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        text = { Text(if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})") },
-                        modifier = Modifier.testTag("garden_tab_stories")
-                    )
-                    Tab(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        text = { Text(if (isEs) "Juegos y Quiz" else "Games & Quiz") },
-                        modifier = Modifier.testTag("garden_tab_games")
-                    )
-                    Tab(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        text = { Text(if (isEs) "Biblia y Ángeles" else "Bible & Angels") },
-                        modifier = Modifier.testTag("garden_tab_lessons")
-                    )
-                    Tab(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        text = { Text(if (isEs) "Escuela K–6" else "K–6 Homeschool") },
-                        modifier = Modifier.testTag("garden_tab_homeschool")
-                    )
+                    visibleKidsTabs.forEach { tabSpec ->
+                        Tab(
+                            selected = selectedTab == tabSpec.id,
+                            onClick = { selectedTab = tabSpec.id },
+                            text = { Text(tabSpec.label) },
+                            modifier = Modifier.testTag(tabSpec.tag)
+                        )
+                    }
                 }
 
                 LazyColumn(
@@ -403,6 +515,7 @@ fun KidsStoriesScreen(
                             items(stories, key = { it.id }) { story ->
                                 val isSaved = savedKeys.contains("${BookmarkType.KIDS_STORY.name}:${story.id}")
                                 val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
+                                val artUrl = OfflineKidsGardenData.storyArtworkUrlFor(story.id)
                                 Card(
                                     shape = RoundedCornerShape(22.dp),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -413,14 +526,29 @@ fun KidsStoriesScreen(
                                         .testTag("kids_story_card_${story.id}")
                                 ) {
                                     Column {
-                                        Image(
-                                            painter = painterResource(id = artRes),
-                                            contentDescription = story.title,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(132.dp)
-                                        )
+                                        if (artUrl != null) {
+                                            val fallback = painterResource(id = artRes)
+                                            AsyncImage(
+                                                model = artUrl,
+                                                contentDescription = story.title,
+                                                placeholder = fallback,
+                                                error = fallback,
+                                                fallback = fallback,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(142.dp)
+                                            )
+                                        } else {
+                                            Image(
+                                                painter = painterResource(id = artRes),
+                                                contentDescription = story.title,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(142.dp)
+                                            )
+                                        }
                                         Column(
                                             modifier = Modifier.padding(16.dp),
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -605,12 +733,15 @@ private fun InteractiveStoryPlayer(
     story: InteractiveKidsStory,
     strings: AppStrings,
     speakingId: String?,
+    isFullScreen: Boolean,
+    onToggleFullScreen: () -> Unit,
     onBack: () -> Unit,
     onEarnVirtue: (String) -> Unit,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onAskCompanion: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var playerTab by remember(story.id) { mutableIntStateOf(0) }
     var sceneIndex by remember(story.id) { mutableIntStateOf(0) }
     var chosenOption by remember(story.id, sceneIndex) { mutableStateOf<StoryChoice?>(null) }
 
@@ -619,10 +750,51 @@ private fun InteractiveStoryPlayer(
     val audioId = "kids_${story.id}_$sceneIndex"
     val isSpeaking = speakingId == audioId
     val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
+    val artUrl = OfflineKidsGardenData.storyArtworkUrlFor(story.id)
     val pan = when (sceneIndex % 3) {
         0 -> PanDirection.ZOOM_IN_CENTER
         1 -> PanDirection.PAN_LEFT_TO_RIGHT
         else -> PanDirection.PAN_UP_TO_LIGHT
+    }
+
+    val wikiTopicSlugEn = remember(story.id, story.title) {
+        val low = "${story.id} ${story.title}".lowercase()
+        when {
+            "noah" in low || "ark" in low || "noé" in low -> "Noah's_Ark"
+            "jonah" in low || "jonás" in low -> "Jonah"
+            "daniel" in low -> "Daniel_in_the_lions'_den"
+            "david" in low -> "David"
+            "moses" in low || "red sea" in low || "moisés" in low -> "Crossing_the_Red_Sea"
+            "creation" in low || "creación" in low -> "Genesis_creation_narrative"
+            "nativity" in low || "bethlehem" in low || "belén" in low -> "Nativity_of_Jesus"
+            "samaritan" in low -> "Parable_of_the_Good_Samaritan"
+            "prodigal" in low || "pródigo" in low -> "Parable_of_the_Prodigal_Son"
+            "loaves" in low || "fishes" in low || "panes" in low -> "Feeding_the_multitude"
+            "zacchaeus" in low || "zaqueo" in low -> "Zacchaeus"
+            "francis" in low || "francisco" in low -> "Francis_of_Assisi"
+            "juan diego" in low || "guadalupe" in low -> "Juan_Diego"
+            "bernadette" in low || "lourdes" in low -> "Bernadette_Soubirous"
+            "joan" in low || "juana" in low -> "Joan_of_Arc"
+            "patrick" in low || "patricio" in low -> "Saint_Patrick"
+            "nicholas" in low || "nicolás" in low -> "Saint_Nicholas"
+            "esther" in low || "ester" in low -> "Esther"
+            "ruth" in low || "rut" in low -> "Ruth_(biblical_figure)"
+            "joseph" in low || "josé" in low -> "Joseph_(Genesis)"
+            "pentecost" in low || "pentecostés" in low -> "Pentecost"
+            "shepherd" in low || "pastor" in low -> "Parable_of_the_Lost_Sheep"
+            "storm" in low || "tormenta" in low -> "Calming_the_storm"
+            "sower" in low || "sembrador" in low -> "Parable_of_the_Sower"
+            "lazarus" in low || "lázaro" in low -> "Raising_of_Lazarus"
+            "elijah" in low || "elías" in low -> "Elijah"
+            "martin" in low || "martín" in low -> "Martin_de_Porres"
+            "therese" in low || "teresa" in low -> "Thérèse_of_Lisieux"
+            "kateri" in low -> "Kateri_Tekakwitha"
+            "bakhita" in low -> "Josephine_Bakhita"
+            "clare" in low || "clara" in low -> "Clare_of_Assisi"
+            "nephi" in low || "nefi" in low -> "Nephi,_son_of_Lehi"
+            "mormon" in low || "mormón" in low -> "Book_of_Mormon"
+            else -> story.title.replace(" ", "_")
+        }
     }
 
     Box(
@@ -632,7 +804,7 @@ private fun InteractiveStoryPlayer(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 720.dp)
+                .widthIn(max = 760.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -670,49 +842,132 @@ private fun InteractiveStoryPlayer(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(
-                    onClick = {
-                        val readText = "${scene.heading}. ${scene.narration} ${scene.speakerNote}"
-                        onSpeak(audioId, readText, OfflineKidsGardenData.juanDiegoVoice)
-                    },
-                    modifier = Modifier.testTag("kids_story_audio_button")
-                ) {
-                    Icon(
-                        imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                        contentDescription = if (isSpeaking) strings.stop else strings.listen,
-                        tint = MaterialTheme.colorScheme.primary
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onToggleFullScreen,
+                        modifier = Modifier.testTag("kids_story_fullscreen_toggle")
+                    ) {
+                        Icon(
+                            imageVector = if (isFullScreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                            contentDescription = if (isFullScreen) {
+                                if (strings.isEs) "Salir de pantalla completa" else "Exit full screen"
+                            } else {
+                                if (strings.isEs) "Pantalla completa" else "Full screen"
+                            },
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            val readText = "${scene.heading}. ${scene.narration} ${scene.speakerNote}"
+                            onSpeak(audioId, readText, OfflineKidsGardenData.juanDiegoVoice)
+                        },
+                        modifier = Modifier.testTag("kids_story_audio_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = if (isSpeaking) strings.stop else strings.listen,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
+            // 3-Tab Switcher: Interactive Story | Full History & Encyclopedia | Known Artwork
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = playerTab == 0,
+                        onClick = { playerTab = 0 },
+                        label = { Text(if (strings.isEs) "Historia Interactiva" else "Interactive Story") },
+                        modifier = Modifier.testTag("kids_story_tab_story")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = playerTab == 1,
+                        onClick = { playerTab = 1 },
+                        label = { Text(if (strings.isEs) "Historia Completa y Datos" else "Full History & Data") },
+                        modifier = Modifier.testTag("kids_story_tab_encyclopedia")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = playerTab == 2,
+                        onClick = { playerTab = 2 },
+                        label = { Text(if (strings.isEs) "Arte Clásico" else "Known Artwork") },
+                        modifier = Modifier.testTag("kids_story_tab_artwork")
                     )
                 }
             }
 
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(50))
-            )
+            if (playerTab == 1) {
+                val combinedScenes = remember(story.id) {
+                    story.scenes.mapIndexed { idx, sc ->
+                        "${idx + 1}. ${sc.heading}\n${sc.narration}\n${sc.speakerNote}"
+                    }.joinToString("\n\n")
+                }
+                val facts = remember(story.id, strings.isEs) {
+                    listOf(
+                        EncyclopediaFactItem("Story", "Historia", story.title),
+                        EncyclopediaFactItem("Reference", "Referencia", story.scriptureOrSaintRef),
+                        EncyclopediaFactItem("Virtue Focus", "Virtud", story.virtueFocus),
+                        EncyclopediaFactItem("Family Question", "Pregunta Familiar", story.familyDiscussionQuestion)
+                    )
+                }
+                FullEncyclopediaHistoryPanel(
+                    cacheKey = "kids_${story.id}",
+                    subjectTitle = story.title,
+                    wikiSlugEn = wikiTopicSlugEn,
+                    wikiSlugEs = wikiTopicSlugEn,
+                    isEs = strings.isEs,
+                    facts = facts,
+                    offlineFallbackDeepNotes = combinedScenes,
+                    audioId = "encyclopedia_kids_${story.id}",
+                    voiceProfile = OfflineKidsGardenData.juanDiegoVoice,
+                    speakingId = speakingId,
+                    onSpeak = onSpeak
+                )
+            } else if (playerTab == 2) {
+                KnownArtworkGalleryPanel(
+                    cacheKey = "kids_${story.id}",
+                    subjectNameEn = wikiTopicSlugEn.replace("_", " "),
+                    subjectDisplayName = story.title,
+                    primaryArtworkUrl = artUrl,
+                    bundledFallbackRes = artRes,
+                    isEs = strings.isEs
+                )
+            } else {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(50))
+                )
 
-            // Living Story-Reactive Animated Storybook Stage
-            AnimatedArtStage(
-                artworkRes = artRes,
-                contentDescription = story.title,
-                panDirection = pan,
-                isKidsStyle = true,
-                badgeLabel = story.scriptureOrSaintRef,
-                sceneHeading = scene.heading,
-                sceneText = "${story.title}. ${scene.narration} ${scene.speakerNote}",
-                isSpeaking = isSpeaking,
-                isEs = strings.isEs
-            )
+                // Living Story-Reactive Animated Storybook Stage (larger in Full Screen!)
+                AnimatedArtStage(
+                    artworkRes = artRes,
+                    artworkUrl = artUrl,
+                    contentDescription = story.title,
+                    panDirection = pan,
+                    isKidsStyle = true,
+                    badgeLabel = story.scriptureOrSaintRef,
+                    sceneHeading = scene.heading,
+                    sceneText = "${story.title}. ${scene.narration} ${scene.speakerNote}",
+                    isSpeaking = isSpeaking,
+                    isEs = strings.isEs,
+                    modifier = if (isFullScreen) Modifier.height(276.dp) else Modifier
+                )
 
-            CompactMoodMusicBar(
-                recommendedTrack = SacredMusicTrack.forStoryOrMood(
-                    "${story.title} ${scene.heading} ${scene.narration}",
-                    isKids = true
-                ),
-                isEs = strings.isEs
-            )
+                CompactMoodMusicBar(
+                    recommendedTrack = SacredMusicTrack.forStoryOrMood(
+                        "${story.title} ${scene.heading} ${scene.narration}",
+                        isKids = true
+                    ),
+                    isEs = strings.isEs
+                )
 
             Card(
                 shape = RoundedCornerShape(24.dp),
@@ -922,6 +1177,7 @@ private fun InteractiveStoryPlayer(
                 ) {
                     Text(if (sceneIndex < story.scenes.lastIndex) strings.nextPage else strings.finishStory)
                 }
+            }
             }
             Spacer(Modifier.height(96.dp))
         }

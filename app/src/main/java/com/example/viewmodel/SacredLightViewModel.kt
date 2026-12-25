@@ -3,13 +3,17 @@ package com.example.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.ai.OfflineAiCompanionEngine
 import com.example.data.ai.SpiritualAiService
+import com.example.data.model.AppGuiLayout
 import com.example.data.model.AppLanguage
+import com.example.data.model.AppThemeStyle
 import com.example.data.model.BibleTranslation
 import com.example.data.model.BookmarkType
 import com.example.data.model.ChatMessageRecord
 import com.example.data.model.CompanionMode
 import com.example.data.model.DailyDevotional
+import com.example.data.model.FeatureCustomizationPreset
 import com.example.data.model.InterpretationLens
 import com.example.data.model.JesusVoicePreset
 import com.example.data.model.JournalCategory
@@ -218,6 +222,30 @@ class SacredLightViewModel(
         }
     }
 
+    fun setThemeStyle(style: AppThemeStyle) {
+        viewModelScope.launch {
+            preferencesRepository.setThemeStyle(style)
+        }
+    }
+
+    fun setGuiLayout(layout: AppGuiLayout) {
+        viewModelScope.launch {
+            preferencesRepository.setGuiLayout(layout)
+        }
+    }
+
+    fun setFeatureEnabled(featureId: String, enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setFeatureEnabled(featureId, enabled)
+        }
+    }
+
+    fun applyCustomizationPreset(preset: FeatureCustomizationPreset) {
+        viewModelScope.launch {
+            preferencesRepository.applyCustomizationPreset(preset)
+        }
+    }
+
     fun toggleHomeschoolLessonCompleted(lessonId: String) {
         viewModelScope.launch {
             preferencesRepository.toggleHomeschoolLessonCompleted(lessonId)
@@ -303,6 +331,10 @@ class SacredLightViewModel(
     private val _isAiResponding = MutableStateFlow(false)
     val isAiResponding: StateFlow<Boolean> = _isAiResponding.asStateFlow()
 
+    private val _isDeviceOnline = MutableStateFlow(true)
+    private val _offlineChatMode = MutableStateFlow(false)
+    val offlineChatMode: StateFlow<Boolean> = _offlineChatMode.asStateFlow()
+
     private val _chatError = MutableStateFlow<String?>(null)
     val chatError: StateFlow<String?> = _chatError.asStateFlow()
 
@@ -317,6 +349,14 @@ class SacredLightViewModel(
 
     fun setCompanionMode(mode: CompanionMode) {
         _companionMode.value = mode
+    }
+
+    fun updateOnlineStatus(online: Boolean) {
+        _isDeviceOnline.value = online
+    }
+
+    fun setOfflineChatMode(enabled: Boolean) {
+        _offlineChatMode.value = enabled
     }
 
     fun clearChatError() {
@@ -384,15 +424,26 @@ class SacredLightViewModel(
             }
 
             try {
-                val turns = aiService.generateCompanionReply(
-                    userMessage = text,
-                    recentHistory = recentHistory,
-                    mode = activeMode,
-                    kidsMode = prefs.kidsMode,
-                    language = prefs.language,
-                    translation = prefs.activeTranslation,
-                    interpretationLens = prefs.interpretationLens
-                )
+                val useOfflineEngine = !_isDeviceOnline.value || _offlineChatMode.value
+                val turns = if (useOfflineEngine) {
+                    OfflineAiCompanionEngine.generateReply(
+                        userMessage = text,
+                        mode = activeMode,
+                        kidsMode = prefs.kidsMode,
+                        language = prefs.language,
+                        translation = prefs.activeTranslation
+                    )
+                } else {
+                    aiService.generateCompanionReply(
+                        userMessage = text,
+                        recentHistory = recentHistory,
+                        mode = activeMode,
+                        kidsMode = prefs.kidsMode,
+                        language = prefs.language,
+                        translation = prefs.activeTranslation,
+                        interpretationLens = prefs.interpretationLens
+                    )
+                }
                 val spokenPairs = mutableListOf<Pair<MessageSender, String>>()
                 for (turn in turns) {
                     val saveResult = repository.addChatMessage(

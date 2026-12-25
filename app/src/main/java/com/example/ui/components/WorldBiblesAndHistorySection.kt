@@ -71,7 +71,15 @@ fun WorldBiblesAndHistorySection(
     onAskCharacterLive: (CompanionMode, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var activeSubTab by remember { mutableIntStateOf(0) } // 0 = All 96+ Translations, 1 = Ethiopian 81-Book, 2 = Book of Mormon (LDS), 3 = History of the Bible
+    var activeSubTab by remember { mutableIntStateOf(0) } // 0 = Complete Offline Bibles (12), 1 = 120 Translations, 2 = Ethiopian 81-Book, 3 = Book of Mormon, 4 = Bible History
+    var activeCompleteBibleId by remember(selectedWorldBibleId, isEs) {
+        mutableStateOf(
+            com.example.data.offline.CompleteOfflineBibleRepository.closestCompleteIdFor(
+                selectedWorldBibleId,
+                isEs
+            )
+        )
+    }
     var selectedGroup by remember { mutableStateOf(if (isEs) WorldBibleGroup.SPANISH else WorldBibleGroup.ENGLISH) }
     var searchQuery by remember { mutableStateOf("") }
     var expandedEditionId by remember { mutableStateOf(selectedWorldBibleId) }
@@ -144,9 +152,9 @@ fun WorldBiblesAndHistorySection(
                     }
                     Text(
                         text = if (isEs) {
-                            "55 Biblias en inglés, 32 en español, Arameo Peshitta, Griego Koiné y Septuaginta, Latín Vulgata, Biblia Etíope de 81 libros (1 Enoc y Jubileos), Libro de Mormón (SUD) e Historia completa de la Biblia — todo disponible sin conexión."
+                            "12 Biblias Completas 100% offline (todos los libros, capítulos y versículos en Inglés Católico y Protestante, Español Católico y Reina-Valera, Latín Vulgata, Griego Koiné, Arameo Peshitta y Libro de Mormón) + comparador de 120 ediciones, Biblia Etíope e Historia Bíblica."
                         } else {
-                            "55 English Bibles, 32 Spanish Bibles, Aramaic Peshitta, Koine Greek & Septuagint, Latin Vulgate, Ethiopian 81-Book Canon (1 Enoch & Jubilees), Book of Mormon (LDS), and complete Bible History — all 100% offline."
+                            "12 Complete 100% Offline Bibles (every single book, chapter & verse in English Catholic & Protestant, Spanish Catholic & Reina-Valera, Latin Vulgate, Koine Greek, Aramaic Peshitta & Complete Book of Mormon) + 120-edition comparator, Ethiopian Canon & Bible History."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -157,7 +165,8 @@ fun WorldBiblesAndHistorySection(
 
         // Sub-tab switcher
         val subTabs = listOf(
-            if (isEs) "96+ Biblias" else "96+ Translations",
+            if (isEs) "Biblias Completas (12)" else "Complete Bibles (12)",
+            if (isEs) "120 Traducciones" else "120 Translations",
             if (isEs) "Etíope (81)" else "Ethiopian (81)",
             if (isEs) "Libro de Mormón" else "Book of Mormon",
             if (isEs) "Historia Bíblica" else "Bible History"
@@ -178,6 +187,16 @@ fun WorldBiblesAndHistorySection(
 
         when (activeSubTab) {
             0 -> {
+                CompleteOfflineBibleReaderSection(
+                    isEs = isEs,
+                    initialEditionId = activeCompleteBibleId,
+                    speakingId = speakingId,
+                    onSpeak = onSpeak,
+                    onAskCharacterLive = onAskCharacterLive
+                )
+            }
+
+            1 -> {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -227,13 +246,18 @@ fun WorldBiblesAndHistorySection(
                             expandedEditionId = if (expandedEditionId == edition.id) "" else edition.id
                         },
                         onSelectDefault = { onSelectWorldBible(edition.id) },
+                        onOpenCompleteReader = {
+                            activeCompleteBibleId = com.example.data.offline.CompleteOfflineBibleRepository
+                                .closestCompleteIdFor(edition.id, isEs)
+                            activeSubTab = 0
+                        },
                         onSpeak = onSpeak,
                         onAskCharacterLive = onAskCharacterLive
                     )
                 }
             }
 
-            1 -> {
+            2 -> {
                 // Ethiopian 81-Book Canon & Interpretations
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -342,7 +366,7 @@ fun WorldBiblesAndHistorySection(
                 }
             }
 
-            2 -> {
+            3 -> {
                 // Book of Mormon (Church of Jesus Christ of Latter-day Saints)
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -448,7 +472,7 @@ fun WorldBiblesAndHistorySection(
                 }
             }
 
-            3 -> {
+            4 -> {
                 // History of the Bible & Why Different Translations & Interpretations Exist
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -566,6 +590,7 @@ private fun WorldBibleEditionCard(
     speakingId: String?,
     onToggleExpand: () -> Unit,
     onSelectDefault: () -> Unit,
+    onOpenCompleteReader: () -> Unit,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onAskCharacterLive: (CompanionMode, String) -> Unit
 ) {
@@ -728,6 +753,16 @@ private fun WorldBibleEditionCard(
                     ) {
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = if (isEs) "Preguntar a IA" else "Ask AI", modifier = Modifier.size(18.dp))
                     }
+                }
+                FilledTonalButton(
+                    onClick = onOpenCompleteReader,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("world_bible_open_full_${edition.id}")
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (isEs) "Abrir Biblia Completa Sin Conexión" else "Read Complete Bible Offline (All Books & Chapters)")
                 }
             }
         }

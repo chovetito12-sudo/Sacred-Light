@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppFeatureModule
 import com.example.data.model.BibleTranslation
 import com.example.data.model.BookmarkType
 import com.example.data.model.CompanionMode
@@ -258,162 +259,52 @@ fun TreasuryScreen(
                 }
             }
 
+            val allTreasuryTabs = remember(strings.isEs, prefs.disabledFeatures) {
+                data class TreasuryTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
+                listOf(
+                    TreasuryTabSpec(0, if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})" else "Santoral (${OfflineSaintsCompendium.allSaints.size})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
+                    TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices" else "Historic Manuscripts", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
+                    TreasuryTabSpec(3, if (strings.isEs) "115+ Biblias e Historia" else "115+ World Bibles & History", "treasury_tab_world_bibles", prefs.isFeatureEnabled(AppFeatureModule.WORLD_BIBLES)),
+                    TreasuryTabSpec(4, if (strings.isEs) "Lectura Bíblica Diaria" else "Daily Bible Plan", "treasury_tab_daily_bible_plan", true),
+                    TreasuryTabSpec(5, if (strings.isEs) "Biblioteca de Santos (30)" else "Saints & Classics (30)", "treasury_tab_sacred_library", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})" else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})", "treasury_tab_life_moments", true),
+                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones (${OfflineApparitionsCompendiumData.allApparitions.size})" else "Apparitions (${OfflineApparitionsCompendiumData.allApparitions.size})", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
+                    TreasuryTabSpec(8, if (strings.isEs) "Oraciones y Rosario (${OfflinePrayersAndRosaryData.prayers.size})" else "Prayers & Rosary (${OfflinePrayersAndRosaryData.prayers.size})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
+                    TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})" else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})", "treasury_tab_classical_stories", true),
+                    TreasuryTabSpec(10, if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(11, strings.tabScriptures, "treasury_tab_scriptures", true),
+                    TreasuryTabSpec(12, if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz", "treasury_tab_catechism", true),
+                    TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
+                    TreasuryTabSpec(14, if (strings.isEs) "Enlaces y Videos" else "Links & Videos", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
+                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada" else "Sacred Music", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC))
+                ).filter { it.visible }
+            }
+
+            val selectedVisibleIndex = remember(selectedTab, allTreasuryTabs) {
+                val idx = allTreasuryTabs.indexOfFirst { it.id == selectedTab }
+                if (idx >= 0) idx else 0
+            }
+
+            LaunchedEffect(allTreasuryTabs) {
+                if (allTreasuryTabs.none { it.id == selectedTab } && allTreasuryTabs.isNotEmpty()) {
+                    selectedTab = allTreasuryTabs.first().id
+                }
+            }
+
             PrimaryScrollableTabRow(
-                selectedTabIndex = selectedTab,
+                selectedTabIndex = selectedVisibleIndex,
                 edgePadding = 12.dp
             ) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})"
-                            else "Santoral (${OfflineSaintsCompendium.allSaints.size})"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_saints")
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Museo de Arte y Reliquias"
-                            else "Art Museum & Relics"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_art_museum")
-                )
-                Tab(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Manuscritos y Códices"
-                            else "Historic Manuscripts"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_manuscripts")
-                )
-                Tab(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "96+ Biblias e Historia"
-                            else "96+ World Bibles & History"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_world_bibles")
-                )
-                Tab(
-                    selected = selectedTab == 4,
-                    onClick = { selectedTab = 4 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Lectura Bíblica Diaria"
-                            else "Daily Bible Plan"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_daily_bible_plan")
-                )
-                Tab(
-                    selected = selectedTab == 5,
-                    onClick = { selectedTab = 5 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Biblioteca de Santos (30)"
-                            else "Saints & Classics (30)"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_sacred_library")
-                )
-                Tab(
-                    selected = selectedTab == 6,
-                    onClick = { selectedTab = 6 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})"
-                            else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_life_moments")
-                )
-                Tab(
-                    selected = selectedTab == 7,
-                    onClick = { selectedTab = 7 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Apariciones (${OfflineApparitionsCompendiumData.allApparitions.size})"
-                            else "Apparitions (${OfflineApparitionsCompendiumData.allApparitions.size})"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_apparitions")
-                )
-                Tab(
-                    selected = selectedTab == 8,
-                    onClick = { selectedTab = 8 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Oraciones y Rosario (${OfflinePrayersAndRosaryData.prayers.size})"
-                            else "Prayers & Rosary (${OfflinePrayersAndRosaryData.prayers.size})"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_prayers_rosary")
-                )
-                Tab(
-                    selected = selectedTab == 9,
-                    onClick = { selectedTab = 9 },
-                    text = {
-                        Text(
-                            if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})"
-                            else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})"
-                        )
-                    },
-                    modifier = Modifier.testTag("treasury_tab_classical_stories")
-                )
-                Tab(
-                    selected = selectedTab == 10,
-                    onClick = { selectedTab = 10 },
-                    text = { Text(if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF") },
-                    modifier = Modifier.testTag("treasury_tab_missal_downloads")
-                )
-                Tab(
-                    selected = selectedTab == 11,
-                    onClick = { selectedTab = 11 },
-                    text = { Text(strings.tabScriptures) },
-                    modifier = Modifier.testTag("treasury_tab_scriptures")
-                )
-                Tab(
-                    selected = selectedTab == 12,
-                    onClick = { selectedTab = 12 },
-                    text = { Text(if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz") },
-                    modifier = Modifier.testTag("treasury_tab_catechism")
-                )
-                Tab(
-                    selected = selectedTab == 13,
-                    onClick = { selectedTab = 13 },
-                    text = { Text(if (strings.isEs) "Iglesias Locales" else "Local Churches") },
-                    modifier = Modifier.testTag("treasury_tab_local_churches")
-                )
-                Tab(
-                    selected = selectedTab == 14,
-                    onClick = { selectedTab = 14 },
-                    text = { Text(if (strings.isEs) "Enlaces y Videos" else "Links & Videos") },
-                    modifier = Modifier.testTag("treasury_tab_resources")
-                )
-                Tab(
-                    selected = selectedTab == 15,
-                    onClick = { selectedTab = 15 },
-                    text = { Text(if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation") },
-                    modifier = Modifier.testTag("treasury_tab_sacraments_prep")
-                )
-                Tab(
-                    selected = selectedTab == 16,
-                    onClick = { selectedTab = 16 },
-                    text = { Text(if (strings.isEs) "Música Sagrada" else "Sacred Music") },
-                    modifier = Modifier.testTag("treasury_tab_sacred_music")
-                )
+                allTreasuryTabs.forEach { tabSpec ->
+                    Tab(
+                        selected = selectedTab == tabSpec.id,
+                        onClick = { selectedTab = tabSpec.id },
+                        text = { Text(tabSpec.label) },
+                        modifier = Modifier.testTag(tabSpec.tag)
+                    )
+                }
             }
 
             if (selectedTab == 11) {

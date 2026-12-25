@@ -93,13 +93,19 @@ fun LiveSubtitlesAndSignOverlay(
         val isEs = language == AppLanguage.SPANISH
         val glossLabel = if (isEs) subtitleState.signConcept.glossEs else subtitleState.signConcept.glossEn
         val cueLabel = if (isEs) subtitleState.signConcept.cueEs else subtitleState.signConcept.cueEn
-        Dialog(onDismissRequest = { expandedAvatarDialog = false }) {
+        var focusHandsZoom by remember { mutableStateOf(false) }
+
+        Dialog(
+            onDismissRequest = { expandedAvatarDialog = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
             Card(
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(containerColor = MarianIndigo),
-                border = BorderStroke(1.5.dp, CandleGoldGlow.copy(alpha = 0.65f)),
+                border = BorderStroke(1.5.dp, CandleGoldGlow.copy(alpha = 0.72f)),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
                     .testTag("expanded_sign_avatar_dialog")
             ) {
                 Column(
@@ -114,13 +120,14 @@ fun LiveSubtitlesAndSignOverlay(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isEs) "Intérprete 3D de Señas (LSM / ASL)" else "3D Sign Language Companion (ASL / LSM)",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = CandleGoldLight
+                                text = if (isEs) "Intérprete HD de Señas (LSM / ASL)" else "HD Sign Language Companion (ASL / LSM)",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = CandleGoldLight,
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "$glossLabel • ${subtitleState.speakerName}",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelLarge,
                                 color = MarianSkySoft
                             )
                         }
@@ -133,34 +140,87 @@ fun LiveSubtitlesAndSignOverlay(
                         }
                     }
 
-                    Surface(
-                        color = Color(0xFF0E1D33),
-                        shape = RoundedCornerShape(22.dp),
-                        border = BorderStroke(1.dp, CandleGoldGlow.copy(alpha = 0.45f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(270.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        SignLanguageCompanionCanvas(
-                            concept = subtitleState.signConcept,
-                            modifier = Modifier.fillMaxSize()
+                        androidx.compose.material3.FilterChip(
+                            selected = !focusHandsZoom,
+                            onClick = { focusHandsZoom = false },
+                            label = { Text(if (isEs) "Cuerpo y Manos" else "Full Companion") },
+                            modifier = Modifier.weight(1f)
+                        )
+                        androidx.compose.material3.FilterChip(
+                            selected = focusHandsZoom,
+                            onClick = { focusHandsZoom = true },
+                            label = { Text(if (isEs) "Zoom a Manos" else "Hands Close-Up") },
+                            modifier = Modifier.weight(1f)
                         )
                     }
 
-                    Text(
-                        text = cueLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = CandleGoldLight,
-                        fontWeight = FontWeight.Medium
-                    )
+                    Surface(
+                        color = Color(0xFF0E1D33),
+                        shape = RoundedCornerShape(22.dp),
+                        border = BorderStroke(1.2.dp, CandleGoldGlow.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(340.dp)
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            SignLanguageCompanionCanvas(
+                                concept = subtitleState.signConcept,
+                                handsFocusZoom = focusHandsZoom,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            if (subtitleState.spokenWord.isNotBlank()) {
+                                Surface(
+                                    color = Color(0xD90E1D33),
+                                    shape = RoundedCornerShape(50),
+                                    border = BorderStroke(1.dp, CandleGoldGlow.copy(alpha = 0.7f)),
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(10.dp)
+                                ) {
+                                    Text(
+                                        text = if (subtitleState.fingerspellLetter != null) {
+                                            "${if (isEs) "DELETREO" else "SPELL"} '${subtitleState.fingerspellLetter}' • ${subtitleState.spokenWord.uppercase()}"
+                                        } else {
+                                            "${if (isEs) "PALABRA" else "SIGNING"}: ${subtitleState.spokenWord.uppercase()}"
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = CandleGoldLight,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
 
-                    Text(
-                        text = subtitleState.snippetText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE7EEF7),
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Surface(
+                        color = Color(0xFF172D4F),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = cueLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = CandleGoldLight,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = subtitleState.snippetText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFE7EEF7),
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -181,14 +241,14 @@ fun LiveSubtitlesAndSignOverlay(
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.96f)
+                containerColor = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.97f)
             ),
-            border = BorderStroke(1.dp, CandleGoldGlow.copy(alpha = 0.45f)),
+            border = BorderStroke(1.2.dp, CandleGoldGlow.copy(alpha = 0.55f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             modifier = Modifier
-                .widthIn(max = 640.dp)
+                .widthIn(max = 660.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
                 .testTag("live_accessibility_overlay")
         ) {
             Row(
@@ -206,23 +266,41 @@ fun LiveSubtitlesAndSignOverlay(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(width = 114.dp, height = 120.dp)
+                                .size(width = 142.dp, height = 152.dp)
                                 .clickable { expandedAvatarDialog = true }
                                 .testTag("sign_avatar_expand_trigger")
                         ) {
                             Surface(
                                 color = Color(0xFF0E1D33),
                                 shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(1.2.dp, CandleGoldGlow.copy(alpha = 0.65f)),
+                                border = BorderStroke(1.4.dp, CandleGoldGlow.copy(alpha = 0.7f)),
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 SignLanguageCompanionCanvas(
                                     concept = state.signConcept,
+                                    handsFocusZoom = false,
                                     modifier = Modifier.fillMaxSize()
                                 )
                             }
+                            if (state.fingerspellLetter != null) {
+                                Surface(
+                                    color = CandleGold.copy(alpha = 0.92f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(5.dp)
+                                ) {
+                                    Text(
+                                        text = state.fingerspellLetter.toString(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MarianIndigo,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                    )
+                                }
+                            }
                             Surface(
-                                color = Color(0xB00E1D33),
+                                color = Color(0xCC0E1D33),
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
@@ -230,20 +308,20 @@ fun LiveSubtitlesAndSignOverlay(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.OpenInFull,
-                                    contentDescription = if (isEs) "Ampliar avatar 3D" else "Expand 3D signing avatar",
+                                    contentDescription = if (isEs) "Ampliar avatar de señas" else "Expand signing avatar",
                                     tint = CandleGoldGlow,
                                     modifier = Modifier
-                                        .padding(3.dp)
-                                        .size(13.dp)
+                                        .padding(4.dp)
+                                        .size(14.dp)
                                 )
                             }
                         }
                         Surface(
-                            color = CandleGold.copy(alpha = 0.28f),
+                            color = CandleGold.copy(alpha = 0.32f),
                             shape = RoundedCornerShape(50)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
@@ -251,14 +329,19 @@ fun LiveSubtitlesAndSignOverlay(
                                     imageVector = Icons.Rounded.SignLanguage,
                                     contentDescription = null,
                                     tint = CandleGoldGlow,
-                                    modifier = Modifier.size(12.dp)
+                                    modifier = Modifier.size(13.dp)
                                 )
                                 Text(
-                                    text = glossLabel,
+                                    text = if (state.fingerspellLetter != null && state.spokenWord.isNotBlank()) {
+                                        "${state.fingerspellLetter} • ${state.spokenWord.take(10).uppercase()}"
+                                    } else {
+                                        glossLabel
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = CandleGoldLight,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -324,9 +407,15 @@ fun LiveSubtitlesAndSignOverlay(
                         Text(
                             text = "$signSystemTag: $cueLabel",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MarianSkySoft.copy(alpha = 0.9f),
+                            color = MarianSkySoft.copy(alpha = 0.95f),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = if (isEs) "Toca el avatar para Zoom a Manos" else "Tap avatar for Hands Close-Up",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CandleGoldLight.copy(alpha = 0.85f),
+                            maxLines = 1
                         )
                     }
                 }
@@ -354,26 +443,18 @@ private enum class ArticulatedHandShape(
     val pinkyExt: Float,
     val spread: Float
 ) {
-    // Open 5-finger welcoming hand (Welcome, Light, Mary's rays)
     OPEN_SPREAD(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f),
-
-    // Neat flat 5-finger hand (Peace, Thank You, Praying palms)
-    FLAT_TOGETHER(0.85f, 1.0f, 1.0f, 1.0f, 0.96f, 0.25f),
-
-    // Authentic ASL/LSM "I Love You" handshape (Thumb + Index + Pinky extended; Middle + Ring curled!)
-    ILY_LOVE(1.0f, 1.0f, 0.22f, 0.22f, 1.0f, 0.9f),
-
-    // Authentic ASL "F" Family handshape (Thumb + Index forming circle, 3 fingers fanned open!)
-    F_CIRCLE(0.62f, 0.55f, 1.0f, 1.0f, 0.95f, 0.85f),
-
-    // Authentic ASL/LSM "Jesus" handshape (Middle finger extended toward opposite open palm)
-    MIDDLE_TOUCH(0.45f, 0.35f, 1.0f, 0.35f, 0.35f, 0.3f),
-
-    // Cupped listening hand beside ear
-    CUPPED_LISTEN(0.9f, 0.82f, 0.86f, 0.82f, 0.78f, 0.38f),
-
-    // Gently curved open 5-finger cradle (Earth / Kindness)
-    GENTLE_CRADLE(0.95f, 0.88f, 0.92f, 0.88f, 0.84f, 0.65f)
+    FLAT_TOGETHER(0.88f, 1.0f, 1.0f, 1.0f, 0.96f, 0.20f),
+    ILY_LOVE(1.0f, 1.0f, 0.12f, 0.12f, 1.0f, 1.0f),
+    F_CIRCLE(0.58f, 0.50f, 1.0f, 1.0f, 0.96f, 0.92f),
+    MIDDLE_TOUCH(0.28f, 0.16f, 1.0f, 0.16f, 0.16f, 0.25f),
+    CUPPED_LISTEN(0.88f, 0.86f, 0.90f, 0.86f, 0.80f, 0.35f),
+    GENTLE_CRADLE(0.94f, 0.90f, 0.94f, 0.90f, 0.86f, 0.72f),
+    INDEX_POINT(0.32f, 1.0f, 0.14f, 0.14f, 0.14f, 0.28f),
+    FIST_STRONG(0.36f, 0.15f, 0.15f, 0.15f, 0.15f, 0.20f),
+    WATER_THREE_W(0.26f, 1.0f, 1.0f, 1.0f, 0.16f, 0.82f),
+    TWO_PEACE_V(0.30f, 1.0f, 1.0f, 0.15f, 0.15f, 0.78f),
+    PINKY_PROMISE(0.32f, 0.15f, 0.15f, 0.15f, 1.0f, 0.55f)
 }
 
 private data class SignPoseSpec(
@@ -384,25 +465,28 @@ private data class SignPoseSpec(
     val leftAngle: Float,
     val rightAngle: Float,
     val leftShape: ArticulatedHandShape,
-    val rightShape: ArticulatedHandShape
+    val rightShape: ArticulatedHandShape,
+    val motionArrowFrom: Offset? = null,
+    val motionArrowTo: Offset? = null
 )
 
 /**
- * 3D-shaded, anatomically articulated ASL / LSM Sign Language Companion Avatar
- * featuring volumetric studio lighting, facial expression with natural blinking,
- * sculpted upper/lower arms, and individually drawn 5-finger hands showing clear handshapes.
+ * Lag-free 60fps ASL / LSM Sign Language Companion Avatar with large, high-contrast
+ * 2-segment articulated hands, clear folded-vs-extended fingers, directional motion arrows,
+ * 39 distinct word-matched signs + live fingerspelling, and an optional Hands Close-Up mode.
  */
 @Composable
 fun SignLanguageCompanionCanvas(
     concept: SignConcept,
+    handsFocusZoom: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val infinite = rememberInfiniteTransition(label = "sign_3d_motion")
+    val infinite = rememberInfiniteTransition(label = "sign_hd_motion")
     val wave by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1350, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1050, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "sign_wave"
@@ -411,7 +495,7 @@ fun SignLanguageCompanionCanvas(
         initialValue = 0f,
         targetValue = (Math.PI * 2.0).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 2000, easing = androidx.compose.animation.core.LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "sign_orbit"
@@ -429,133 +513,197 @@ fun SignLanguageCompanionCanvas(
 
     val pose = when (concept) {
         SignConcept.LOVE -> SignPoseSpec(
-            lx = 0.34f + wave * 0.04f,
-            ly = 0.62f - wave * 0.04f,
-            rx = 0.66f - wave * 0.04f,
-            ry = 0.62f - wave * 0.04f,
-            leftAngle = -18f + wave * 8f,
-            rightAngle = 18f - wave * 8f,
-            leftShape = ArticulatedHandShape.ILY_LOVE,
-            rightShape = ArticulatedHandShape.ILY_LOVE
+            0.30f + wave * 0.05f, 0.64f - wave * 0.05f, 0.70f - wave * 0.05f, 0.64f - wave * 0.05f,
+            -14f + wave * 8f, 14f - wave * 8f, ArticulatedHandShape.ILY_LOVE, ArticulatedHandShape.ILY_LOVE,
+            Offset(0.50f, 0.56f), Offset(0.50f, 0.45f)
         )
         SignConcept.PEACE -> SignPoseSpec(
-            lx = 0.28f - wave * 0.05f,
-            ly = 0.64f + wave * 0.12f,
-            rx = 0.72f + wave * 0.05f,
-            ry = 0.64f + wave * 0.12f,
-            leftAngle = -48f - wave * 18f,
-            rightAngle = 48f + wave * 18f,
-            leftShape = ArticulatedHandShape.FLAT_TOGETHER,
-            rightShape = ArticulatedHandShape.FLAT_TOGETHER
+            0.28f - wave * 0.08f, 0.60f + wave * 0.14f, 0.72f + wave * 0.08f, 0.60f + wave * 0.14f,
+            -36f - wave * 22f, 36f + wave * 22f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.76f, 0.58f), Offset(0.86f, 0.76f)
         )
         SignConcept.PRAY -> SignPoseSpec(
-            lx = 0.455f,
-            ly = 0.62f - wave * 0.03f,
-            rx = 0.545f,
-            ry = 0.62f - wave * 0.03f,
-            leftAngle = 14f,
-            rightAngle = -14f,
-            leftShape = ArticulatedHandShape.FLAT_TOGETHER,
-            rightShape = ArticulatedHandShape.FLAT_TOGETHER
+            0.43f, 0.64f - wave * 0.04f, 0.57f, 0.64f - wave * 0.04f,
+            16f, -16f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.50f, 0.58f), Offset(0.50f, 0.47f)
         )
         SignConcept.FAMILY -> SignPoseSpec(
-            lx = 0.34f + cos(orbitAngle) * 0.07f,
-            ly = 0.68f + sin(orbitAngle) * 0.05f,
-            rx = 0.66f - cos(orbitAngle) * 0.07f,
-            ry = 0.68f + sin(orbitAngle) * 0.05f,
-            leftAngle = -14f,
-            rightAngle = 14f,
-            leftShape = ArticulatedHandShape.F_CIRCLE,
-            rightShape = ArticulatedHandShape.F_CIRCLE
+            0.32f + cos(orbitAngle) * 0.07f, 0.66f + sin(orbitAngle) * 0.05f,
+            0.68f - cos(orbitAngle) * 0.07f, 0.66f + sin(orbitAngle) * 0.05f,
+            -12f, 12f, ArticulatedHandShape.F_CIRCLE, ArticulatedHandShape.F_CIRCLE,
+            Offset(0.32f, 0.54f), Offset(0.68f, 0.54f)
         )
         SignConcept.EARTH -> SignPoseSpec(
-            lx = 0.34f,
-            ly = 0.70f + wave * 0.04f,
-            rx = 0.66f,
-            ry = 0.70f - wave * 0.04f,
-            leftAngle = 32f,
-            rightAngle = -32f,
-            leftShape = ArticulatedHandShape.GENTLE_CRADLE,
-            rightShape = ArticulatedHandShape.GENTLE_CRADLE
+            0.30f, 0.70f + wave * 0.05f, 0.70f, 0.70f - wave * 0.05f,
+            28f, -28f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.GENTLE_CRADLE
         )
         SignConcept.THANK_YOU -> SignPoseSpec(
-            lx = 0.28f,
-            ly = 0.76f,
-            rx = 0.52f + wave * 0.16f,
-            ry = 0.46f + wave * 0.14f,
-            leftAngle = -20f,
-            rightAngle = 22f + wave * 28f,
-            leftShape = ArticulatedHandShape.GENTLE_CRADLE,
-            rightShape = ArticulatedHandShape.FLAT_TOGETHER
+            0.25f, 0.78f, 0.52f + wave * 0.18f, 0.46f + wave * 0.16f,
+            -18f, 18f + wave * 30f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.54f, 0.42f), Offset(0.76f, 0.62f)
         )
         SignConcept.LIGHT -> SignPoseSpec(
-            lx = 0.26f - wave * 0.06f,
-            ly = 0.46f - wave * 0.12f,
-            rx = 0.74f + wave * 0.06f,
-            ry = 0.46f - wave * 0.12f,
-            leftAngle = -24f - wave * 12f,
-            rightAngle = 24f + wave * 12f,
-            leftShape = ArticulatedHandShape.OPEN_SPREAD,
-            rightShape = ArticulatedHandShape.OPEN_SPREAD
+            0.26f - wave * 0.07f, 0.52f - wave * 0.14f, 0.74f + wave * 0.07f, 0.52f - wave * 0.14f,
+            -20f - wave * 12f, 20f + wave * 12f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.76f, 0.54f), Offset(0.84f, 0.34f)
         )
         SignConcept.JESUS -> SignPoseSpec(
-            lx = 0.41f + wave * 0.05f,
-            ly = 0.66f,
-            rx = 0.59f - wave * 0.05f,
-            ry = 0.66f,
-            leftAngle = 24f,
-            rightAngle = -24f,
-            leftShape = ArticulatedHandShape.OPEN_SPREAD,
-            rightShape = ArticulatedHandShape.MIDDLE_TOUCH
+            0.37f + wave * 0.06f, 0.66f, 0.63f - wave * 0.06f, 0.66f,
+            26f, -26f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.MIDDLE_TOUCH,
+            Offset(0.68f, 0.58f), Offset(0.45f, 0.58f)
         )
         SignConcept.MARY -> SignPoseSpec(
-            lx = 0.30f,
-            ly = 0.72f,
-            rx = 0.58f + wave * 0.08f,
-            ry = 0.38f + wave * 0.16f,
-            leftAngle = -15f,
-            rightAngle = 14f + wave * 14f,
-            leftShape = ArticulatedHandShape.GENTLE_CRADLE,
-            rightShape = ArticulatedHandShape.OPEN_SPREAD
+            0.26f, 0.74f, 0.58f + wave * 0.10f, 0.40f + wave * 0.16f,
+            -14f, 12f + wave * 16f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.60f, 0.36f), Offset(0.74f, 0.58f)
         )
         SignConcept.KINDNESS -> SignPoseSpec(
-            lx = 0.48f + cos(orbitAngle) * 0.07f,
-            ly = 0.64f + sin(orbitAngle) * 0.05f,
-            rx = 0.72f,
-            ry = 0.76f,
-            leftAngle = 10f,
-            rightAngle = 24f,
-            leftShape = ArticulatedHandShape.OPEN_SPREAD,
-            rightShape = ArticulatedHandShape.GENTLE_CRADLE
+            0.44f + cos(orbitAngle) * 0.08f, 0.64f + sin(orbitAngle) * 0.06f, 0.74f, 0.76f,
+            8f, 22f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.GENTLE_CRADLE
         )
         SignConcept.LISTEN -> SignPoseSpec(
-            lx = 0.28f,
-            ly = 0.76f,
-            rx = 0.67f,
-            ry = 0.34f - wave * 0.03f,
-            leftAngle = -18f,
-            rightAngle = -14f,
-            leftShape = ArticulatedHandShape.GENTLE_CRADLE,
-            rightShape = ArticulatedHandShape.CUPPED_LISTEN
+            0.26f, 0.78f, 0.70f, 0.38f - wave * 0.04f,
+            -16f, -16f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.CUPPED_LISTEN
+        )
+        SignConcept.GOD -> SignPoseSpec(
+            0.28f, 0.74f, 0.54f, 0.50f - wave * 0.18f,
+            -14f, -8f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.54f, 0.54f), Offset(0.54f, 0.28f)
+        )
+        SignConcept.FATHER -> SignPoseSpec(
+            0.26f, 0.76f, 0.58f + wave * 0.04f, 0.34f - wave * 0.03f,
+            -14f, 8f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.64f, 0.34f), Offset(0.55f, 0.30f)
+        )
+        SignConcept.CHILD -> SignPoseSpec(
+            0.26f, 0.76f, 0.68f, 0.64f + wave * 0.09f,
+            -14f, 74f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.74f, 0.60f), Offset(0.74f, 0.74f)
+        )
+        SignConcept.FRIEND -> SignPoseSpec(
+            0.42f + wave * 0.04f, 0.64f, 0.58f - wave * 0.04f, 0.64f,
+            24f - wave * 12f, -24f + wave * 12f, ArticulatedHandShape.INDEX_POINT, ArticulatedHandShape.INDEX_POINT,
+            Offset(0.40f, 0.56f), Offset(0.60f, 0.56f)
+        )
+        SignConcept.HELP -> SignPoseSpec(
+            0.44f, 0.74f - wave * 0.12f, 0.54f, 0.66f - wave * 0.12f,
+            68f, -10f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FIST_STRONG,
+            Offset(0.50f, 0.76f), Offset(0.50f, 0.54f)
+        )
+        SignConcept.FORGIVE -> SignPoseSpec(
+            0.38f, 0.68f, 0.54f + wave * 0.14f, 0.64f + wave * 0.04f,
+            52f, -24f + wave * 18f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.48f, 0.62f), Offset(0.74f, 0.66f)
+        )
+        SignConcept.JOY -> SignPoseSpec(
+            0.34f, 0.68f - wave * 0.14f, 0.66f, 0.68f - wave * 0.14f,
+            -16f, 16f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.68f, 0.70f), Offset(0.68f, 0.48f)
+        )
+        SignConcept.COMFORT -> SignPoseSpec(
+            0.36f, 0.52f + wave * 0.16f, 0.64f, 0.52f + wave * 0.16f,
+            -10f, 10f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.GENTLE_CRADLE,
+            Offset(0.68f, 0.50f), Offset(0.68f, 0.72f)
+        )
+        SignConcept.BRAVE -> SignPoseSpec(
+            0.32f - wave * 0.05f, 0.60f - wave * 0.06f, 0.68f + wave * 0.05f, 0.60f - wave * 0.06f,
+            -18f, 18f, ArticulatedHandShape.FIST_STRONG, ArticulatedHandShape.FIST_STRONG,
+            Offset(0.34f, 0.60f), Offset(0.66f, 0.60f)
+        )
+        SignConcept.WATER -> SignPoseSpec(
+            0.28f, 0.74f + sin(orbitAngle) * 0.04f, 0.58f + wave * 0.12f, 0.48f + sin(orbitAngle) * 0.05f,
+            -20f, 12f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.WATER_THREE_W,
+            Offset(0.56f, 0.44f), Offset(0.74f, 0.52f)
+        )
+        SignConcept.BREAD -> SignPoseSpec(
+            0.38f, 0.68f, 0.58f, 0.64f + wave * 0.08f,
+            40f, -34f + wave * 16f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.60f, 0.58f), Offset(0.56f, 0.72f)
+        )
+        SignConcept.BOOK -> SignPoseSpec(
+            0.40f - wave * 0.09f, 0.66f, 0.60f + wave * 0.09f, 0.66f,
+            24f - wave * 42f, -24f + wave * 42f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.50f, 0.56f), Offset(0.74f, 0.56f)
+        )
+        SignConcept.SPEAK -> SignPoseSpec(
+            0.26f, 0.78f, 0.54f + wave * 0.16f, 0.44f + wave * 0.05f,
+            -14f, 22f + wave * 18f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.INDEX_POINT,
+            Offset(0.54f, 0.42f), Offset(0.74f, 0.48f)
+        )
+        SignConcept.WALK -> SignPoseSpec(
+            0.36f, 0.64f + wave * 0.10f, 0.64f, 0.74f - wave * 0.10f,
+            52f, -52f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.36f, 0.76f), Offset(0.64f, 0.60f)
+        )
+        SignConcept.HOME -> SignPoseSpec(
+            0.42f, 0.54f - wave * 0.04f, 0.58f, 0.54f - wave * 0.04f,
+            34f, -34f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.38f, 0.56f), Offset(0.50f, 0.44f)
+        )
+        SignConcept.ANIMAL -> SignPoseSpec(
+            0.24f - wave * 0.06f, 0.58f - wave * 0.12f, 0.76f + wave * 0.06f, 0.58f - wave * 0.12f,
+            -44f + wave * 34f, 44f - wave * 34f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD
+        )
+        SignConcept.MUSIC -> SignPoseSpec(
+            0.34f, 0.72f, 0.58f + cos(orbitAngle) * 0.10f, 0.58f + sin(orbitAngle) * 0.06f,
+            50f, -18f + wave * 28f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.48f, 0.54f), Offset(0.72f, 0.58f)
+        )
+        SignConcept.KING -> SignPoseSpec(
+            0.34f, 0.34f - wave * 0.05f, 0.66f, 0.34f - wave * 0.05f,
+            -16f, 16f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.50f, 0.24f), Offset(0.50f, 0.34f)
+        )
+        SignConcept.ANGEL -> SignPoseSpec(
+            0.22f - wave * 0.06f, 0.52f - wave * 0.10f, 0.78f + wave * 0.06f, 0.52f - wave * 0.10f,
+            -50f + wave * 20f, 50f - wave * 20f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.22f, 0.46f), Offset(0.78f, 0.46f)
+        )
+        SignConcept.CROSS -> SignPoseSpec(
+            0.36f, 0.66f, 0.56f, 0.52f + wave * 0.16f,
+            10f, -8f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.INDEX_POINT,
+            Offset(0.56f, 0.46f), Offset(0.56f, 0.70f)
+        )
+        SignConcept.HOPE -> SignPoseSpec(
+            0.34f, 0.58f, 0.66f, 0.46f + wave * 0.10f,
+            -24f + wave * 18f, 24f - wave * 18f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.FLAT_TOGETHER,
+            Offset(0.68f, 0.42f), Offset(0.58f, 0.56f)
+        )
+        SignConcept.NIGHT -> SignPoseSpec(
+            0.38f, 0.72f, 0.58f, 0.56f + wave * 0.10f,
+            60f, -54f - wave * 18f, ArticulatedHandShape.FLAT_TOGETHER, ArticulatedHandShape.CUPPED_LISTEN
+        )
+        SignConcept.YES_AMEN -> SignPoseSpec(
+            0.28f, 0.76f, 0.66f, 0.56f + wave * 0.06f,
+            -14f, 8f + wave * 28f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.FIST_STRONG,
+            Offset(0.72f, 0.52f), Offset(0.72f, 0.66f)
+        )
+        SignConcept.QUESTION -> SignPoseSpec(
+            0.26f, 0.76f, 0.64f + wave * 0.06f, 0.52f - wave * 0.08f,
+            -14f, 10f - wave * 20f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.INDEX_POINT,
+            Offset(0.62f, 0.42f), Offset(0.68f, 0.58f)
+        )
+        SignConcept.GIVE -> SignPoseSpec(
+            0.34f - wave * 0.06f, 0.66f + wave * 0.04f, 0.66f + wave * 0.06f, 0.66f + wave * 0.04f,
+            -28f - wave * 16f, 28f + wave * 16f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.GENTLE_CRADLE,
+            Offset(0.50f, 0.60f), Offset(0.76f, 0.66f)
+        )
+        SignConcept.HEAL -> SignPoseSpec(
+            0.40f - wave * 0.12f, 0.62f, 0.60f + wave * 0.12f, 0.62f,
+            -12f - wave * 18f, 12f + wave * 18f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.50f, 0.56f), Offset(0.78f, 0.56f)
+        )
+        SignConcept.FINGERSPELL -> SignPoseSpec(
+            0.26f, 0.78f, 0.64f + wave * 0.05f, 0.54f - wave * 0.04f,
+            -16f, 6f - wave * 10f, ArticulatedHandShape.GENTLE_CRADLE, ArticulatedHandShape.TWO_PEACE_V,
+            Offset(0.60f, 0.44f), Offset(0.72f, 0.44f)
         )
         SignConcept.WELCOME -> SignPoseSpec(
-            lx = 0.24f,
-            ly = 0.70f,
-            rx = 0.76f - wave * 0.18f,
-            ry = 0.58f + wave * 0.06f,
-            leftAngle = -28f,
-            rightAngle = 36f - wave * 34f,
-            leftShape = ArticulatedHandShape.OPEN_SPREAD,
-            rightShape = ArticulatedHandShape.OPEN_SPREAD
+            0.24f, 0.72f, 0.76f - wave * 0.20f, 0.60f + wave * 0.06f,
+            -24f, 34f - wave * 34f, ArticulatedHandShape.OPEN_SPREAD, ArticulatedHandShape.OPEN_SPREAD,
+            Offset(0.80f, 0.54f), Offset(0.56f, 0.62f)
         )
     }
-
-    val lx by animateFloatAsState(pose.lx, tween(260), label = "lx")
-    val ly by animateFloatAsState(pose.ly, tween(260), label = "ly")
-    val rx by animateFloatAsState(pose.rx, tween(260), label = "rx")
-    val ry by animateFloatAsState(pose.ry, tween(260), label = "ry")
-    val lAng by animateFloatAsState(pose.leftAngle, tween(260), label = "lAng")
-    val rAng by animateFloatAsState(pose.rightAngle, tween(260), label = "rAng")
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -563,254 +711,230 @@ fun SignLanguageCompanionCanvas(
         val unit = minOf(w, h)
         val cx = w * 0.5f
 
-        // 1. 3D Studio Backdrop with soft warm top key light
+        // 1. Clean high-contrast dark studio backdrop so warm skin hands & gold arrows pop clearly
         drawRect(
             brush = Brush.radialGradient(
-                colors = listOf(
-                    Color(0xFF223E66),
-                    Color(0xFF132642),
-                    Color(0xFF0A1526)
-                ),
-                center = Offset(cx, h * 0.34f),
-                radius = maxOf(w, h) * 0.85f
-            )
-        )
-
-        // Subtle volumetric golden rim aura behind companion
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    CandleGoldGlow.copy(alpha = 0.24f + wave * 0.08f),
-                    CandleGoldGlow.copy(alpha = 0.05f),
-                    Color.Transparent
-                ),
+                colors = listOf(Color(0xFF1F3B63), Color(0xFF10223C), Color(0xFF081222)),
                 center = Offset(cx, h * 0.36f),
-                radius = unit * 0.44f
-            ),
-            radius = unit * 0.44f,
-            center = Offset(cx, h * 0.36f)
-        )
-
-        // 2. 3D Sculpted Shoulders & Tunic Torso with cloth fold shading
-        val torsoPath = Path().apply {
-            moveTo(cx - unit * 0.34f, h * 0.99f)
-            quadraticTo(cx - unit * 0.31f, h * 0.54f, cx, h * 0.50f)
-            quadraticTo(cx + unit * 0.31f, h * 0.54f, cx + unit * 0.34f, h * 0.99f)
-            close()
-        }
-        drawPath(
-            path = torsoPath,
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    Color(0xFF6B8A72),
-                    Color(0xFF476351),
-                    Color(0xFF2D4135)
-                ),
-                start = Offset(cx - unit * 0.26f, h * 0.52f),
-                end = Offset(cx + unit * 0.28f, h * 0.96f)
+                radius = maxOf(w, h) * 0.9f
             )
         )
 
-        // Subtle draped tunic gold collar & cloth shadow
-        drawArc(
-            color = CandleGoldLight.copy(alpha = 0.8f),
-            startAngle = 20f,
-            sweepAngle = 140f,
-            useCenter = false,
-            topLeft = Offset(cx - unit * 0.13f, h * 0.46f),
-            size = Size(unit * 0.26f, unit * 0.14f),
-            style = Stroke(width = unit * 0.022f, cap = StrokeCap.Round)
-        )
-
-        // 3. 3D Shaded Neck with chin cast shadow
-        drawRoundRect(
-            brush = Brush.linearGradient(
-                colors = listOf(Color(0xFFC8916A), Color(0xFFE7BA95), Color(0xFFD09A74)),
-                start = Offset(cx - unit * 0.06f, h * 0.42f),
-                end = Offset(cx + unit * 0.06f, h * 0.53f)
-            ),
-            topLeft = Offset(cx - unit * 0.055f, h * 0.41f),
-            size = Size(unit * 0.11f, h * 0.13f),
-            cornerRadius = CornerRadius(unit * 0.04f, unit * 0.04f)
-        )
-
-        // 4. Sculpted Hair (back volume + side locks)
-        val headCenter = Offset(cx, h * 0.29f)
-        val headRadius = unit * 0.155f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0xFF4A372E), Color(0xFF281D19), Color(0xFF1A1210)),
-                center = Offset(cx - headRadius * 0.25f, headCenter.y - headRadius * 0.45f),
-                radius = headRadius * 1.45f
-            ),
-            radius = headRadius * 1.18f,
-            center = Offset(cx, headCenter.y - headRadius * 0.10f)
-        )
-
-        // Ears (shaded for depth)
-        drawCircle(color = Color(0xFFD5A07A), radius = headRadius * 0.22f, center = Offset(cx - headRadius * 0.96f, headCenter.y + headRadius * 0.05f))
-        drawCircle(color = Color(0xFFD5A07A), radius = headRadius * 0.22f, center = Offset(cx + headRadius * 0.96f, headCenter.y + headRadius * 0.05f))
-
-        // 5. 3D Volumetric Face with forehead highlight & cheek warmth
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    Color(0xFFF6D2B2),
-                    Color(0xFFE5B48D),
-                    Color(0xFFC68E68)
+        if (!handsFocusZoom) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        CandleGoldGlow.copy(alpha = 0.22f + wave * 0.06f),
+                        Color.Transparent
+                    ),
+                    center = Offset(cx, h * 0.34f),
+                    radius = unit * 0.42f
                 ),
-                center = Offset(cx - headRadius * 0.22f, headCenter.y - headRadius * 0.24f),
-                radius = headRadius * 1.25f
-            ),
-            radius = headRadius,
-            center = headCenter
-        )
+                radius = unit * 0.42f,
+                center = Offset(cx, h * 0.34f)
+            )
 
-        // Soft cheek blush
-        drawCircle(
-            color = Color(0xFFE48C78).copy(alpha = 0.22f),
-            radius = headRadius * 0.24f,
-            center = Offset(cx - headRadius * 0.45f, headCenter.y + headRadius * 0.18f)
-        )
-        drawCircle(
-            color = Color(0xFFE48C78).copy(alpha = 0.22f),
-            radius = headRadius * 0.24f,
-            center = Offset(cx + headRadius * 0.45f, headCenter.y + headRadius * 0.18f)
-        )
+            // 2. Sculpted Shoulders & Tunic Torso (slightly darker teal so skin hands pop with crisp contrast!)
+            val torsoPath = Path().apply {
+                moveTo(cx - unit * 0.34f, h * 0.99f)
+                quadraticTo(cx - unit * 0.30f, h * 0.54f, cx, h * 0.50f)
+                quadraticTo(cx + unit * 0.30f, h * 0.54f, cx + unit * 0.34f, h * 0.99f)
+                close()
+            }
+            drawPath(
+                path = torsoPath,
+                brush = Brush.linearGradient(
+                    colors = listOf(Color(0xFF314D5C), Color(0xFF1F3340), Color(0xFF13222B)),
+                    start = Offset(cx - unit * 0.24f, h * 0.52f),
+                    end = Offset(cx + unit * 0.26f, h * 0.96f)
+                )
+            )
 
-        // Expressive Eyes with white sclera, warm brown iris, specular glint & natural blink
-        val eyeY = headCenter.y - headRadius * 0.06f
-        val leftEyeX = cx - headRadius * 0.34f
-        val rightEyeX = cx + headRadius * 0.34f
-        val eyeW = headRadius * 0.23f
-        val eyeH = headRadius * 0.17f * eyeOpenFactor
-
-        listOf(leftEyeX, rightEyeX).forEach { ex ->
-            // Gentle eyebrow
             drawArc(
-                color = Color(0xFF2D201B),
-                startAngle = 200f,
+                color = CandleGoldLight.copy(alpha = 0.8f),
+                startAngle = 20f,
                 sweepAngle = 140f,
                 useCenter = false,
-                topLeft = Offset(ex - eyeW * 0.7f, eyeY - headRadius * 0.27f),
-                size = Size(eyeW * 1.4f, headRadius * 0.16f),
-                style = Stroke(width = unit * 0.012f, cap = StrokeCap.Round)
+                topLeft = Offset(cx - unit * 0.12f, h * 0.46f),
+                size = Size(unit * 0.24f, unit * 0.12f),
+                style = Stroke(width = unit * 0.02f, cap = StrokeCap.Round)
             )
-            // Sclera
-            drawOval(
-                color = Color(0xFFFDF8F4),
-                topLeft = Offset(ex - eyeW * 0.55f, eyeY - eyeH * 0.55f),
-                size = Size(eyeW * 1.1f, eyeH * 1.1f)
+
+            // 3. Neck & Head (cleanly framed at top so lower 60% belongs to the large signing hands)
+            drawRoundRect(
+                color = Color(0xFFDDA983),
+                topLeft = Offset(cx - unit * 0.048f, h * 0.39f),
+                size = Size(unit * 0.096f, h * 0.13f),
+                cornerRadius = CornerRadius(unit * 0.035f, unit * 0.035f)
             )
-            // Iris + pupil
-            if (eyeOpenFactor > 0.3f) {
-                drawCircle(color = Color(0xFF4A2E20), radius = eyeH * 0.46f, center = Offset(ex, eyeY))
-                drawCircle(color = Color(0xFF1A110C), radius = eyeH * 0.24f, center = Offset(ex, eyeY))
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.9f),
-                    radius = eyeH * 0.14f,
-                    center = Offset(ex - eyeH * 0.15f, eyeY - eyeH * 0.15f)
+
+            val headCenter = Offset(cx, h * 0.26f)
+            val headRadius = unit * 0.145f
+            drawCircle(
+                color = Color(0xFF281D19),
+                radius = headRadius * 1.16f,
+                center = Offset(cx, headCenter.y - headRadius * 0.10f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFF7D5B7), Color(0xFFE6B58E), Color(0xFFC68E68)),
+                    center = Offset(cx - headRadius * 0.22f, headCenter.y - headRadius * 0.22f),
+                    radius = headRadius * 1.25f
+                ),
+                radius = headRadius,
+                center = headCenter
+            )
+
+            val eyeY = headCenter.y - headRadius * 0.05f
+            val eyeW = headRadius * 0.23f
+            val eyeH = headRadius * 0.17f * eyeOpenFactor
+            listOf(cx - headRadius * 0.34f, cx + headRadius * 0.34f).forEach { ex ->
+                drawOval(
+                    color = Color(0xFFFDF8F4),
+                    topLeft = Offset(ex - eyeW * 0.55f, eyeY - eyeH * 0.55f),
+                    size = Size(eyeW * 1.1f, eyeH * 1.1f)
                 )
+                if (eyeOpenFactor > 0.3f) {
+                    drawCircle(color = Color(0xFF3E261A), radius = eyeH * 0.46f, center = Offset(ex, eyeY))
+                    drawCircle(color = Color.White, radius = eyeH * 0.15f, center = Offset(ex - eyeH * 0.14f, eyeY - eyeH * 0.14f))
+                }
             }
+
+            val smilePath = Path().apply {
+                moveTo(cx - headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+                quadraticTo(cx, headCenter.y + headRadius * 0.55f, cx + headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+            }
+            drawPath(
+                path = smilePath,
+                color = Color(0xFF8C493E),
+                style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
+            )
+
+            val hairBangPath = Path().apply {
+                moveTo(cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
+                quadraticTo(cx - headRadius * 0.25f, headCenter.y - headRadius * 1.10f, cx + headRadius * 0.95f, headCenter.y - headRadius * 0.26f)
+                quadraticTo(cx + headRadius * 0.2f, headCenter.y - headRadius * 0.65f, cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
+                close()
+            }
+            drawPath(path = hairBangPath, color = Color(0xFF281D19))
         }
 
-        // Subtle sculpted nose shadow
-        drawLine(
-            color = Color(0xFFC18A65),
-            start = Offset(cx, headCenter.y - headRadius * 0.02f),
-            end = Offset(cx + headRadius * 0.05f, headCenter.y + headRadius * 0.18f),
-            strokeWidth = unit * 0.011f,
-            cap = StrokeCap.Round
-        )
-
-        // Warm genuine smile
-        val smilePath = Path().apply {
-            moveTo(cx - headRadius * 0.32f, headCenter.y + headRadius * 0.36f)
-            quadraticTo(cx, headCenter.y + headRadius * 0.56f, cx + headRadius * 0.32f, headCenter.y + headRadius * 0.36f)
-        }
-        drawPath(
-            path = smilePath,
-            color = Color(0xFF8C493E),
-            style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
-        )
-
-        // Soft front hair sweep
-        val hairBangPath = Path().apply {
-            moveTo(cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
-            quadraticTo(cx - headRadius * 0.25f, headCenter.y - headRadius * 1.10f, cx + headRadius * 0.95f, headCenter.y - headRadius * 0.26f)
-            quadraticTo(cx + headRadius * 0.2f, headCenter.y - headRadius * 0.65f, cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
-            close()
-        }
-        drawPath(path = hairBangPath, color = Color(0xFF2B1F1A))
-
-        // Optional glowing 3D Earth or Light orb behind hands
+        // Concept visuals (Earth globe / Light beam)
         if (concept == SignConcept.EARTH) {
+            val globeCenter = Offset(cx, if (handsFocusZoom) h * 0.54f else h * 0.68f)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(Color(0xFF7AD0FF), Color(0xFF2F7EC0), Color(0xFF194B78)),
-                    center = Offset(cx - unit * 0.03f, h * 0.67f),
+                    center = globeCenter,
                     radius = unit * 0.13f
                 ),
                 radius = unit * 0.11f,
-                center = Offset(cx, h * 0.69f)
+                center = globeCenter
             )
-            // Green continent touch
             drawCircle(
-                color = Color(0xFF63B978).copy(alpha = 0.78f),
+                color = Color(0xFF63B978).copy(alpha = 0.85f),
                 radius = unit * 0.042f,
-                center = Offset(cx - unit * 0.025f, h * 0.68f)
-            )
-            drawCircle(
-                color = Color(0xFF63B978).copy(alpha = 0.68f),
-                radius = unit * 0.032f,
-                center = Offset(cx + unit * 0.035f, h * 0.71f)
+                center = Offset(globeCenter.x - unit * 0.025f, globeCenter.y - unit * 0.01f)
             )
         } else if (concept == SignConcept.LIGHT) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(CandleGoldLight.copy(alpha = 0.7f), CandleGoldGlow.copy(alpha = 0.25f), Color.Transparent),
-                    center = Offset(cx, h * 0.20f),
-                    radius = unit * (0.14f + wave * 0.05f)
+                    colors = listOf(CandleGoldLight.copy(alpha = 0.65f), CandleGoldGlow.copy(alpha = 0.2f), Color.Transparent),
+                    center = Offset(cx, h * 0.22f),
+                    radius = unit * (0.16f + wave * 0.05f)
                 ),
-                radius = unit * (0.14f + wave * 0.05f),
-                center = Offset(cx, h * 0.20f)
+                radius = unit * (0.16f + wave * 0.05f),
+                center = Offset(cx, h * 0.22f)
             )
         }
 
-        // 6. Articulated 3D Arms (Upper arm + Elbow + Forearm + Wrist)
-        val leftShoulder = Offset(cx - unit * 0.23f, h * 0.60f)
-        val rightShoulder = Offset(cx + unit * 0.23f, h * 0.60f)
-        val leftWrist = Offset(w * lx, h * ly)
-        val rightWrist = Offset(w * rx, h * ry)
-        val leftElbow = Offset(
-            (leftShoulder.x + leftWrist.x) * 0.45f - unit * 0.05f,
-            maxOf(leftShoulder.y, leftWrist.y) + h * 0.10f
-        )
-        val rightElbow = Offset(
-            (rightShoulder.x + rightWrist.x) * 0.55f + unit * 0.05f,
-            maxOf(rightShoulder.y, rightWrist.y) + h * 0.10f
-        )
+        // Compute wrist coordinates (zoomed & centered when Hands Close-Up mode is active!)
+        val leftWrist = if (handsFocusZoom) {
+            Offset(w * (0.14f + (pose.lx - 0.18f) * 1.1f).coerceIn(0.18f, 0.44f), h * (0.58f + (pose.ly - 0.62f) * 0.9f).coerceIn(0.38f, 0.84f))
+        } else {
+            Offset(w * pose.lx, h * pose.ly)
+        }
+        val rightWrist = if (handsFocusZoom) {
+            Offset(w * (0.86f - (0.82f - pose.rx) * 1.1f).coerceIn(0.56f, 0.82f), h * (0.58f + (pose.ry - 0.62f) * 0.9f).coerceIn(0.38f, 0.84f))
+        } else {
+            Offset(w * pose.rx, h * pose.ry)
+        }
 
-        drawShadedArm(leftShoulder, leftElbow, leftWrist, unit)
-        drawShadedArm(rightShoulder, rightElbow, rightWrist, unit)
+        if (!handsFocusZoom) {
+            val leftShoulder = Offset(cx - unit * 0.23f, h * 0.58f)
+            val rightShoulder = Offset(cx + unit * 0.23f, h * 0.58f)
+            val leftElbow = Offset(
+                (leftShoulder.x + leftWrist.x) * 0.45f - unit * 0.06f,
+                maxOf(leftShoulder.y, leftWrist.y) + h * 0.09f
+            )
+            val rightElbow = Offset(
+                (rightShoulder.x + rightWrist.x) * 0.55f + unit * 0.06f,
+                maxOf(rightShoulder.y, rightWrist.y) + h * 0.09f
+            )
+            drawShadedArm(leftShoulder, leftElbow, leftWrist, unit)
+            drawShadedArm(rightShoulder, rightElbow, rightWrist, unit)
+        }
 
-        // 7. Articulated 3D 5-Finger Hands (Clearly visible individual fingers & handshapes!)
-        val handScale = unit * 0.165f
+        // Directional golden motion cue arrow so users immediately see how the sign moves
+        val arrowFrom = pose.motionArrowFrom
+        val arrowTo = pose.motionArrowTo
+        if (arrowFrom != null && arrowTo != null) {
+            drawMotionGuideArrow(
+                from = Offset(w * arrowFrom.x, h * arrowFrom.y),
+                to = Offset(w * arrowTo.x, h * arrowTo.y),
+                unit = unit,
+                pulse = wave
+            )
+        }
+
+        // Large, crystal-clear 2-segment articulated hands!
+        val handScale = if (handsFocusZoom) unit * 0.34f else unit * 0.225f
         drawArticulated3DHand(
             wrist = leftWrist,
             scale = handScale,
-            rotationDeg = lAng,
+            rotationDeg = pose.leftAngle,
             isLeftHand = true,
             shape = pose.leftShape
         )
         drawArticulated3DHand(
             wrist = rightWrist,
             scale = handScale,
-            rotationDeg = rAng,
+            rotationDeg = pose.rightAngle,
             isLeftHand = false,
             shape = pose.rightShape
         )
     }
+}
+
+private fun DrawScope.drawMotionGuideArrow(
+    from: Offset,
+    to: Offset,
+    unit: Float,
+    pulse: Float
+) {
+    val alpha = 0.45f + pulse * 0.45f
+    val color = CandleGoldGlow.copy(alpha = alpha)
+    drawLine(
+        color = color,
+        start = from,
+        end = to,
+        strokeWidth = unit * 0.016f,
+        cap = StrokeCap.Round
+    )
+    val dx = to.x - from.x
+    val dy = to.y - from.y
+    val angle = kotlin.math.atan2(dy.toDouble(), dx.toDouble())
+    val headLen = unit * 0.055f
+    val wing1 = Offset(
+        to.x - (cos(angle - 0.55) * headLen).toFloat(),
+        to.y - (sin(angle - 0.55) * headLen).toFloat()
+    )
+    val wing2 = Offset(
+        to.x - (cos(angle + 0.55) * headLen).toFloat(),
+        to.y - (sin(angle + 0.55) * headLen).toFloat()
+    )
+    drawLine(color = color, start = to, end = wing1, strokeWidth = unit * 0.016f, cap = StrokeCap.Round)
+    drawLine(color = color, start = to, end = wing2, strokeWidth = unit * 0.016f, cap = StrokeCap.Round)
 }
 
 private fun DrawScope.drawShadedArm(
@@ -823,49 +947,47 @@ private fun DrawScope.drawShadedArm(
         moveTo(shoulder.x, shoulder.y)
         quadraticTo(elbow.x, elbow.y, (elbow.x + wrist.x) * 0.52f, (elbow.y + wrist.y) * 0.52f)
     }
-    // Deep shadow edge
     drawPath(
         path = sleevePath,
-        color = Color(0xFF283C31),
-        style = Stroke(width = unit * 0.088f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        color = Color(0xFF152530),
+        style = Stroke(width = unit * 0.086f, cap = StrokeCap.Round, join = StrokeJoin.Round)
     )
-    // Highlighted sleeve
     drawPath(
         path = sleevePath,
         brush = Brush.linearGradient(
-            colors = listOf(Color(0xFF6B8A72), Color(0xFF425E4C)),
+            colors = listOf(Color(0xFF39596A), Color(0xFF213745)),
             start = shoulder,
             end = elbow
         ),
-        style = Stroke(width = unit * 0.072f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        style = Stroke(width = unit * 0.070f, cap = StrokeCap.Round, join = StrokeJoin.Round)
     )
 
-    // Exposed forearm skin to wrist
     val forearmStart = Offset((elbow.x + wrist.x) * 0.50f, (elbow.y + wrist.y) * 0.50f)
     drawLine(
-        color = Color(0xFFB57C58),
+        color = Color(0xFF7B4A31),
         start = forearmStart,
         end = wrist,
-        strokeWidth = unit * 0.062f,
+        strokeWidth = unit * 0.064f,
         cap = StrokeCap.Round
     )
     drawLine(
         brush = Brush.linearGradient(
-            colors = listOf(Color(0xFFF1C7A5), Color(0xFFD9A37C)),
+            colors = listOf(Color(0xFFF6CFAF), Color(0xFFDDA67E)),
             start = forearmStart,
             end = wrist
         ),
         start = forearmStart,
         end = wrist,
-        strokeWidth = unit * 0.050f,
+        strokeWidth = unit * 0.052f,
         cap = StrokeCap.Round
     )
 }
 
 /**
- * Draws an anatomically articulated 3D-shaded 5-finger hand centered at the wrist,
- * with distinct thumb, index, middle, ring, and pinky fingers so every ASL/LSM gesture
- * is unmistakably legible instead of a closed circle/fist.
+ * Draws a large, high-contrast 2-segment articulated 5-finger hand centered at the wrist.
+ * Extended fingers show two distinct phalanges + joint crease + fingertip highlight;
+ * curled fingers draw unmistakably folded finger ovals across the upper palm so every
+ * ASL/LSM handshape (ILY, F-circle, Jesus middle-touch, Flat, Open) reads effortlessly.
  */
 private fun DrawScope.drawArticulated3DHand(
     wrist: Offset,
@@ -875,56 +997,57 @@ private fun DrawScope.drawArticulated3DHand(
     shape: ArticulatedHandShape
 ) {
     val mirror = if (isLeftHand) 1f else -1f
-    val outlineColor = Color(0xFF6A3F2B)
-    val palmLight = Color(0xFFF8D6B8)
-    val palmMid = Color(0xFFE7B68E)
-    val palmShadow = Color(0xFFC38862)
+    val outlineColor = Color(0xFF472515)
+    val palmLight = Color(0xFFFCE0C5)
+    val palmMid = Color(0xFFEBB991)
+    val palmShadow = Color(0xFFC58860)
 
     rotate(degrees = rotationDeg, pivot = wrist) {
-        val palmWidth = scale * 0.62f
-        val palmHeight = scale * 0.58f
+        val palmWidth = scale * 0.64f
+        val palmHeight = scale * 0.56f
         val palmCenter = Offset(wrist.x, wrist.y - palmHeight * 0.44f)
 
-        // Soft luminous contrast halo behind hand so fingers pop cleanly over the tunic
+        // Bright contrast halo behind hand so fingers never blend into background
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(CandleGoldGlow.copy(alpha = 0.28f), Color.Transparent),
+                colors = listOf(CandleGoldGlow.copy(alpha = 0.34f), Color.Transparent),
                 center = palmCenter,
-                radius = scale * 1.15f
+                radius = scale * 1.18f
             ),
-            radius = scale * 1.15f,
+            radius = scale * 1.18f,
             center = palmCenter
         )
 
-        // 1. Four main fingers (Index, Middle, Ring, Pinky) drawn from knuckle line upward
         val fingerSpecs = listOf(
-            // (xOffsetRatio, maxLenRatio, thicknessRatio, extension, baseSpreadDeg)
-            FingerSpec(0.30f * mirror, 0.74f, 0.145f, shape.indexExt, 12f * mirror),
-            FingerSpec(0.10f * mirror, 0.84f, 0.150f, shape.middleExt, 3f * mirror),
-            FingerSpec(-0.10f * mirror, 0.76f, 0.142f, shape.ringExt, -6f * mirror),
-            FingerSpec(-0.28f * mirror, 0.62f, 0.128f, shape.pinkyExt, -16f * mirror)
+            FingerSpec(0.32f * mirror, 0.78f, 0.148f, shape.indexExt, 15f * mirror),
+            FingerSpec(0.11f * mirror, 0.88f, 0.154f, shape.middleExt, 4f * mirror),
+            FingerSpec(-0.11f * mirror, 0.80f, 0.146f, shape.ringExt, -7f * mirror),
+            FingerSpec(-0.31f * mirror, 0.66f, 0.132f, shape.pinkyExt, -19f * mirror)
         )
 
-        val knuckleY = wrist.y - palmHeight * 0.76f
-        fingerSpecs.forEach { f ->
+        val knuckleY = wrist.y - palmHeight * 0.78f
+
+        // 1. Draw extended fingers first (behind palm edge)
+        fingerSpecs.filter { it.extension >= 0.45f }.forEach { f ->
             val baseX = wrist.x + palmWidth * f.xOffsetRatio
             val base = Offset(baseX, knuckleY)
-            val fingerLen = scale * f.maxLenRatio * (0.28f + 0.72f * f.extension)
+            val fingerLen = scale * f.maxLenRatio * (0.35f + 0.65f * f.extension)
             val spreadRad = Math.toRadians((f.baseSpreadDeg * shape.spread).toDouble())
             val dx = (sin(spreadRad) * fingerLen).toFloat()
             val dy = -(cos(spreadRad) * fingerLen).toFloat()
+            val midJoint = Offset(base.x + dx * 0.54f, base.y + dy * 0.54f)
             val tip = Offset(base.x + dx, base.y + dy)
             val thickness = scale * f.thicknessRatio
 
-            // Dark contour for high-contrast finger legibility
+            // Crisp dark outline
             drawLine(
                 color = outlineColor,
                 start = base,
                 end = tip,
-                strokeWidth = thickness + scale * 0.036f,
+                strokeWidth = thickness + scale * 0.048f,
                 cap = StrokeCap.Round
             )
-            // 3D shaded finger phalanx
+            // Proximal + distal shaded phalanges
             drawLine(
                 brush = Brush.linearGradient(
                     colors = listOf(palmLight, palmMid, palmShadow),
@@ -936,20 +1059,19 @@ private fun DrawScope.drawArticulated3DHand(
                 strokeWidth = thickness,
                 cap = StrokeCap.Round
             )
-            // Finger specular highlight along top ridge
+            // Knuckle crease ring
             drawLine(
-                color = Color.White.copy(alpha = 0.35f),
-                start = Offset(base.x + dx * 0.25f, base.y + dy * 0.25f),
-                end = Offset(base.x + dx * 0.82f, base.y + dy * 0.82f),
-                strokeWidth = thickness * 0.28f,
+                color = outlineColor.copy(alpha = 0.55f),
+                start = Offset(midJoint.x - thickness * 0.35f, midJoint.y),
+                end = Offset(midJoint.x + thickness * 0.35f, midJoint.y),
+                strokeWidth = scale * 0.022f,
                 cap = StrokeCap.Round
             )
-            // Subtle knuckle joint crease
-            val midJoint = Offset(base.x + dx * 0.52f, base.y + dy * 0.52f)
+            // Bright fingertip highlight for immediate finger-count recognition
             drawCircle(
-                color = palmShadow.copy(alpha = 0.55f),
-                radius = thickness * 0.24f,
-                center = midJoint
+                color = Color(0xFFFFF3E6),
+                radius = thickness * 0.28f,
+                center = Offset(tip.x - dx * 0.04f, tip.y - dy * 0.04f)
             )
         }
 
@@ -957,8 +1079,8 @@ private fun DrawScope.drawArticulated3DHand(
         val palmTopLeft = Offset(wrist.x - palmWidth * 0.5f, wrist.y - palmHeight * 0.84f)
         drawRoundRect(
             color = outlineColor,
-            topLeft = Offset(palmTopLeft.x - scale * 0.02f, palmTopLeft.y - scale * 0.02f),
-            size = Size(palmWidth + scale * 0.04f, palmHeight + scale * 0.04f),
+            topLeft = Offset(palmTopLeft.x - scale * 0.026f, palmTopLeft.y - scale * 0.026f),
+            size = Size(palmWidth + scale * 0.052f, palmHeight + scale * 0.052f),
             cornerRadius = CornerRadius(palmWidth * 0.34f, palmWidth * 0.34f)
         )
         drawRoundRect(
@@ -972,36 +1094,56 @@ private fun DrawScope.drawArticulated3DHand(
             cornerRadius = CornerRadius(palmWidth * 0.32f, palmWidth * 0.32f)
         )
 
-        // Subtle curved palm crease for realism
+        // Palm life-line crease
         drawArc(
-            color = palmShadow.copy(alpha = 0.5f),
+            color = palmShadow.copy(alpha = 0.65f),
             startAngle = 200f,
             sweepAngle = 140f,
             useCenter = false,
-            topLeft = Offset(palmCenter.x - palmWidth * 0.32f, palmCenter.y - palmHeight * 0.12f),
+            topLeft = Offset(palmCenter.x - palmWidth * 0.32f, palmCenter.y - palmHeight * 0.10f),
             size = Size(palmWidth * 0.64f, palmHeight * 0.34f),
-            style = Stroke(width = scale * 0.024f, cap = StrokeCap.Round)
+            style = Stroke(width = scale * 0.028f, cap = StrokeCap.Round)
         )
 
-        // 3. Articulated Opposable Thumb (drawn in front of palm edge for realistic 3D depth)
-        val thumbBase = Offset(wrist.x + palmWidth * 0.42f * mirror, wrist.y - palmHeight * 0.28f)
-        val thumbLen = scale * 0.56f * (0.38f + 0.62f * shape.thumbExt)
-        val thumbAngleDeg = if (shape == ArticulatedHandShape.F_CIRCLE) {
-            22f * mirror
-        } else {
-            (46f + 16f * shape.spread) * mirror
+        // 3. Draw curled/folded fingers IN FRONT of the upper palm so folded fingers read cleanly!
+        fingerSpecs.filter { it.extension < 0.45f }.forEach { f ->
+            val fx = wrist.x + palmWidth * f.xOffsetRatio
+            val fw = scale * f.thicknessRatio * 1.15f
+            val fh = scale * 0.24f
+            val topLeft = Offset(fx - fw * 0.5f, knuckleY - fh * 0.22f)
+            drawRoundRect(
+                color = outlineColor,
+                topLeft = Offset(topLeft.x - scale * 0.018f, topLeft.y - scale * 0.018f),
+                size = Size(fw + scale * 0.036f, fh + scale * 0.036f),
+                cornerRadius = CornerRadius(fw * 0.45f, fw * 0.45f)
+            )
+            drawRoundRect(
+                color = palmMid,
+                topLeft = topLeft,
+                size = Size(fw, fh),
+                cornerRadius = CornerRadius(fw * 0.42f, fw * 0.42f)
+            )
+        }
+
+        // 4. Opposable Articulated Thumb (drawn clearly in front with distinct angle)
+        val thumbBase = Offset(wrist.x + palmWidth * 0.44f * mirror, wrist.y - palmHeight * 0.30f)
+        val thumbLen = scale * 0.60f * (0.42f + 0.58f * shape.thumbExt)
+        val thumbAngleDeg = when (shape) {
+            ArticulatedHandShape.F_CIRCLE -> 20f * mirror
+            ArticulatedHandShape.MIDDLE_TOUCH -> -12f * mirror
+            else -> (48f + 18f * shape.spread) * mirror
         }
         val thumbRad = Math.toRadians(thumbAngleDeg.toDouble())
         val thumbTip = Offset(
             thumbBase.x + (sin(thumbRad) * thumbLen).toFloat(),
             thumbBase.y - (cos(thumbRad) * thumbLen).toFloat()
         )
-        val thumbThickness = scale * 0.165f
+        val thumbThickness = scale * 0.172f
         drawLine(
             color = outlineColor,
             start = thumbBase,
             end = thumbTip,
-            strokeWidth = thumbThickness + scale * 0.036f,
+            strokeWidth = thumbThickness + scale * 0.048f,
             cap = StrokeCap.Round
         )
         drawLine(
@@ -1015,15 +1157,20 @@ private fun DrawScope.drawArticulated3DHand(
             strokeWidth = thumbThickness,
             cap = StrokeCap.Round
         )
+        drawCircle(
+            color = Color(0xFFFFF3E6),
+            radius = thumbThickness * 0.26f,
+            center = thumbTip
+        )
 
-        // Visual O-ring accent for ASL "F" (Family) handshape
+        // Visual golden O-ring accent for ASL "F" (Family) handshape
         if (shape == ArticulatedHandShape.F_CIRCLE) {
-            val ringCenter = Offset((thumbTip.x + wrist.x + palmWidth * 0.25f * mirror) * 0.5f, thumbTip.y - scale * 0.06f)
+            val ringCenter = Offset((thumbTip.x + wrist.x + palmWidth * 0.26f * mirror) * 0.5f, thumbTip.y - scale * 0.06f)
             drawCircle(
-                color = CandleGoldLight.copy(alpha = 0.65f),
-                radius = scale * 0.11f,
+                color = CandleGoldLight.copy(alpha = 0.85f),
+                radius = scale * 0.13f,
                 center = ringCenter,
-                style = Stroke(width = scale * 0.03f)
+                style = Stroke(width = scale * 0.036f)
             )
         }
     }

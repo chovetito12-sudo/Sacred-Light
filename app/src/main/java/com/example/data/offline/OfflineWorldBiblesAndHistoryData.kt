@@ -1,8 +1,8 @@
 package com.example.data.offline
 
 enum class WorldBibleGroup(val labelEn: String, val labelEs: String) {
-    ENGLISH("English (55)", "Inglés (55)"),
-    SPANISH("Spanish (32)", "Español (32)"),
+    ENGLISH("English (65)", "Inglés (65)"),
+    SPANISH("Spanish (38)", "Español (38)"),
     ARAMAIC("Aramaic (Peshitta)", "Arameo (Peshitta)"),
     GREEK("Biblical Greek", "Griego Bíblico"),
     LATIN("Latin Vulgate", "Latín Vulgata"),
@@ -446,7 +446,12 @@ object OfflineWorldBiblesAndHistoryData {
     )
 
     val allWorldEditions: List<WorldBibleEdition> =
-        englishEditions + spanishEditions + ancientAndSpecialEditions
+        (englishEditions + spanishEditions + ancientAndSpecialEditions +
+            OfflineBibleChaptersAndExpansionData.extraWorldEditions)
+            .distinctBy { it.id }
+
+    val offlineFullBibleChapters: List<OfflineFullBibleChapter> =
+        OfflineBibleChaptersAndExpansionData.offlineFullBibleChapters
 
     fun editionsForGroup(group: WorldBibleGroup): List<WorldBibleEdition> =
         allWorldEditions.filter { it.group == group }

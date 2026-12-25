@@ -78,6 +78,8 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.util.AppUpdateAndSupportHelper
+import com.example.data.model.AppFeatureModule
+import com.example.data.model.AppGuiLayout
 import com.example.data.model.DailyDevotional
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
@@ -232,8 +234,11 @@ fun TodayScreen(
                 }
             }
 
-            // Today's Saint(s) of the Day — Santoral Spotlight (Front-and-center directly beneath hero!)
-            if (!prefs.kidsOnlyMode) {
+            // Today's Saint(s) of the Day — Santoral Spotlight (hidden if user disabled Saints or chose Simple & Calm)
+            if (!prefs.kidsOnlyMode &&
+                prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM) &&
+                prefs.guiLayout != AppGuiLayout.SIMPLE_CALM
+            ) {
                 item {
                     val todaysSaints = OfflineSaintsCompendium.todaysSaints()
                     val firstSaint = todaysSaints.firstOrNull()
@@ -423,239 +428,274 @@ fun TodayScreen(
                     val novenasCount = OfflinePrayersAndRosaryData.novenas.size
                     val classicalCount = OfflineCatechismAndStoriesData.classicalAnimatedStories.size
                     val kidsStoriesCount = OfflineKidsGardenData.allKidsStoriesFor(prefs.language).size
+                    val plan = OfflineDailyBiblePlanData.readingPlan
+                    val savedDay = plan[prefs.dailyBibleDayIndex.coerceIn(0, plan.lastIndex)]
+                    val savedChar = BibleReaderCharacter.fromKey(prefs.dailyBibleReaderCharacter)
+
+                    data class HomeFeatureTileSpec(
+                        val tag: String,
+                        val title: String,
+                        val subtitle: String,
+                        val icon: ImageVector,
+                        val color: Color,
+                        val fullWidth: Boolean = false,
+                        val onClick: () -> Unit
+                    )
+
+                    val enabledTiles = buildList {
+                        add(
+                            HomeFeatureTileSpec(
+                                tag = "today_tile_daily_bible_plan",
+                                title = if (strings.isEs) {
+                                    "Lectura Bíblica Diaria • Día ${savedDay.dayNumber}"
+                                } else {
+                                    "Daily Bible Reading • Day ${savedDay.dayNumber}"
+                                },
+                                subtitle = if (strings.isEs) {
+                                    "Continúa Parte ${prefs.dailyBibleSegmentIndex + 1} con ${savedChar.labelEs}"
+                                } else {
+                                    "Resume Part ${prefs.dailyBibleSegmentIndex + 1} with ${savedChar.labelEn}"
+                                },
+                                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                                fullWidth = prefs.guiLayout != AppGuiLayout.VISUAL_TILE_HUB,
+                                onClick = { onOpenTreasuryTab(4) }
+                            )
+                        )
+                        if (prefs.guiLayout == AppGuiLayout.SIMPLE_CALM) {
+                            if (prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_rosary",
+                                        title = if (strings.isEs) "Oraciones y Rosario" else "Prayers & Rosary",
+                                        subtitle = if (strings.isEs) "$prayersCount oraciones • $novenasCount novenas" else "$prayersCount prayers • $novenasCount novenas",
+                                        icon = Icons.Rounded.Spa,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.78f),
+                                        fullWidth = true,
+                                        onClick = { onOpenTreasuryTab(8) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_sacred_music",
+                                        title = if (strings.isEs) "Música Sagrada Offline" else "Offline Sacred Music",
+                                        subtitle = if (strings.isEs) "24 pistas instrumentales y 36+ himnos" else "24 offline tracks & 36+ hymns",
+                                        icon = Icons.Rounded.MusicNote,
+                                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.80f),
+                                        fullWidth = true,
+                                        onClick = { onOpenTreasuryTab(16) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.CONVERSE_AI)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_simple_converse",
+                                        title = if (strings.isEs) "Conversar con Jesús y María" else "Talk with Jesus & Mary",
+                                        subtitle = if (strings.isEs) "Charla por voz y texto (incluso sin internet)" else "Voice & text companion (works offline too)",
+                                        icon = Icons.Rounded.RecordVoiceOver,
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                        fullWidth = true,
+                                        onClick = onOpenConverse
+                                    )
+                                )
+                            }
+                        } else {
+                            if (prefs.isFeatureEnabled(AppFeatureModule.WORLD_BIBLES)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_world_bibles",
+                                        title = if (strings.isEs) "115+ Biblias e Historia" else "115+ World Bibles",
+                                        subtitle = if (strings.isEs) "EN, ES, Arameo, Griego, Latín, Etíope y SUD" else "EN, ES, Aramaic, Greek, Latin, Ethiopian & LDS",
+                                        icon = Icons.AutoMirrored.Rounded.MenuBook,
+                                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.88f),
+                                        onClick = { onOpenTreasuryTab(3) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_homeschool_academy",
+                                        title = if (strings.isEs) "Escuela K–6 en Casa" else "K–6 Faith Homeschool",
+                                        subtitle = if (strings.isEs) "49 lecciones offline • 7 materias y tutores IA" else "49 offline lessons • 7 subjects & AI tutors",
+                                        icon = Icons.Rounded.School,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.88f),
+                                        onClick = onOpenHomeschoolAcademy
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_art_museum",
+                                        title = if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics",
+                                        subtitle = if (strings.isEs) "60+ obras offline, estatuas, vitrales y reliquias" else "60+ offline artworks, statues, glass & relics",
+                                        icon = Icons.Rounded.Museum,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.82f),
+                                        onClick = { onOpenTreasuryTab(1) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_manuscripts",
+                                        title = if (strings.isEs) "Códices y Manuscritos" else "Historic Manuscripts",
+                                        subtitle = if (strings.isEs) "18 códices originales (Arameo, Griego, Latín)" else "18 original codices (Aramaic, Greek, Latin)",
+                                        icon = Icons.Rounded.HistoryEdu,
+                                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.82f),
+                                        onClick = { onOpenTreasuryTab(2) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_sacred_library",
+                                        title = if (strings.isEs) "Biblioteca de Santos (30)" else "Saints & Classics (30)",
+                                        subtitle = if (strings.isEs) "Agustín, Tomás, Teresa, Francisco y Enoc offline" else "Augustine, Aquinas, Teresa, Francis & 1 Enoch",
+                                        icon = Icons.Rounded.HistoryEdu,
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                        onClick = { onOpenTreasuryTab(5) }
+                                    )
+                                )
+                            }
+                            add(
+                                HomeFeatureTileSpec(
+                                    tag = "today_tile_life_moments",
+                                    title = if (strings.isEs) "Salmos y Emociones ($momentsCount)" else "Psalms & Feelings ($momentsCount)",
+                                    subtitle = if (strings.isEs) "Adicciones, depresión, ansiedad, duelo y paz" else "Addiction, depression, anxiety, grief & hope",
+                                    icon = Icons.Rounded.Favorite,
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                                    onClick = { onOpenTreasuryTab(6) }
+                                )
+                            )
+                            if (prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_santoral",
+                                        title = if (strings.isEs) "Santoral y Santos" else "Santoral & Saints",
+                                        subtitle = if (strings.isEs) "$saintsCount crónicas completas" else "$saintsCount full saint chronicles",
+                                        icon = Icons.Rounded.CalendarMonth,
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
+                                        onClick = { onOpenTreasuryTab(0) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_apparitions",
+                                        title = if (strings.isEs) "Apariciones" else "Apparitions",
+                                        subtitle = if (strings.isEs) "$apparitionsCount oficiales y reportadas" else "$apparitionsCount official & reported",
+                                        icon = Icons.Rounded.AutoAwesome,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                                        onClick = { onOpenTreasuryTab(7) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_rosary",
+                                        title = if (strings.isEs) "Oraciones y Rosario" else "Prayers & Rosary",
+                                        subtitle = if (strings.isEs) "$prayersCount oraciones • $novenasCount novenas" else "$prayersCount prayers • $novenasCount novenas",
+                                        icon = Icons.Rounded.Spa,
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                        onClick = { onOpenTreasuryTab(8) }
+                                    )
+                                )
+                            }
+                            add(
+                                HomeFeatureTileSpec(
+                                    tag = "today_tile_classical_stories",
+                                    title = if (strings.isEs) "Historias Clásicas" else "Classical Stories",
+                                    subtitle = if (strings.isEs) "$classicalCount historias detalladas" else "$classicalCount detailed stories",
+                                    icon = Icons.Rounded.Museum,
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                                    onClick = { onOpenTreasuryTab(9) }
+                                )
+                            )
+                            if (prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_kids_garden",
+                                        title = if (strings.isEs) "Jardín San Juan Diego" else "St. Juan Diego Garden",
+                                        subtitle = if (strings.isEs) "$kidsStoriesCount cuentos largos y juegos" else "$kidsStoriesCount full stories & games",
+                                        icon = Icons.Rounded.ChildCare,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                                        onClick = onOpenKidsStories
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_sacred_music",
+                                        title = if (strings.isEs) "Música Sagrada" else "Sacred Music",
+                                        subtitle = if (strings.isEs) "24 pistas offline y 36+ himnos" else "24 offline tracks & 36+ hymns",
+                                        icon = Icons.Rounded.MusicNote,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.76f),
+                                        onClick = { onOpenTreasuryTab(16) }
+                                    )
+                                )
+                            }
+                            if (prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)) {
+                                add(
+                                    HomeFeatureTileSpec(
+                                        tag = "today_tile_local_churches",
+                                        title = if (strings.isEs) "Iglesias y Sacramentos" else "Churches & Sacraments",
+                                        subtitle = if (strings.isEs) "Parroquias, Comunión y Confirmación" else "Parishes, Communion & Confirmation",
+                                        icon = Icons.Rounded.Church,
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
+                                        onClick = { onOpenTreasuryTab(13) }
+                                    )
+                                )
+                            }
+                        }
+                    }
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        // Daily Bible Reading (Pause & Continue Later) Spotlight Banner
-                        val plan = OfflineDailyBiblePlanData.readingPlan
-                        val savedDay = plan[prefs.dailyBibleDayIndex.coerceIn(0, plan.lastIndex)]
-                        val savedChar = BibleReaderCharacter.fromKey(prefs.dailyBibleReaderCharacter)
-                        QuickExploreTile(
-                            title = if (strings.isEs) {
-                                "Lectura Bíblica Diaria • Día ${savedDay.dayNumber}: ${savedDay.titleEs}"
-                            } else {
-                                "Daily Bible Reading • Day ${savedDay.dayNumber}: ${savedDay.titleEn}"
-                            },
-                            subtitle = if (strings.isEs) {
-                                "Continúa en Parte ${prefs.dailyBibleSegmentIndex + 1} con ${savedChar.labelEs} • Oración, reflexión y voz IA"
-                            } else {
-                                "Continue at Part ${prefs.dailyBibleSegmentIndex + 1} with ${savedChar.labelEn} • Pause/resume, prayers & AI voice Q&A"
-                            },
-                            icon = Icons.AutoMirrored.Rounded.MenuBook,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                            onClick = { onOpenTreasuryTab(4) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("today_tile_daily_bible_plan")
-                        )
+                        val fullWidthTiles = enabledTiles.filter { it.fullWidth }
+                        val gridTiles = enabledTiles.filterNot { it.fullWidth }
 
-                        // v2.5 Spotlight Row: 96+ World Bibles & History + K–6 Faith Homeschool Academy
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
+                        fullWidthTiles.forEach { spec ->
                             QuickExploreTile(
-                                title = if (strings.isEs) "96+ Biblias e Historia" else "96+ World Bibles & History",
-                                subtitle = if (strings.isEs) "55 EN, 32 ES, Arameo, Griego, Latín, Etíope y Mormón" else "55 EN, 32 ES, Aramaic, Greek, Latin, Ethiopian & LDS",
-                                icon = Icons.AutoMirrored.Rounded.MenuBook,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.88f),
-                                onClick = { onOpenTreasuryTab(3) },
+                                title = spec.title,
+                                subtitle = spec.subtitle,
+                                icon = spec.icon,
+                                containerColor = spec.color,
+                                onClick = spec.onClick,
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_world_bibles")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Escuela K–6 en Casa" else "K–6 Faith Homeschool",
-                                subtitle = if (strings.isEs) "49 lecciones offline • 7 materias y tutores IA" else "49 offline lessons • 7 subjects & live AI tutors",
-                                icon = Icons.Rounded.School,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.88f),
-                                onClick = onOpenHomeschoolAcademy,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_homeschool_academy")
+                                    .fillMaxWidth()
+                                    .testTag(spec.tag)
                             )
                         }
 
-                        // v2.5 Saints & Christian Classics Offline Library (30 Books)
-                        QuickExploreTile(
-                            title = if (strings.isEs) "Biblioteca de Santos y Clásicos Cristianos (30 Libros Offline)" else "Saints & Christian Classics Library (30 Offline Books)",
-                            subtitle = if (strings.isEs) {
-                                "San Agustín, Santo Tomás, Santa Teresa, San Francisco, Kempis, Enoc, PDFs/EPUB y exportación TXT"
-                            } else {
-                                "St. Augustine, Aquinas, Kempis, St. Francis, St. Teresa, 1 Enoch, free PDF/EPUB ebooks & TXT export"
-                            },
-                            icon = Icons.Rounded.HistoryEdu,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                            onClick = { onOpenTreasuryTab(5) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("today_tile_sacred_library")
-                        )
-
-                        // Art Museum & Historic Manuscripts Spotlight Row
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics",
-                                subtitle = if (strings.isEs) "Miles de obras, reliquias y estatuas" else "Thousands of artworks, relics & statues",
-                                icon = Icons.Rounded.Museum,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.82f),
-                                onClick = { onOpenTreasuryTab(1) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_art_museum")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Códices y Manuscritos" else "Historic Manuscripts",
-                                subtitle = if (strings.isEs) "18 códices originales (Arameo, Griego, Latín, Etíope)" else "18 original codices (Aramaic, Greek, Latin, Ge'ez)",
-                                icon = Icons.Rounded.HistoryEdu,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.82f),
-                                onClick = { onOpenTreasuryTab(2) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_manuscripts")
-                            )
-                        }
-
-                        QuickExploreTile(
-                            title = if (strings.isEs) "Salmos, Proverbios y Emociones ($momentsCount)" else "Psalms, Proverbs & Feelings ($momentsCount)",
-                            subtitle = if (strings.isEs) {
-                                "Consuelo profundo para adicciones, depresión, ansiedad, duelo y cada emoción del corazón"
-                            } else {
-                                "Deep comfort for addiction recovery, depression, anxiety, grief & every feeling of the heart"
-                            },
-                            icon = Icons.Rounded.Favorite,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                            onClick = { onOpenTreasuryTab(6) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("today_tile_life_moments")
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Santoral y Santos" else "Santoral & Saints",
-                                subtitle = if (strings.isEs) "$saintsCount santos y mártires" else "$saintsCount saints & martyrs",
-                                icon = Icons.Rounded.CalendarMonth,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-                                onClick = { onOpenTreasuryTab(0) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_santoral")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Apariciones" else "Apparitions",
-                                subtitle = if (strings.isEs) "$apparitionsCount oficiales y reportadas" else "$apparitionsCount official & reported",
-                                icon = Icons.Rounded.AutoAwesome,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                                onClick = { onOpenTreasuryTab(7) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_apparitions")
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Oraciones y Rosario" else "Prayers & Rosary",
-                                subtitle = if (strings.isEs) "$prayersCount oraciones • $novenasCount novenas" else "$prayersCount prayers • $novenasCount novenas",
-                                icon = Icons.Rounded.Spa,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(8) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_rosary")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Historias Clásicas" else "Classical Stories",
-                                subtitle = if (strings.isEs) "$classicalCount historias animadas" else "$classicalCount animated stories",
-                                icon = Icons.Rounded.Museum,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                                onClick = { onOpenTreasuryTab(9) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_classical_stories")
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Misal y PDFs" else "Mass Missal & PDF",
-                                subtitle = if (strings.isEs) "Misa, Archive y Gutenberg" else "Mass, Archive & Ebooks",
-                                icon = Icons.Rounded.CloudDownload,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
-                                onClick = { onOpenTreasuryTab(10) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_missal_downloads")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Jardín San Juan Diego" else "St. Juan Diego Garden",
-                                subtitle = if (strings.isEs) "$kidsStoriesCount cuentos, juegos y K–6" else "$kidsStoriesCount stories, games & K–6",
-                                icon = Icons.Rounded.ChildCare,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
-                                onClick = onOpenKidsStories,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_kids_garden")
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz",
-                                subtitle = if (strings.isEs) "Formación para adultos" else "Adult study & quizzes",
-                                icon = Icons.Rounded.School,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.62f),
-                                onClick = { onOpenTreasuryTab(12) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_catechism")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Iglesias Locales" else "Local Churches",
-                                subtitle = if (strings.isEs) "Mapas y parroquias cercanas" else "Maps & nearby parishes",
-                                icon = Icons.Rounded.Church,
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
-                                onClick = { onOpenTreasuryTab(13) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_local_churches")
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation",
-                                subtitle = if (strings.isEs) "Lecciones, quiz y guía en vivo" else "Prep lessons, quizzes & live chat",
-                                icon = Icons.Rounded.LocalFireDepartment,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                                onClick = { onOpenTreasuryTab(15) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_sacraments_prep")
-                            )
-                            QuickExploreTile(
-                                title = if (strings.isEs) "Música Sagrada" else "Sacred Music",
-                                subtitle = if (strings.isEs) "14 pistas offline y 24 himnos" else "14 offline tracks & 24 free hymns",
-                                icon = Icons.Rounded.MusicNote,
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.76f),
-                                onClick = { onOpenTreasuryTab(16) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("today_tile_sacred_music")
-                            )
+                        gridTiles.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                pair.forEach { spec ->
+                                    QuickExploreTile(
+                                        title = spec.title,
+                                        subtitle = spec.subtitle,
+                                        icon = spec.icon,
+                                        containerColor = spec.color,
+                                        onClick = spec.onClick,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag(spec.tag)
+                                    )
+                                }
+                                if (pair.size == 1) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
