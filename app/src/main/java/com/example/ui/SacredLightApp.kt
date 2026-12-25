@@ -94,6 +94,7 @@ import com.example.notifications.DailyReminderScheduler
 import com.example.ui.components.LiveSubtitlesAndSignOverlay
 import com.example.ui.components.OnboardingTutorialOverlay
 import com.example.ui.components.StudioPreferencesSheet
+import com.example.ui.components.WhatsNewUpdateDialog
 import com.example.ui.screens.ConverseScreen
 import com.example.ui.screens.JournalDraftPrefill
 import com.example.ui.screens.JournalScreen
@@ -188,7 +189,7 @@ fun SacredLightApp() {
                 OnboardingTutorialOverlay(
                     initialPrefs = rootPrefs,
                     onSkip = {
-                        scope.launch { rootPrefsRepo.setOnboardingCompleted(true) }
+                        scope.launch { rootPrefsRepo.setOnboardingCompleted(true, BuildConfig.VERSION_CODE) }
                     },
                     onComplete = { lang, ageGroup, kidsOnly, subtitles, signLang, reminderOn, remHour, remMin ->
                         scope.launch {
@@ -198,7 +199,7 @@ fun SacredLightApp() {
                             rootPrefsRepo.setSubtitlesEnabled(subtitles)
                             rootPrefsRepo.setSignLanguageEnabled(signLang)
                             rootPrefsRepo.setDailyReminder(reminderOn, remHour, remMin)
-                            rootPrefsRepo.setOnboardingCompleted(true)
+                            rootPrefsRepo.setOnboardingCompleted(true, BuildConfig.VERSION_CODE)
                         }
                     }
                 )
@@ -293,6 +294,7 @@ private fun AuthenticatedSacredLightShell(
     var showSignOutDialog by remember { mutableStateOf(false) }
     var showStudioSheet by remember { mutableStateOf(false) }
     var showOnboardingReplay by remember { mutableStateOf(false) }
+    var showWhatsNewManual by remember { mutableStateOf(false) }
     var dismissedOnlineUpdateBanner by remember { mutableStateOf(false) }
 
     val visibleDestinations = remember(prefs.kidsOnlyMode, prefs.disabledFeatures) {
@@ -491,6 +493,8 @@ private fun AuthenticatedSacredLightShell(
             },
             isOnline = isOnline,
             onToggleAutoCheckUpdates = { viewModel.setAutoCheckUpdatesOnline(it) },
+            onToggleAutoUpdate = { viewModel.setAutoUpdateEnabled(it) },
+            onOpenWhatsNew = { showWhatsNewManual = true },
             onSelectThemeStyle = { viewModel.setThemeStyle(it) },
             onSelectGuiLayout = { viewModel.setGuiLayout(it) },
             onToggleFeatureModule = { featureId, enabled ->
@@ -691,7 +695,7 @@ private fun AuthenticatedSacredLightShell(
                 }
 
                 Column(modifier = Modifier.weight(1f).fillMaxSize()) {
-                    if (isOnline && prefs.autoCheckUpdatesOnline && !dismissedOnlineUpdateBanner) {
+                    if (isOnline && (prefs.autoCheckUpdatesOnline || prefs.autoUpdateEnabled) && !dismissedOnlineUpdateBanner) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             shape = RoundedCornerShape(14.dp),
@@ -703,7 +707,7 @@ private fun AuthenticatedSacredLightShell(
                             Row(
                                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.SystemUpdate,
@@ -713,9 +717,11 @@ private fun AuthenticatedSacredLightShell(
                                 )
                                 Text(
                                     text = if (strings.isEs) {
-                                        "En línea • Verifica si hay nueva versión en Play"
+                                        if (prefs.autoUpdateEnabled) "Auto-Actualización Google Play • v${BuildConfig.VERSION_NAME}"
+                                        else "En línea • Verifica nueva versión en Play"
                                     } else {
-                                        "Online • Check Google Play for Sacred Light updates"
+                                        if (prefs.autoUpdateEnabled) "Google Play Auto-Update Ready • v${BuildConfig.VERSION_NAME}"
+                                        else "Online • Check Google Play for updates"
                                     },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -723,6 +729,12 @@ private fun AuthenticatedSacredLightShell(
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
+                                TextButton(
+                                    onClick = { showWhatsNewManual = true },
+                                    modifier = Modifier.testTag("online_banner_whats_new_action")
+                                ) {
+                                    Text(if (strings.isEs) "Novedades" else "New")
+                                }
                                 TextButton(
                                     onClick = {
                                         AppUpdateAndSupportHelper.openPlayStoreUpdatePage(context, strings.isEs)
@@ -1009,6 +1021,24 @@ private fun AuthenticatedSacredLightShell(
                         dailyReminderMinute = remMin
                     )
                     currentDestination = if (kidsOnly) SacredDestination.KIDS else SacredDestination.TODAY
+                }
+            )
+        }
+
+        val shouldShowAutoWhatsNew = isPreferencesLoaded &&
+            !showOnboardingReplay &&
+            prefs.shouldShowWhatsNew(BuildConfig.VERSION_CODE)
+
+        if (showWhatsNewManual || shouldShowAutoWhatsNew) {
+            WhatsNewUpdateDialog(
+                isEs = strings.isEs,
+                autoUpdateEnabled = prefs.autoUpdateEnabled,
+                onToggleAutoUpdate = { viewModel.setAutoUpdateEnabled(it) },
+                onDismiss = {
+                    showWhatsNewManual = false
+                    if (prefs.lastSeenAppVersionCode < BuildConfig.VERSION_CODE) {
+                        viewModel.markWhatsNewSeen()
+                    }
                 }
             )
         }

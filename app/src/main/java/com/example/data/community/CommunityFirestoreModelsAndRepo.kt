@@ -350,4 +350,137 @@ class CommunityBoardRepository(context: Context) {
             msgId
         }
     }
+
+    // --- PERMANENT FEEDBACK, SUGGESTIONS & FEATURE PETITION POLLS ---
+
+    fun observeSuggestions(): Flow<Result<List<CommunitySuggestion>>> = callbackFlow {
+        val reg = db.collection("communitySuggestions")
+            .whereEqualTo("moderationPassed", true)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(80)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeSuggestions error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunitySuggestion::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observeSuggestionVotes(suggestionId: String): Flow<Result<List<SuggestionPollVote>>> = callbackFlow {
+        val reg = db.collection("communitySuggestions")
+            .document(suggestionId)
+            .collection("votes")
+            .limit(500)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeSuggestionVotes error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(SuggestionPollVote::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun createSuggestion(
+        title: String,
+        body: String,
+        category: SuggestionCategory,
+        isEs: Boolean
+    ): Result<String> {
+        val check = CommunityContentModerator.moderateSuggestion(title, body)
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val sugId = "sug_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val data = hashMapOf<String, Any>(
+                "authorId" to uid,
+                "authorName" to currentDisplayName(),
+                "title" to title.trim(),
+                "body" to body.trim(),
+                "category" to category.name,
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communitySuggestions").document(sugId).set(data).await()
+            sugId
+        }
+    }
+
+    suspend fun castSuggestionVote(suggestionId: String, choice: PollVoteChoice): Result<Unit> = runCatching {
+        val uid = requireUid()
+        val data = hashMapOf<String, Any>(
+            "suggestionId" to suggestionId,
+            "voterId" to uid,
+            "choice" to choice.name,
+            "updatedAt" to FieldValue.serverTimestamp()
+        )
+        db.collection("communitySuggestions")
+            .document(suggestionId)
+            .collection("votes")
+            .document(uid)
+            .set(data)
+            .await()
+    }
+
+    suspend fun deleteSuggestion(suggestionId: String): Result<Unit> = runCatching {
+        requireUid()
+        db.collection("communitySuggestions").document(suggestionId).delete().await()
+    }
 }
+
+enum class SuggestionCategory(
+    val labelEn: String,
+    val labelEs: String
+) {
+    NEW_FEATURE("New Feature", "Nueva Función"),
+    PRAYERS_DEVOTIONS("Prayers & Devotions", "Oraciones y Devociones"),
+    BIBLE_STUDY("Bible & Saints", "Biblia y Santos"),
+    KIDS_GAMES("Kids & Games", "Niños y Juegos"),
+    MUSIC_ART("Music & Sacred Art", "Música y Arte Sagrado"),
+    EARTH_CARE("Earth & Science", "Tierra y Ciencia"),
+    IMPROVEMENT("App Improvement", "Mejora de la App")
+}
+
+enum class PollVoteChoice(
+    val labelEn: String,
+    val labelEs: String
+) {
+    YES("Support / Add This", "Apoyo / Agregar"),
+    MAYBE("Needs Discussion", "Necesita Diálogo"),
+    NO("Not Needed", "No Es Necesario")
+}
+
+@Keep
+@IgnoreExtraProperties
+data class CommunitySuggestion(
+    @DocumentId val id: String = "",
+    val authorId: String = "",
+    val authorName: String = "",
+    val title: String = "",
+    val body: String = "",
+    val category: String = SuggestionCategory.NEW_FEATURE.name,
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class SuggestionPollVote(
+    @DocumentId val id: String = "",
+    val suggestionId: String = "",
+    val voterId: String = "",
+    val choice: String = PollVoteChoice.YES.name,
+    val updatedAt: Timestamp? = null
+)

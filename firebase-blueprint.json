@@ -183,6 +183,36 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["roomId", "roomType", "memberUids", "senderId", "senderName", "body", "moderationPassed", "createdAt"]
+    },
+    "CommunitySuggestion": {
+      "title": "CommunitySuggestion",
+      "description": "An auto-moderated app feature suggestion or petition inside the permanent Feedback & Suggestions board, each with its own live community poll.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Firebase UID of the petitioner." },
+        "authorName": { "type": "string", "description": "Display name of the petitioner (1 to 60 characters)." },
+        "title": { "type": "string", "description": "Short suggestion or petition title (4 to 120 characters)." },
+        "body": { "type": "string", "description": "Detailed suggestion or petition description (10 to 1000 characters)." },
+        "category": {
+          "type": "string",
+          "enum": ["NEW_FEATURE", "PRAYERS_DEVOTIONS", "BIBLE_STUDY", "KIDS_GAMES", "MUSIC_ART", "EARTH_CARE", "IMPROVEMENT"]
+        },
+        "moderationPassed": { "type": "boolean", "description": "Must be true after pre-upload safety check." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "title", "body", "category", "moderationPassed", "createdAt"]
+    },
+    "SuggestionPollVote": {
+      "title": "SuggestionPollVote",
+      "description": "A single authenticated user's poll vote (YES, MAYBE, or NO) on a specific app suggestion/petition, keyed by voter UID to prevent duplicate votes.",
+      "type": "object",
+      "properties": {
+        "suggestionId": { "type": "string", "description": "Parent suggestion document ID." },
+        "voterId": { "type": "string", "description": "Authenticated Firebase UID matching the vote document ID." },
+        "choice": { "type": "string", "enum": ["YES", "MAYBE", "NO"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["suggestionId", "voterId", "choice", "updatedAt"]
     }
   },
   "firestore": {
@@ -213,6 +243,14 @@
     "/communityChats/{roomId}/messages/{messageId}": {
       "schema": { "$ref": "#/entities/CommunityChatMessage" },
       "description": "Auto-moderated messages inside a fellowship or 1-on-1 direct chat room."
+    },
+    "/communitySuggestions/{suggestionId}": {
+      "schema": { "$ref": "#/entities/CommunitySuggestion" },
+      "description": "Permanent Feedback & Suggestions feature petitions posted by signed-in users."
+    },
+    "/communitySuggestions/{suggestionId}/votes/{voterId}": {
+      "schema": { "$ref": "#/entities/SuggestionPollVote" },
+      "description": "Per-user live poll votes for each community app suggestion/petition."
     }
   }
 }

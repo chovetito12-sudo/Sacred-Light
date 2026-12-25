@@ -175,6 +175,39 @@ service cloud.firestore {
              );
     }
 
+    function isValidSuggestionCategory(cat) {
+      return cat in ['NEW_FEATURE', 'PRAYERS_DEVOTIONS', 'BIBLE_STUDY', 'KIDS_GAMES', 'MUSIC_ART', 'EARTH_CARE', 'IMPROVEMENT'];
+    }
+
+    function isValidCommunitySuggestion(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 60 &&
+             data.title is string &&
+             data.title.size() >= 4 &&
+             data.title.size() <= 120 &&
+             data.body is string &&
+             data.body.size() >= 10 &&
+             data.body.size() <= 1000 &&
+             data.category is string &&
+             isValidSuggestionCategory(data.category) &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSuggestionVote(data, suggestionId, voterId) {
+      return data.suggestionId is string &&
+             data.suggestionId == suggestionId &&
+             data.voterId is string &&
+             data.voterId == voterId &&
+             data.voterId == request.auth.uid &&
+             data.choice is string &&
+             data.choice in ['YES', 'MAYBE', 'NO'] &&
+             isValidTimestamp(data.updatedAt);
+    }
+
     // --- USER-SCOPED SUBCOLLECTIONS ---
 
     match /users/{userId}/journalEntries/{entryId} {
@@ -308,6 +341,36 @@ service cloud.firestore {
 
         allow update: if false;
         allow delete: if isSignedIn() && isValidId(roomId) && isValidId(messageId) && existing().senderId == request.auth.uid;
+      }
+    }
+
+    // --- PERMANENT FEEDBACK, SUGGESTIONS & PER-SUGGESTION POLLS ---
+
+    match /communitySuggestions/{suggestionId} {
+      allow list: if isSignedIn() && existing().moderationPassed == true;
+      allow get: if isSignedIn() && isValidId(suggestionId) && existing().moderationPassed == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(suggestionId) &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'title', 'body', 'category', 'moderationPassed', 'createdAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'title', 'body', 'category', 'moderationPassed', 'createdAt']) &&
+                       isValidCommunitySuggestion(incoming());
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(suggestionId) && existing().authorId == request.auth.uid;
+
+      match /votes/{voterId} {
+        allow list: if isSignedIn() && isValidId(suggestionId);
+        allow get: if isSignedIn() && isValidId(suggestionId) && isValidId(voterId);
+
+        allow create, update: if isOwner(voterId) &&
+                                 isValidId(suggestionId) &&
+                                 isValidId(voterId) &&
+                                 incoming().keys().hasAll(['suggestionId', 'voterId', 'choice', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['suggestionId', 'voterId', 'choice', 'updatedAt']) &&
+                                 isValidSuggestionVote(incoming(), suggestionId, voterId);
+
+        allow delete: if isOwner(voterId) && isValidId(suggestionId) && isValidId(voterId);
       }
     }
   }

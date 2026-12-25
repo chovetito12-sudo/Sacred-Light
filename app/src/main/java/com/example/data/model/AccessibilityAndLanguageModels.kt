@@ -727,6 +727,8 @@ data class UserPreferencesState(
     val arcadeBestScores: Map<String, Int> = emptyMap(),
     val arcadeHighestStages: Map<String, Int> = emptyMap(),
     val autoCheckUpdatesOnline: Boolean = true,
+    val autoUpdateEnabled: Boolean = true,
+    val lastSeenAppVersionCode: Int = 0,
     val dailyBibleDayIndex: Int = 0,
     val dailyBibleSegmentIndex: Int = 0,
     val dailyBibleReaderCharacter: String = "JESUS",
@@ -749,6 +751,9 @@ data class UserPreferencesState(
 
     val shouldShowInitialTutorial: Boolean
         get() = !onboardingCompleted || tutorialVersionSeen < CURRENT_TUTORIAL_VERSION
+
+    fun shouldShowWhatsNew(currentVersionCode: Int): Boolean =
+        onboardingCompleted && !shouldShowInitialTutorial && lastSeenAppVersionCode < currentVersionCode
 
     fun isFeatureEnabled(module: AppFeatureModule): Boolean =
         module.id !in disabledFeatures

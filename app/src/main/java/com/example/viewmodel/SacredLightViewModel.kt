@@ -123,7 +123,7 @@ class SacredLightViewModel(
                 hour = dailyReminderHour,
                 minute = dailyReminderMinute
             )
-            preferencesRepository.setOnboardingCompleted(true)
+            preferencesRepository.setOnboardingCompleted(true, com.example.BuildConfig.VERSION_CODE)
             if (kidsOnlyMode) {
                 _companionMode.value = CompanionMode.JUAN_DIEGO
             }
@@ -131,7 +131,9 @@ class SacredLightViewModel(
     }
 
     fun skipOnboarding() {
-        viewModelScope.launch { preferencesRepository.setOnboardingCompleted(true) }
+        viewModelScope.launch {
+            preferencesRepository.setOnboardingCompleted(true, com.example.BuildConfig.VERSION_CODE)
+        }
     }
 
     fun setDailyReminder(enabled: Boolean, hour: Int, minute: Int) {
@@ -191,6 +193,18 @@ class SacredLightViewModel(
     fun setAutoCheckUpdatesOnline(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setAutoCheckUpdatesOnline(enabled)
+        }
+    }
+
+    fun setAutoUpdateEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setAutoUpdateEnabled(enabled)
+        }
+    }
+
+    fun markWhatsNewSeen() {
+        viewModelScope.launch {
+            preferencesRepository.markWhatsNewSeen(com.example.BuildConfig.VERSION_CODE)
         }
     }
 

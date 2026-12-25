@@ -792,4 +792,69 @@ class ExampleUnitTest {
                 .contains("Auto-Moderated", ignoreCase = true)
         )
     }
+
+    @Test
+    fun v20_feedback_polls_whats_new_auto_update_and_privacy_updates() {
+        // 1. Suggestion / Petition Moderation allows constructive app ideas & blocks explicit/PII/spam
+        val validSuggestion = com.example.data.community.CommunityContentModerator.moderateSuggestion(
+            title = "Add Gregorian Chant Sleep Timer",
+            body = "Please add an optional offline timer feature in Sacred Music so chants fade gently at bedtime."
+        )
+        assertTrue("Valid feature petition must be allowed", validSuggestion.allowed)
+
+        val validSpanishSuggestion = com.example.data.community.CommunityContentModerator.moderateSuggestion(
+            title = "Agregar más oraciones para niños",
+            body = "Me gustaría sugerir agregar una nueva función de oraciones de la mañana en el jardín infantil."
+        )
+        assertTrue("Valid Spanish feature petition must be allowed", validSpanishSuggestion.allowed)
+
+        val blockedExplicitSuggestion = com.example.data.community.CommunityContentModerator.moderateSuggestion(
+            title = "Add explicit porn feature",
+            body = "Please add nsfw adult sexting content to the app."
+        )
+        assertTrue("Explicit suggestion must be blocked", !blockedExplicitSuggestion.allowed)
+
+        val blockedLinkSuggestion = com.example.data.community.CommunityContentModerator.moderateSuggestion(
+            title = "Check my website feature",
+            body = "Visit https://spam-example.com for more app ideas."
+        )
+        assertTrue("External link in suggestion must be blocked", !blockedLinkSuggestion.allowed)
+
+        assertEquals(7, com.example.data.community.SuggestionCategory.entries.size)
+        assertEquals(3, com.example.data.community.PollVoteChoice.entries.size)
+
+        // 2. Automatic "What's New" Showcase & Update Detection Logic
+        val changelog = com.example.ui.components.SacredLightReleaseChangelog.releases
+        assertTrue("Expected at least 3 version releases in changelog", changelog.size >= 3)
+        assertTrue(
+            "Latest release must document permanent feedback polls and auto-update",
+            changelog.first().highlights.any { it.titleEn.contains("Poll", ignoreCase = true) } &&
+                changelog.first().highlights.any { it.titleEn.contains("Auto-Update", ignoreCase = true) }
+        )
+
+        val returningUserPrefs = com.example.data.model.UserPreferencesState(
+            onboardingCompleted = true,
+            tutorialVersionSeen = com.example.data.model.UserPreferencesState.CURRENT_TUTORIAL_VERSION,
+            lastSeenAppVersionCode = 19,
+            autoUpdateEnabled = true
+        )
+        assertTrue("Returning user upgrading to v20 must automatically see What's New", returningUserPrefs.shouldShowWhatsNew(20))
+        val upToDateUserPrefs = returningUserPrefs.copy(lastSeenAppVersionCode = 20)
+        assertTrue("User who already saw v20 What's New should not see it repeatedly", !upToDateUserPrefs.shouldShowWhatsNew(20))
+
+        // 3. Play-Compliant Auto-Update Guidance & Updated Privacy Policy
+        assertTrue(
+            com.example.util.AppUpdateAndSupportHelper.getPlayAutoUpdateGuidance(false)
+                .contains("Google Play", ignoreCase = true)
+        )
+        val policyEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(false)
+        assertTrue("Privacy policy must disclose Suggestion Polls", policyEn.contains("Petition Polls", ignoreCase = true))
+        assertTrue("Privacy policy must disclose Play Auto-Update", policyEn.contains("Auto-Update", ignoreCase = true))
+        assertTrue("Privacy policy must disclose What's New tracking", policyEn.contains("What's New", ignoreCase = true))
+
+        val htmlFile = java.io.File("../docs/privacy-policy.html")
+        val htmlText = htmlFile.readText(Charsets.UTF_8)
+        assertTrue("HTML privacy policy must mention Petition Polls", htmlText.contains("Petition Polls", ignoreCase = true))
+        assertTrue("HTML privacy policy must mention Auto-Update", htmlText.contains("Auto-Update", ignoreCase = true))
+    }
 }

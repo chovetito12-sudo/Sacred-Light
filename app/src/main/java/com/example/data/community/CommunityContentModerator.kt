@@ -171,6 +171,75 @@ object CommunityContentModerator {
         return ModerationResult(allowed = true)
     }
 
+    private val appSuggestionLexicon: Set<String> = setOf(
+        "add", "addition", "feature", "suggest", "suggestion", "petition", "request", "idea",
+        "improve", "improvement", "update", "section", "page", "tab", "mode", "setting", "option",
+        "audio", "voice", "sound", "music", "midi", "tablature", "guitar", "piano", "hymn", "song",
+        "game", "games", "level", "levels", "avatar", "character", "npc", "button", "controls",
+        "language", "translation", "spanish", "english", "latin", "font", "theme", "dark", "light",
+        "color", "layout", "offline", "cache", "download", "bookmark", "journal", "calendar",
+        "reminder", "notification", "widget", "gallery", "art", "painting", "fullscreen", "news",
+        "community", "board", "chat", "poll", "kids", "family", "homeschool", "lesson", "quiz",
+        "tutorial", "privacy", "accessibility", "subtitles", "sign", "app", "sacred", "bug", "fix",
+        // Spanish app-feedback terms
+        "agregar", "anadir", "funcion", "sugerencia", "peticion", "solicitud", "idea", "mejorar",
+        "mejora", "actualizacion", "seccion", "pestana", "modo", "opcion", "sonido", "voz", "juego",
+        "juegos", "nivel", "niveles", "idioma", "traduccion", "fuente", "tema", "oscuro", "diseno",
+        "descargar", "recordatorio", "galeria", "pintura", "noticias", "comunidad", "encuesta",
+        "aplicacion", "error", "corregir", "subtitulos"
+    )
+
+    private fun hasSuggestionOrFaithRelevance(rawText: String): Boolean {
+        if (hasFaithRelevance(rawText)) return true
+        val norm = normalize(rawText)
+        val tokens = norm.split(Regex("[^a-z]+")).filter { it.isNotBlank() }.toSet()
+        return appSuggestionLexicon.any { kw ->
+            if (' ' in kw) norm.contains(kw) else tokens.contains(kw)
+        }
+    }
+
+    fun moderateSuggestion(title: String, body: String): ModerationResult {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        if (cleanTitle.length < 4 || cleanBody.length < 10) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please enter a clear petition title (4+ characters) and describe your suggestion (10+ characters).",
+                reasonEs = "Por favor escribe un título claro (4+ caracteres) y describe tu sugerencia (10+ caracteres)."
+            )
+        }
+        if (cleanTitle.length > 120 || cleanBody.length > 1000) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Suggestions must keep titles under 120 characters and descriptions under 1,000 characters.",
+                reasonEs = "Las sugerencias deben tener máximo 120 caracteres en el título y 1,000 en la descripción."
+            )
+        }
+        val combined = "$cleanTitle $cleanBody"
+        if (phoneOrLinkRegex.containsMatchIn(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "For community safety, external URLs, email addresses, and phone numbers cannot be posted.",
+                reasonEs = "Por seguridad comunitaria, no se permiten enlaces externos, correos ni números telefónicos."
+            )
+        }
+        if (containsBlockedTerm(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Blocked by Auto-Moderation: Sexual, explicit, profane, violent, or inappropriate content is strictly prohibited.",
+                reasonEs = "Bloqueado por Moderación Automática: Se prohíbe estrictamente contenido sexual, explícito, ofensivo o inapropiado."
+            )
+        }
+        if (!hasSuggestionOrFaithRelevance(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please describe a constructive faith-friendly feature, prayer, Scripture, music, art, kids, Earth-care, or app improvement suggestion.",
+                reasonEs = "Por favor describe una sugerencia constructiva para mejorar la app, sus oraciones, Biblia, música, arte, niños o cuidado de la Tierra."
+            )
+        }
+        return ModerationResult(allowed = true)
+    }
+
     fun moderateMessageOrReply(text: String, requireFaithOrGreeting: Boolean = true): ModerationResult {
         val clean = text.trim()
         if (clean.length < 2) {

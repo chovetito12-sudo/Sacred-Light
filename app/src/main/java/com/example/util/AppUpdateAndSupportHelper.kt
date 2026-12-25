@@ -88,6 +88,16 @@ object AppUpdateAndSupportHelper {
     }.distinctUntilChanged()
 
     /**
+     * Returns user-friendly bilingual guidance explaining how Google Play handles automatic updates
+     * securely without requiring prohibited app-install permissions.
+     */
+    fun getPlayAutoUpdateGuidance(isEs: Boolean): String = if (isEs) {
+        "Cuando está activado, Luz Sagrada te avisa al conectarte y abre Google Play donde puedes marcar 'Actualizar automáticamente' en el menú (⋮) para recibir cada actualización de forma segura."
+    } else {
+        "When enabled, Sacred Light prompts you when online and opens Google Play where you can check 'Enable auto-update' in the (⋮) menu to receive every update automatically and securely."
+    }
+
+    /**
      * Opens the official Google Play Store listing for Sacred Light so users can
      * immediately check for and install updates when online.
      */

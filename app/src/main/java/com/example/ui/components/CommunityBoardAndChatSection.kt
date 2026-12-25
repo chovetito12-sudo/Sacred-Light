@@ -21,6 +21,8 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Login
+import androidx.compose.material.icons.rounded.Poll
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -53,6 +55,7 @@ import com.example.data.community.CommunityCategory
 import com.example.data.community.CommunityChatMessage
 import com.example.data.community.CommunityChatRoom
 import com.example.data.community.CommunityReply
+import com.example.data.community.CommunitySuggestion
 import com.example.data.community.CommunityTopic
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -158,6 +161,7 @@ fun CommunityBoardAndChatSection(
 
         // Live Firestore Collections
         var topics by remember(myUid) { mutableStateOf<List<CommunityTopic>>(emptyList()) }
+        var suggestions by remember(myUid) { mutableStateOf<List<CommunitySuggestion>>(emptyList()) }
         var publicRooms by remember(myUid) { mutableStateOf<List<CommunityChatRoom>>(emptyList()) }
         var directRooms by remember(myUid) { mutableStateOf<List<CommunityChatRoom>>(emptyList()) }
         var activeTopic by remember { mutableStateOf<CommunityTopic?>(null) }
@@ -167,6 +171,11 @@ fun CommunityBoardAndChatSection(
             launch {
                 repo.observeTopics().collect { res ->
                     res.onSuccess { topics = it }
+                }
+            }
+            launch {
+                repo.observeSuggestions().collect { res ->
+                    res.onSuccess { suggestions = it }
                 }
             }
             launch {
@@ -209,6 +218,19 @@ fun CommunityBoardAndChatSection(
                     leadingIcon = { Icon(Icons.Rounded.Forum, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     label = { Text(if (isEs) "Tablón (${topics.size})" else "Bulletin Board (${topics.size})") },
                     modifier = Modifier.testTag("community_subtab_board")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = subTab == 3,
+                    onClick = {
+                        subTab = 3
+                        activeTopic = null
+                        activeChatRoom = null
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.Poll, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    label = { Text(if (isEs) "Sugerencias y Encuestas (${suggestions.size})" else "Feedback & Polls (${suggestions.size})") },
+                    modifier = Modifier.testTag("community_subtab_feedback_polls")
                 )
             }
             item {
@@ -282,7 +304,115 @@ fun CommunityBoardAndChatSection(
         }
 
         when (subTab) {
+            3 -> {
+                PermanentFeedbackAndPollsView(
+                    suggestions = suggestions,
+                    myUid = myUid,
+                    repo = repo,
+                    isEs = isEs,
+                    showBackHeader = true,
+                    onBack = { subTab = 0 },
+                    onStartDirectChat = { otherUid, otherName ->
+                        scope.launch {
+                            repo.openOrCreateDirectChat(otherUid, otherName)
+                                .onSuccess { dm ->
+                                    subTab = 2
+                                    activeChatRoom = dm
+                                }
+                                .onFailure { e ->
+                                    statusNotice = e.message
+                                    isErrorNotice = true
+                                }
+                        }
+                    },
+                    onNotice = { msg, err ->
+                        statusNotice = msg
+                        isErrorNotice = err
+                    }
+                )
+            }
+
             0 -> {
+                // PERMANENT PINNED TOPIC: Official App Feedback, Suggestions & Feature Petition Polls
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f)
+                    ),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { subTab = 3 }
+                        .testTag("pinned_feedback_suggestions_topic_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiary,
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PushPin,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onTertiary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = if (isEs) "TEMA PERMANENTE FIJADO" else "PERMANENT PINNED TOPIC",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onTertiary
+                                    )
+                                }
+                            }
+                            Text(
+                                text = if (isEs) "${suggestions.size} peticiones" else "${suggestions.size} petitions",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        }
+                        Text(
+                            text = if (isEs) "Comentarios, Sugerencias y Peticiones de Funciones (Con Encuestas en Vivo)"
+                            else "App Feedback, Suggestions & Feature Petitions (With Live Community Polls)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        Text(
+                            text = if (isEs) "¿Quieres proponer una nueva función, oración, canción, santo o juego para Luz Sagrada? Publica tu petición aquí y deja que toda la comunidad vote en su encuesta."
+                            else "Have an idea or petition for a new addition to Sacred Light? Post your suggestion inside this permanent topic—every suggestion gets its own live community poll!",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        FilledTonalButton(
+                            onClick = { subTab = 3 },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("open_permanent_feedback_polls_button")
+                        ) {
+                            Icon(Icons.Rounded.Poll, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (isEs) "Abrir Peticiones y Votar en Encuestas"
+                                else "Open Feature Petitions & Vote in Polls"
+                            )
+                        }
+                    }
+                }
+
                 // New Faith Topic Composer
                 var topicTitle by remember { mutableStateOf("") }
                 var topicBody by remember { mutableStateOf("") }

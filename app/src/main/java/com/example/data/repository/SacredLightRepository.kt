@@ -79,6 +79,8 @@ class PreferencesRepository(private val context: Context) {
     ).associateWith { stringPreferencesKey("selected_avatar_$it") }
     private val arcadeTotalPointsKey = intPreferencesKey("arcade_total_points")
     private val autoCheckUpdatesOnlineKey = booleanPreferencesKey("auto_check_updates_online")
+    private val autoUpdateEnabledKey = booleanPreferencesKey("auto_update_enabled")
+    private val lastSeenAppVersionCodeKey = intPreferencesKey("last_seen_app_version_code")
     private val dailyBibleDayIndexKey = intPreferencesKey("daily_bible_day_index")
     private val dailyBibleSegmentIndexKey = intPreferencesKey("daily_bible_segment_index")
     private val dailyBibleReaderCharacterKey = stringPreferencesKey("daily_bible_reader_character")
@@ -153,6 +155,8 @@ class PreferencesRepository(private val context: Context) {
                 arcadeBestScores = bestScores,
                 arcadeHighestStages = highestStages,
                 autoCheckUpdatesOnline = prefs[autoCheckUpdatesOnlineKey] ?: true,
+                autoUpdateEnabled = prefs[autoUpdateEnabledKey] ?: true,
+                lastSeenAppVersionCode = prefs[lastSeenAppVersionCodeKey] ?: 0,
                 dailyBibleDayIndex = prefs[dailyBibleDayIndexKey] ?: 0,
                 dailyBibleSegmentIndex = prefs[dailyBibleSegmentIndexKey] ?: 0,
                 dailyBibleReaderCharacter = prefs[dailyBibleReaderCharacterKey] ?: "JESUS",
@@ -208,11 +212,14 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun setOnboardingCompleted(completed: Boolean) {
+    suspend fun setOnboardingCompleted(completed: Boolean, currentVersionCode: Int? = null) {
         context.applicationContext.sacredPrefsDataStore.edit {
             it[onboardingCompletedKey] = completed
             if (completed) {
                 it[tutorialVersionSeenKey] = UserPreferencesState.CURRENT_TUTORIAL_VERSION
+                if (currentVersionCode != null && (it[lastSeenAppVersionCodeKey] ?: 0) == 0) {
+                    it[lastSeenAppVersionCodeKey] = currentVersionCode
+                }
             }
         }
     }
@@ -304,6 +311,21 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setAutoCheckUpdatesOnline(enabled: Boolean) {
         context.applicationContext.sacredPrefsDataStore.edit { it[autoCheckUpdatesOnlineKey] = enabled }
+    }
+
+    suspend fun setAutoUpdateEnabled(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[autoUpdateEnabledKey] = enabled
+            if (enabled) {
+                prefs[autoCheckUpdatesOnlineKey] = true
+            }
+        }
+    }
+
+    suspend fun markWhatsNewSeen(versionCode: Int) {
+        context.applicationContext.sacredPrefsDataStore.edit {
+            it[lastSeenAppVersionCodeKey] = versionCode
+        }
     }
 
     suspend fun saveDailyBibleProgress(dayIndex: Int, segmentIndex: Int) {

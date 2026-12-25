@@ -710,11 +710,11 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Forum,
-        title = if (isEs) "Tablón y Chat Comunitario de Fe (Auto-Moderado)" else "Auto-Moderated Online Faith Bulletin Board & In-App Chat",
+        title = if (isEs) "Tablón, Encuestas de Sugerencias y Chat Comunitario (Auto-Moderado)" else "Auto-Moderated Community Board, Feature Petition Polls & Chat",
         body = if (isEs) {
-            "En Tesoro → Comunidad publica peticiones de oración, testimonios o preguntas bíblicas, únete a salas de fe y chatea 1 a 1 con otros creyentes (con Google Sign-In). Un filtro automático previo bloquea contenido sexual, grosero o ajeno a la fe antes de subir."
+            "En Tesoro → Comunidad publica peticiones de oración, testimonios o preguntas bíblicas, entra al tema permanente de Sugerencias y Peticiones (donde cada idea de función tiene su propia encuesta en vivo para votar), únete a salas de fe o chatea 1 a 1 (con Google Sign-In). Un filtro automático previo bloquea contenido sexual, grosero o inapropiado antes de subir."
         } else {
-            "In Treasury → Community share prayer intentions, testimonies & faith topics, join fellowship rooms, or send 1-on-1 direct messages (Google Sign-In required). An automatic pre-upload check blocks explicit, profane, inappropriate, or non-faith content before posting."
+            "In Treasury → Community share prayer intentions & faith topics, visit the permanent pinned Feedback & Feature Petitions topic (where every user suggestion gets its own live community poll!), join fellowship rooms, or send 1-on-1 direct messages (Google Sign-In required). Pre-upload auto-moderation blocks explicit, profane, or inappropriate content."
         }
     )
 
@@ -809,11 +809,11 @@ private fun StudioSettingsGuideStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.PrivacyTip,
-        title = if (isEs) "Privacidad, Actualizaciones, Tutorial y Contacto" else "Privacy Policy, Updates, Replay Tutorial & Contact",
+        title = if (isEs) "Novedades Automáticas, Auto-Actualización, Privacidad y Contacto" else "Automatic What's New, Auto-Update, Privacy Policy & Contact",
         body = if (isEs) {
-            "Consulta la Política de Privacidad completa sin conexión (en Estudio o al pie de la pantalla Hoy), activa avisos de actualización en Google Play, repite esta guía cuando desees, o escribe al creador a chovetito12@gmail.com."
+            "Cada vez que la app se actualice verás automáticamente un resumen de Novedades (también accesible en Estudio). Activa la Actualización Automática vía Google Play, consulta la Política de Privacidad completa, repite esta guía cuando desees, o escribe al creador a chovetito12@gmail.com."
         } else {
-            "Read or copy the complete offline Privacy Policy anytime (in Studio Settings or the Today footer), check Google Play updates, replay this tutorial whenever you wish, or email chovetito12@gmail.com."
+            "Whenever Sacred Light receives an update, an automatic What's New dialog highlights every new addition (and you can re-open it anytime in Studio). Toggle Google Play Automatic Updates, read/copy the complete offline Privacy Policy, replay this tutorial, or email chovetito12@gmail.com."
         }
     )
 }

@@ -415,3 +415,129 @@ test("Direct message rooms enforce strict 2-member isolation; third user denied"
   );
 });
 
+// --- PERMANENT FEEDBACK, SUGGESTIONS & PER-SUGGESTION POLLS ---
+
+test("Community suggestions & per-user poll votes enforce auth, moderationPassed, and 1-vote-per-UID isolation", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 1000);
+
+  // Unauthenticated reads/writes denied
+  await assertFails(
+    unauthDb.collection("communitySuggestions").where("moderationPassed", "==", true).get()
+  );
+
+  // Reject unmoderated suggestion
+  await assertFails(
+    aliceDb.collection("communitySuggestions").doc("sug_bad").set({
+      authorId: ALICE_UID,
+      authorName: "Alice",
+      title: "Unchecked Petition",
+      body: "Trying to skip auto-moderation.",
+      category: "NEW_FEATURE",
+      moderationPassed: false,
+      createdAt: now,
+    })
+  );
+
+  // Valid suggestion succeeds
+  await assertSucceeds(
+    aliceDb.collection("communitySuggestions").doc("sug_1").set({
+      authorId: ALICE_UID,
+      authorName: "Alice",
+      title: "Add Latin Gregorian Chant Audio Mode",
+      body: "Please add an offline chant audio track for Salve Regina and Tantum Ergo.",
+      category: "MUSIC_ART",
+      moderationPassed: true,
+      createdAt: now,
+    })
+  );
+
+  // Bob can list suggestions
+  await assertSucceeds(
+    bobDb
+      .collection("communitySuggestions")
+      .where("moderationPassed", "==", true)
+      .orderBy("createdAt", "desc")
+      .get()
+  );
+
+  // Alice votes YES on her own UID doc, then switches to MAYBE
+  const aliceVoteRef = aliceDb
+    .collection("communitySuggestions")
+    .doc("sug_1")
+    .collection("votes")
+    .doc(ALICE_UID);
+
+  await assertSucceeds(
+    aliceVoteRef.set({
+      suggestionId: "sug_1",
+      voterId: ALICE_UID,
+      choice: "YES",
+      updatedAt: now,
+    })
+  );
+
+  await assertSucceeds(
+    aliceVoteRef.set({
+      suggestionId: "sug_1",
+      voterId: ALICE_UID,
+      choice: "MAYBE",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Bob votes NO on his own UID doc
+  await assertSucceeds(
+    bobDb
+      .collection("communitySuggestions")
+      .doc("sug_1")
+      .collection("votes")
+      .doc(BOB_UID)
+      .set({
+        suggestionId: "sug_1",
+        voterId: BOB_UID,
+        choice: "NO",
+        updatedAt: now,
+      })
+  );
+
+  // Bob CANNOT tamper with Alice's vote doc or cast invalid choice
+  await assertFails(
+    bobDb
+      .collection("communitySuggestions")
+      .doc("sug_1")
+      .collection("votes")
+      .doc(ALICE_UID)
+      .set({
+        suggestionId: "sug_1",
+        voterId: BOB_UID,
+        choice: "NO",
+        updatedAt: now,
+      })
+  );
+  await assertFails(
+    bobDb
+      .collection("communitySuggestions")
+      .doc("sug_1")
+      .collection("votes")
+      .doc(BOB_UID)
+      .set({
+        suggestionId: "sug_1",
+        voterId: BOB_UID,
+        choice: "SUPER_YES",
+        updatedAt: now,
+      })
+  );
+
+  // Bob can read all votes to render live poll tallies
+  await assertSucceeds(
+    bobDb.collection("communitySuggestions").doc("sug_1").collection("votes").get()
+  );
+
+  // Bob cannot delete Alice's suggestion; Alice can
+  await assertFails(bobDb.collection("communitySuggestions").doc("sug_1").delete());
+  await assertSucceeds(aliceDb.collection("communitySuggestions").doc("sug_1").delete());
+});
+

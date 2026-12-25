@@ -76,6 +76,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.draw.clip
@@ -131,6 +132,8 @@ fun StudioPreferencesSheet(
     onSetCustomVoiceOverride: (characterKey: String, language: AppLanguage, voiceId: String?) -> Unit = { _, _, _ -> },
     isOnline: Boolean = false,
     onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
+    onToggleAutoUpdate: (Boolean) -> Unit = {},
+    onOpenWhatsNew: () -> Unit = {},
     onSelectThemeStyle: (AppThemeStyle) -> Unit = {},
     onSelectGuiLayout: (AppGuiLayout) -> Unit = {},
     onToggleFeatureModule: (featureId: String, enabled: Boolean) -> Unit = { _, _ -> },
@@ -1164,27 +1167,56 @@ fun StudioPreferencesSheet(
                         tag = "studio_toggle_auto_check_updates"
                     )
 
-                    Button(
-                        onClick = {
-                            AppUpdateAndSupportHelper.openPlayStoreUpdatePage(context, isEs)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("studio_check_play_updates_button")
+                    PreferenceToggleRow(
+                        icon = Icons.Rounded.SystemUpdate,
+                        title = if (isEs) "Actualización Automática (Google Play)" else "Automatic Updates (Google Play)",
+                        subtitle = AppUpdateAndSupportHelper.getPlayAutoUpdateGuidance(isEs),
+                        checked = prefs.autoUpdateEnabled,
+                        onCheckedChange = onToggleAutoUpdate,
+                        tag = "studio_toggle_auto_update"
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.SystemUpdate,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            if (isEs) {
-                                "Buscar Actualización en Google Play"
-                            } else {
-                                "Check & Update on Google Play"
-                            }
-                        )
+                        Button(
+                            onClick = {
+                                AppUpdateAndSupportHelper.openPlayStoreUpdatePage(context, isEs)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("studio_check_play_updates_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SystemUpdate,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (isEs) "Google Play" else "Play Store"
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                onDismiss()
+                                onOpenWhatsNew()
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("studio_open_whats_new_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.NewReleases,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (isEs) "Novedades v${BuildConfig.VERSION_NAME}" else "What's New v${BuildConfig.VERSION_NAME}"
+                            )
+                        }
                     }
 
                     HorizontalDivider()
