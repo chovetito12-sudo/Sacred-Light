@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SignLanguage
@@ -147,6 +148,7 @@ fun StudioPreferencesSheet(
     }
     var showAllSaintVoices by remember { mutableStateOf(false) }
     var reminderStatusNote by remember { mutableStateOf<String?>(null) }
+    var showPrivacyPolicy by remember { mutableStateOf(false) }
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -1246,6 +1248,21 @@ fun StudioPreferencesSheet(
                             Text(if (isEs) "Copiar Correo" else "Copy Email")
                         }
                     }
+
+                    OutlinedButton(
+                        onClick = { showPrivacyPolicy = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("studio_privacy_policy_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PrivacyTip,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (isEs) "Ver Política de Privacidad" else "Open Privacy Policy")
+                    }
                 }
             }
 
@@ -1269,6 +1286,13 @@ fun StudioPreferencesSheet(
 
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (showPrivacyPolicy) {
+        PrivacyPolicyDialog(
+            isEs = isEs,
+            onDismiss = { showPrivacyPolicy = false }
+        )
     }
 }
 

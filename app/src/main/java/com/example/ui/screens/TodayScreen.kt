@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
@@ -63,6 +64,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,6 +99,7 @@ import com.example.data.offline.OfflineSaintsCompendium
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.components.CompactMoodMusicBar
+import com.example.ui.components.PrivacyPolicyDialog
 
 private val aiDevotionalThemesEn = listOf(
     "Family Harmony & Forgiveness",
@@ -137,6 +143,7 @@ fun TodayScreen(
     val isSpeaking = speakingId == audioId
     val kidsMode = prefs.kidsMode
     val themes = if (strings.isEs) aiDevotionalThemesEs else aiDevotionalThemesEn
+    var showPrivacyPolicy by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -1228,12 +1235,33 @@ fun TodayScreen(
                                 Text(if (strings.isEs) "Contacto" else "Email Us")
                             }
                         }
+                        OutlinedButton(
+                            onClick = { showPrivacyPolicy = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("today_privacy_policy_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PrivacyTip,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (strings.isEs) "Política de Privacidad" else "Privacy Policy")
+                        }
                     }
                 }
             }
 
             item { Spacer(Modifier.height(96.dp)) }
         }
+    }
+
+    if (showPrivacyPolicy) {
+        PrivacyPolicyDialog(
+            isEs = strings.isEs,
+            onDismiss = { showPrivacyPolicy = false }
+        )
     }
 }
 

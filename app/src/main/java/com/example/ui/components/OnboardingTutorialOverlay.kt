@@ -41,11 +41,15 @@ import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SignLanguage
@@ -88,10 +92,17 @@ import com.example.R
 import com.example.data.model.AppLanguage
 import com.example.data.model.UserAgeGroup
 import com.example.data.model.UserPreferencesState
+import com.example.data.offline.CompleteOfflineBibleRepository
 import com.example.data.offline.OfflineApparitionsCompendiumData
+import com.example.data.offline.OfflineBiblicalMapsData
+import com.example.data.offline.OfflineKidsFaithBooksData
 import com.example.data.offline.OfflineLifeMomentsScriptureData
 import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.data.offline.OfflineReligiousGlossaryData
+import com.example.data.offline.OfflineSacredMusicLibraryData
 import com.example.data.offline.OfflineSaintsCompendium
+import com.example.data.offline.OfflineWorldBiblesAndHistoryData
+import com.example.media.SacredMusicTrack
 import com.example.notifications.DailyReminderScheduler
 
 private val reminderTimePresets = listOf(
@@ -541,9 +552,9 @@ private fun AgeAndModeStepContent(
         EditionChoiceCard(
             title = if (isEs) "Solo Niños" else "Kids-Only Edition",
             subtitle = if (isEs) {
-                "Jardín de San Juan Diego, juegos, cuentos, ángeles y charla infantil"
+                "Jardín de San Juan Diego: 50+ cuentos bíblicos largos, 11 libros infantiles de fe, juegos HD-2D, Homeschool K–6 y chat infantil"
             } else {
-                "St. Juan Diego's Kids Garden, stories, games, angels & kids voice chat"
+                "St. Juan Diego's Kids Garden: 50+ long Bible stories, 11 Kids Faith Books, HD-2D games, K–6 Homeschool & kids voice chat"
             },
             icon = Icons.Rounded.ChildCare,
             selected = kidsOnlyMode,
@@ -555,9 +566,9 @@ private fun AgeAndModeStepContent(
         EditionChoiceCard(
             title = if (isEs) "Versión Completa" else "Full-Featured",
             subtitle = if (isEs) {
-                "Todo incluido: 96+ Biblias, 430+ Santos y Beatos, Museo, Manuscritos, Homeschool K–6, Música y Diario"
+                "Todo incluido offline: 12 Biblias completas, Cronología de 4,000+ Santos/Mártires, Museo y Manuscritos reales, Glosario, Medidas y 22 Mapas, Música, Homeschool K–6 y Diario"
             } else {
-                "Everything: 96+ Bibles, 430+ Saints & Blessed, Art Museum, Manuscripts, K–6 Homeschool, Music & Journal"
+                "Everything offline: 12 Complete Bibles, 4,000+ Chronological Saints Timeline, real Art Museum & Manuscripts, Glossary, Weights & 22 Maps, Music, K–6 Homeschool & Journal"
             },
             icon = Icons.Rounded.AutoAwesome,
             selected = !kidsOnlyMode,
@@ -620,6 +631,13 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     val apparitionsCount = OfflineApparitionsCompendiumData.allApparitions.size
     val prayersCount = OfflinePrayersAndRosaryData.prayers.size
     val momentsCount = OfflineLifeMomentsScriptureData.entries.size
+    val completeBiblesCount = CompleteOfflineBibleRepository.editions.size
+    val worldBiblesCount = OfflineWorldBiblesAndHistoryData.allWorldEditions.size
+    val glossaryCount = OfflineReligiousGlossaryData.allTerms.size
+    val mapsCount = OfflineBiblicalMapsData.allMaps.size
+    val kidsBooksCount = OfflineKidsFaithBooksData.allBooks.size
+    val musicTracksCount = SacredMusicTrack.entries.size
+    val hymnsCount = OfflineSacredMusicLibraryData.publicAccessHymns.size
 
     Text(
         text = if (isEs) "Descubre Todo tu Santuario" else "Tour Every Sanctuary & Feature",
@@ -629,51 +647,61 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Forum,
-        title = if (isEs) "Chat IA Rápido Online y Offline + 32 Avatares" else "Fast Online & Instant Offline AI Chat + 32 Avatars",
+        title = if (isEs) "Chat IA Buscador Bíblico, Santos y Visiones + 32 Avatares" else "AI Chat: Bible Verse Finder, Saints & Visions + 32 Avatars",
         body = if (isEs) {
-            "Conversa con Jesús, Madre María y San Juan Diego con respuestas rápidas en línea o al instante sin internet ('Modo IA Offline'). Elige entre 32 avatares en pantalla completa, voces con género correcto desde el inicio y Manos Libres Bluetooth."
+            "Conversa con Jesús, Madre María y San Juan Diego online o al instante sin internet. Pregunta «¿Dónde dice la Biblia...?» para localizar citas exactas, consulta sobre cualquier Santo, Beato, Mártir o Venerable, o pregunta sobre Apariciones, Visiones y Profecías. Incluye 32 avatares y Manos Libres Bluetooth."
         } else {
-            "Speak or type with Jesus, Holy Mother Mary & Saint Juan Diego using fast cloud AI or instant Offline AI Chat anytime. Pick from 32 avatars in a full-screen picker, gender-matched voices from the first word, and Hands-Free Bluetooth mode."
+            "Speak or type with Jesus, Holy Mother Mary & St. Juan Diego online or instantly offline. Ask “Where in the Bible does it say...?” to pinpoint exact verses, ask about any Saint, Blessed, Martyr, or Venerable, or explore Apparitions, Visions & Prophecies. Includes 32 avatars & Bluetooth Hands-Free."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.MenuBook,
-        title = if (isEs) "96+ Biblias del Mundo, Plan Diario y 30 Libros Offline" else "96+ World Bibles, Daily Reading Plan & 30 Offline Books",
+        title = if (isEs) "$completeBiblesCount Biblias Completas Offline (300k+ Versículos) y $worldBiblesCount Ediciones" else "$completeBiblesCount Complete Offline Bibles (300k+ Verses) & $worldBiblesCount Editions",
         body = if (isEs) {
-            "55 traducciones en inglés, 32 en español, Arameo, Griego, Latín, Biblia Etíope de 81 libros y Libro de Mormón (SUD), historia de traducciones, Plan Bíblico con Pausa y Continuar, y 30 clásicos de santos 100% offline."
+            "Lee y busca todos los capítulos y versículos sin internet en BSB, Católica CPDV (73 libros), KJV, Douay-Rheims, Platense Católica (73 libros), Reina-Valera, Vulgata Latina, Griego Koiné, Arameo Peshitta y Libro de Mormón, más historia bíblica, Plan Diario con Pausa y Continuar, y 30 clásicos espirituales offline."
         } else {
-            "55 English & 32 Spanish translations, Aramaic, Greek, Latin, Ethiopian 81-Book Canon & Book of Mormon (LDS), Bible translation history, Daily Bible Plan with Pause & Continue + character voices, and 30 offline classics."
+            "Read & search every book, chapter & verse completely offline across BSB, Catholic CPDV (73 books), KJV, Douay-Rheims, ASV, BBE, Spanish Platense (73 books), Reina-Valera, Latin Vulgate, Koine Greek NT, Aramaic Peshitta NT & Book of Mormon, plus Daily Bible Plan with Pause/Continue & 30 offline classics."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.HistoryEdu,
+        title = if (isEs) "Cronología Completa (4,000+ Santos/Mártires) y $saintsCount Biografías" else "Chronological Timeline (4,000+ Saints/Martyrs) & $saintsCount Biographies",
+        body = if (isEs) {
+            "Abre la pestaña dedicada «Cronología Santos (4,000+)» junto al Santoral para recorrer 21 siglos de santos, mártires, beatos y venerables con fechas, patronazgos y enlaces directos a su historia en la app o Wikipedia. Incluye $saintsCount biografías detalladas con retratos reales, $apparitionsCount apariciones ampliadas, $prayersCount oraciones/Rosario y $momentsCount Salmos de consuelo."
+        } else {
+            "Open the dedicated “Saints Timeline (4,000+)” tab right next to Santoral to explore 21 centuries of saints, martyrs, blessed & venerables with birth/death years, patronage, feast days & direct links to in-app stories or Wikipedia—plus $saintsCount illustrated full biographies, $apparitionsCount detailed apparitions, $prayersCount prayers/Rosary & $momentsCount Psalms for every feeling."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Museum,
-        title = if (isEs) "Compendio ($saintsCount Santos/Beatos/Venerables), Museo y Manuscritos" else "Compendium ($saintsCount Saints/Blessed/Venerables), Museum & Manuscripts",
+        title = if (isEs) "Museo de Arte Sagrado Offline, 18 Códices y $musicTracksCount Pistas Musicales" else "Offline Art Museum, 18 Historic Codices & $musicTracksCount Music Tracks",
         body = if (isEs) {
-            "Explora santos canonizados, beatos y venerables/no canonizados con retratos reales, Gran Museo de Arte Sagrado (pinturas, reliquias y estatuas con zoom), 18 manuscritos antiguos página por página, $apparitionsCount apariciones, $prayersCount oraciones y $momentsCount Salmos (incluyendo apoyo para adicciones, ansiedad, depresión y duelo)."
+            "Contempla más de 70 pinturas, reliquias y estatuas reales de museos con zoom y reseñas históricas detalladas, pasa folios reales digitalizados de 18 manuscritos antiguos (Rollos del Mar Muerto, Libro de Kells, Códice Sinaítico), y escucha $musicTracksCount pistas sagradas offline + $hymnsCount himnos con la historia de sus creadores."
         } else {
-            "Browse canonized saints, beatified/blessed, and venerables/non-canonized witnesses with real saint portraits, Grand Art Museum (paintings, relics & statues with pinch-zoom), 18 ancient manuscripts, $apparitionsCount apparitions, $prayersCount prayers & $momentsCount Psalms (incl. compassionate addiction, anxiety, depression & loss support)."
+            "View 70+ real bundled museum paintings, relics & statues with pinch-zoom and curatorial histories, flip real digitized folio pages of 18 ancient manuscripts (Dead Sea Scrolls, Book of Kells, Codex Sinaiticus), and enjoy $musicTracksCount offline sacred soundtracks + $hymnsCount hymns with full composer creation stories."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Map,
+        title = if (isEs) "Glosario ($glossaryCount+ Términos), Pesos/Medidas Bíblicas y $mapsCount Mapas Históricos" else "Religious Glossary ($glossaryCount+ Terms), Biblical Measures & $mapsCount Maps",
+        body = if (isEs) {
+            "En Tesoro → Glosario consulta más de $glossaryCount términos religiosos de la A a la Z con etimologías, usa el convertidor interactivo de Pesos, Medidas y Monedas Bíblicas (codos, talentos, denarios, efas), y explora $mapsCount mapas históricos y pinturas de Tierra Santa 100% offline."
+        } else {
+            "In Treasury → Glossary explore $glossaryCount+ A–Z religious terms with Greek/Hebrew/Latin roots, convert ancient Biblical Weights, Measures & Coinage (cubits, talents, denarii, ephahs), and zoom into $mapsCount original historical Biblical & Holy Land maps 100% offline."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.VideogameAsset,
-        title = if (isEs) "Cuentos y Juegos HD-2D en Pantalla Completa + Homeschool K–6" else "Fullscreen Stories, 5-Level HD-2D Games & K–6 Homeschool",
+        title = if (isEs) "Jardín Infantil: 50+ Cuentos Largos, $kidsBooksCount Libros de Fe, Juegos y Homeschool" else "Kids Garden: 50+ Long Stories, $kidsBooksCount Faith Books, Games & Homeschool",
         body = if (isEs) {
-            "Más de 54 cuentos animados y 4 aventuras HD-2D de 5 niveles con puntos y rangos que abren en pantalla completa (con botón para salir), más la Academia Homeschool de Kínder a 6.º grado (49 lecciones offline) y Preparación de Comunión y Confirmación."
+            "Más de 50 cuentos bíblicos ilustrados en pantalla completa, $kidsBooksCount libros infantiles clásicos de fe con varios capítulos offline, 4 aventuras HD-2D de 5 niveles con puntos y rangos, Academia Homeschool K–6 (49 lecciones offline) y Preparación de Primera Comunión y Confirmación."
         } else {
-            "54+ animated stories and 4 multi-level HD-2D games with points & ranks open in Full Screen by default (with Exit button), plus the full K–6 Faith Homeschool Academy (49 offline lessons) and First Communion & Confirmation Prep."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.MusicNote,
-        title = if (isEs) "Música Sagrada Offline (14 Pistas) y 24+ Himnos Gratis" else "Offline Sacred Music (14 Tracks) & 24+ Free Hymns",
-        body = if (isEs) {
-            "14 bandas sonoras integradas sin internet para oración, cuentos y juegos, además de 24 himnos católicos y cristianos de acceso gratuito, Rosario, Novenas, Catecismo, Misa e Iglesias cercanas."
-        } else {
-            "14 built-in offline soundtracks for prayer, stories & games, plus 24 free-access Catholic & Christian hymns and stations, Rosary, Novenas, Catechism, Mass Missal & local churches."
+            "50+ full-length classical-art kids Bible stories in fullscreen, $kidsBooksCount multi-chapter offline Children's Faith Books, 4 multi-level HD-2D Bible games with ranks, K–6 Faith Homeschool Academy (49 offline lessons) & First Communion / Confirmation Prep."
         }
     )
 }
@@ -707,32 +735,42 @@ private fun StudioSettingsGuideStepContent(isEs: Boolean) {
     )
 
     FeatureHighlightCard(
+        icon = Icons.Rounded.Palette,
+        title = if (isEs) "6 Temas Visuales, 4 Diseños y Personalizador Modular" else "6 Visual Themes, 4 GUI Layouts & Feature Customizer",
+        body = if (isEs) {
+            "Elige entre 6 temas sagrados, 4 estilos de pantalla y activa o simplifica cualquiera de las 14 secciones de la app (con 4 perfiles rápidos: Completo, Oración Sencilla, Estudio Bíblico o Familia)."
+        } else {
+            "Pick from 6 sacred color themes, 4 screen layouts, and toggle any of the 14 app modules on or off (or tap 4 instant presets: Complete, Quiet Prayer, Bible Scholar, or Family)."
+        }
+    )
+
+    FeatureHighlightCard(
         icon = Icons.Rounded.RecordVoiceOver,
         title = if (isEs) "Estudio de Voz, Voces del Dispositivo y Auto-Lectura" else "Voice Studio, Device Voices & Auto-Speak",
         body = if (isEs) {
-            "Personaliza las voces de Jesús, Madre María y Santos, asigna voces específicas instaladas en tu teléfono para cada personaje, activa la lectura automática o el modo Manos Libres Bluetooth."
+            "Personaliza las voces de Jesús, Madre María y Santos, asigna voces específicas instaladas en tu teléfono para cada personaje, disfruta diálogos con cambio automático de voz, o activa el modo Manos Libres Bluetooth."
         } else {
-            "Tune Jesus, Holy Mother Mary & Saint voice presets, assign specific device voices per speaker, toggle Auto-Speak replies, or enable screen-off Bluetooth Hands-Free listening."
+            "Tune Jesus, Holy Mother Mary & Saint voice presets, assign specific device voices per speaker, enjoy multi-character story voice switching, toggle Auto-Speak, or enable Bluetooth Hands-Free listening."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.School,
-        title = if (isEs) "Modo Solo Niños, Accesibilidad y Subtítulos/Señas" else "Kids-Only Mode, Subtitles & Enlarged Sign Avatar",
+        title = if (isEs) "Modo Solo Niños, Subtítulos (CC) y Avatar de Señas" else "Kids-Only Mode, Live Subtitles & Sign Language Avatar",
         body = if (isEs) {
-            "Activa el Modo Solo Niños para enfocar la app en el Jardín Infantil y Homeschool, y activa Subtítulos en Vivo (CC) más el Avatar de Lengua de Señas (con Zoom Manos para máxima claridad)."
+            "Activa el Modo Solo Niños para enfocar la app en el Jardín Infantil y Homeschool, y activa Subtítulos en Vivo (CC) más el Avatar de Lengua de Señas sincronizado palabra por palabra (con Zoom Manos)."
         } else {
-            "Toggle Kids-Only Mode for a focused Kids Garden & Homeschool sanctuary, and enable Live Subtitles (CC) plus the large, smooth Sign Language Avatar (tap it anytime for Hands Close-Up zoom)."
+            "Toggle Kids-Only Mode for a focused Kids Garden & Homeschool sanctuary, and enable Live Subtitles (CC) plus the word-synced Sign Language Avatar (tap anytime for Hands Close-Up zoom)."
         }
     )
 
     FeatureHighlightCard(
-        icon = Icons.Rounded.SystemUpdate,
-        title = if (isEs) "Actualizaciones en Línea, Repetir Tutorial y Contacto" else "Online Updates, Replay Tutorial & Creator Contact",
+        icon = Icons.Rounded.PrivacyTip,
+        title = if (isEs) "Privacidad, Actualizaciones, Tutorial y Contacto" else "Privacy Policy, Updates, Replay Tutorial & Contact",
         body = if (isEs) {
-            "Activa avisos automáticos para actualizar en Google Play cuando te conectes a internet, repite esta guía cuando desees, o escribe directamente al creador a chovetito12@gmail.com."
+            "Consulta la Política de Privacidad completa sin conexión (en Estudio o al pie de la pantalla Hoy), activa avisos de actualización en Google Play, repite esta guía cuando desees, o escribe al creador a chovetito12@gmail.com."
         } else {
-            "Enable automatic Google Play update checks whenever you go online, replay this complete guide anytime, or reach the creator directly at chovetito12@gmail.com."
+            "Read or copy the complete offline Privacy Policy anytime (in Studio Settings or the Today footer), check Google Play updates, replay this tutorial whenever you wish, or email chovetito12@gmail.com."
         }
     )
 }
@@ -831,9 +869,9 @@ private fun AccessibilityAndRemindersStepContent(
                 )
                 Text(
                     text = if (isEs) {
-                        "Desde que instalas la app tienes 100% offline: 96+ Biblias, ${OfflineSaintsCompendium.allSaints.size} Santos/Beatos/Venerables, 30 libros clásicos, 54+ cuentos y 4 juegos HD-2D en pantalla completa, Homeschool K–6 (49 lecciones), 14 bandas sonoras musicales, 32 avatares, Chat IA Offline, guías de estudio, Rosario, Novenas, subtítulos y Avatar de Lengua de Señas."
+                        "Desde que instalas la app tienes 100% offline: ${CompleteOfflineBibleRepository.editions.size} Biblias completas (300,000+ versículos), Cronología de 4,000+ Santos/Mártires/Beatos/Venerables, ${OfflineSaintsCompendium.allSaints.size} biografías con retratos reales, 70+ obras de museo, folios de 18 manuscritos, Glosario A–Z, Pesos/Medidas, ${OfflineBiblicalMapsData.allMaps.size} mapas bíblicos, 30 libros clásicos, 50+ cuentos y ${OfflineKidsFaithBooksData.allBooks.size} libros infantiles de fe, 4 juegos HD-2D, Homeschool K–6 (49 lecciones), ${SacredMusicTrack.entries.size} pistas musicales, 32 avatares, Chat IA Offline (buscador bíblico, santos y apariciones), Rosario, Novenas, Subtítulos y Avatar de Señas."
                     } else {
-                        "Ready 100% offline right from install: 96+ World Bibles, ${OfflineSaintsCompendium.allSaints.size} Canonized/Beatified/Venerable Saints, 30 classic books, 54+ fullscreen stories & 4 HD-2D games, K–6 Homeschool (49 lessons), 14 sacred music soundtracks, 32 avatars, Instant Offline AI Chat, built-in study guides, Rosary, Novenas, Live Subtitles & Sign Language Avatar."
+                        "Ready 100% offline right from install: ${CompleteOfflineBibleRepository.editions.size} complete Bibles (300,000+ verses), 4,000+ Chronological Saints/Martyrs/Blessed/Venerables Timeline, ${OfflineSaintsCompendium.allSaints.size} illustrated lives, 70+ real museum artworks, 18 manuscript folio scans, A–Z Glossary, Biblical Weights & Measures, ${OfflineBiblicalMapsData.allMaps.size} historical maps, 30 classic books, 50+ kids Bible stories & ${OfflineKidsFaithBooksData.allBooks.size} Kids Faith Books, 4 HD-2D games, K–6 Homeschool (49 lessons), ${SacredMusicTrack.entries.size} sacred soundtracks, 32 avatars, Instant Offline AI Chat (Bible verse lookup, saints & apparitions), Rosary, Novenas, Subtitles & Sign Avatar."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer

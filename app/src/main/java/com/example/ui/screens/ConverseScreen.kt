@@ -90,32 +90,36 @@ import com.example.ui.theme.RoseMarySoft
 import com.example.viewmodel.DataUiState
 
 private val adultStartersEn = listOf(
+    "Where in the Bible does it say \"love is patient\"?",
+    "Tell me about St. Maximilian Kolbe and the Christian martyrs.",
+    "Tell me about Our Lady of Fatima, Marian apparitions, and Biblical prophecies.",
     "I'm feeling anxious today—can you share a Psalm or Proverb and enlighten my heart?",
     "Jesus and Mary, what Scripture helps when making a big life decision?",
-    "How can we love and respect neighbors of different beliefs?",
-    "Share a comforting message from Our Lady of Guadalupe and a matching Bible verse.",
-    "I feel overwhelmed and weary—can you sit with me and share peace from Scripture?"
+    "How can we love and respect neighbors of different beliefs?"
 )
 
 private val adultStartersEs = listOf(
+    "¿Dónde dice la Biblia «el amor es paciente»?",
+    "Cuéntame sobre San Maximiliano Kolbe y los mártires cristianos.",
+    "Háblame de Nuestra Señora de Fátima, las apariciones marianas y las profecías bíblicas.",
     "Hoy me siento ansioso—¿pueden compartir un Salmo o Proverbio para darme luz y paz?",
     "Jesús y Madre María, ¿qué pasaje de la Biblia ayuda al tomar una decisión importante?",
-    "¿Cómo podemos amar y respetar a vecinos con creencias diferentes?",
-    "Compártenos un mensaje de consuelo de Nuestra Señora de Guadalupe y un versículo bíblico.",
-    "Hoy me siento cansado—¿pueden acompañarme y compartir paz de las Escrituras?"
+    "¿Cómo podemos amar y respetar a vecinos con creencias diferentes?"
 )
 
 private val kidsStartersEn = listOf(
-    "I feel a little nervous today—can you share a Bible verse to help me feel brave?",
+    "Where in the Bible does it say \"do not be afraid\"?",
+    "Tell me a cool story about a Saint or Blessed, like Blessed Carlo Acutis!",
+    "Tell me about Our Lady of Guadalupe and Saint Juan Diego's roses!",
     "Jesus, how can I be a really good friend at school?",
-    "Mother Mary, tell me a sweet story about when Jesus was a kid!",
     "How can my family take care of birds, trees, and our planet?"
 )
 
 private val kidsStartersEs = listOf(
-    "Hoy siento un poquito de nervios—¿me comparten un versículo de la Biblia para ser valiente?",
+    "¿Dónde dice la Biblia «no tengas miedo»?",
+    "¡Cuéntame una historia bonita de un Santo o Beato, como el Beato Carlo Acutis!",
+    "¡Háblame de la Virgen de Guadalupe y las rosas de San Juan Diego!",
     "Jesús, ¿cómo puedo ser un muy buen amigo en la escuela?",
-    "Madre María, ¡cuéntame una historia bonita de cuando Jesús era niño!",
     "¿Cómo puede mi familia cuidar los pajaritos, los árboles y nuestro planeta?"
 )
 

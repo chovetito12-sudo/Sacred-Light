@@ -85,14 +85,15 @@ fun SaintsCompendiumAndSantoralSection(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
     onAskCompanion: (String) -> Unit,
-    onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit
+    onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit,
+    initialViewMode: Int = 0
 ) {
     val context = LocalContext.current
     val todayCal = remember { Calendar.getInstance() }
     val todayMonth = remember { todayCal.get(Calendar.MONTH) + 1 }
     val todayDay = remember { todayCal.get(Calendar.DAY_OF_MONTH) }
 
-    var viewMode by remember { mutableIntStateOf(0) } // 0 = Santoral Calendar, 1 = Compendium A-Z, 2 = Chronological Register (4,000+)
+    var viewMode by remember(initialViewMode) { mutableIntStateOf(initialViewMode) } // 0 = Santoral Calendar, 1 = Compendium A-Z, 2 = Chronological Register (4,000+)
     var selectedMonth by remember { mutableIntStateOf(todayMonth) }
     var selectedDay by remember { mutableStateOf<Int?>(todayDay) }
     var searchQuery by remember { mutableStateOf("") }
@@ -161,49 +162,113 @@ fun SaintsCompendiumAndSantoralSection(
                 .height(176.dp)
         )
 
-        // Mode Switcher: Santoral Calendar vs Full Compendium vs Chronological Timeline (1st–21st c.)
-        LazyRow(
+        // Full-Width 3-Mode Selector (always 100% visible without horizontal scrolling)
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            item {
-                FilterChip(
-                    selected = viewMode == 0,
-                    onClick = { viewMode = 0 },
-                    label = {
-                        Text(if (isEs) "Calendario Santoral" else "Santoral Calendar")
-                    },
-                    leadingIcon = {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    modifier = Modifier.testTag("saints_mode_santoral")
-                )
-            }
-            item {
-                FilterChip(
-                    selected = viewMode == 1,
-                    onClick = { viewMode = 1 },
-                    label = {
-                        Text(if (isEs) "Compendio A–Z (${allSaints.size})" else "Compendium (${allSaints.size})")
-                    },
-                    leadingIcon = {
-                        Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    modifier = Modifier.testTag("saints_mode_compendium")
-                )
-            }
-            item {
-                FilterChip(
-                    selected = viewMode == 2,
-                    onClick = { viewMode = 2 },
-                    label = {
-                        Text(if (isEs) "Cronología Histórica (4,000+)" else "Chronological (4,000+)")
-                    },
-                    leadingIcon = {
-                        Icon(Icons.Rounded.HistoryEdu, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    modifier = Modifier.testTag("saints_mode_chronological")
-                )
+            FilterChip(
+                selected = viewMode == 0,
+                onClick = { viewMode = 0 },
+                label = {
+                    Text(
+                        text = if (isEs) "Santoral" else "Santoral",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                leadingIcon = {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("saints_mode_santoral")
+            )
+            FilterChip(
+                selected = viewMode == 1,
+                onClick = { viewMode = 1 },
+                label = {
+                    Text(
+                        text = if (isEs) "A–Z (${allSaints.size})" else "A–Z (${allSaints.size})",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                leadingIcon = {
+                    Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("saints_mode_compendium")
+            )
+            FilterChip(
+                selected = viewMode == 2,
+                onClick = { viewMode = 2 },
+                label = {
+                    Text(
+                        text = if (isEs) "4,000+ Hist." else "Timeline 4k+",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                leadingIcon = {
+                    Icon(Icons.Rounded.HistoryEdu, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                modifier = Modifier
+                    .weight(1.15f)
+                    .testTag("saints_mode_chronological")
+            )
+        }
+
+        if (viewMode != 2) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { viewMode = 2 }
+                    .testTag("saints_chronological_banner_card")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.HistoryEdu,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isEs) {
+                                "Cronología Completa (4,000+ Santos, Beatos, Mártires y Venerables)"
+                            } else {
+                                "Complete Chronological Timeline (4,000+ Saints, Martyrs, Blessed & Venerables)"
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "Siglos I al XXI • Nacimiento, muerte, fiesta y patronazgo (offline + enlaces en la app y Wikipedia)"
+                            } else {
+                                "1st–21st Centuries • Birth, death, patronage & feast day (in-app stories + Wikipedia links)"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    FilledTonalButton(onClick = { viewMode = 2 }) {
+                        Text(if (isEs) "Abrir" else "Open")
+                    }
+                }
             }
         }
 

@@ -237,7 +237,8 @@ private fun AuthenticatedSacredLightShell(
                     repository = repo,
                     preferencesRepository = PreferencesRepository(app),
                     aiService = SpiritualAiService(),
-                    currentUserId = sessionKey
+                    currentUserId = sessionKey,
+                    appContext = app
                 )
             }
         }

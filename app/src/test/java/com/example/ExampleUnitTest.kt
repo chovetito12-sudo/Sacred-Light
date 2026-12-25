@@ -475,4 +475,94 @@ class ExampleUnitTest {
             assertTrue("Expected rich historical description for ${m.id}", m.descriptionEn.length >= 100 && m.descriptionEs.length >= 100)
         }
     }
+
+    @Test
+    fun privacy_policy_in_app_and_google_play_html_are_complete() {
+        assertEquals(
+            "com.aistudio.sacredlight.vkpqrm",
+            com.example.ui.components.SacredLightPrivacyPolicyContent.PACKAGE_ID
+        )
+        assertTrue(
+            "Expected at least 7 privacy policy sections",
+            com.example.ui.components.SacredLightPrivacyPolicyContent.sections.size >= 7
+        )
+        val plainEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = false)
+        val plainEs = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = true)
+        assertTrue(plainEn.contains("chovetito12@gmail.com"))
+        assertTrue(plainEn.contains("com.aistudio.sacredlight.vkpqrm"))
+        assertTrue(plainEs.contains("chovetito12@gmail.com"))
+
+        val htmlFile = java.io.File("../docs/privacy-policy.html")
+        assertTrue("Standalone docs/privacy-policy.html must exist for Google Play", htmlFile.exists())
+        val htmlText = htmlFile.readText(Charsets.UTF_8)
+        assertTrue(htmlText.contains("com.aistudio.sacredlight.vkpqrm"))
+        assertTrue(htmlText.contains("chovetito12@gmail.com"))
+        assertTrue(htmlText.contains("Privacy Policy"))
+    }
+
+    @Test
+    fun ai_chat_bible_quote_lookup_saints_and_apparitions_prophecies() {
+        // 1. "Where in the Bible does it say X?" quote lookup (EN & ES + non-biblical proverb)
+        val loveLookup = OfflineAiCompanionEngine.generateReply(
+            userMessage = "Where in the Bible does it say \"love is patient\"?",
+            mode = CompanionMode.JESUS,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.KJV
+        )
+        assertEquals(1, loveLookup.size)
+        assertTrue("Expected 1 Corinthians 13:4–7", loveLookup[0].message.contains("1 Corinthians 13"))
+        assertTrue("Expected citation in reference", loveLookup[0].reference.orEmpty().contains("1 Corinthians 13"))
+
+        val misattributed = OfflineAiCompanionEngine.generateReply(
+            userMessage = "Where does the Bible say God helps those who help themselves?",
+            mode = CompanionMode.JESUS,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.DRA
+        )
+        assertTrue(misattributed[0].message.contains("not verbatim in the Bible", ignoreCase = true))
+
+        val spanishLookup = OfflineAiCompanionEngine.generateReply(
+            userMessage = "¿Dónde dice la Biblia todo lo puedo en Cristo?",
+            mode = CompanionMode.MARY,
+            kidsMode = false,
+            language = AppLanguage.SPANISH,
+            translation = BibleTranslation.WEB
+        )
+        assertTrue(spanishLookup[0].message.contains("Filipenses 4:13"))
+
+        // 2. Saints, Martyrs, Blessed & Venerables inquiry
+        val saintHierarchy = OfflineAiCompanionEngine.generateReply(
+            userMessage = "What is the difference between a venerable, blessed, martyr, and saint?",
+            mode = CompanionMode.JESUS,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.KJV
+        )
+        assertTrue(saintHierarchy[0].message.contains("Venerable"))
+        assertTrue(saintHierarchy[0].message.contains("Blessed"))
+        assertTrue(saintHierarchy[0].message.contains("4,000+"))
+
+        // 3. Apparitions, Visions & Prophecies inquiry
+        val fatimaReply = OfflineAiCompanionEngine.generateReply(
+            userMessage = "Tell me about Our Lady of Fatima",
+            mode = CompanionMode.MARY,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.DRA
+        )
+        assertTrue(fatimaReply[0].message.contains("1917"))
+        assertTrue(fatimaReply[0].reference.orEmpty().contains("Fatima", ignoreCase = true))
+
+        val ezekielVision = OfflineAiCompanionEngine.generateReply(
+            userMessage = "Tell me about Ezekiel's vision of the dry bones",
+            mode = CompanionMode.JESUS,
+            kidsMode = false,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.KJV
+        )
+        assertTrue(ezekielVision[0].message.contains("Ezekiel 37"))
+        assertTrue(ezekielVision[0].reference.orEmpty().contains("Ezekiel 37"))
+    }
 }

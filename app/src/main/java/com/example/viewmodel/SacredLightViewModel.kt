@@ -1,5 +1,6 @@
 package com.example.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -53,7 +54,8 @@ class SacredLightViewModel(
     private val repository: SacredDataRepository,
     private val preferencesRepository: PreferencesRepository,
     private val aiService: SpiritualAiService,
-    private val currentUserId: String
+    private val currentUserId: String,
+    private val appContext: Context? = null
 ) : ViewModel() {
 
     // --- PREFERENCES (Language, Bible Translations, Voices, Accessibility) ---
@@ -426,7 +428,8 @@ class SacredLightViewModel(
             try {
                 val useOfflineEngine = !_isDeviceOnline.value || _offlineChatMode.value
                 val turns = if (useOfflineEngine) {
-                    OfflineAiCompanionEngine.generateReply(
+                    OfflineAiCompanionEngine.generateReplyAsync(
+                        context = appContext,
                         userMessage = text,
                         mode = activeMode,
                         kidsMode = prefs.kidsMode,

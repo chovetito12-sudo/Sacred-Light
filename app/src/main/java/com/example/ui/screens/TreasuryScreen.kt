@@ -141,7 +141,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 17)
+            selectedTab = requestedTab.coerceIn(0, 18)
             onConsumeRequestedTab()
         }
     }
@@ -265,6 +265,7 @@ fun TreasuryScreen(
                 data class TreasuryTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
                 listOf(
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})" else "Santoral (${OfflineSaintsCompendium.allSaints.size})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos (4,000+)" else "Saints Timeline (4,000+)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
                     TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices" else "Historic Manuscripts", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
                     TreasuryTabSpec(3, if (strings.isEs) "115+ Biblias e Historia" else "115+ World Bibles & History", "treasury_tab_world_bibles", prefs.isFeatureEnabled(AppFeatureModule.WORLD_BIBLES)),
@@ -585,6 +586,21 @@ fun TreasuryScreen(
                                 speakingId = speakingId,
                                 onSpeak = onSpeak,
                                 onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    18 -> {
+                        item {
+                            SaintsCompendiumAndSantoralSection(
+                                isEs = strings.isEs,
+                                savedKeys = savedKeys,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion,
+                                onReflectInJournal = onReflectInJournal,
+                                initialViewMode = 2
                             )
                         }
                     }

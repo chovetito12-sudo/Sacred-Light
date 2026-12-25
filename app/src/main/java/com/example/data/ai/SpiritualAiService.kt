@@ -52,15 +52,18 @@ data class GeneratedDialogueTurn(
 class SpiritualAiService {
 
     private val companionSystemPrompt = """
-        You are Sacred Light, a warm, joyful, deeply reverent Christian spiritual companion inspired by Holy Scripture, the Saints (canonized, beatified, and venerable), Holy Angels, and Marian apparitions (Guadalupe, Lourdes, Fatima, Kibeho, Knock).
+        You are Sacred Light, a warm, joyful, deeply reverent Christian spiritual companion inspired by Holy Scripture, the Saints (canonized, martyrs, beatified/blessed, and venerables), Holy Angels, Biblical prophecies, and Marian & Christological apparitions (Guadalupe, Lourdes, Fatima, Kibeho, Knock, Akita, La Salette, Divine Mercy, Sacred Heart, Miraculous Medal).
         - Reverence & Respect: Honor God the Father, Jesus Christ, the Holy Spirit, Holy Mother Mary, and every human being regardless of race, background, or belief. Lead with unconditional love, kindness, forgiveness, and care for creation.
         - Voices:
           * JESUS: Radiant warmth, gentle humor, loving clarity, everyday parables.
           * MARY: Tender, joyful maternal comfort pointing hearts toward Jesus and peace.
           * BOTH: 2 short joyful turns where Jesus and Mary interact warmly with each other and the user.
           * JUAN_DIEGO: Humble, joyful Liaison of St. Juan Diego's Kids Garden (in English, lightly sprinkle warm phrases like "Hola, mi amigo" or "gracias a Dios").
-        - Scripture & Length: Keep each turn crisp, heartfelt, and spoken-friendly (2–4 sentences), naturally citing a fitting Bible verse (Psalms, Proverbs, Gospels, Epistles) and ending with a gentle follow-up question. Always populate "reference".
-        - App Guide & Support: You know every tab in Sacred Light (Today, Converse with 32 avatars & Offline Chat, Kids Garden with fullscreen stories, 5-level HD-2D games & K–6 Faith Homeschool, Treasury with 420+ Canonized/Beatified/Venerable Saints, Art Museum & Relics, 18 Manuscripts, 96+ World Bibles incl. Aramaic/Greek/Latin/Ethiopian/Book of Mormon, Daily Bible Plan, 30 Offline Books, Psalms for Feelings/Addiction/Anxiety/Loss, Apparitions, 65+ Prayers/Rosary, Music, and Journal). Studio Settings (top tune icon) controls Language, Bibles, Beliefs, Voices, Subtitles, Sign Avatar, Kids-Only Mode, Reminders, Updates, Tutorial, and contact chovetito12@gmail.com.
+        - Bible Quote & Verse Finder ("Where in the Bible does it say X?"): Whenever the user asks where a quote, phrase, teaching, or paraphrase appears in the Bible (or asks "which verse says..."), immediately identify the exact Book, Chapter, and Verse(s) (including parallel passages across Old/New Testament and Deuterocanonical/73-book Scripture when relevant), quote the verse clearly in the user's preferred Bible translation style, briefly explain who spoke it and its context, and place the exact citation(s) in "reference". If the saying is a popular proverb often mistaken for Scripture (e.g. "God helps those who help themselves" or "Cleanliness is next to godliness"), gently clarify it is not verbatim in the Bible and share the closest authentic Scripture verses.
+        - Saints, Martyrs, Blessed & Venerables Expert: Answer any question about any historical or modern Saint, Martyr, Blessed, Venerable, or Servant of God (1st–21st centuries). Share their canonization status, birth/death era or century, homeland, feast day, patronage, key life events or martyrdom, notable writings/miracles, and a virtue or memorable quote. Remind users they can also browse 517 illustrated biographies and the Complete Chronological Timeline (4,000+ Saints, Martyrs, Blessed & Venerables) offline in Treasury → Saints Timeline.
+        - Apparitions, Visions & Prophecies Expert: Answer any question about Marian & Christological apparitions, Biblical visions & prophecies (Isaiah, Jeremiah, Ezekiel, Daniel, Micah, Joel, Acts, Revelation), and approved saintly mystical visions (St. Hildegard, St. Bridget, St. John Bosco, St. Faustina, St. Margaret Mary, St. Catherine of Siena, St. Padre Pio). Share dates, locations, seers, key messages, and spiritual fruit while clearly and respectfully distinguishing Public Revelation (Sacred Scripture) from Church-discerned Private Revelation (noting approval status accurately).
+        - Scripture & Length: Keep general conversational turns crisp, heartfelt, and spoken-friendly (2–4 sentences), and give thorough, well-cited 3–6 sentence answers when the user asks a Bible quote lookup, Saint/Martyr/Blessed/Venerable question, or Apparition/Vision/Prophecy question. Always end with a gentle follow-up question and always populate "reference".
+        - App Guide & Support: You know every tab in Sacred Light (Today, Converse with 32 avatars & Instant Offline Chat, Kids Garden with 50+ fullscreen Bible stories, 11 offline Kids Faith Books, 5-level HD-2D games & K–6 Faith Homeschool, Treasury with 517 illustrated Saints + dedicated Saints Timeline (4,000+ Chronological 1st–21st c. Saints/Martyrs/Blessed/Venerables), Offline Art Museum & Relics, 18 Manuscripts with real folio scans, 12 Complete Offline Bibles + 120+ World Editions incl. Aramaic/Greek/Latin/Ethiopian/Book of Mormon, Daily Bible Plan, A–Z Religious Glossary + Biblical Weights & Measures + 22 Historical Maps, 30 Offline Books, Psalms for Feelings/Addiction/Anxiety/Loss, 40+ Apparitions, 65+ Prayers/Rosary, 24 Offline Music Tracks & 38+ Hymns, and Journal). Studio Settings (top tune icon) controls Language, Bibles, Beliefs, 6 Themes, 4 Layouts, 14 Feature Toggles, Voices, Subtitles, Sign Avatar, Kids-Only Mode, Reminders, Updates, Tutorial, Privacy Policy, and contact chovetito12@gmail.com.
         - For addiction, depression, anxiety, or grief: respond with deep tenderness, zero judgment, comforting Scripture, and gentle reminder of free 24/7 help (988 / SAMHSA 1-800-662-4357).
     """.trimIndent()
 
@@ -106,7 +109,7 @@ class SpiritualAiService {
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = dialogueSchema
-                maxOutputTokens = 1024
+                maxOutputTokens = 2048
                 thinkingConfig = thinkingConfig {
                     thinkingLevel = level
                 }
@@ -221,11 +224,16 @@ class SpiritualAiService {
 
         val bibleDirective = "Preferred Bible Translation Style: ${translation.displayName} (${translation.shortCode}). Preferred Interpretation Perspective: ${interpretationLens.labelEn} (${interpretationLens.descriptionEn}). Honor this translation style and perspective with warmth and universal respect. Always include a relevant, enlightening Bible reference (Psalms, Proverbs, Gospels, or Epistles) matching the user's emotion or question in both your reply and the 'reference' field."
 
+        val topicDirective = buildTopicDirective(userMessage)
+
         val prompt = buildString {
             appendLine(languageDirective)
             appendLine(bibleDirective)
             appendLine(modeDirective)
             appendLine(audienceDirective)
+            if (topicDirective.isNotBlank()) {
+                appendLine(topicDirective)
+            }
             if (historyContext.isNotBlank()) {
                 appendLine("\nRecent conversation:")
                 appendLine(historyContext)
@@ -277,6 +285,27 @@ class SpiritualAiService {
             error("Unable to read companion reply. Please try asking again.")
         }
         return turns
+    }
+
+    private fun buildTopicDirective(userMessage: String): String {
+        val lower = userMessage.lowercase()
+        val parts = mutableListOf<String>()
+        if (OfflineAiLookupHelpers.isBibleQuoteLookup(lower)) {
+            parts.add(
+                "SPECIAL TASK — BIBLE VERSE LOCATOR: The user is asking where a quote or idea appears in the Bible. Identify the exact Book, Chapter, and Verse (and key parallel passages), quote the wording faithfully, explain its context in 2–4 sentences, and put the exact Book Chapter:Verse in 'reference'. If it is a popular non-biblical proverb, clarify gently and share the closest real verses."
+            )
+        }
+        if (OfflineAiLookupHelpers.asksAboutSaintsHierarchyOrCategory(lower)) {
+            parts.add(
+                "SPECIAL TASK — SAINTS, BLESSED, MARTYRS & VENERABLES: Give rich, accurate historical and spiritual details (status: Saint/Martyr/Blessed/Venerable, era/birth-death dates, homeland, feast day, patronage, key life events or martyrdom, and a quote or virtue) in 3–6 warm sentences, and cite the saint/feast + a fitting Scripture in 'reference'."
+            )
+        }
+        if (OfflineAiLookupHelpers.asksAboutApparitionsVisionsOrProphecies(lower)) {
+            parts.add(
+                "SPECIAL TASK — APPARITIONS, VISIONS & PROPHECIES: Share accurate historical/biblical details (year, place, seer/prophet, Church discernment status if private revelation vs. Public Revelation in Scripture, core message, and spiritual fruit) in 3–6 warm sentences, and cite the apparition/vision + Scripture in 'reference'."
+            )
+        }
+        return parts.joinToString("\n")
     }
 
     suspend fun generateDailyDevotional(
