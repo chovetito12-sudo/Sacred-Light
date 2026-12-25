@@ -359,27 +359,13 @@ private fun ManuscriptCodexCard(
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color(0xFF1F1810))
             ) {
-                if (previewImageUrl.isNotBlank()) {
-                    AsyncImage(
-                        model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
-                            context = context,
-                            imageUriOrUrl = previewImageUrl
-                        ),
-                        placeholder = painterResource(id = codex.coverDrawableRes),
-                        error = painterResource(id = codex.coverDrawableRes),
-                        fallback = painterResource(id = codex.coverDrawableRes),
-                        contentDescription = if (isEs) codex.titleEs else codex.titleEn,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Image(
-                        painter = painterResource(id = codex.coverDrawableRes),
-                        contentDescription = if (isEs) codex.titleEs else codex.titleEn,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                BundledOfflineAssetImage(
+                    imageUriOrPath = previewImageUrl,
+                    fallbackDrawableRes = codex.coverDrawableRes,
+                    contentDescription = if (isEs) codex.titleEs else codex.titleEn,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
                 Surface(
                     color = Color(0xCC120F0A),
                     shape = RoundedCornerShape(topEnd = 8.dp),
@@ -419,7 +405,14 @@ private fun ManuscriptCodexCard(
                     text = if (isEs) codex.summaryEs else codex.summaryEn,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = if (isEs) "Archivo: ${codex.libraryEs}" else "Preserved at: ${codex.libraryEn}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(2.dp))
@@ -472,24 +465,12 @@ private fun ManuscriptFolioReaderDialog(
     var hasMoreArchivePages by remember(codex.id) { mutableStateOf(codex.commonsCategory.isNotBlank()) }
     var isLoadingArchive by remember(codex.id) { mutableStateOf(false) }
 
-    // Fetch additional live digitized pages from Wikimedia Commons category when online
-    LaunchedEffect(codex.id) {
-        if (codex.commonsCategory.isNotBlank()) {
-            isLoadingArchive = true
-            val batch = SacredMuseumApiService.fetchManuscriptFolios(
-                commonsCategory = codex.commonsCategory,
-                manuscriptNameEn = codex.titleEn,
-                manuscriptNameEs = codex.titleEs,
-                continueToken = null,
-                limit = 32
-            )
-            if (batch.pages.isNotEmpty()) {
-                pages = (bundledOfflineFolios + batch.pages).distinctBy { it.imageUrl }
-            }
-            nextContinueToken = batch.nextContinueToken
-            hasMoreArchivePages = batch.hasMore
-            isLoadingArchive = false
-        }
+    // Default strictly to the 100% verified offline real scanned manuscript folio pages
+    // so every page turn displays a genuine distinct historic page without network rate-limiting.
+    // Users can tap "+30 Online Pages" in the filmstrip whenever they want extra archive scans.
+    var showFullHistory by remember(codex.id) { mutableStateOf(false) }
+    val codexDossier = remember(codex.id) {
+        com.example.data.offline.OfflineDeepMuseumAndManuscriptNotes.manuscriptDossierFor(codex)
     }
 
     val pagerState = rememberPagerState(pageCount = { pages.size.coerceAtLeast(1) })
@@ -601,14 +582,9 @@ private fun ManuscriptFolioReaderDialog(
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                AsyncImage(
-                                    model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
-                                        context = context,
-                                        imageUriOrUrl = folio.imageUrl
-                                    ),
-                                    placeholder = painterResource(id = fallbackRes),
-                                    error = painterResource(id = fallbackRes),
-                                    fallback = painterResource(id = fallbackRes),
+                                BundledOfflineAssetImage(
+                                    imageUriOrPath = folio.imageUrl,
+                                    fallbackDrawableRes = fallbackRes,
                                     contentDescription = folio.folioTitle,
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier
@@ -739,14 +715,9 @@ private fun ManuscriptFolioReaderDialog(
                                             }
                                         }
                                 ) {
-                                    AsyncImage(
-                                        model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
-                                            context = context,
-                                            imageUriOrUrl = folio.imageUrl
-                                        ),
-                                        placeholder = painterResource(id = folio.fallbackDrawableRes ?: codex.coverDrawableRes),
-                                        error = painterResource(id = folio.fallbackDrawableRes ?: codex.coverDrawableRes),
-                                        fallback = painterResource(id = folio.fallbackDrawableRes ?: codex.coverDrawableRes),
+                                    BundledOfflineAssetImage(
+                                        imageUriOrPath = folio.imageUrl,
+                                        fallbackDrawableRes = folio.fallbackDrawableRes ?: codex.coverDrawableRes,
                                         contentDescription = folio.folioTitle,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
@@ -807,21 +778,73 @@ private fun ManuscriptFolioReaderDialog(
                         }
 
                         if (currentPage != null) {
-                            Text(
-                                text = currentPage.folioTitle,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = currentPage.folioTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                androidx.compose.material3.TextButton(
+                                    onClick = { showFullHistory = !showFullHistory },
+                                    modifier = Modifier.testTag("manuscript_toggle_history_button")
+                                ) {
+                                    Text(
+                                        if (showFullHistory) {
+                                            if (isEs) "Ocultar Historia" else "Hide History"
+                                        } else {
+                                            if (isEs) "Historia Completa" else "Full History"
+                                        }
+                                    )
+                                }
+                            }
                             Text(
                                 text = if (isEs) currentPage.captionEs else currentPage.captionEn,
                                 style = MaterialTheme.typography.bodySmall,
-                                maxLines = 2,
+                                maxLines = if (showFullHistory) 8 else 2,
                                 overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (showFullHistory) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isEs) "Origen Histórico: ${codexDossier.historicalOriginEs}" else "Historical Origin: ${codexDossier.historicalOriginEn}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = if (isEs) "Pergamino y Pigmentos: ${codexDossier.craftAndMaterialsEs}" else "Parchment & Pigments: ${codexDossier.craftAndMaterialsEn}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = if (isEs) "Simbolismo Sagrado: ${codexDossier.sacredSymbolismEs}" else "Sacred Symbolism: ${codexDossier.sacredSymbolismEn}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = if (isEs) "Legado y Archivo: ${codexDossier.provenanceAndLegacyEs}" else "Provenance & Legacy: ${codexDossier.provenanceAndLegacyEn}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         Row(
@@ -833,9 +856,9 @@ private fun ManuscriptFolioReaderDialog(
                             FilledTonalButton(
                                 onClick = {
                                     val text = if (isEs) {
-                                        "${codex.titleEs}. ${codex.dateAndOriginEs}. ${codex.calligraphyStyleEs}. ${codex.summaryEs} ${currentPage?.captionEs.orEmpty()}"
+                                        "${codex.titleEs}. ${codex.dateAndOriginEs}. ${codexDossier.historicalOriginEs} ${codexDossier.craftAndMaterialsEs} ${codexDossier.sacredSymbolismEs} ${currentPage?.captionEs.orEmpty()}"
                                     } else {
-                                        "${codex.titleEn}. ${codex.dateAndOriginEn}. ${codex.calligraphyStyleEn}. ${codex.summaryEn} ${currentPage?.captionEn.orEmpty()}"
+                                        "${codex.titleEn}. ${codex.dateAndOriginEn}. ${codexDossier.historicalOriginEn} ${codexDossier.craftAndMaterialsEn} ${codexDossier.sacredSymbolismEn} ${currentPage?.captionEn.orEmpty()}"
                                     }
                                     onSpeak(audioId, text, VoiceProfile.Narrator)
                                 },

@@ -160,40 +160,20 @@ fun AnimatedArtStage(
                 }
             }
     ) {
-        if (!artworkUrl.isNullOrBlank()) {
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            val fallbackPainter = painterResource(id = artworkRes)
-            AsyncImage(
-                model = com.example.data.encyclopedia.SacredEncyclopediaService.buildWikimediaImageRequest(ctx, artworkUrl),
-                contentDescription = contentDescription,
-                placeholder = fallbackPainter,
-                error = fallbackPainter,
-                fallback = fallbackPainter,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = size.width * offsetXFraction
-                        translationY = size.height * offsetYFraction
-                    }
-            )
-        } else {
-            Image(
-                painter = painterResource(id = artworkRes),
-                contentDescription = contentDescription,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = size.width * offsetXFraction
-                        translationY = size.height * offsetYFraction
-                    }
-            )
-        }
+        BundledOfflineAssetImage(
+            imageUriOrPath = artworkUrl,
+            fallbackDrawableRes = artworkRes,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    translationX = size.width * offsetXFraction
+                    translationY = size.height * offsetYFraction
+                }
+        )
 
         // Gentle bottom vignette for crisp foreground character & badge contrast
         Box(

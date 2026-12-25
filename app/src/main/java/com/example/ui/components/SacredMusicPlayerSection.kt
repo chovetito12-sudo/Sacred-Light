@@ -276,6 +276,21 @@ fun SacredMusicSanctuarySection(
                         )
                     }
                 }
+
+                activeTrack?.let { currentTrack ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = com.example.data.offline.OfflineSacredMusicHistoryData.dossierForOfflineTrack(currentTrack, isEs),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
             }
         }
 
@@ -388,6 +403,11 @@ fun SacredMusicSanctuarySection(
                         }
                     }
 
+                    val creatorDossier = remember(entry.id) {
+                        com.example.data.offline.OfflineSacredMusicHistoryData.dossierForHymn(entry)
+                    }
+                    var showCreatorHistory by remember(entry.id) { mutableStateOf(false) }
+
                     Text(
                         text = note,
                         style = MaterialTheme.typography.bodySmall,
@@ -406,6 +426,54 @@ fun SacredMusicSanctuarySection(
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.padding(10.dp)
                         )
+                    }
+
+                    androidx.compose.material3.TextButton(
+                        onClick = { showCreatorHistory = !showCreatorHistory },
+                        modifier = Modifier.testTag("music_creator_history_${entry.id}")
+                    ) {
+                        Text(
+                            if (showCreatorHistory) {
+                                if (isEs) "Ocultar Historia del Compositor y Creación ▲" else "Hide Creator & Creation Story ▲"
+                            } else {
+                                if (isEs) "Historia del Compositor y Creación ▼" else "Creator & Creation Story ▼"
+                            }
+                        )
+                    }
+
+                    if (showCreatorHistory) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "Origen: ${creatorDossier.yearAndPlace}" else "Origin: ${creatorDossier.yearAndPlace}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) "Sobre los Creadores: ${creatorDossier.creatorBioEs}" else "About the Creators: ${creatorDossier.creatorBioEn}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEs) "Cómo Fue Creada: ${creatorDossier.creationStoryEs}" else "How It Was Created: ${creatorDossier.creationStoryEn}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEs) creatorDossier.styleAndLiturgicalUseEs else creatorDossier.styleAndLiturgicalUseEn,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
 
                     Row(

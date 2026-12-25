@@ -70,12 +70,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.model.AppFeatureModule
 import com.example.data.model.BookmarkType
@@ -86,11 +86,14 @@ import com.example.data.model.SavedBookmark
 import com.example.data.model.StoryChoice
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
+import com.example.data.offline.OfflineBundledArtResolver
+import com.example.data.offline.OfflineKidsFaithBooksData
 import com.example.data.offline.OfflineKidsGardenData
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.components.ActiveHd2dGame
 import com.example.ui.components.AnimatedArtStage
+import com.example.ui.components.BundledOfflineAssetImage
 import com.example.ui.components.CompactMoodMusicBar
 import com.example.ui.components.EncyclopediaFactItem
 import com.example.ui.components.FullEncyclopediaHistoryPanel
@@ -100,6 +103,7 @@ import com.example.ui.components.Hd2dTopDownRpgPlay
 import com.example.ui.components.HomeschoolAcademySection
 import com.example.ui.components.InteractiveQuizCard
 import com.example.ui.components.KidsBibleLessonCard
+import com.example.ui.components.KidsFaithBooksSection
 import com.example.ui.components.KidsHd2dArcadeHub
 import com.example.ui.components.KnownArtworkGalleryPanel
 import com.example.ui.components.VirtueMatchMemoryGame
@@ -124,6 +128,7 @@ fun KidsStoriesScreen(
     onAskCompanion: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val isEs = strings.isEs
     val stories = remember(prefs.language) {
         OfflineKidsGardenData.allKidsStoriesFor(prefs.language)
@@ -134,7 +139,7 @@ fun KidsStoriesScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 3)
+            selectedTab = requestedTab.coerceIn(0, 4)
             activeStoryId = null
             activeHd2dGame = null
             onConsumeRequestedTab()
@@ -296,8 +301,10 @@ fun KidsStoriesScreen(
             ) {
                 val visibleKidsTabs = remember(isEs, stories.size, prefs.disabledFeatures) {
                     data class KidsTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
+                    val booksCount = OfflineKidsFaithBooksData.allBooks.size
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(4, if (isEs) "Libros de Fe ($booksCount)" else "Faith Books ($booksCount)", "garden_tab_faith_books", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(1, if (isEs) "Juegos y Quiz" else "Games & Quiz", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(2, if (isEs) "Biblia y Ángeles" else "Bible & Angels", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(3, if (isEs) "Escuela K–6" else "K–6 Homeschool", "garden_tab_homeschool", prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL))
@@ -515,7 +522,10 @@ fun KidsStoriesScreen(
                             items(stories, key = { it.id }) { story ->
                                 val isSaved = savedKeys.contains("${BookmarkType.KIDS_STORY.name}:${story.id}")
                                 val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
-                                val artUrl = OfflineKidsGardenData.storyArtworkUrlFor(story.id)
+                                val artUrl = remember(story.id) {
+                                    OfflineBundledArtResolver.kidsStoryAssetUri(context, story.id)
+                                        ?: OfflineKidsGardenData.storyArtworkUrlFor(story.id)
+                                }
                                 Card(
                                     shape = RoundedCornerShape(22.dp),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -526,29 +536,15 @@ fun KidsStoriesScreen(
                                         .testTag("kids_story_card_${story.id}")
                                 ) {
                                     Column {
-                                        if (artUrl != null) {
-                                            val fallback = painterResource(id = artRes)
-                                            AsyncImage(
-                                                model = artUrl,
-                                                contentDescription = story.title,
-                                                placeholder = fallback,
-                                                error = fallback,
-                                                fallback = fallback,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(142.dp)
-                                            )
-                                        } else {
-                                            Image(
-                                                painter = painterResource(id = artRes),
-                                                contentDescription = story.title,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(142.dp)
-                                            )
-                                        }
+                                        BundledOfflineAssetImage(
+                                            imageUriOrPath = artUrl,
+                                            fallbackDrawableRes = artRes,
+                                            contentDescription = story.title,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(152.dp)
+                                        )
                                         Column(
                                             modifier = Modifier.padding(16.dp),
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -719,6 +715,17 @@ fun KidsStoriesScreen(
                                 )
                             }
                         }
+
+                        4 -> {
+                            item {
+                                KidsFaithBooksSection(
+                                    isEs = isEs,
+                                    speakingId = speakingId,
+                                    onSpeak = onSpeak,
+                                    onAskCompanion = onAskCompanion
+                                )
+                            }
+                        }
                     }
 
                     item { Spacer(Modifier.height(100.dp)) }
@@ -745,12 +752,16 @@ private fun InteractiveStoryPlayer(
     var sceneIndex by remember(story.id) { mutableIntStateOf(0) }
     var chosenOption by remember(story.id, sceneIndex) { mutableStateOf<StoryChoice?>(null) }
 
+    val context = LocalContext.current
     val scene = story.scenes[sceneIndex]
     val progress = (sceneIndex + 1).toFloat() / story.scenes.size.toFloat()
     val audioId = "kids_${story.id}_$sceneIndex"
     val isSpeaking = speakingId == audioId
     val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
-    val artUrl = OfflineKidsGardenData.storyArtworkUrlFor(story.id)
+    val artUrl = remember(story.id) {
+        OfflineBundledArtResolver.kidsStoryAssetUri(context, story.id)
+            ?: OfflineKidsGardenData.storyArtworkUrlFor(story.id)
+    }
     val pan = when (sceneIndex % 3) {
         0 -> PanDirection.ZOOM_IN_CENTER
         1 -> PanDirection.PAN_LEFT_TO_RIGHT

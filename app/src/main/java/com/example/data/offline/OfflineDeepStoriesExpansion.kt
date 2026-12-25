@@ -22,8 +22,6 @@ object OfflineDeepStoriesExpansion {
      * all original text and interactive choices.
      */
     fun deepenExistingKidsStory(story: InteractiveKidsStory, isEs: Boolean): InteractiveKidsStory {
-        // Already full-length expanded stories do not need synthetic padding
-        if (story.id.endsWith("_full")) return story
         val enrichedScenes = story.scenes.mapIndexed { idx, scene ->
             if (scene.narration.length >= 340) {
                 scene

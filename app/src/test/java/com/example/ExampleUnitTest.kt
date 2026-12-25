@@ -368,18 +368,111 @@ class ExampleUnitTest {
         val saintsManifest = java.io.File(assetsRoot, "offline_art/saints_manifest.json")
         val museumManifest = java.io.File(assetsRoot, "offline_art/museum_manifest.json")
         val manuscriptManifest = java.io.File(assetsRoot, "offline_art/manuscript_manifest.json")
+        val kidsManifest = java.io.File(assetsRoot, "offline_art/kids_manifest.json")
 
         assertTrue("saints_manifest.json must exist", saintsManifest.exists())
         assertTrue("museum_manifest.json must exist", museumManifest.exists())
         assertTrue("manuscript_manifest.json must exist", manuscriptManifest.exists())
+        assertTrue("kids_manifest.json must exist", kidsManifest.exists())
 
         val saintsFiles = java.io.File(assetsRoot, "offline_art/saints").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
         val museumFiles = java.io.File(assetsRoot, "offline_art/museum").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
         val manuscriptFiles = java.io.File(assetsRoot, "offline_art/manuscripts").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
+        val kidsFiles = java.io.File(assetsRoot, "offline_art/kids").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
 
         assertTrue("Expected 480+ bundled offline saint/apparition portraits, got ${saintsFiles.size}", saintsFiles.size >= 480)
-        assertTrue("Expected 65+ bundled offline museum artworks, got ${museumFiles.size}", museumFiles.size >= 65)
+        assertTrue("Expected 70+ bundled offline museum artworks, got ${museumFiles.size}", museumFiles.size >= 70)
         assertTrue("Expected 80+ bundled offline distinct manuscript folio scans, got ${manuscriptFiles.size}", manuscriptFiles.size >= 80)
-        assertTrue("Every bundled offline image must be non-empty", (saintsFiles + museumFiles + manuscriptFiles).all { it.length() > 1500 })
+        assertTrue("Expected 40+ bundled offline classical kids story artworks, got ${kidsFiles.size}", kidsFiles.size >= 40)
+        assertTrue("Every bundled offline image must be non-empty", (saintsFiles + museumFiles + manuscriptFiles + kidsFiles).all { it.length() > 1500 })
+    }
+
+    @Test
+    fun glossary_kids_faith_books_deduped_kids_bible_stories_and_deep_dossiers() {
+        // Complete bilingual A-Z Religious Glossary
+        val glossaryTerms = com.example.data.offline.OfflineReligiousGlossaryData.allTerms
+        assertTrue("Expected 100+ glossary terms, got ${glossaryTerms.size}", glossaryTerms.size >= 100)
+        assertTrue(
+            "Every glossary term must have bilingual title, etymology, and definition",
+            glossaryTerms.all { it.termEn.isNotBlank() && it.termEs.isNotBlank() && it.etymology.isNotBlank() && it.definitionEn.length >= 60 }
+        )
+
+        // Expanded & deduplicated Kids Stories (includes 15 new full-length Bible stories, excludes removed duplicates)
+        val kidsEn = OfflineKidsGardenData.allKidsStoriesFor(AppLanguage.ENGLISH)
+        val kidsEs = OfflineKidsGardenData.allKidsStoriesFor(AppLanguage.SPANISH)
+        assertTrue("Expected 50+ deduplicated EN kids stories, got ${kidsEn.size}", kidsEn.size >= 50)
+        assertTrue("Expected 50+ deduplicated ES kids stories, got ${kidsEs.size}", kidsEs.size >= 50)
+        assertTrue("Deprecated duplicate kids_loaves_fish must be removed", kidsEn.none { it.id == "kids_loaves_fish" })
+        assertTrue("Deprecated duplicate kids_queen_esther must be removed", kidsEn.none { it.id == "kids_queen_esther" })
+        assertTrue("New Abraham & Stars story must be included", kidsEn.any { it.id == "kids_abraham_stars_full" })
+        assertTrue("New Paul & Silas story must be included", kidsEs.any { it.id == "kids_paul_silas_midnight_full" })
+
+        // 11 Offline Public-Domain Children's Faith Books
+        val faithBooks = com.example.data.offline.OfflineKidsFaithBooksData.allBooks
+        assertTrue("Expected 10+ offline kids faith books, got ${faithBooks.size}", faithBooks.size >= 10)
+        faithBooks.forEach { book ->
+            assertTrue("Expected 5+ chapters in ${book.id}", book.chapters.size >= 5)
+            assertTrue("Expected rich bilingual chapters in ${book.id}", book.chapters.all { it.bodyEn.length >= 120 && it.bodyEs.length >= 100 })
+        }
+
+        // Deep Museum, Manuscript, Music, and Apparition dossiers
+        OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.forEach { ms ->
+            val dossier = com.example.data.offline.OfflineDeepMuseumAndManuscriptNotes.manuscriptDossierFor(ms)
+            assertTrue("Expected deep codex history for ${ms.id}", dossier.historicalOriginEn.length >= 100)
+        }
+        OfflineSacredMuseumAndManuscriptsData.curatedArtworks.forEach { art ->
+            val note = com.example.data.offline.OfflineDeepMuseumAndManuscriptNotes.museumDossierFor(art.toLiveArtwork(isEs = false))
+            assertTrue("Expected deep curatorial note for ${art.id}", note.historicalOriginEn.length >= 80)
+        }
+        OfflineSacredMusicLibraryData.publicAccessHymns.forEach { hymn ->
+            val history = com.example.data.offline.OfflineSacredMusicHistoryData.dossierForHymn(hymn)
+            assertTrue("Expected rich music creation story for ${hymn.id}", history.creationStoryEn.length >= 100)
+        }
+        OfflineApparitionsCompendiumData.allApparitions.forEach { app ->
+            val detail = com.example.data.offline.OfflineDeepApparitionDetails.chronicleFor(app)
+            assertTrue("Expected rich apparition historical narrative for ${app.id}", detail.historicalSettingEn.length >= 100)
+        }
+    }
+
+    @Test
+    fun chronological_saints_weights_and_historical_maps_are_bundled_offline() {
+        val assetsRoot = java.io.File("src/main/assets")
+
+        // 1. Chronological Saints, Martyrs, Blessed & Venerables Offline Register (1st–21st c.)
+        val chronoFile = java.io.File(assetsRoot, "offline_data/chronological_saints_index.json")
+        assertTrue("chronological_saints_index.json must exist offline", chronoFile.exists())
+        val rawChrono = chronoFile.readText(Charsets.UTF_8)
+        assertTrue("Expected compact JSON > 250 KB", rawChrono.length > 250_000)
+        // Quick structural verification without requiring Android org.json stubs in pure JVM tests
+        val entryMatches = Regex("\"n\":\"").findAll(rawChrono).count()
+        assertTrue("Expected 3,800+ chronological saints/martyrs/blesseds/venerables, got $entryMatches", entryMatches >= 3800)
+        assertTrue("Expected 1st century entries", rawChrono.contains("\"c\":1"))
+        assertTrue("Expected 21st century entries", rawChrono.contains("\"c\":21"))
+        assertTrue("Expected Venerables included", rawChrono.contains("\"st\":\"V\""))
+        assertTrue("Expected Martyrs included", rawChrono.contains("\"st\":\"M\""))
+        assertTrue("Expected Blessed included", rawChrono.contains("\"st\":\"B\""))
+
+        // 2. Biblical Weights, Measures, Coinage & Sacred Time Reference + Interactive Converter
+        val units = com.example.data.offline.OfflineBiblicalWeightsAndMeasuresData.allUnits
+        assertTrue("Expected 20+ Biblical measure units, got ${units.size}", units.size >= 20)
+        assertTrue("Expected interactive converter units", com.example.data.offline.OfflineBiblicalWeightsAndMeasuresData.converterUnits.size >= 16)
+        assertTrue("Expected famous Bible measurement presets", com.example.data.offline.OfflineBiblicalWeightsAndMeasuresData.famousPresets.size >= 8)
+        assertTrue(
+            "Every unit must have bilingual names, metric/imperial equivalents, and examples",
+            units.all { it.nameEn.isNotBlank() && it.nameEs.isNotBlank() && it.explanationEn.length >= 50 && it.famousExampleEn.isNotBlank() }
+        )
+
+        // 3. 22 Original Historical Biblical Maps & Holy Land Paintings bundled offline
+        val mapsManifest = java.io.File(assetsRoot, "offline_art/maps_manifest.json")
+        assertTrue("maps_manifest.json must exist", mapsManifest.exists())
+        val mapFiles = java.io.File(assetsRoot, "offline_art/maps").listFiles { f -> f.extension == "jpg" } ?: emptyArray()
+        assertEquals("Expected all 22 bundled original historical maps & Holy Land paintings", 22, mapFiles.size)
+        assertTrue("Every bundled historical map image must be valid (> 4 KB)", mapFiles.all { it.length() > 4000 })
+        val mapsCatalog = com.example.data.offline.OfflineBiblicalMapsData.allMaps
+        assertEquals(22, mapsCatalog.size)
+        mapsCatalog.forEach { m ->
+            assertTrue("Missing asset file for ${m.id}", java.io.File(assetsRoot, "offline_art/maps/${m.id}.jpg").exists())
+            assertTrue("Expected rich historical description for ${m.id}", m.descriptionEn.length >= 100 && m.descriptionEs.length >= 100)
+        }
     }
 }

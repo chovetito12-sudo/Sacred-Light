@@ -500,12 +500,10 @@ fun KnownArtworkGalleryPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
-                        AsyncImage(
-                            model = SacredEncyclopediaService.buildWikimediaImageRequest(context, art.imageUrl),
+                        BundledOfflineAssetImage(
+                            imageUriOrPath = art.imageUrl,
+                            fallbackDrawableRes = bundledFallbackRes,
                             contentDescription = art.title,
-                            placeholder = fallbackPainter,
-                            error = fallbackPainter,
-                            fallback = fallbackPainter,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()

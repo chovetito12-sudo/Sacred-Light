@@ -2,19 +2,35 @@
   "ms_book_of_kells": [
     {
       "id": "ms_book_of_kells_folio_1",
+      "title": "Folio 34r \u2014 Chi Rho Monogram (XPI)",
+      "caption": "",
+      "asset": "offline_art/manuscripts/ms_book_of_kells_p1.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:KellsFol034rChiRhoMonogram.jpg",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/KellsFol034rChiRhoMonogram.jpg/500px-KellsFol034rChiRhoMonogram.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "ms_book_of_kells_folio_2",
+      "title": "Folio 7v \u2014 Virgin Mary & Christ Child Enthroned",
+      "caption": "",
+      "asset": "offline_art/manuscripts/ms_book_of_kells_p2.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:KellsFol007vMadonnaChild.jpg",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/KellsFol007vMadonnaChild.jpg/500px-KellsFol007vMadonnaChild.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "ms_book_of_kells_folio_3",
+      "title": "Folio 292r \u2014 'In Principio' Gospel of John",
+      "caption": "Book of Kells , Folio 292r, Incipit to John. In principio erat verbum.",
+      "asset": "offline_art/manuscripts/ms_book_of_kells_p3.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:KellsFol292rIncipJohn.jpg",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/KellsFol292rIncipJohn.jpg/500px-KellsFol292rIncipJohn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "ms_book_of_kells_folio_1",
       "title": "Dublin Trinity College MS 58 (folio 200r)",
       "caption": "Excerpt from folio 200r of Dublin Trinity College MS 58 (the Book of Kells ).",
       "asset": "offline_art/manuscripts/ms_book_of_kells_p1.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dublin_Trinity_College_MS_58_(folio_200r).jpg",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Dublin_Trinity_College_MS_58_%28folio_200r%29.jpg/500px-Dublin_Trinity_College_MS_58_%28folio_200r%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    },
-    {
-      "id": "ms_book_of_kells_folio_2",
-      "title": "Gene Tunney at Trinity College",
-      "caption": "Retired World Heavyweight Boxing Champion Gene Tunney in the perhaps unlikely surroundings of Trinity College Dublin. One of Tunney's stop offs on his very high profile visit to Ireland was to see the Book of Kells. Fair",
-      "asset": "offline_art/manuscripts/ms_book_of_kells_p2.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gene_Tunney_at_Trinity_College.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Gene_Tunney_at_Trinity_College.jpg/500px-Gene_Tunney_at_Trinity_College.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     },
     {
       "id": "ms_book_of_kells_folio_3",
@@ -23,32 +39,40 @@
       "asset": "offline_art/manuscripts/ms_book_of_kells_p3.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:KellsFol019vBrevCausLuke.jpg",
       "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/KellsFol019vBrevCausLuke.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
-    },
-    {
-      "id": "ms_book_of_kells_folio_4",
-      "title": "Folio 255 Luke (detail of horseman)",
-      "caption": "Folio 255 Luke (detail of horseman)",
-      "asset": "offline_art/manuscripts/ms_book_of_kells_p4.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Folio_255_Luke_(detail_of_horseman).jpg",
-      "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/3/38/Folio_255_Luke_%28detail_of_horseman%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
-    },
-    {
-      "id": "ms_book_of_kells_folio_5",
-      "title": "GOP306 N14 webview",
-      "caption": "Trinity College, Book of Kells",
-      "asset": "offline_art/manuscripts/ms_book_of_kells_p5.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:GOP306_N14_webview.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/GOP306_N14_webview.jpg/500px-GOP306_N14_webview.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     }
   ],
   "ms_gutenberg_bible": [
     {
       "id": "ms_gutenberg_bible_folio_1",
-      "title": "Burgos - Instituto Castellano y Leonés de la Lengua (Palacio de la Isla), facsímil de la Biblia de Gutenberg 1",
-      "caption": "Burgos - Instituto Castellano y Leonés de la Lengua (Palacio de la Isla), facsímil de la Biblia de Gutenberg 1",
+      "title": "Folio 1r \u2014 St. Jerome's Prologue (Illuminated Vellum)",
+      "caption": "The beginning of the Gutenberg Bible : Volume 1, Old Testament, Epistle of St. Jerome to Paulinus (letter 53) . (The Epistle is not a part of the Bible itself, but an introduction by St. Jerome, the translator of the Bib",
       "asset": "offline_art/manuscripts/ms_gutenberg_bible_p1.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burgos_-_Instituto_Castellano_y_Leon%C3%A9s_de_la_Lengua_(Palacio_de_la_Isla),_facs%C3%ADmil_de_la_Biblia_de_Gutenberg_1.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Burgos_-_Instituto_Castellano_y_Leon%C3%A9s_de_la_Lengua_%28Palacio_de_la_Isla%29%2C_facs%C3%ADmil_de_la_Biblia_de_Gutenberg_1.jpg/500px-Burgos_-_Instituto_Castellano_y_Leon%C3%A9s_de_la_Lengua_%28Palacio_de_la_Isla%29%2C_facs%C3%ADmil_de_la_Biblia_de_Gutenberg_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_bible_Old_Testament_Epistle_of_St_Jerome.jpg",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Gutenberg_bible_Old_Testament_Epistle_of_St_Jerome.jpg/500px-Gutenberg_bible_Old_Testament_Epistle_of_St_Jerome.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "ms_gutenberg_bible_folio_2",
+      "title": "Genesis 1 \u2014 42-Line Illuminated Opening Spread",
+      "caption": "The Gutenberg Bible [Bible, Latin Vulgate. Ca. 1455]. Biblia Latina. [Mainz: Johann Gutenberg, ca. 1455]. Rare Books Division. From the Lenox Library The first substantial printed book is this royal-folio two-volume Bibl",
+      "asset": "offline_art/manuscripts/ms_gutenberg_bible_p2.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_Lenox_Copy,_New_York_Public_Library,_2009._Pic_01.jpg",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg/500px-Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "ms_gutenberg_bible_folio_3",
+      "title": "Book of Genesis \u2014 Gothic Textura & Gold Vine Border",
+      "caption": "Beginning of book Genesis in 42-line Gutenberg bible (fol. 5r of vol. 1 in illuminated copy of Staatsbibliothek Berlin)",
+      "asset": "offline_art/manuscripts/ms_gutenberg_bible_p3.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible_B42_Genesis.JPG",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Gutenberg_Bible_B42_Genesis.JPG/500px-Gutenberg_Bible_B42_Genesis.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "id": "ms_gutenberg_bible_folio_4",
+      "title": "Illuminated Initial & Hand-Rubricated Folio",
+      "caption": "Johann Gutenberg was born in Mainz, Germany, around 1400, the son of an aristocratic family with ties to the local metalworking industry. He lived in Strasbourg (in present-day France) for a time, where he carried out ex",
+      "asset": "offline_art/manuscripts/ms_gutenberg_bible_p4.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible_WDL4102.jpg",
+      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Gutenberg_Bible_WDL4102.jpg/500px-Gutenberg_Bible_WDL4102.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     },
     {
       "id": "ms_gutenberg_bible_folio_2",
@@ -57,37 +81,13 @@
       "asset": "offline_art/manuscripts/ms_gutenberg_bible_p2.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible_(page).JPG",
       "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/Gutenberg_Bible_%28page%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
-    },
-    {
-      "id": "ms_gutenberg_bible_folio_3",
-      "title": "Gutenberg Bible WDL4102",
-      "caption": "Johann Gutenberg was born in Mainz, Germany, around 1400, the son of an aristocratic family with ties to the local metalworking industry. He lived in Strasbourg (in present-day France) for a time, where he carried out ex",
-      "asset": "offline_art/manuscripts/ms_gutenberg_bible_p3.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible_WDL4102.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Gutenberg_Bible_WDL4102.jpg/500px-Gutenberg_Bible_WDL4102.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    },
-    {
-      "id": "ms_gutenberg_bible_folio_4",
-      "title": "Gutenberg Bible, 1952 anniversary issue",
-      "caption": "Gutenberg Bible, 1952 anniversary issue",
-      "asset": "offline_art/manuscripts/ms_gutenberg_bible_p4.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible,_1952_anniversary_issue.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Gutenberg_Bible%2C_1952_anniversary_issue.jpg/500px-Gutenberg_Bible%2C_1952_anniversary_issue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    },
-    {
-      "id": "ms_gutenberg_bible_folio_5",
-      "title": "Gutenberg cover",
-      "caption": "",
-      "asset": "offline_art/manuscripts/ms_gutenberg_bible_p5.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gutenberg_cover.jpg",
-      "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Gutenberg_cover.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
     }
   ],
   "ms_lindisfarne_gospels": [
     {
       "id": "ms_lindisfarne_gospels_folio_1",
       "title": "St. Mark - Lindisfarne Gospels (710-721), f.93v - BL Cotton MS Nero D IV",
-      "caption": "Folio 93v of the Lindisfarne Gospels, showing St Mark with his symbol, a winged lion blowing a trumpet and carrying a book (captioned imago leonis ). The main caption reads Ὁ AGIUS MARCUS (\"the saint Mark\").",
+      "caption": "Folio 93v of the Lindisfarne Gospels, showing St Mark with his symbol, a winged lion blowing a trumpet and carrying a book (captioned imago leonis ). The main caption reads \u1f49 AGIUS MARCUS (\"the saint Mark\").",
       "asset": "offline_art/manuscripts/ms_lindisfarne_gospels_p1.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Mark_-_Lindisfarne_Gospels_(710-721),_f.93v_-_BL_Cotton_MS_Nero_D_IV.jpg",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/St._Mark_-_Lindisfarne_Gospels_%28710-721%29%2C_f.93v_-_BL_Cotton_MS_Nero_D_IV.jpg/500px-St._Mark_-_Lindisfarne_Gospels_%28710-721%29%2C_f.93v_-_BL_Cotton_MS_Nero_D_IV.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
@@ -95,7 +95,7 @@
     {
       "id": "ms_lindisfarne_gospels_folio_2",
       "title": "F26v",
-      "caption": "Lindisfarne evangeliarium, tapijtbladzijde op f26v, Matteüsevangelie",
+      "caption": "Lindisfarne evangeliarium, tapijtbladzijde op f26v, Matte\u00fcsevangelie",
       "asset": "offline_art/manuscripts/ms_lindisfarne_gospels_p2.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:F26v.jpg",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/F26v.jpg/500px-F26v.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
@@ -129,7 +129,7 @@
     {
       "id": "ms_tres_riches_heures_folio_1",
       "title": "Duc De Berry - Besessener",
-      "caption": "Handschriftenillumination aus einem Stundenbuch des Grafen von Berry Très Riches Heures du duc de Berry",
+      "caption": "Handschriftenillumination aus einem Stundenbuch des Grafen von Berry Tr\u00e8s Riches Heures du duc de Berry",
       "asset": "offline_art/manuscripts/ms_tres_riches_heures_p1.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duc_De_Berry_-_Besessener.jpg",
       "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/0/06/Duc_De_Berry_-_Besessener.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
@@ -137,7 +137,7 @@
     {
       "id": "ms_tres_riches_heures_folio_2",
       "title": "F63r D2",
-      "caption": "Très Riches Heures du Duc de Berry; folio 63r detail 2",
+      "caption": "Tr\u00e8s Riches Heures du Duc de Berry; folio 63r detail 2",
       "asset": "offline_art/manuscripts/ms_tres_riches_heures_p2.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:F63r_D2.jpg",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/F63r_D2.jpg/500px-F63r_D2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
@@ -152,7 +152,7 @@
     },
     {
       "id": "ms_tres_riches_heures_folio_4",
-      "title": "Bergers de L'Annonce aux bergers - Très Riches Heures du duc de Berry (f.48r)",
+      "title": "Bergers de L'Annonce aux bergers - Tr\u00e8s Riches Heures du duc de Berry (f.48r)",
       "caption": "",
       "asset": "offline_art/manuscripts/ms_tres_riches_heures_p4.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bergers_de_L%27Annonce_aux_bergers_-_Tr%C3%A8s_Riches_Heures_du_duc_de_Berry_(f.48r).jpg",
@@ -161,7 +161,7 @@
     {
       "id": "ms_tres_riches_heures_folio_5",
       "title": "F110r D1",
-      "caption": "Très Riches Heures du Duc de Berry; f110r- detail 1",
+      "caption": "Tr\u00e8s Riches Heures du Duc de Berry; f110r- detail 1",
       "asset": "offline_art/manuscripts/ms_tres_riches_heures_p5.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:F110r_D1.jpg",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/F110r_D1.jpg/500px-F110r_D1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
@@ -228,16 +228,16 @@
     },
     {
       "id": "ms_codex_vaticanus_folio_3",
-      "title": "Codex Vaticanus, XXI Targi Wydawców Katolickich 2015-05-03 0008",
-      "caption": "Codex Vaticanus, XXI Targi Wydawców Katolickich 2015",
+      "title": "Codex Vaticanus, XXI Targi Wydawc\u00f3w Katolickich 2015-05-03 0008",
+      "caption": "Codex Vaticanus, XXI Targi Wydawc\u00f3w Katolickich 2015",
       "asset": "offline_art/manuscripts/ms_codex_vaticanus_p3.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Codex_Vaticanus,_XXI_Targi_Wydawc%C3%B3w_Katolickich_2015-05-03_0008.JPG",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Codex_Vaticanus%2C_XXI_Targi_Wydawc%C3%B3w_Katolickich_2015-05-03_0008.JPG/500px-Codex_Vaticanus%2C_XXI_Targi_Wydawc%C3%B3w_Katolickich_2015-05-03_0008.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     },
     {
       "id": "ms_codex_vaticanus_folio_4",
-      "title": "Codex Vaticanus, XXI Targi Wydawców Katolickich 2015-05-03 0012",
-      "caption": "Codex Vaticanus, XXI Targi Wydawców Katolickich 2015-05-03",
+      "title": "Codex Vaticanus, XXI Targi Wydawc\u00f3w Katolickich 2015-05-03 0012",
+      "caption": "Codex Vaticanus, XXI Targi Wydawc\u00f3w Katolickich 2015-05-03",
       "asset": "offline_art/manuscripts/ms_codex_vaticanus_p4.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Codex_Vaticanus,_XXI_Targi_Wydawc%C3%B3w_Katolickich_2015-05-03_0012.JPG",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Codex_Vaticanus%2C_XXI_Targi_Wydawc%C3%B3w_Katolickich_2015-05-03_0012.JPG/500px-Codex_Vaticanus%2C_XXI_Targi_Wydawc%C3%B3w_Katolickich_2015-05-03_0012.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
@@ -379,44 +379,25 @@
   ],
   "ms_dead_sea_scrolls": [
     {
-      "id": "ms_dead_sea_scrolls_folio_1",
-      "title": "-קומרן",
-      "caption": "This is a photo of a place that is recognized as a heritage site by the Council for Conservation of Heritage Sites in Israel . The site's ID in Wiki Loves Monuments photographic competition is",
-      "asset": "offline_art/manuscripts/ms_dead_sea_scrolls_p1.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:-%D7%A7%D7%95%D7%9E%D7%A8%D7%9F.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/-%D7%A7%D7%95%D7%9E%D7%A8%D7%9F.jpg/500px--%D7%A7%D7%95%D7%9E%D7%A8%D7%9F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "id": "ms_dead_sea_scrolls_p3",
+      "title": "War of the Sons of Light Scroll (1QM)",
+      "caption": "War of the Sons of Light Scroll (1QM)",
+      "asset": "offline_art/manuscripts/ms_dss_real_3.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/War_of_the_Sons_of_Light_Against_the_Sons_of_Darkness"
     },
     {
-      "id": "ms_dead_sea_scrolls_folio_2",
-      "title": "Amman BW 11",
-      "caption": "Jordan, Amman, Dead Sea Scroll 1Q17, 18, 19, 20",
-      "asset": "offline_art/manuscripts/ms_dead_sea_scrolls_p2.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amman_BW_11.JPG",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Amman_BW_11.JPG/500px-Amman_BW_11.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "id": "ms_dead_sea_scrolls_p4",
+      "title": "Temple Scroll (11Q19) \u2014 Qumran Cave 11",
+      "caption": "Temple Scroll (11Q19) \u2014 Qumran Cave 11",
+      "asset": "offline_art/manuscripts/ms_dss_real_4.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Temple_Scroll"
     },
     {
-      "id": "ms_dead_sea_scrolls_folio_3",
-      "title": "Amman BW 9",
-      "caption": "Jordan, Amman, Dead Sea Scroll 1Q28",
-      "asset": "offline_art/manuscripts/ms_dead_sea_scrolls_p3.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amman_BW_9.JPG",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Amman_BW_9.JPG/500px-Amman_BW_9.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    },
-    {
-      "id": "ms_dead_sea_scrolls_folio_4",
-      "title": "Dead Sea Scroll Before Unraveled",
-      "caption": "One of the original Dead Sea Scrolls before being unraveled by scholars.",
-      "asset": "offline_art/manuscripts/ms_dead_sea_scrolls_p4.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dead_Sea_Scroll_Before_Unraveled.jpg",
-      "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Dead_Sea_Scroll_Before_Unraveled.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
-    },
-    {
-      "id": "ms_dead_sea_scrolls_folio_5",
-      "title": "Dead Sea Scrolls 02",
-      "caption": "The Dead Sea Scrolls. Manuscripts discovered in the Qumran caves near the Dead Sea, dating to the 1st century CE. They are mostly written in Hebrew and contain religious texts and writings from the Second Temple period.",
-      "asset": "offline_art/manuscripts/ms_dead_sea_scrolls_p5.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dead_Sea_Scrolls_02.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Dead_Sea_Scrolls_02.jpg/500px-Dead_Sea_Scrolls_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "id": "ms_dead_sea_scrolls_p5",
+      "title": "Pesher Habakkuk Scroll (1QpHab)",
+      "caption": "Pesher Habakkuk Scroll (1QpHab)",
+      "asset": "offline_art/manuscripts/ms_dss_real_5.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Habakkuk_Commentary"
     }
   ],
   "ms_rossano_gospels": [
@@ -589,44 +570,32 @@
   ],
   "ms_syriac_peshitta_aramaic": [
     {
-      "id": "ms_syriac_peshitta_aramaic_folio_1",
-      "title": "Marth Mariam and Unni Isho by Ravi Varma",
-      "caption": "Marth Mariam and Unni Isho accompanied by Mar Yohanan Mamdana from Peshitta .",
-      "asset": "offline_art/manuscripts/ms_syriac_peshitta_aramaic_p1.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marth_Mariam_and_Unni_Isho_by_Ravi_Varma.jpg",
-      "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/7/77/Marth_Mariam_and_Unni_Isho_by_Ravi_Varma.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      "id": "ms_syriac_peshitta_p1",
+      "title": "Rabbula Gospels \u2014 Illuminated Syriac Folio (AD 586)",
+      "caption": "Rabbula Gospels \u2014 Illuminated Syriac Folio (AD 586)",
+      "asset": "offline_art/manuscripts/ms_syr_real_1.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Rabbula_Gospels"
     },
     {
-      "id": "ms_syriac_peshitta_aramaic_folio_2",
-      "title": "Phrasebooks Banner",
-      "caption": "A specimen sheet of typefaces and languages, by William Caslon I, letter founder; dated 1734.",
-      "asset": "offline_art/manuscripts/ms_syriac_peshitta_aramaic_p2.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phrasebooks_Banner.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Phrasebooks_Banner.jpg/500px-Phrasebooks_Banner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "id": "ms_syriac_peshitta_p2",
+      "title": "Syriac Peshitta \u2014 Ancient Aramaic Bible Tradition",
+      "caption": "Syriac Peshitta \u2014 Ancient Aramaic Bible Tradition",
+      "asset": "offline_art/manuscripts/ms_syr_real_2.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Peshitta"
     },
     {
-      "id": "ms_syriac_peshitta_aramaic_folio_3",
-      "title": "Syriac manuscript 11 century liturgy - 1",
-      "caption": "11 century leaf from Syriac liturgical manuscript. Found online, auction of a collection by John Ingels (1925-2016).",
-      "asset": "offline_art/manuscripts/ms_syriac_peshitta_aramaic_p3.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Syriac_manuscript_11_century_liturgy_-_1.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Syriac_manuscript_11_century_liturgy_-_1.jpg/500px-Syriac_manuscript_11_century_liturgy_-_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "id": "ms_syriac_peshitta_p4",
+      "title": "Syriac Sinaiticus Palimpsest Folio",
+      "caption": "Syriac Sinaiticus Palimpsest Folio",
+      "asset": "offline_art/manuscripts/ms_syr_real_4.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Syriac_Sinaiticus"
     },
     {
-      "id": "ms_syriac_peshitta_aramaic_folio_4",
-      "title": "A TORAH E A B'RIT HADASHA HEBRAICA PESHITA A BÍBLIA SAGRADA E RESTAURADA E ORIUNDA DO ARAMAICO E HEBRAICO.",
-      "caption": "Leia a Bíblia Peshitta. A Bíblia Peshitta é uma tradução baseada nos textos originais (HEBRAICO E ARAMAICO) das Sagradas Escrituras. A palavra Peshitta vem do termo p’shat que significa “simples”. O p’shat é o primeiro n",
-      "asset": "offline_art/manuscripts/ms_syriac_peshitta_aramaic_p4.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_TORAH_E_A_B%27RIT_HADASHA_HEBRAICA_PESHITA_A_B%C3%8DBLIA_SAGRADA_E_RESTAURADA_E_ORIUNDA_DO_ARAMAICO_E_HEBRAICO..jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/A_TORAH_E_A_B%27RIT_HADASHA_HEBRAICA_PESHITA_A_B%C3%8DBLIA_SAGRADA_E_RESTAURADA_E_ORIUNDA_DO_ARAMAICO_E_HEBRAICO..jpg/500px-A_TORAH_E_A_B%27RIT_HADASHA_HEBRAICA_PESHITA_A_B%C3%8DBLIA_SAGRADA_E_RESTAURADA_E_ORIUNDA_DO_ARAMAICO_E_HEBRAICO..jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    },
-    {
-      "id": "ms_syriac_peshitta_aramaic_folio_5",
-      "title": "FisherF-10 00161 openingREDUCED",
-      "caption": "Разворот первого тома Лондонской Полиглотты",
-      "asset": "offline_art/manuscripts/ms_syriac_peshitta_aramaic_p5.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:FisherF-10_00161_openingREDUCED.jpg",
-      "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/FisherF-10_00161_openingREDUCED.jpg/500px-FisherF-10_00161_openingREDUCED.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "id": "ms_syriac_peshitta_p5",
+      "title": "Curetonian Gospels \u2014 Old Syriac Parchment",
+      "caption": "Curetonian Gospels \u2014 Old Syriac Parchment",
+      "asset": "offline_art/manuscripts/ms_syr_real_5.jpg",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Curetonian_Gospels"
     }
   ],
   "ms_codex_alexandrinus_greek": [
@@ -641,7 +610,7 @@
     {
       "id": "ms_codex_alexandrinus_greek_folio_2",
       "title": "CodexAlexandrinus 1314",
-      "caption": "Ende des Matthäusevangeliums mit Kolophon, Kephalaia des Markusevangeliums",
+      "caption": "Ende des Matth\u00e4usevangeliums mit Kolophon, Kephalaia des Markusevangeliums",
       "asset": "offline_art/manuscripts/ms_codex_alexandrinus_greek_p2.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:CodexAlexandrinus_1314.jpg",
       "remoteUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/CodexAlexandrinus_1314.jpg/500px-CodexAlexandrinus_1314.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
@@ -699,7 +668,7 @@
     {
       "id": "ms_codex_amiatinus_latin_folio_4",
       "title": "Codex Amiatinus (dedication page)",
-      "caption": "Página de dedicación",
+      "caption": "P\u00e1gina de dedicaci\u00f3n",
       "asset": "offline_art/manuscripts/ms_codex_amiatinus_latin_p4.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Codex_Amiatinus_(dedication_page).jpg",
       "remoteUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Codex_Amiatinus_%28dedication_page%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"

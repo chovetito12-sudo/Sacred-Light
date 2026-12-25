@@ -202,29 +202,19 @@ fun ApparitionsCompendiumSection(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    val verifiedUrl = remember(app.id) { SacredEncyclopediaService.verifiedArtworkUrl(context, app.id) }
-                    if (verifiedUrl != null) {
-                        AsyncImage(
-                            model = SacredEncyclopediaService.buildWikimediaImageRequest(context, verifiedUrl),
-                            contentDescription = app.displayTitle(isEs),
-                            placeholder = painterResource(id = app.artworkRes),
-                            error = painterResource(id = app.artworkRes),
-                            fallback = painterResource(id = app.artworkRes),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(72.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(id = app.artworkRes),
-                            contentDescription = app.displayTitle(isEs),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(72.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                        )
+                    val verifiedUrl = remember(app.id) {
+                        com.example.data.offline.OfflineBundledArtResolver.saintAssetUri(context, app.id)
+                            ?: SacredEncyclopediaService.verifiedArtworkUrl(context, app.id)
                     }
+                    BundledOfflineAssetImage(
+                        imageUriOrPath = verifiedUrl,
+                        fallbackDrawableRes = app.artworkRes,
+                        contentDescription = app.displayTitle(isEs),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                    )
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -319,7 +309,11 @@ fun ApparitionsCompendiumSection(
             val isSpeaking = speakingId == audioId
             var detailTab by remember(selected.id) { mutableIntStateOf(0) }
             val verifiedUrl = remember(selected.id) {
-                SacredEncyclopediaService.verifiedArtworkUrl(context, selected.id)
+                com.example.data.offline.OfflineBundledArtResolver.saintAssetUri(context, selected.id)
+                    ?: SacredEncyclopediaService.verifiedArtworkUrl(context, selected.id)
+            }
+            val deepChronicle = remember(selected.id) {
+                com.example.data.offline.OfflineDeepApparitionDetails.chronicleFor(selected)
             }
             Column(
                 modifier = Modifier
@@ -359,9 +353,9 @@ fun ApparitionsCompendiumSection(
                     FilledTonalButton(
                         onClick = {
                             val speech = if (isEs) {
-                                "${selected.titleEs}, ${selected.locationEs}, año ${selected.year}. ${selected.summaryEs} ${selected.messageEs} ${selected.quoteEs}"
+                                "${selected.titleEs}, ${selected.locationEs}, año ${selected.year}. ${deepChronicle.historicalSettingEs} ${deepChronicle.eventsTimelineEs} ${selected.messageEs} ${selected.quoteEs}"
                             } else {
-                                "${selected.titleEn}, ${selected.locationEn}, year ${selected.year}. ${selected.summaryEn} ${selected.messageEn} ${selected.quoteEn}"
+                                "${selected.titleEn}, ${selected.locationEn}, year ${selected.year}. ${deepChronicle.historicalSettingEn} ${deepChronicle.eventsTimelineEn} ${selected.messageEn} ${selected.quoteEn}"
                             }
                             onSpeak(audioId, speech, VoiceProfile.Mary(maryVoicePreset))
                         },
@@ -451,6 +445,52 @@ fun ApparitionsCompendiumSection(
                                 modifier = Modifier.padding(14.dp)
                             )
                         }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "Contexto Histórico y Acontecimientos" else "Historical Setting & Chronology",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) deepChronicle.historicalSettingEs else deepChronicle.historicalSettingEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = if (isEs) deepChronicle.eventsTimelineEs else deepChronicle.eventsTimelineEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = if (isEs) "Sobre los Videntes" else "About the Visionary(s)",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) deepChronicle.visionaryProfileEs else deepChronicle.visionaryProfileEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = if (isEs) "Reconocimiento Eclesial y Santuario" else "Church Recognition & Shrine Heritage",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) deepChronicle.churchStatusAndShrineEs else deepChronicle.churchStatusAndShrineEn,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
                     }
 
                     1 -> {
@@ -464,6 +504,11 @@ fun ApparitionsCompendiumSection(
                                 EncyclopediaFactItem("Core Message", "Mensaje Central", selected.displayMessage(isEs))
                             )
                         }
+                        val deepOfflineText = if (isEs) {
+                            "${deepChronicle.historicalSettingEs}\n\n${deepChronicle.eventsTimelineEs}\n\n${deepChronicle.visionaryProfileEs}\n\n${deepChronicle.churchStatusAndShrineEs}"
+                        } else {
+                            "${deepChronicle.historicalSettingEn}\n\n${deepChronicle.eventsTimelineEn}\n\n${deepChronicle.visionaryProfileEn}\n\n${deepChronicle.churchStatusAndShrineEn}"
+                        }
                         FullEncyclopediaHistoryPanel(
                             cacheKey = "app_${selected.id}",
                             subjectTitle = selected.displayTitle(isEs),
@@ -471,7 +516,7 @@ fun ApparitionsCompendiumSection(
                             wikiSlugEs = selected.wikiSlugEs,
                             isEs = isEs,
                             facts = facts,
-                            offlineFallbackDeepNotes = "${selected.displaySummary(isEs)}\n\n${selected.displayMessage(isEs)}",
+                            offlineFallbackDeepNotes = deepOfflineText,
                             entryIdForOfflineAsset = selected.id,
                             audioId = "encyclopedia_app_${selected.id}",
                             voiceProfile = VoiceProfile.Mary(maryVoicePreset),

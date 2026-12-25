@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Search
@@ -91,7 +92,7 @@ fun SaintsCompendiumAndSantoralSection(
     val todayMonth = remember { todayCal.get(Calendar.MONTH) + 1 }
     val todayDay = remember { todayCal.get(Calendar.DAY_OF_MONTH) }
 
-    var showSantoralCalendar by remember { mutableStateOf(true) }
+    var viewMode by remember { mutableIntStateOf(0) } // 0 = Santoral Calendar, 1 = Compendium A-Z, 2 = Chronological Register (4,000+)
     var selectedMonth by remember { mutableIntStateOf(todayMonth) }
     var selectedDay by remember { mutableStateOf<Int?>(todayDay) }
     var searchQuery by remember { mutableStateOf("") }
@@ -160,40 +161,59 @@ fun SaintsCompendiumAndSantoralSection(
                 .height(176.dp)
         )
 
-        // Mode Switcher: Santoral Calendar vs Full Compendium
-        Row(
+        // Mode Switcher: Santoral Calendar vs Full Compendium vs Chronological Timeline (1st–21st c.)
+        LazyRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(
-                selected = showSantoralCalendar,
-                onClick = { showSantoralCalendar = true },
-                label = {
-                    Text(if (isEs) "Calendario Santoral" else "Santoral Calendar")
-                },
-                leadingIcon = {
-                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("saints_mode_santoral")
-            )
-            FilterChip(
-                selected = !showSantoralCalendar,
-                onClick = { showSantoralCalendar = false },
-                label = {
-                    Text(if (isEs) "Compendio A–Z (${allSaints.size})" else "Compendium A–Z (${allSaints.size})")
-                },
-                leadingIcon = {
-                    Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("saints_mode_compendium")
-            )
+            item {
+                FilterChip(
+                    selected = viewMode == 0,
+                    onClick = { viewMode = 0 },
+                    label = {
+                        Text(if (isEs) "Calendario Santoral" else "Santoral Calendar")
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                    modifier = Modifier.testTag("saints_mode_santoral")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = viewMode == 1,
+                    onClick = { viewMode = 1 },
+                    label = {
+                        Text(if (isEs) "Compendio A–Z (${allSaints.size})" else "Compendium (${allSaints.size})")
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                    modifier = Modifier.testTag("saints_mode_compendium")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = viewMode == 2,
+                    onClick = { viewMode = 2 },
+                    label = {
+                        Text(if (isEs) "Cronología Histórica (4,000+)" else "Chronological (4,000+)")
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.HistoryEdu, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                    modifier = Modifier.testTag("saints_mode_chronological")
+                )
+            }
         }
 
-        if (showSantoralCalendar) {
+        if (viewMode == 2) {
+            ChronologicalSaintsTimelineSection(
+                isEs = isEs,
+                onOpenInAppSaint = { activeSaint = it },
+                onAskCompanion = onAskCompanion
+            )
+        } else if (viewMode == 0) {
             // Santoral Month + Feast Day Picker
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -812,28 +832,15 @@ private fun CompendiumSaintRowCard(
             val ctx = LocalContext.current
             val fallbackRes = remember(saint.id) { OfflineSaintsCompendium.bundledArtworkFallbackFor(saint) }
             val portraitUrl = remember(saint.id) { OfflineSaintsCompendium.saintPortraitUrlFor(saint, ctx) }
-            if (portraitUrl != null) {
-                AsyncImage(
-                    model = com.example.data.encyclopedia.SacredEncyclopediaService.buildWikimediaImageRequest(ctx, portraitUrl),
-                    contentDescription = saint.displayName(isEs),
-                    placeholder = painterResource(id = fallbackRes),
-                    error = painterResource(id = fallbackRes),
-                    fallback = painterResource(id = fallbackRes),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                )
-            } else {
-                Image(
-                    painter = painterResource(id = fallbackRes),
-                    contentDescription = saint.displayName(isEs),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                )
-            }
+            BundledOfflineAssetImage(
+                imageUriOrPath = portraitUrl,
+                fallbackDrawableRes = fallbackRes,
+                contentDescription = saint.displayName(isEs),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(14.dp))
+            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp)

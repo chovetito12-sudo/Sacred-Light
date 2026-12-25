@@ -97,6 +97,8 @@ import com.example.ui.components.SacredArtMuseumSection
 import com.example.ui.components.SacredLiteratureLibrarySection
 import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
+import com.example.data.offline.OfflineReligiousGlossaryData
+import com.example.ui.components.ReligiousGlossarySection
 import com.example.ui.components.WorldBiblesAndHistorySection
 
 private sealed interface TreasuryReaderItem {
@@ -139,7 +141,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 16)
+            selectedTab = requestedTab.coerceIn(0, 17)
             onConsumeRequestedTab()
         }
     }
@@ -278,7 +280,8 @@ fun TreasuryScreen(
                     TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(14, if (strings.isEs) "Enlaces y Videos" else "Links & Videos", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
-                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada" else "Sacred Music", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC))
+                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada" else "Sacred Music", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
+                    TreasuryTabSpec(17, if (strings.isEs) "Glosario, Medidas y Mapas" else "Glossary, Measures & Maps", "treasury_tab_glossary", true)
                 ).filter { it.visible }
             }
 
@@ -572,6 +575,17 @@ fun TreasuryScreen(
                     16 -> {
                         item {
                             SacredMusicSanctuarySection(isEs = strings.isEs)
+                        }
+                    }
+
+                    17 -> {
+                        item {
+                            ReligiousGlossarySection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion
+                            )
                         }
                     }
                 }

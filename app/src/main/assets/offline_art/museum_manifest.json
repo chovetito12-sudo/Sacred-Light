@@ -68,5 +68,10 @@
   "glass_sainte_chapelle_paris": "offline_art/museum/glass_sainte_chapelle_paris.jpg",
   "glass_dove_holy_spirit_vatican": "offline_art/museum/glass_dove_holy_spirit_vatican.jpg",
   "art_botticelli_nativity": "offline_art/museum/art_botticelli_nativity.jpg",
-  "art_raphael_transfiguration": "offline_art/museum/art_raphael_transfiguration.jpg"
+  "art_raphael_transfiguration": "offline_art/museum/art_raphael_transfiguration.jpg",
+  "relic_sainte_foy": "offline_art/museum/relic_sainte_foy.jpg",
+  "relic_bust_st_lambert": "offline_art/museum/relic_bust_st_lambert.jpg",
+  "paint_giotto_st_francis_birds": "offline_art/museum/paint_giotto_st_francis_birds.jpg",
+  "statue_st_francis_assisi_bronze": "offline_art/museum/statue_st_francis_assisi_bronze.jpg",
+  "paint_young_david_golden_harp": "offline_art/museum/paint_young_david_golden_harp.jpg"
 }

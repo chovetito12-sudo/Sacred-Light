@@ -436,10 +436,22 @@ object OfflineKidsGardenData {
         )
     )
 
+    private val deprecatedDuplicateStoryIds: Set<String> = setOf(
+        "kids_noah_gentle_animal_keeper",
+        "kids_five_loaves_sharing_picnic",
+        "kids_loaves_fish",
+        "kids_queen_esther",
+        "kids_ruth_naomi",
+        "kids_joseph_coat",
+        "kids_good_neighbor",
+        "kids_olive_tree_earth_care"
+    )
+
     fun allKidsStoriesFor(language: AppLanguage): List<InteractiveKidsStory> {
         val isEs = language == AppLanguage.SPANISH
         val raw = if (isEs) {
-            OfflineDeepStoriesExpansion.expandedKidsStoriesEs +
+            OfflineKidsBibleStoriesExpansion.storiesFor(true) +
+                OfflineDeepStoriesExpansion.expandedKidsStoriesEs +
                 OfflineKidsGardenExtraStories.extraStoriesEs +
                 extraGardenStoriesEs +
                 OfflineKidsGardenMegaStoriesA.storiesFor(language) +
@@ -447,7 +459,8 @@ object OfflineKidsGardenData {
                 OfflineExtendedStoriesData.extraKidsStoriesEs +
                 OfflineSpanishTraditionData.kidsStoriesEs
         } else {
-            OfflineDeepStoriesExpansion.expandedKidsStoriesEn +
+            OfflineKidsBibleStoriesExpansion.storiesFor(false) +
+                OfflineDeepStoriesExpansion.expandedKidsStoriesEn +
                 OfflineKidsGardenExtraStories.extraStoriesEn +
                 extraGardenStoriesEn +
                 OfflineKidsGardenMegaStoriesA.storiesFor(language) +
@@ -455,9 +468,12 @@ object OfflineKidsGardenData {
                 OfflineExtendedStoriesData.extraKidsStoriesEn +
                 OfflineTraditionData.kidsStories
         }
-        return raw.distinctBy { it.id }.map { story ->
-            OfflineDeepStoriesExpansion.deepenExistingKidsStory(story, isEs)
-        }
+        return raw
+            .filterNot { it.id in deprecatedDuplicateStoryIds }
+            .distinctBy { it.id }
+            .map { story ->
+                OfflineDeepStoriesExpansion.deepenExistingKidsStory(story, isEs)
+            }
     }
 
     val kidsBibleLessons: List<KidsBibleLesson> = listOf(

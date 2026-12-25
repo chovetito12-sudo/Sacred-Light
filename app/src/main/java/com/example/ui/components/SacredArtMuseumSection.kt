@@ -175,8 +175,14 @@ fun SacredArtMuseumSection(
         }
     }
 
+    // Reset optional online results when switching category/search; always display the
+    // 100% real bundled offline museum masterworks first with zero network failures!
     LaunchedEffect(selectedCategory, activeSearchQuery) {
-        loadMuseumBatch(reset = true)
+        liveItems = emptyList()
+        nextPageIndex = 1
+        nextCommonsToken = null
+        hasMoreLive = true
+        liveError = null
     }
 
     val allDisplayedArtworks = remember(curatedOffline, liveItems) {
@@ -483,10 +489,11 @@ fun SacredArtMuseumSection(
             isSpeaking = speakingId == "museum_${selected.id}",
             onDismiss = { zoomedArtwork = null },
             onSpeak = {
+                val dossier = com.example.data.offline.OfflineDeepMuseumAndManuscriptNotes.museumDossierFor(selected)
                 val narration = if (isEs) {
-                    "${selected.title}. ${selected.artistAndDate}. ${selected.institution}. ${selected.mediumOrNotes}"
+                    "${selected.title}. ${selected.artistAndDate}. ${selected.institution}. ${dossier.historicalOriginEs} ${dossier.craftAndMaterialsEs} ${dossier.sacredSymbolismEs}"
                 } else {
-                    "${selected.title}. ${selected.artistAndDate}. ${selected.institution}. ${selected.mediumOrNotes}"
+                    "${selected.title}. ${selected.artistAndDate}. ${selected.institution}. ${dossier.historicalOriginEn} ${dossier.craftAndMaterialsEn} ${dossier.sacredSymbolismEn}"
                 }
                 onSpeak("museum_${selected.id}", narration, VoiceProfile.Narrator)
             },
@@ -555,14 +562,9 @@ private fun MuseumArtworkCard(
                     com.example.data.offline.OfflineBundledArtResolver.museumAssetUri(context, artwork.id)
                         ?: artwork.imageUrl
                 }
-                AsyncImage(
-                    model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
-                        context = context,
-                        imageUriOrUrl = resolvedUri
-                    ),
-                    placeholder = painterResource(id = fallbackRes),
-                    error = painterResource(id = fallbackRes),
-                    fallback = painterResource(id = fallbackRes),
+                BundledOfflineAssetImage(
+                    imageUriOrPath = resolvedUri,
+                    fallbackDrawableRes = fallbackRes,
                     contentDescription = artwork.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -741,14 +743,9 @@ private fun MuseumLightboxDialog(
                         com.example.data.offline.OfflineBundledArtResolver.museumAssetUri(context, artwork.id)
                             ?: artwork.imageUrl
                     }
-                    AsyncImage(
-                        model = com.example.data.offline.OfflineBundledArtResolver.buildSacredImageRequest(
-                            context = context,
-                            imageUriOrUrl = resolvedUri
-                        ),
-                        placeholder = painterResource(id = fallbackRes),
-                        error = painterResource(id = fallbackRes),
-                        fallback = painterResource(id = fallbackRes),
+                    BundledOfflineAssetImage(
+                        imageUriOrPath = resolvedUri,
+                        fallbackDrawableRes = fallbackRes,
                         contentDescription = artwork.title,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
@@ -762,11 +759,16 @@ private fun MuseumLightboxDialog(
                     )
                 }
 
-                // Curator Plaque & Actions
+                // Curator Plaque & Deep Offline Art-History Dossier
+                val dossier = remember(artwork.id) {
+                    com.example.data.offline.OfflineDeepMuseumAndManuscriptNotes.museumDossierFor(artwork)
+                }
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(310.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -786,10 +788,48 @@ private fun MuseumLightboxDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = artwork.mediumOrNotes,
+                            text = if (isEs) dossier.historicalOriginEs else dossier.historicalOriginEn,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text(
+                                    text = if (isEs) "Técnica y Materiales" else "Technique & Craftsmanship",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) dossier.craftAndMaterialsEs else dossier.craftAndMaterialsEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEs) "Iconografía y Significado Sagrado" else "Iconography & Sacred Meaning",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = if (isEs) dossier.sacredSymbolismEs else dossier.sacredSymbolismEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEs) dossier.provenanceAndLegacyEs else dossier.provenanceAndLegacyEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
