@@ -98,6 +98,7 @@ import com.example.ui.components.SacredLiteratureLibrarySection
 import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
 import com.example.data.offline.OfflineReligiousGlossaryData
+import com.example.ui.components.CommunityBoardAndChatSection
 import com.example.ui.components.EarthStewardshipSection
 import com.example.ui.components.ReligiousGlossarySection
 import com.example.ui.components.SacredNewsHubSection
@@ -134,6 +135,7 @@ fun TreasuryScreen(
     onStopVoiceQuestion: () -> Unit = {},
     requestedTab: Int? = null,
     onConsumeRequestedTab: () -> Unit = {},
+    onRequestSignIn: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -143,7 +145,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 20)
+            selectedTab = requestedTab.coerceIn(0, 21)
             onConsumeRequestedTab()
         }
     }
@@ -268,6 +270,7 @@ fun TreasuryScreen(
                 listOf(
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})" else "Santoral (${OfflineSaintsCompendium.allSaints.size})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", true),
+                    TreasuryTabSpec(21, if (strings.isEs) "Comunidad y Chat de Fe" else "Community Board & Chat", "treasury_tab_community_board", true),
                     TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos (4,000+)" else "Saints Timeline (4,000+)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
                     TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices" else "Historic Manuscripts", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
@@ -652,6 +655,15 @@ fun TreasuryScreen(
                                 isEs = strings.isEs,
                                 speakingId = speakingId,
                                 onSpeak = onSpeak
+                            )
+                        }
+                    }
+
+                    21 -> {
+                        item {
+                            CommunityBoardAndChatSection(
+                                isEs = strings.isEs,
+                                onRequestSignIn = onRequestSignIn
                             )
                         }
                     }

@@ -1,0 +1,462 @@
+package com.example.media
+
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.tanh
+
+enum class MidiInstrument(
+    val labelEn: String,
+    val labelEs: String
+) {
+    PIPE_ORGAN("Cathedral Organ", "Órgano Catedralicio"),
+    ACOUSTIC_GUITAR("Acoustic Guitar", "Guitarra Acústica"),
+    GRAND_PIANO("Grand Piano", "Piano Clásico"),
+    CELESTIAL_HARP("Celestial Harp", "Arpa Celestial"),
+    CHOIR_STRINGS("Choir & Strings", "Coro y Cuerdas"),
+    BELL_CARILLON("Sanctuary Bells", "Campanas Sagradas")
+}
+
+data class MidiNoteEvent(
+    val midiNote: Int, // 0 or negative = rest; 60 = Middle C (C4)
+    val beats: Float = 1f,
+    val harmonyNote: Int = 0 // Optional 2nd voice for rich polyphonic organ/guitar/harp sound
+)
+
+data class MidiPlaybackState(
+    val playingId: String? = null,
+    val currentStepIndex: Int = -1,
+    val totalSteps: Int = 0,
+    val instrument: MidiInstrument = MidiInstrument.CELESTIAL_HARP,
+    val tempoScale: Float = 1.0f,
+    val isPlaying: Boolean = false
+)
+
+/**
+ * 100% offline polyphonic MIDI-note PCM synthesizer using Android AudioTrack.
+ * Powers both:
+ *  - Kids Sing-Along Songs with real-time bouncing ball step tracking
+ *  - Sacred Music MIDI Sanctuary & Custom Tablature Studio playback
+ */
+object MidiSynthPlayer {
+    private const val SAMPLE_RATE = 22050
+
+    private val _state = MutableStateFlow(MidiPlaybackState())
+    val state: StateFlow<MidiPlaybackState> = _state.asStateFlow()
+
+    private val running = AtomicBoolean(false)
+    private val sessionCounter = AtomicInteger(0)
+    @Volatile
+    private var workerThread: Thread? = null
+    @Volatile
+    private var activeInstrument: MidiInstrument = MidiInstrument.CELESTIAL_HARP
+    @Volatile
+    private var activeTempoScale: Float = 1.0f
+
+    fun setInstrument(instrument: MidiInstrument) {
+        activeInstrument = instrument
+        _state.value = _state.value.copy(instrument = instrument)
+    }
+
+    fun setTempoScale(scale: Float) {
+        val clamped = scale.coerceIn(0.65f, 1.45f)
+        activeTempoScale = clamped
+        _state.value = _state.value.copy(tempoScale = clamped)
+    }
+
+    fun stop() {
+        sessionCounter.incrementAndGet()
+        running.set(false)
+        workerThread?.interrupt()
+        workerThread = null
+        _state.value = _state.value.copy(
+            playingId = null,
+            currentStepIndex = -1,
+            isPlaying = false
+        )
+    }
+
+    fun playSequence(
+        id: String,
+        events: List<MidiNoteEvent>,
+        bpm: Int = 104,
+        instrument: MidiInstrument = activeInstrument,
+        loop: Boolean = false
+    ) {
+        if (events.isEmpty()) return
+        stop()
+        activeInstrument = instrument
+        val sessionId = sessionCounter.incrementAndGet()
+        running.set(true)
+        _state.value = MidiPlaybackState(
+            playingId = id,
+            currentStepIndex = 0,
+            totalSteps = events.size,
+            instrument = instrument,
+            tempoScale = activeTempoScale,
+            isPlaying = true
+        )
+
+        val t = Thread({
+            var track: AudioTrack? = null
+            try {
+                val minBuf = AudioTrack.getMinBufferSize(
+                    SAMPLE_RATE,
+                    AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT
+                ).coerceAtLeast(4096)
+
+                track = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(SAMPLE_RATE)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
+                    )
+                    .setBufferSizeInBytes(minBuf * 2)
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .build()
+
+                track.play()
+
+                do {
+                    for (idx in events.indices) {
+                        if (!running.get() || sessionCounter.get() != sessionId) break
+                        _state.value = _state.value.copy(
+                            currentStepIndex = idx,
+                            instrument = activeInstrument,
+                            tempoScale = activeTempoScale,
+                            isPlaying = true
+                        )
+                        val ev = events[idx]
+                        val effBpm = (bpm * activeTempoScale).coerceIn(50f, 210f)
+                        val seconds = ((60.0 / effBpm) * ev.beats.coerceIn(0.25f, 4.0f))
+                        val pcm = synthesizeNote(
+                            midiNote = ev.midiNote,
+                            harmonyNote = ev.harmonyNote,
+                            durationSec = seconds,
+                            instrument = activeInstrument
+                        )
+                        var offset = 0
+                        val chunkSize = 1024
+                        while (offset < pcm.size && running.get() && sessionCounter.get() == sessionId) {
+                            val count = minOf(chunkSize, pcm.size - offset)
+                            track.write(pcm, offset, count)
+                            offset += count
+                        }
+                    }
+                } while (loop && running.get() && sessionCounter.get() == sessionId)
+            } catch (_: Throwable) {
+                // Safe offline fallback if audio device is busy
+            } finally {
+                runCatching {
+                    track?.pause()
+                    track?.flush()
+                    track?.release()
+                }
+                if (sessionCounter.get() == sessionId) {
+                    running.set(false)
+                    _state.value = _state.value.copy(
+                        playingId = null,
+                        currentStepIndex = -1,
+                        isPlaying = false
+                    )
+                }
+            }
+        }, "SacredMidiSynth-$sessionId")
+        t.isDaemon = true
+        workerThread = t
+        t.start()
+    }
+
+    fun midiToFrequency(midiNote: Int): Double {
+        return 440.0 * 2.0.pow((midiNote - 69) / 12.0)
+    }
+
+    /**
+     * Parses simple human-readable note strings such as "C4 D4 E4 G4 A4 G4" or "G3 B3 D4 G4"
+     * into playable MidiNoteEvents for the Custom Tablature Studio.
+     */
+    fun parseNoteStringToMidi(input: String): List<MidiNoteEvent> {
+        val tokens = input.uppercase()
+            .replace(",", " ")
+            .replace("|", " ")
+            .split(Regex("\\s+"))
+            .filter { it.isNotBlank() }
+        val result = mutableListOf<MidiNoteEvent>()
+        for (token in tokens) {
+            if (token == "-" || token == "R" || token == "REST") {
+                result.add(MidiNoteEvent(0, 1f))
+                continue
+            }
+            val match = Regex("^([A-G])([#B]?)([2-6]?)(?::([0-9.]+))?$").find(token) ?: continue
+            val letter = match.groupValues[1]
+            val acc = match.groupValues[2]
+            val octave = match.groupValues[3].toIntOrNull() ?: 4
+            val beats = match.groupValues[4].toFloatOrNull()?.coerceIn(0.25f, 4f) ?: 1f
+            val baseSemitone = when (letter) {
+                "C" -> 0
+                "D" -> 2
+                "E" -> 4
+                "F" -> 5
+                "G" -> 7
+                "A" -> 9
+                "B" -> 11
+                else -> 0
+            }
+            val shift = when (acc) {
+                "#" -> 1
+                "B" -> -1
+                else -> 0
+            }
+            val midi = ((octave + 1) * 12 + baseSemitone + shift).coerceIn(36, 96)
+            result.add(MidiNoteEvent(midiNote = midi, beats = beats))
+        }
+        return result
+    }
+
+    private fun synthesizeNote(
+        midiNote: Int,
+        harmonyNote: Int,
+        durationSec: Double,
+        instrument: MidiInstrument
+    ): ShortArray {
+        val numSamples = (SAMPLE_RATE * durationSec).toInt().coerceAtLeast(256)
+        val out = ShortArray(numSamples)
+        if (midiNote <= 0) return out
+
+        val freq = midiToFrequency(midiNote)
+        val freq2 = if (harmonyNote > 0) midiToFrequency(harmonyNote) else freq * 0.5
+        val hasHarmony = harmonyNote > 0
+
+        for (i in 0 until numSamples) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val progress = i.toDouble() / numSamples
+            val attack = (t / 0.018).coerceIn(0.0, 1.0)
+            val release = ((1.0 - progress) / 0.12).coerceIn(0.0, 1.0)
+
+            val sample = when (instrument) {
+                MidiInstrument.PIPE_ORGAN -> {
+                    val env = attack * release
+                    val wave = 0.52 * sin(2 * PI * freq * t) +
+                        0.26 * sin(2 * PI * freq * 2.0 * t) +
+                        0.14 * sin(2 * PI * freq * 3.0 * t) +
+                        0.08 * sin(2 * PI * freq * 4.0 * t) +
+                        0.22 * sin(2 * PI * freq2 * t)
+                    wave * env * 0.55
+                }
+                MidiInstrument.ACOUSTIC_GUITAR -> {
+                    val decay = exp(-4.2 * t)
+                    val wave = 0.62 * sin(2 * PI * freq * t) +
+                        0.28 * sin(2 * PI * freq * 2.0 * t) * exp(-2.5 * t) +
+                        0.15 * sin(2 * PI * freq * 3.0 * t) * exp(-5.0 * t) +
+                        (if (hasHarmony) 0.35 * sin(2 * PI * freq2 * t) else 0.0)
+                    wave * attack * decay * release * 0.68
+                }
+                MidiInstrument.GRAND_PIANO -> {
+                    val decay = exp(-2.9 * t)
+                    val wave = 0.65 * sin(2 * PI * freq * t) +
+                        0.25 * sin(2 * PI * freq * 2.0 * t) * exp(-1.8 * t) +
+                        0.10 * sin(2 * PI * freq * 3.0 * t) * exp(-3.5 * t) +
+                        (if (hasHarmony) 0.35 * sin(2 * PI * freq2 * t) else 0.14 * sin(2 * PI * freq * 0.5 * t))
+                    wave * attack * decay * release * 0.64
+                }
+                MidiInstrument.CELESTIAL_HARP -> {
+                    val decay = exp(-3.4 * t)
+                    val shimmer = 1.0 + 0.04 * sin(2 * PI * 5.2 * t)
+                    val wave = 0.72 * sin(2 * PI * freq * t) +
+                        0.24 * sin(2 * PI * freq * 2.0 * t) * exp(-2.0 * t) +
+                        (if (hasHarmony) 0.38 * sin(2 * PI * freq2 * t) else 0.16 * sin(2 * PI * freq * 1.5 * t) * exp(-3.0 * t))
+                    wave * attack * decay * release * shimmer * 0.62
+                }
+                MidiInstrument.CHOIR_STRINGS -> {
+                    val slowAttack = (t / 0.065).coerceIn(0.0, 1.0)
+                    val vibrato = sin(2 * PI * 5.4 * t) * 0.004
+                    val fMod = freq * (1.0 + vibrato)
+                    val wave = 0.58 * sin(2 * PI * fMod * t) +
+                        0.24 * sin(2 * PI * fMod * 2.0 * t) +
+                        0.12 * sin(2 * PI * fMod * 3.0 * t) +
+                        0.28 * sin(2 * PI * freq2 * t)
+                    wave * slowAttack * release * 0.52
+                }
+                MidiInstrument.BELL_CARILLON -> {
+                    val decay = exp(-3.8 * t)
+                    val wave = 0.60 * sin(2 * PI * freq * t) +
+                        0.30 * sin(2 * PI * freq * 2.756 * t) * exp(-2.8 * t) +
+                        0.16 * sin(2 * PI * freq * 5.404 * t) * exp(-5.0 * t)
+                    wave * attack * decay * release * 0.60
+                }
+            }
+            val softClip = tanh(sample * 1.15)
+            out[i] = (softClip * Short.MAX_VALUE * 0.82).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+        return out
+    }
+}
+
+enum class GameSfxType {
+    JUMP,
+    FOOTSTEP,
+    COLLECT_ROSE,
+    NPC_TALK,
+    BLESSING_CHIME,
+    DASH_WHOOSH,
+    WATER_SPLASH,
+    GENTLE_BUMP,
+    VICTORY_FANFARE,
+    AMBIENT_BIRD,
+    AMBIENT_BELL
+}
+
+/**
+ * Lightweight procedural character & environment sound effects engine for all Sacred Light games.
+ * Runs off-UI thread using single-shot AudioTrack bursts so gameplay stays silky 60fps.
+ */
+object GameSoundEffectsEngine {
+    private const val SAMPLE_RATE = 22050
+    private val executor = Executors.newFixedThreadPool(2)
+    @Volatile
+    var enabled: Boolean = true
+    @Volatile
+    private var lastFootstepMs: Long = 0L
+
+    fun play(type: GameSfxType) {
+        if (!enabled) return
+        val now = System.currentTimeMillis()
+        if (type == GameSfxType.FOOTSTEP) {
+            if (now - lastFootstepMs < 190L) return
+            lastFootstepMs = now
+        }
+        executor.execute {
+            runCatching {
+                val pcm = buildSfxPcm(type)
+                val track = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(SAMPLE_RATE)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build()
+                    )
+                    .setBufferSizeInBytes((pcm.size * 2).coerceAtLeast(2048))
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build()
+                track.write(pcm, 0, pcm.size)
+                track.play()
+                val ms = ((pcm.size.toDouble() / SAMPLE_RATE) * 1000.0).toLong() + 40L
+                Thread.sleep(ms.coerceIn(50L, 1200L))
+                track.stop()
+                track.release()
+            }
+        }
+    }
+
+    private fun buildSfxPcm(type: GameSfxType): ShortArray {
+        val durationSec = when (type) {
+            GameSfxType.FOOTSTEP -> 0.055
+            GameSfxType.JUMP -> 0.14
+            GameSfxType.COLLECT_ROSE -> 0.24
+            GameSfxType.NPC_TALK -> 0.12
+            GameSfxType.BLESSING_CHIME -> 0.36
+            GameSfxType.DASH_WHOOSH -> 0.16
+            GameSfxType.WATER_SPLASH -> 0.22
+            GameSfxType.GENTLE_BUMP -> 0.14
+            GameSfxType.VICTORY_FANFARE -> 0.56
+            GameSfxType.AMBIENT_BIRD -> 0.26
+            GameSfxType.AMBIENT_BELL -> 0.48
+        }
+        val n = (SAMPLE_RATE * durationSec).toInt().coerceAtLeast(256)
+        val out = ShortArray(n)
+        var phase = 0.0
+
+        for (i in 0 until n) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val p = i.toDouble() / n
+            val env = ((t / 0.008).coerceIn(0.0, 1.0)) * ((1.0 - p).coerceIn(0.0, 1.0))
+
+            val sample = when (type) {
+                GameSfxType.JUMP -> {
+                    val f = 310.0 + 420.0 * p
+                    phase += 2 * PI * f / SAMPLE_RATE
+                    sin(phase) * env * 0.45
+                }
+                GameSfxType.FOOTSTEP -> {
+                    val f = 145.0 - 55.0 * p
+                    phase += 2 * PI * f / SAMPLE_RATE
+                    sin(phase) * exp(-28.0 * t) * 0.32
+                }
+                GameSfxType.COLLECT_ROSE -> {
+                    val f = if (p < 0.5) 659.25 else 987.77
+                    sin(2 * PI * f * t) * exp(-6.0 * t) * 0.52 + 0.2 * sin(2 * PI * f * 2.0 * t) * exp(-9.0 * t)
+                }
+                GameSfxType.NPC_TALK -> {
+                    val f = 440.0 + 90.0 * sin(2 * PI * 14.0 * t)
+                    sin(2 * PI * f * t) * env * 0.34
+                }
+                GameSfxType.BLESSING_CHIME -> {
+                    val s1 = sin(2 * PI * 523.25 * t) * exp(-4.5 * t)
+                    val s2 = sin(2 * PI * 659.25 * t) * exp(-4.0 * t)
+                    val s3 = sin(2 * PI * 783.99 * t) * exp(-3.5 * t)
+                    (s1 + s2 + s3) * 0.26
+                }
+                GameSfxType.DASH_WHOOSH -> {
+                    val f = 520.0 - 300.0 * p
+                    phase += 2 * PI * f / SAMPLE_RATE
+                    sin(phase) * env * 0.38
+                }
+                GameSfxType.WATER_SPLASH -> {
+                    val f = 260.0 + 380.0 * sin(2 * PI * 18.0 * t) * (1.0 - p)
+                    phase += 2 * PI * f / SAMPLE_RATE
+                    sin(phase) * exp(-7.5 * t) * 0.40
+                }
+                GameSfxType.GENTLE_BUMP -> {
+                    val f = 180.0 - 90.0 * p
+                    phase += 2 * PI * f / SAMPLE_RATE
+                    sin(phase) * exp(-14.0 * t) * 0.48
+                }
+                GameSfxType.VICTORY_FANFARE -> {
+                    val f = when {
+                        p < 0.25 -> 523.25
+                        p < 0.50 -> 659.25
+                        p < 0.75 -> 783.99
+                        else -> 1046.50
+                    }
+                    (0.65 * sin(2 * PI * f * t) + 0.25 * sin(2 * PI * f * 2.0 * t)) * env * 0.50
+                }
+                GameSfxType.AMBIENT_BIRD -> {
+                    val chirp = 1650.0 + 620.0 * sin(2 * PI * 11.0 * t)
+                    phase += 2 * PI * chirp / SAMPLE_RATE
+                    sin(phase) * exp(-6.5 * t) * 0.24
+                }
+                GameSfxType.AMBIENT_BELL -> {
+                    (0.6 * sin(2 * PI * 440.0 * t) + 0.3 * sin(2 * PI * 880.0 * t)) * exp(-4.2 * t) * 0.28
+                }
+            }
+            out[i] = (sample * Short.MAX_VALUE * 0.80).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+        return out
+    }
+}

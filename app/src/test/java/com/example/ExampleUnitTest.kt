@@ -159,14 +159,14 @@ class ExampleUnitTest {
             SacredMusicTrack.forStoryOrMood("Moses parts the Red Sea with courage", isKids = false)
         )
 
-        // 5-Level HD-2D Retro Side-Scrollers, 5-Chapter Top-Down RPGs & Ranking Ladder
-        assertEquals(2, SideScrollerAdventure.entries.size)
+        // 8-Level Multi-Style Retro Side-Scrollers (4 Games) & 8-Chapter Top-Down RPGs (4 Games)
+        assertEquals(4, SideScrollerAdventure.entries.size)
         SideScrollerAdventure.entries.forEach { adventure ->
-            assertEquals("Expected 5 stages for ${adventure.id}", 5, adventure.stages.size)
+            assertEquals("Expected 8 stages for ${adventure.id}", 8, adventure.stages.size)
         }
-        assertEquals(2, TopDownRpgAdventure.entries.size)
+        assertEquals(4, TopDownRpgAdventure.entries.size)
         TopDownRpgAdventure.entries.forEach { rpg ->
-            assertEquals("Expected 5 chapters for ${rpg.id}", 5, rpg.chapters.size)
+            assertEquals("Expected 8 chapters for ${rpg.id}", 8, rpg.chapters.size)
         }
         assertEquals(ArcadeRankTier.PILGRIM_SEEKER, ArcadeRankTier.forPoints(0))
         assertEquals(ArcadeRankTier.VIRTUE_KNIGHT, ArcadeRankTier.forPoints(8500))
@@ -586,14 +586,16 @@ class ExampleUnitTest {
                 stigmata.any { it.recognition == com.example.data.offline.StigmataRecognition.LESSER_KNOWN_REPORTED }
         )
 
-        // 2. Front-of-App Core Faith & Universal Love Primer
+        // 2. Front-of-App Core Faith & Universal Love Primer (Jesus' Love FIRST, Christian before Catholic, Catholic LAST)
         val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
-        assertEquals(5, pillars.size)
+        assertEquals(6, pillars.size)
+        assertEquals("jesus_love_respect", pillars.first().id)
+        assertEquals("meaning_catholic", pillars.last().id)
         assertTrue(pillars.any { it.id == "adoration_latria" && it.summaryEn.contains("God", ignoreCase = true) })
         assertTrue(pillars.any { it.id == "dulia_veneration" })
         assertTrue(pillars.any { it.id == "hyperdulia_mary" })
+        assertTrue(pillars.any { it.id == "meaning_christian" })
         assertTrue(pillars.any { it.id == "meaning_catholic" && it.summaryEn.contains("universal", ignoreCase = true) })
-        assertTrue(pillars.any { it.id == "jesus_love_respect" })
 
         // 3. Expanded Earth, Environment, Science, Medicine, Energy, Endangered Species, Space & Spirit Hub
         val earthEntries = com.example.data.offline.OfflineEarthStewardshipData.entries
@@ -707,5 +709,87 @@ class ExampleUnitTest {
         )
         val htmlText = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
         assertTrue(htmlText.contains("https://www.facebook.com/profile.php?id=61585885597790"))
+    }
+
+    @Test
+    fun v19_consecrations_kids_singalong_midi_tabs_community_moderator_art_and_multi_style_games() {
+        // 1. Full Consecrations, Rosaries/Chaplets & Complete Novena Instructions
+        assertEquals(12, com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.size)
+        assertTrue(
+            "Every consecration must have preparation steps and full prayer",
+            com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.all {
+                it.instructionsEn.size >= 3 && it.fullPrayerEn.length >= 120 && it.fullPrayerEs.length >= 100
+            }
+        )
+        assertEquals(8, com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allAdditionalRosariesAndChaplets.size)
+        assertTrue(com.example.data.offline.OfflineConsecrationsAndFullRosariesData.fullNovenaInstructionsEn.size >= 6)
+
+        // 2. Kids Prayers & Bouncing-Ball Sing-Along Songs/Hymns/Canticles with Tablature
+        assertEquals(15, com.example.data.offline.OfflineKidsPrayersAndSongsData.kidsPrayers.size)
+        assertTrue(
+            "Expected 20+ kids sing-along songs/hymns/canticles",
+            com.example.data.offline.OfflineKidsPrayersAndSongsData.kidsSingAlongSongs.size >= 20
+        )
+        assertTrue(
+            "Every kids sing-along song must have beat-synced bouncing-ball steps and guitar/piano tabs",
+            com.example.data.offline.OfflineKidsPrayersAndSongsData.kidsSingAlongSongs.all {
+                it.steps.size >= 4 && it.guitarTab.isNotBlank() && it.pianoNotes.isNotBlank()
+            }
+        )
+
+        // 3. Offline MIDI Sanctuary (30 Works), Inline Hymn Tabs & Universal Tablature Studio
+        assertEquals(30, com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.size)
+        assertTrue(
+            "Expected both known and lesser-known MIDI works with playable MIDI notes",
+            com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.count { it.isLesserKnown } >= 10 &&
+                com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.all { it.midiNotes.size >= 8 }
+        )
+        assertEquals(16, com.example.data.offline.OfflineMidiAndTablatureData.standaloneTablatureLibrary.size)
+        val transposed = com.example.data.offline.OfflineMidiAndTablatureData.transposeChords("C G Am F", 2)
+        assertTrue("Expected C transposed +2 semitones to D, got $transposed", transposed.startsWith("D "))
+
+        // 4. Community Pre-Upload Content Moderator (Blocks NSFW/profane/PII/off-topic, allows Faith)
+        val allowedPost = com.example.data.community.CommunityContentModerator.moderateMessageOrReply(
+            "Please pray for my grandmother's healing in Jesus' name. Peace and blessings!"
+        )
+        assertTrue("Faith prayer post must be allowed", allowedPost.allowed)
+
+        val blockedExplicit = com.example.data.community.CommunityContentModerator.moderateMessageOrReply(
+            "Check out this explicit porn sexting content"
+        )
+        assertTrue("Explicit/sexual content must be blocked", !blockedExplicit.allowed)
+
+        val blockedPii = com.example.data.community.CommunityContentModerator.moderateMessageOrReply(
+            "Please pray for me and call 555-867-5309 or email test@example.com"
+        )
+        assertTrue("Personal contact PII must be blocked", !blockedPii.allowed)
+
+        val blockedOffTopic = com.example.data.community.CommunityContentModerator.moderateMessageOrReply(
+            "Selling used lawnmower tires for fifty bucks pickup today only"
+        )
+        assertTrue("Non-faith off-topic classified ad must be blocked", !blockedOffTopic.allowed)
+
+        // 5. Devotional Art Galleries (All 6 Sacred Themes Populated Offline)
+        val galleryItems = com.example.data.offline.OfflineDevotionalArtGalleryData.allDevotionalArtworks
+        assertTrue("Expected 50+ devotional artworks, got ${galleryItems.size}", galleryItems.size >= 50)
+        com.example.data.offline.DevotionalArtTheme.entries
+            .filter { it != com.example.data.offline.DevotionalArtTheme.ALL }
+            .forEach { theme ->
+                assertTrue("Expected artworks for ${theme.name}", galleryItems.count { it.theme == theme } >= 6)
+            }
+
+        // 6. Multi-Style Games (Anime, Cartoony & Realistic across 8 games × 8 levels = 64 levels!)
+        val allStyles = SideScrollerAdventure.entries.map { it.visualStyle }.toSet() +
+            TopDownRpgAdventure.entries.map { it.visualStyle }.toSet()
+        assertEquals(
+            "Expected Anime, Cartoony, and Realistic visual styles represented",
+            com.example.ui.components.GameVisualStyle.entries.toSet(),
+            allStyles
+        )
+        assertEquals(6, com.example.ui.components.PlayableHeroAvatar.entries.size)
+        assertTrue(
+            com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(false)
+                .contains("Auto-Moderated", ignoreCase = true)
+        )
     }
 }

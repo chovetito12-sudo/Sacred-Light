@@ -274,3 +274,144 @@ test("Owner can create, list, and delete savedBookmarks; cross-user denied", asy
       })
   );
 });
+
+// --- MODERATED COMMUNITY BULLETIN BOARD & DIRECT CHAT ---
+
+test("Community topics require auth + moderationPassed=true; author can delete, others cannot", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 1000);
+
+  await assertFails(
+    unauthDb.collection("communityTopics").where("moderationPassed", "==", true).get()
+  );
+
+  // Reject unmoderated post
+  await assertFails(
+    aliceDb.collection("communityTopics").doc("topic_bad").set({
+      authorId: ALICE_UID,
+      authorName: "Alice",
+      title: "Unchecked Topic",
+      body: "Trying to bypass moderation flag.",
+      category: "PRAYER_REQUEST",
+      moderationPassed: false,
+      createdAt: now,
+    })
+  );
+
+  // Valid moderated faith topic succeeds
+  await assertSucceeds(
+    aliceDb.collection("communityTopics").doc("topic_1").set({
+      authorId: ALICE_UID,
+      authorName: "Alice",
+      title: "Praying the Rosary for Peace",
+      body: "Please join our family in praying for peace and care for creation tonight.",
+      category: "PRAYER_REQUEST",
+      moderationPassed: true,
+      createdAt: now,
+    })
+  );
+
+  // Bob can read moderated topics and post a moderated reply
+  await assertSucceeds(
+    bobDb
+      .collection("communityTopics")
+      .where("moderationPassed", "==", true)
+      .orderBy("createdAt", "desc")
+      .get()
+  );
+
+  await assertSucceeds(
+    bobDb
+      .collection("communityTopics")
+      .doc("topic_1")
+      .collection("replies")
+      .doc("rep_1")
+      .set({
+        topicId: "topic_1",
+        authorId: BOB_UID,
+        authorName: "Bob",
+        body: "Praying with you and your family tonight! God bless you.",
+        moderationPassed: true,
+        createdAt: now,
+      })
+  );
+
+  // Bob cannot delete Alice's topic; Alice can
+  await assertFails(bobDb.collection("communityTopics").doc("topic_1").delete());
+  await assertSucceeds(aliceDb.collection("communityTopics").doc("topic_1").delete());
+});
+
+test("Direct message rooms enforce strict 2-member isolation; third user denied", async () => {
+  const CHARLIE_UID = "charlie_sacred_789";
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const charlieDb = testEnv.authenticatedContext(CHARLIE_UID).firestore();
+  const now = new Date(Date.now() - 1000);
+  const members = [ALICE_UID, BOB_UID].sort();
+
+  // Alice creates a 1-on-1 DM room with Bob
+  await assertSucceeds(
+    aliceDb.collection("communityChats").doc("dm_alice_bob").set({
+      title: "Alice & Bob",
+      roomType: "DIRECT_MESSAGE",
+      memberUids: members,
+      memberNames: ["Alice", "Bob"],
+      createdBy: ALICE_UID,
+      moderationPassed: true,
+      createdAt: now,
+    })
+  );
+
+  // Alice sends a moderated message in the DM room
+  await assertSucceeds(
+    aliceDb
+      .collection("communityChats")
+      .doc("dm_alice_bob")
+      .collection("messages")
+      .doc("cmsg_1")
+      .set({
+        roomId: "dm_alice_bob",
+        roomType: "DIRECT_MESSAGE",
+        memberUids: members,
+        senderId: ALICE_UID,
+        senderName: "Alice",
+        body: "Peace be with you Bob! Thanks for sharing that Psalm.",
+        moderationPassed: true,
+        createdAt: now,
+      })
+  );
+
+  // Bob can query his DM rooms and read the DM messages
+  await assertSucceeds(
+    bobDb
+      .collection("communityChats")
+      .where("moderationPassed", "==", true)
+      .where("roomType", "==", "DIRECT_MESSAGE")
+      .where("memberUids", "array-contains", BOB_UID)
+      .get()
+  );
+  await assertSucceeds(
+    bobDb
+      .collection("communityChats")
+      .doc("dm_alice_bob")
+      .collection("messages")
+      .where("moderationPassed", "==", true)
+      .where("roomType", "==", "DIRECT_MESSAGE")
+      .where("memberUids", "array-contains", BOB_UID)
+      .get()
+  );
+
+  // Charlie (not a member) is strictly denied reading the room or its messages
+  await assertFails(charlieDb.collection("communityChats").doc("dm_alice_bob").get());
+  await assertFails(
+    charlieDb
+      .collection("communityChats")
+      .doc("dm_alice_bob")
+      .collection("messages")
+      .doc("cmsg_1")
+      .get()
+  );
+});
+

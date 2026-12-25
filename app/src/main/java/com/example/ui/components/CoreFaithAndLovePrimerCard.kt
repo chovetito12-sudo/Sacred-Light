@@ -61,9 +61,20 @@ data class CoreFaithPillar(
 object CoreFaithAndLovePrimerData {
     val pillars: List<CoreFaithPillar> = listOf(
         CoreFaithPillar(
+            id = "jesus_love_respect",
+            chipEn = "1. Jesus' Message of Love",
+            chipEs = "1. Amor de Jesús",
+            headingEn = "Jesus' Core Message: Love & Respect Everyone & Everything",
+            headingEs = "El Mensaje de Jesús: Amar y Respetar a Todos y a Toda la Creación",
+            summaryEn = "At the heart of Jesus' Gospel stand two inseparable commands: love God with all your heart, and love every neighbor as yourself (Matthew 22:37–39). Through the Good Samaritan, the Golden Rule, and forgiving seventy-times-seven, Jesus calls us to treat people of every race, background, and belief with dignity, mercy, and peace—and to care gently for every sparrow, lily, creature, and inch of God's Earth.",
+            summaryEs = "En el centro del Evangelio de Jesús están dos mandamientos inseparables: amar a Dios con todo el corazón y amar a cada prójimo como a uno mismo (Mateo 22:37–39). Jesús nos llama a tratar a toda persona de cualquier raza o creencia con dignidad, perdón y paz, y a cuidar con ternura cada criatura y rincón de la Tierra de Dios.",
+            scriptureEn = "“By this everyone will know that you are My disciples, if you love one another.” — John 13:35 • Matthew 6:26",
+            scriptureEs = "«En esto conocerán todos que son mis discípulos: si se tienen amor los unos a los otros.» — Juan 13:35 • Mateo 6:26"
+        ),
+        CoreFaithPillar(
             id = "adoration_latria",
-            chipEn = "Adoration (Latria)",
-            chipEs = "Adoración (Latría)",
+            chipEn = "2. Adoration (Latria)",
+            chipEs = "2. Adoración (Latría)",
             headingEn = "Adoration (Latria) — Worship Belongs to God Alone",
             headingEs = "Adoración (Latría) — Solo a Dios se Adora",
             summaryEn = "Adoration (Greek: latria) is supreme divine worship, sacrifice, and total surrender of heart—offered EXCLUSIVELY to the One True God (Father, Son, and Holy Spirit). No saint, no angel, and not even Holy Mother Mary is ever worshipped as God. Every Christian prayer and every saint's life points straight to God alone.",
@@ -73,8 +84,8 @@ object CoreFaithAndLovePrimerData {
         ),
         CoreFaithPillar(
             id = "dulia_veneration",
-            chipEn = "Veneration (Dulia)",
-            chipEs = "Veneración (Dulía)",
+            chipEn = "3. Veneration (Dulia)",
+            chipEs = "3. Veneración (Dulía)",
             headingEn = "Veneration (Dulia) — Loving Honor for Saints & Angels",
             headingEs = "Veneración (Dulía) — Respeto y Cariño a Santos y Ángeles",
             summaryEn = "Veneration (Greek: dulia) simply means deep love, honor, and gratitude—NEVER divine worship. Just as we frame photos of beloved grandparents, honor brave heroes, and ask friends to pray for us, Christians venerate the Saints, Martyrs, and Angels as faithful friends of God who cheer us on and pray alongside us before Christ.",
@@ -84,8 +95,8 @@ object CoreFaithAndLovePrimerData {
         ),
         CoreFaithPillar(
             id = "hyperdulia_mary",
-            chipEn = "Hyperdulia (Mary)",
-            chipEs = "Hiperdulía (María)",
+            chipEn = "4. Hyperdulia (Mary)",
+            chipEs = "4. Hiperdulía (María)",
             headingEn = "Hyperdulia — Highest Honor (Still Not Worship) for Mary",
             headingEs = "Hiperdulía — Máxima Veneración (Nunca Adoración) a María",
             summaryEn = "Hyperdulia means 'above ordinary veneration'—a unique, affectionate honor reserved for Holy Mother Mary because God chose her to bring Jesus into the world. Yet hyperdulia is still infinitely below adoration (latria): Mary is a beloved creature, not a goddess. Like the moon reflecting the sun, her only message is: “Do whatever He tells you” (John 2:5).",
@@ -94,34 +105,34 @@ object CoreFaithAndLovePrimerData {
             scriptureEs = "«Desde ahora me llamarán dichosa todas las generaciones, porque el Poderoso ha hecho obras grandes en mí.» — Lucas 1:48–49"
         ),
         CoreFaithPillar(
+            id = "meaning_christian",
+            chipEn = "5. Being Christian",
+            chipEs = "5. Ser Cristiano",
+            headingEn = "What It Means to Be Christian — Living Like Christ Every Day",
+            headingEs = "Qué Significa Ser Cristiano — Vivir Como Cristo Cada Día",
+            summaryEn = "The word “Christian” (Greek: Christianos, Acts 11:26) literally means “little Christ” or “follower of the Anointed One.” Being Christian is not merely a label or argument—it is walking daily in the footsteps of Jesus: loving God with humility, welcoming the poor and lonely, forgiving enemies, speaking truth with gentleness, protecting the vulnerable and God's creation, and trusting in Christ's saving grace, mercy, and resurrection.",
+            summaryEs = "La palabra «cristiano» (griego Christianós, Hechos 11:26) significa «seguidor de Cristo» o «pequeño Cristo». Ser cristiano no es solo una etiqueta, sino caminar diariamente tras las huellas de Jesús: amar a Dios con humildad, acoger al pobre y al solitario, perdonar de corazón, hablar la verdad con ternura, proteger la vida y la creación de Dios, y confiar en la gracia, misericordia y resurrección de Cristo.",
+            scriptureEn = "“The disciples were first called Christians in Antioch... Walk in love, just as Christ loved us.” — Acts 11:26 • Ephesians 5:2",
+            scriptureEs = "«En Antioquía fue donde por primera vez se llamó cristianos a los discípulos... Caminen en el amor, como Cristo nos amó.» — Hechos 11:26 • Efesios 5:2"
+        ),
+        CoreFaithPillar(
             id = "meaning_catholic",
-            chipEn = "Meaning of 'Catholic'",
-            chipEs = "Significado de «Católico»",
+            chipEn = "6. Meaning of 'Catholic'",
+            chipEs = "6. Significado de «Católico»",
             headingEn = "“Catholic” (Katholikos) Means “Universal — For All People”",
             headingEs = "«Católico» (Katholikós) Significa «Universal — Para Todos»",
             summaryEn = "The word “Catholic” comes from the ancient Greek katholikos (kat' holon), meaning “universal” or “according to the whole.” First written by St. Ignatius of Antioch around 107 AD, it celebrates a faith with open arms—not restricted to one nation, race, language, or tribe, but welcoming every single human family across the whole earth in love and unity.",
             summaryEs = "La palabra «católico» proviene del griego antiguo katholikós (kat' holon), que significa «universal» o «según el todo». Usada ya por San Ignacio de Antioquía hacia el año 107 d.C., expresa una fe con brazos abiertos a toda nación, cultura, idioma y familia humana en unidad y respeto.",
             scriptureEn = "“There is neither Jew nor Greek... for you are all one in Christ Jesus.” — Galatians 3:28",
             scriptureEs = "«Ya no hay judío ni griego... porque todos ustedes son uno en Cristo Jesús.» — Gálatas 3:28"
-        ),
-        CoreFaithPillar(
-            id = "jesus_love_respect",
-            chipEn = "Jesus' Law of Love",
-            chipEs = "Mensaje de Amor de Jesús",
-            headingEn = "Jesus' Core Message: Love & Respect Everyone & Everything",
-            headingEs = "El Mensaje de Jesús: Amar y Respetar a Todos y a Toda la Creación",
-            summaryEn = "At the heart of Jesus' Gospel stand two inseparable commands: love God with all your heart, and love every neighbor as yourself (Matthew 22:37–39). Through the Good Samaritan, the Golden Rule, and forgiving seventy-times-seven, Jesus calls us to treat people of every race, background, and belief with dignity, mercy, and peace—and to care gently for every sparrow, lily, creature, and inch of God's Earth.",
-            summaryEs = "En el centro del Evangelio de Jesús están dos mandamientos inseparables: amar a Dios con todo el corazón y amar a cada prójimo como a uno mismo (Mateo 22:37–39). Jesús nos llama a tratar a toda persona de cualquier raza o creencia con dignidad, perdón y paz, y a cuidar con ternura cada criatura y rincón de la Tierra de Dios.",
-            scriptureEn = "“By this everyone will know that you are My disciples, if you love one another.” — John 13:35 • Matthew 6:26",
-            scriptureEs = "«En esto conocerán todos que son mis discípulos: si se tienen amor los unos a los otros.» — Juan 13:35 • Mateo 6:26"
         )
     )
 }
 
 /**
- * Welcoming front-of-app card on TodayScreen clearly explaining Adoration (Latria),
- * Veneration (Dulia), Hyperdulia, the universal meaning of "Catholic", and Jesus' message
- * of love and respect for every neighbor and all of God's creation.
+ * Welcoming front-of-app card on TodayScreen clearly explaining Jesus' message of love first,
+ * followed by Adoration (Latria), Veneration (Dulia), Hyperdulia, What It Means to Be Christian,
+ * and the universal meaning of "Catholic".
  */
 @Composable
 fun CoreFaithAndLovePrimerCard(
@@ -177,9 +188,9 @@ fun CoreFaithAndLovePrimerCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (isEs) {
-                            "Guía Esencial: Adoración, Veneración, «Católico» y Amor de Jesús"
+                            "Corazón de la Fe: Amor de Jesús, Dulía, Hiperdulía, Cristiano y Católico"
                         } else {
-                            "Heart of the Faith: Adoration, Dulia, Hyperdulia, “Catholic” & Love"
+                            "Heart of the Faith: Jesus' Love, Dulia, Hyperdulia, Christian & Catholic"
                         },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
@@ -187,9 +198,9 @@ fun CoreFaithAndLovePrimerCard(
                     )
                     Text(
                         text = if (isEs) {
-                            "Adoración solo a Dios • Respeto a Santos y María • Amor universal a todos y a la Tierra"
+                            "Amor a todos y la Tierra • Adoración solo a Dios • Qué es ser Cristiano y «Católico»"
                         } else {
-                            "Worship to God alone • Honor for Saints & Mary • Universal love for everyone & all creation"
+                            "Love for everyone & Earth • Worship God alone • What it means to be Christian & “Catholic”"
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

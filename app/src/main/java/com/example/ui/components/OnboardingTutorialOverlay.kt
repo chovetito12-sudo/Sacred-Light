@@ -670,71 +670,81 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Favorite,
-        title = if (isEs) "Guía Inicial: Adoración, Dulía, Hiperdulía, «Católico» y Amor de Jesús" else "Front-Page Faith Guide: Latria, Dulia, Hyperdulia, “Catholic” & Love",
+        title = if (isEs) "Guía Inicial: Amor de Jesús, Dulía/Hiperdulía, «Cristiano» y «Católico»" else "Front-Page Faith Guide: Jesus' Love, Dulia/Hyperdulia, Christian & Catholic",
         body = if (isEs) {
-            "Justo al abrir la pantalla Hoy encontrarás una explicación clara y respetuosa de la diferencia entre Adoración (solo a Dios), Veneración/Dulía (santos y ángeles), Hiperdulía (María), el significado universal de «Católico» y el mensaje de amor y respeto de Jesús hacia todos y toda la creación."
+            "Al frente de Hoy encontrarás en orden claro: (1) el mensaje de amor y respeto de Jesús hacia todos y toda la creación, (2) Adoración (solo a Dios), Dulía (santos) e Hiperdulía (María), (3) qué significa ser Cristiano y (4) el significado universal de «Católico»."
         } else {
-            "Right at the front of Today you'll find a clear, welcoming explanation of Adoration (Latria—God alone), Veneration (Dulia), Hyperdulia (Mary), the universal meaning of “Catholic” (Katholikos), and Jesus' message of love and respect for everyone and all creation."
+            "Right at the front of Today in clear order: (1) Jesus' message of love and respect for everyone and all creation, (2) Adoration (Latria—God alone), Dulia (saints) & Hyperdulia (Mary), (3) What It Means to Be Christian, and (4) the universal meaning of “Catholic”."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.HistoryEdu,
-        title = if (isEs) "Cronología (4,000+ Santos), $apparitionsCount Apariciones y 17 Estigmas" else "Chronological Saints (4,000+), $apparitionsCount Apparitions & 17 Stigmata",
+        title = if (isEs) "Novenas Completas, Rosarios, 12 Consagraciones y 4,000+ Santos" else "Full Novenas, Complete Rosaries, 12 Consecrations & 4,000+ Saints",
         body = if (isEs) {
-            "Recorre 21 siglos en «Cronología Santos (4,000+)», explora $saintsCount biografías ilustradas y descubre $apparitionsCount apariciones (María, Jesús, Santos y Ángeles) más un compendio equilibrado de 17 estigmas religiosos conocidos y menos conocidos."
+            "Reza 46+ Novenas con instrucciones paso a paso y oraciones completas, Rosarios y Coronillas completas, y una nueva sección de 12 Consagraciones detalladas (María, Sagrado Corazón, San José, Familia y más), junto a 4,000+ santos cronológicos, $apparitionsCount apariciones y 17 estigmas."
         } else {
-            "Browse 21 centuries in “Saints Timeline (4,000+)”, $saintsCount illustrated lives, and $apparitionsCount Marian, Jesus, Saint & Angel apparitions plus a balanced compendium of 17 well-known and lesser-known religious stigmata—alongside $prayersCount prayers/Rosary & $momentsCount Psalms."
+            "Pray 46+ complete 9-day Novenas with full daily instructions & prayers, complete Rosaries & 8 additional Chaplets, and 12 step-by-step Consecrations (Mary, Sacred Heart, St. Joseph, Family & more)—plus 4,000+ chronological saints, $apparitionsCount apparitions & 17 stigmata."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.MusicNote,
+        title = if (isEs) "Santuario MIDI (30 Obras), Tablaturas en Himnos y Estudio de Tablatura" else "Offline MIDI Sanctuary (30 Works), Hymn Tabs & Universal Tablature Studio",
+        body = if (isEs) {
+            "Disfruta $musicTracksCount pistas sagradas, $hymnsCount himnos con tablatura de guitarra/piano integrada, 30 obras católicas/cristianas en sintetizador MIDI (órgano, arpa, guitarra, piano, cuerdas y campanas) y un Estudio de Tablatura con transpositor para canciones fuera de la app—100% offline."
+        } else {
+            "Enjoy $musicTracksCount soundtracks, $hymnsCount hymns with built-in guitar/piano tablature, 30 known & hidden-gem Catholic/Christian MIDI works on 6 offline synth instruments, and a Universal Tablature Studio with chord transposer & custom song composer—100% offline."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Museum,
-        title = if (isEs) "Arte en Pantalla Completa Sin Recortes, 18 Códices y $musicTracksCount Pistas" else "Full-Screen Uncropped Art Museum, 18 Codices & $musicTracksCount Tracks",
+        title = if (isEs) "Galerías Devocionales (María, Jesús, Padre, Espíritu, Tierra y Santos)" else "Devotional Art Galleries (Mary, Jesus, Father, Holy Spirit, Earth & Saints)",
         body = if (isEs) {
-            "Toca cualquier pintura u obra en el Museo, Santos, Apariciones, Libros Infantiles o Mapas para abrirla en pantalla completa sin recortes con zoom táctil (1x–5x), pasa folios reales de 18 códices antiguos y disfruta $musicTracksCount pistas sagradas + $hymnsCount himnos con su historia."
+            "Explora 54+ pinturas, iconos y dibujos conocidos y menos conocidos organizados por Madre María, Jesús, Dios Padre, Espíritu Santo, Tierra/Creación y Santos con miniaturas y pantalla completa sin recortes (zoom 1x–5x), además del Museo de Arte y 18 códices antiguos offline."
         } else {
-            "Tap any artwork or painting across the Museum, Saints, Apparitions, Kids Books, or Maps to view it uncropped in Full Screen with 1x–5x pinch-zoom, flip real folio pages of 18 ancient codices, and enjoy $musicTracksCount offline tracks + $hymnsCount hymns with composer histories."
+            "Browse 54+ known & lesser-known paintings, icons & drawings organized by Holy Mother Mary, Jesus, Our Father, Holy Spirit, Earth & Creation, and the Saints with thumbnails & uncropped fullscreen zoom (1x–5x), plus the Art Museum & 18 ancient codices offline."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Forum,
+        title = if (isEs) "Tablón y Chat Comunitario de Fe (Auto-Moderado)" else "Auto-Moderated Online Faith Bulletin Board & In-App Chat",
+        body = if (isEs) {
+            "En Tesoro → Comunidad publica peticiones de oración, testimonios o preguntas bíblicas, únete a salas de fe y chatea 1 a 1 con otros creyentes (con Google Sign-In). Un filtro automático previo bloquea contenido sexual, grosero o ajeno a la fe antes de subir."
+        } else {
+            "In Treasury → Community share prayer intentions, testimonies & faith topics, join fellowship rooms, or send 1-on-1 direct messages (Google Sign-In required). An automatic pre-upload check blocks explicit, profane, inappropriate, or non-faith content before posting."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Eco,
-        title = if (isEs) "Amor y Cuidado de la Tierra, Ciencia, Medicina, Energía, Fauna y Espacio" else "Earth Care, Science, Medicine, Clean Energy, Wildlife & Space Hub",
+        title = if (isEs) "Tierra, Ciencia, Energía, Fauna, Espacio y Noticias Diarias" else "Earth Care, Science, Clean Energy, Wildlife, Space & Daily News",
         body = if (isEs) {
-            "En Tesoro → Tierra, Ciencia y Espacio explora organizaciones ambientales con enlaces oficiales, pioneros ecológicos, medicina natural, energías renovables, especies en peligro, acciones prácticas para ayudar al planeta y al prójimo, y el espacio y la tecnología con sentido espiritual."
+            "Explora organizaciones ambientales, medicina natural, energías limpias, especies en peligro y el espacio con sentido espiritual, más Noticias Diarias de Tierra y Fe (con vista previa en Hoy, caché offline, favoritos guardados e historial)."
         } else {
-            "In Treasury → Earth, Science & Space explore environmental groups with official links, conservation pioneers, natural medicine & earth science, clean energy, endangered species, practical daily care actions, and space & ethical technology through a spiritual lens."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.Newspaper,
-        title = if (isEs) "Noticias Diarias (Tierra, Espacio y Todas las Perspectivas de Fe)" else "Daily Revolving News (Earth/Space & All Faith Perspectives)",
-        body = if (isEs) {
-            "Recibe noticias diarias de fuentes públicas confiables sobre medio ambiente, ciencia, espacio y todas las tradiciones religiosas (Católica, Ortodoxa, Protestante, SUD e Interreligiosa). Activa auto-descarga al caché, guarda favoritos en tu teléfono, limpia el caché y recupera cualquier noticia desde el Historial."
-        } else {
-            "Read daily revolving stories from trusted public sources covering Earth, science, space & every faith perspective (Catholic, Orthodox, Protestant, Latter-day Saint & Interfaith). Auto-download to cache, save favorites to your phone, clear cache anytime, and revisit or re-download past stories from History."
+            "Explore conservation groups, natural medicine, clean energy, endangered species & spiritual space stewardship, plus Daily Earth & Multi-Faith News (with front-page Today preview, offline cache, saved favorites & History)."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Map,
-        title = if (isEs) "Glosario ($glossaryCount+ Términos), Medidas Bíblicas y $mapsCount Mapas" else "Religious Glossary ($glossaryCount+ Terms), Biblical Measures & $mapsCount Maps",
+        title = if (isEs) "Glosario ($glossaryCount+), Medidas Bíblicas, $mapsCount Mapas y Recursos" else "Glossary ($glossaryCount+), Biblical Measures, $mapsCount Maps & Archives",
         body = if (isEs) {
-            "En Tesoro → Glosario consulta más de $glossaryCount términos religiosos de la A a la Z con etimologías, usa el convertidor interactivo de Pesos, Medidas y Monedas Bíblicas, y explora $mapsCount mapas históricos 100% offline."
+            "Consulta más de $glossaryCount términos A–Z, convierte Pesos y Medidas Bíblicas, explora $mapsCount mapas históricos offline y accede a enlaces verificados con miniaturas de Gutenberg.org y Archive.org."
         } else {
-            "In Treasury → Glossary explore $glossaryCount+ A–Z religious terms with roots, convert ancient Biblical Weights, Measures & Coinage, and zoom into $mapsCount original historical Biblical & Holy Land maps 100% offline."
+            "Explore $glossaryCount+ A–Z religious terms, convert Biblical Weights & Measures, zoom into $mapsCount historical maps offline, and browse curated religious resources with thumbnails from Gutenberg.org & Archive.org."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.VideogameAsset,
-        title = if (isEs) "Jardín Infantil: 50+ Cuentos Largos, $kidsBooksCount Libros de Fe, Juegos y Homeschool" else "Kids Garden: 50+ Long Stories, $kidsBooksCount Faith Books, Games & Homeschool",
+        title = if (isEs) "Jardín Infantil: Oraciones, Cantos con Pelota Saltarina y 8 Juegos Multi-Estilo" else "Kids Garden: Kids Prayers, Bouncing-Ball Sing-Along & 8 Multi-Style Games",
         body = if (isEs) {
-            "Más de 50 cuentos bíblicos ilustrados, $kidsBooksCount libros infantiles clásicos de fe offline, 4 aventuras HD-2D de 5 niveles con puntos y rangos, Academia Homeschool K–6 (49 lecciones offline) y Preparación de Primera Comunión y Confirmación."
+            "Incluye 15 oraciones infantiles guiadas, 22 cantos e himnos con pelota saltarina y tablatura, 50+ cuentos bíblicos, $kidsBooksCount libros de fe, Homeschool K–6 y 8 aventuras de 8 niveles (64 niveles) en estilos Anime, Caricatura y Realista con rotación de pantalla, NPCs, 6 héroes, controles ajustables y SFX."
         } else {
-            "50+ full-length classical-art kids Bible stories, $kidsBooksCount multi-chapter offline Children's Faith Books, 4 multi-level HD-2D Bible games with ranks, K–6 Faith Homeschool Academy (49 offline lessons) & First Communion / Confirmation Prep."
+            "Features 15 step-by-step Kids Prayers, 22 Kids Sing-Along Songs with animated bouncing ball & tabs, 50+ Bible stories, $kidsBooksCount Faith Books, K–6 Homeschool & 8 epic 8-level games (64 levels!) in Anime, Cartoony & Realistic styles with screen rotation, story NPCs, 6 playable heroes, custom hand controls & SFX."
         }
     )
 }
@@ -902,9 +912,9 @@ private fun AccessibilityAndRemindersStepContent(
                 )
                 Text(
                     text = if (isEs) {
-                        "Desde que instalas la app tienes 100% offline: ${CompleteOfflineBibleRepository.editions.size} Biblias completas (300,000+ versículos), Cronología de 4,000+ Santos/Mártires/Beatos/Venerables, ${OfflineSaintsCompendium.allSaints.size} biografías con retratos reales, 70+ obras de museo, folios de 18 manuscritos, Glosario A–Z, Pesos/Medidas, ${OfflineBiblicalMapsData.allMaps.size} mapas bíblicos, 30 libros clásicos, 50+ cuentos y ${OfflineKidsFaithBooksData.allBooks.size} libros infantiles de fe, 4 juegos HD-2D, Homeschool K–6 (49 lecciones), ${SacredMusicTrack.entries.size} pistas musicales, 32 avatares, Chat IA Offline (buscador bíblico, santos y apariciones), Rosario, Novenas, Subtítulos y Avatar de Señas."
+                        "Desde que instalas la app tienes 100% offline: ${CompleteOfflineBibleRepository.editions.size} Biblias completas (300,000+ versículos), 4,000+ Santos/Mártires/Beatos/Venerables, 46+ Novenas completas, Rosarios y 12 Consagraciones, 15 Oraciones y 22 Cantos Infantiles con pelota saltarina y tablatura, 30 obras MIDI y Estudio de Tablatura, Galerías Devocionales (María, Jesús, Padre, Espíritu, Tierra y Santos), 18 códices, Glosario, Pesos/Medidas, ${OfflineBiblicalMapsData.allMaps.size} mapas, 30 libros clásicos, 50+ cuentos, ${OfflineKidsFaithBooksData.allBooks.size} libros infantiles, 8 juegos multi-estilo (64 niveles Anime/Caricatura/Realista), Homeschool K–6, Chat IA Offline, Subtítulos y Lengua de Señas."
                     } else {
-                        "Ready 100% offline right from install: ${CompleteOfflineBibleRepository.editions.size} complete Bibles (300,000+ verses), 4,000+ Chronological Saints/Martyrs/Blessed/Venerables Timeline, ${OfflineSaintsCompendium.allSaints.size} illustrated lives, 70+ real museum artworks, 18 manuscript folio scans, A–Z Glossary, Biblical Weights & Measures, ${OfflineBiblicalMapsData.allMaps.size} historical maps, 30 classic books, 50+ kids Bible stories & ${OfflineKidsFaithBooksData.allBooks.size} Kids Faith Books, 4 HD-2D games, K–6 Homeschool (49 lessons), ${SacredMusicTrack.entries.size} sacred soundtracks, 32 avatars, Instant Offline AI Chat (Bible verse lookup, saints & apparitions), Rosary, Novenas, Subtitles & Sign Avatar."
+                        "Ready 100% offline right from install: ${CompleteOfflineBibleRepository.editions.size} complete Bibles (300,000+ verses), 4,000+ Chronological Saints/Martyrs/Blessed/Venerables, 46+ full Novenas, Complete Rosaries & 12 Consecrations, 15 Kids Prayers & 22 Bouncing-Ball Sing-Along Songs with tabs, 30 MIDI works & Universal Tablature Studio, Devotional Art Galleries (Mary, Jesus, Father, Holy Spirit, Earth & Saints), 18 codices, A–Z Glossary, Biblical Weights & Measures, ${OfflineBiblicalMapsData.allMaps.size} historical maps, 30 classic books, 50+ kids stories, ${OfflineKidsFaithBooksData.allBooks.size} Kids Faith Books, 8 multi-style games (64 Anime/Cartoony/Realistic levels), K–6 Homeschool, Offline AI Chat, Subtitles & Sign Avatar."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer

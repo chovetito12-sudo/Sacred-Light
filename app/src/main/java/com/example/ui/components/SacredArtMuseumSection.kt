@@ -191,12 +191,52 @@ fun SacredArtMuseumSection(
         (curatedOffline + liveItems).distinctBy { it.imageUrl.ifBlank { it.id } }
     }
 
+    var artViewMode by remember { mutableIntStateOf(0) } // 0 = Devotional Galleries (Mary, Jesus, Father, Spirit, Earth, Saints), 1 = Full Museum, Relics & Live Archives
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("sacred_art_museum_section"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = artViewMode == 0,
+                    onClick = { artViewMode = 0 },
+                    label = {
+                        Text(
+                            if (isEs) "Galerías: María, Jesús, Padre, Espíritu, Tierra y Santos"
+                            else "Galleries: Mary, Jesus, Father, Spirit, Earth & Saints"
+                        )
+                    },
+                    modifier = Modifier.testTag("art_mode_devotional_galleries")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = artViewMode == 1,
+                    onClick = { artViewMode = 1 },
+                    label = {
+                        Text(
+                            if (isEs) "Museo Completo, Reliquias y Archivos en Vivo"
+                            else "Full Museum, Relics & Live Archives"
+                        )
+                    },
+                    modifier = Modifier.testTag("art_mode_full_museum")
+                )
+            }
+        }
+
+        if (artViewMode == 0) {
+            SacredDevotionalArtGallerySection(
+                isEs = isEs,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            return
+        }
+
         // Grand Museum Hero Banner
         Card(
             shape = RoundedCornerShape(22.dp),

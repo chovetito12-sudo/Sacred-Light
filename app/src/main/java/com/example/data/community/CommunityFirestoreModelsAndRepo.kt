@@ -1,0 +1,353 @@
+package com.example.data.community
+
+import android.content.Context
+import android.util.Log
+import androidx.annotation.Keep
+import com.example.R
+import com.google.firebase.Firebase
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.IgnoreExtraProperties
+import com.google.firebase.firestore.Query
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import java.util.UUID
+
+enum class CommunityCategory(
+    val labelEn: String,
+    val labelEs: String
+) {
+    PRAYER_REQUEST("Prayer Requests", "Peticiones de Oración"),
+    SCRIPTURE_STUDY("Bible & Scripture", "Estudio Bíblico"),
+    SAINTS_APPARITIONS("Saints & Apparitions", "Santos y Apariciones"),
+    EARTH_CARE("Earth & Creation Care", "Cuidado de la Tierra"),
+    FAMILY_HOMESCHOOL("Family & Homeschool", "Familia y Educación"),
+    SACRED_MUSIC_ART("Sacred Music & Art", "Música y Arte Sagrado")
+}
+
+@Keep
+@IgnoreExtraProperties
+data class CommunityTopic(
+    @DocumentId val id: String = "",
+    val authorId: String = "",
+    val authorName: String = "",
+    val title: String = "",
+    val body: String = "",
+    val category: String = CommunityCategory.PRAYER_REQUEST.name,
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class CommunityReply(
+    @DocumentId val id: String = "",
+    val topicId: String = "",
+    val authorId: String = "",
+    val authorName: String = "",
+    val body: String = "",
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class CommunityChatRoom(
+    @DocumentId val id: String = "",
+    val title: String = "",
+    val roomType: String = "FELLOWSHIP_PUBLIC",
+    val memberUids: List<String> = emptyList(),
+    val memberNames: List<String> = emptyList(),
+    val createdBy: String = "",
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class CommunityChatMessage(
+    @DocumentId val id: String = "",
+    val roomId: String = "",
+    val roomType: String = "FELLOWSHIP_PUBLIC",
+    val memberUids: List<String> = emptyList(),
+    val senderId: String = "",
+    val senderName: String = "",
+    val body: String = "",
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+class CommunityBoardRepository(context: Context) {
+
+    private val db: FirebaseFirestore = FirebaseFirestore.getInstance(
+        context.applicationContext.getString(R.string.firestore_database_id)
+    )
+
+    private fun requireUid(): String {
+        return Firebase.auth.currentUser?.uid
+            ?: throw IllegalStateException("Please sign in with Google to join the Community Board & Chat.")
+    }
+
+    private fun currentDisplayName(): String {
+        val user = Firebase.auth.currentUser
+        val raw = user?.displayName?.trim().orEmpty()
+        return when {
+            raw.isNotBlank() -> raw.take(50)
+            !user?.email.isNullOrBlank() -> user!!.email!!.substringBefore("@").take(40)
+            else -> "Faith Friend"
+        }
+    }
+
+    fun observeTopics(): Flow<Result<List<CommunityTopic>>> = callbackFlow {
+        val reg = db.collection("communityTopics")
+            .whereEqualTo("moderationPassed", true)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(60)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeTopics error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityTopic::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observeReplies(topicId: String): Flow<Result<List<CommunityReply>>> = callbackFlow {
+        val reg = db.collection("communityTopics")
+            .document(topicId)
+            .collection("replies")
+            .whereEqualTo("moderationPassed", true)
+            .orderBy("createdAt", Query.Direction.ASCENDING)
+            .limit(100)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeReplies error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityReply::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observePublicFellowshipRooms(): Flow<Result<List<CommunityChatRoom>>> = callbackFlow {
+        val reg = db.collection("communityChats")
+            .whereEqualTo("moderationPassed", true)
+            .whereEqualTo("roomType", "FELLOWSHIP_PUBLIC")
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(30)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observePublicRooms error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityChatRoom::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observeMyDirectChatRooms(myUid: String): Flow<Result<List<CommunityChatRoom>>> = callbackFlow {
+        val reg = db.collection("communityChats")
+            .whereEqualTo("moderationPassed", true)
+            .whereEqualTo("roomType", "DIRECT_MESSAGE")
+            .whereArrayContains("memberUids", myUid)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(40)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeDirectRooms error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityChatRoom::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observeChatMessages(room: CommunityChatRoom, myUid: String): Flow<Result<List<CommunityChatMessage>>> = callbackFlow {
+        var query: Query = db.collection("communityChats")
+            .document(room.id)
+            .collection("messages")
+            .whereEqualTo("moderationPassed", true)
+            .whereEqualTo("roomType", room.roomType)
+        if (room.roomType == "DIRECT_MESSAGE") {
+            query = query.whereArrayContains("memberUids", myUid)
+        }
+        val reg = query
+            .orderBy("createdAt", Query.Direction.ASCENDING)
+            .limit(120)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeChatMessages error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityChatMessage::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun createTopic(
+        title: String,
+        body: String,
+        category: CommunityCategory,
+        isEs: Boolean
+    ): Result<String> {
+        val check = CommunityContentModerator.moderateTopic(title, body)
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val docId = "topic_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val data = hashMapOf<String, Any>(
+                "authorId" to uid,
+                "authorName" to currentDisplayName(),
+                "title" to title.trim(),
+                "body" to body.trim(),
+                "category" to category.name,
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communityTopics").document(docId).set(data).await()
+            docId
+        }
+    }
+
+    suspend fun deleteTopic(topicId: String): Result<Unit> = runCatching {
+        requireUid()
+        db.collection("communityTopics").document(topicId).delete().await()
+    }
+
+    suspend fun postReply(topicId: String, body: String, isEs: Boolean): Result<String> {
+        val check = CommunityContentModerator.moderateMessageOrReply(body)
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val replyId = "rep_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val data = hashMapOf<String, Any>(
+                "topicId" to topicId,
+                "authorId" to uid,
+                "authorName" to currentDisplayName(),
+                "body" to body.trim(),
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communityTopics").document(topicId).collection("replies").document(replyId).set(data).await()
+            replyId
+        }
+    }
+
+    suspend fun createPublicFellowshipRoom(title: String, isEs: Boolean): Result<String> {
+        val check = CommunityContentModerator.moderateTopic(title, "$title faith prayer fellowship")
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val roomId = "pub_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val data = hashMapOf<String, Any>(
+                "title" to title.trim().take(80),
+                "roomType" to "FELLOWSHIP_PUBLIC",
+                "memberUids" to emptyList<String>(),
+                "memberNames" to listOf(currentDisplayName()),
+                "createdBy" to uid,
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communityChats").document(roomId).set(data).await()
+            roomId
+        }
+    }
+
+    suspend fun openOrCreateDirectChat(otherUid: String, otherName: String): Result<CommunityChatRoom> = runCatching {
+        val myUid = requireUid()
+        require(otherUid.isNotBlank() && otherUid != myUid) { "Select another community member to start a direct chat." }
+        val sortedUids = listOf(myUid, otherUid).sorted()
+        val roomId = "dm_${sortedUids[0].take(14)}_${sortedUids[1].take(14)}".replace(Regex("[^a-zA-Z0-9_\\-]"), "")
+        val docRef = db.collection("communityChats").document(roomId)
+        val snap = runCatching { docRef.get().await() }.getOrNull()
+        if (snap != null && snap.exists()) {
+            snap.toObject(CommunityChatRoom::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                ?: CommunityChatRoom(
+                    id = roomId,
+                    title = "${currentDisplayName()} & ${otherName.take(30)}",
+                    roomType = "DIRECT_MESSAGE",
+                    memberUids = sortedUids,
+                    memberNames = listOf(currentDisplayName(), otherName.take(30)),
+                    createdBy = myUid,
+                    moderationPassed = true
+                )
+        } else {
+            val cleanTitle = "${currentDisplayName().take(28)} & ${otherName.take(28)}"
+            val data = hashMapOf<String, Any>(
+                "title" to cleanTitle,
+                "roomType" to "DIRECT_MESSAGE",
+                "memberUids" to sortedUids,
+                "memberNames" to listOf(currentDisplayName().take(30), otherName.take(30)),
+                "createdBy" to myUid,
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(data).await()
+            CommunityChatRoom(
+                id = roomId,
+                title = cleanTitle,
+                roomType = "DIRECT_MESSAGE",
+                memberUids = sortedUids,
+                memberNames = listOf(currentDisplayName().take(30), otherName.take(30)),
+                createdBy = myUid,
+                moderationPassed = true
+            )
+        }
+    }
+
+    suspend fun sendChatMessage(room: CommunityChatRoom, body: String, isEs: Boolean): Result<String> {
+        val check = CommunityContentModerator.moderateMessageOrReply(body)
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val msgId = "cmsg_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val data = hashMapOf<String, Any>(
+                "roomId" to room.id,
+                "roomType" to room.roomType,
+                "memberUids" to if (room.roomType == "DIRECT_MESSAGE") room.memberUids else emptyList(),
+                "senderId" to uid,
+                "senderName" to currentDisplayName(),
+                "body" to body.trim(),
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communityChats").document(room.id).collection("messages").document(msgId).set(data).await()
+            msgId
+        }
+    }
+}

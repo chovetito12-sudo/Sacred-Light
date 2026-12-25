@@ -59,7 +59,7 @@
         },
         "sender": {
           "type": "string",
-          "enum": ["USER", "JESUS", "MARY"],
+          "enum": ["USER", "JESUS", "MARY", "JUAN_DIEGO"],
           "description": "Speaker of the chat turn."
         },
         "text": {
@@ -68,7 +68,7 @@
         },
         "conversationMode": {
           "type": "string",
-          "enum": ["BOTH", "JESUS", "MARY"],
+          "enum": ["BOTH", "JESUS", "MARY", "JUAN_DIEGO"],
           "description": "Companion mode active when the message was created."
         },
         "scriptureRef": {
@@ -120,6 +120,69 @@
         }
       },
       "required": ["userId", "itemId", "itemType", "title", "subtitle", "createdAt"]
+    },
+    "CommunityTopic": {
+      "title": "CommunityTopic",
+      "description": "A strictly auto-moderated faith community bulletin board topic posted by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Firebase UID of the author." },
+        "authorName": { "type": "string", "description": "Display name of the author (1 to 60 characters)." },
+        "title": { "type": "string", "description": "Faith topic title (4 to 120 characters)." },
+        "body": { "type": "string", "description": "Faith topic message body (10 to 1200 characters)." },
+        "category": {
+          "type": "string",
+          "enum": ["PRAYER_REQUEST", "SCRIPTURE_STUDY", "SAINTS_APPARITIONS", "EARTH_CARE", "FAMILY_HOMESCHOOL", "SACRED_MUSIC_ART"]
+        },
+        "moderationPassed": { "type": "boolean", "description": "Must be true after pre-upload safety check." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "title", "body", "category", "moderationPassed", "createdAt"]
+    },
+    "CommunityReply": {
+      "title": "CommunityReply",
+      "description": "A strictly auto-moderated faith reply on a community bulletin board topic.",
+      "type": "object",
+      "properties": {
+        "topicId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "body": { "type": "string" },
+        "moderationPassed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topicId", "authorId", "authorName", "body", "moderationPassed", "createdAt"]
+    },
+    "CommunityChatRoom": {
+      "title": "CommunityChatRoom",
+      "description": "A moderated public faith fellowship room or private 1-on-1 direct chat room between two authenticated users.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "roomType": { "type": "string", "enum": ["FELLOWSHIP_PUBLIC", "DIRECT_MESSAGE"] },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "memberNames": { "type": "array", "items": { "type": "string" } },
+        "createdBy": { "type": "string" },
+        "moderationPassed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "roomType", "memberUids", "memberNames", "createdBy", "moderationPassed", "createdAt"]
+    },
+    "CommunityChatMessage": {
+      "title": "CommunityChatMessage",
+      "description": "A strictly auto-moderated message inside a fellowship or direct chat room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "roomType": { "type": "string", "enum": ["FELLOWSHIP_PUBLIC", "DIRECT_MESSAGE"] },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "body": { "type": "string" },
+        "moderationPassed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomType", "memberUids", "senderId", "senderName", "body", "moderationPassed", "createdAt"]
     }
   },
   "firestore": {
@@ -134,6 +197,22 @@
     "/users/{userId}/savedBookmarks/{bookmarkId}": {
       "schema": { "$ref": "#/entities/SavedBookmark" },
       "description": "User-scoped favorite scriptures, saints, apparitions, devotionals, and kids stories."
+    },
+    "/communityTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/CommunityTopic" },
+      "description": "Auto-moderated faith community bulletin board topics."
+    },
+    "/communityTopics/{topicId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/CommunityReply" },
+      "description": "Auto-moderated replies to a faith community bulletin board topic."
+    },
+    "/communityChats/{roomId}": {
+      "schema": { "$ref": "#/entities/CommunityChatRoom" },
+      "description": "Public faith fellowship rooms and private 1-on-1 direct message rooms."
+    },
+    "/communityChats/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CommunityChatMessage" },
+      "description": "Auto-moderated messages inside a fellowship or 1-on-1 direct chat room."
     }
   }
 }

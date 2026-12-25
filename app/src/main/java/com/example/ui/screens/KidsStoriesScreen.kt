@@ -104,7 +104,10 @@ import com.example.ui.components.HomeschoolAcademySection
 import com.example.ui.components.InteractiveQuizCard
 import com.example.ui.components.KidsBibleLessonCard
 import com.example.ui.components.KidsFaithBooksSection
+import com.example.data.offline.OfflineKidsPrayersAndSongsData
 import com.example.ui.components.KidsHd2dArcadeHub
+import com.example.ui.components.KidsPrayersGardenSection
+import com.example.ui.components.KidsSingAlongSongsSection
 import com.example.ui.components.KnownArtworkGalleryPanel
 import com.example.ui.components.VirtueMatchMemoryGame
 
@@ -139,7 +142,7 @@ fun KidsStoriesScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 4)
+            selectedTab = requestedTab.coerceIn(0, 6)
             activeStoryId = null
             activeHd2dGame = null
             onConsumeRequestedTab()
@@ -208,7 +211,7 @@ fun KidsStoriesScreen(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.TopCenter
                     ) {
-                        Box(modifier = Modifier.fillMaxSize().widthIn(max = 760.dp)) {
+                        Box(modifier = Modifier.fillMaxSize()) {
                             when (currentGame) {
                                 is ActiveHd2dGame.SideScroller -> Hd2dSideScrollerGamePlay(
                                     adventure = currentGame.game,
@@ -302,8 +305,12 @@ fun KidsStoriesScreen(
                 val visibleKidsTabs = remember(isEs, stories.size, prefs.disabledFeatures) {
                     data class KidsTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
                     val booksCount = OfflineKidsFaithBooksData.allBooks.size
+                    val kidsPrayersCount = OfflineKidsPrayersAndSongsData.kidsPrayers.size
+                    val kidsSongsCount = OfflineKidsPrayersAndSongsData.kidsSingAlongSongs.size
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(4, if (isEs) "Libros de Fe ($booksCount)" else "Faith Books ($booksCount)", "garden_tab_faith_books", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(1, if (isEs) "Juegos y Quiz" else "Games & Quiz", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(2, if (isEs) "Biblia y Ángeles" else "Bible & Angels", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
@@ -723,6 +730,24 @@ fun KidsStoriesScreen(
                                     speakingId = speakingId,
                                     onSpeak = onSpeak,
                                     onAskCompanion = onAskCompanion
+                                )
+                            }
+                        }
+
+                        5 -> {
+                            item {
+                                KidsPrayersGardenSection(
+                                    isEs = isEs,
+                                    speakingId = speakingId,
+                                    onSpeak = onSpeak
+                                )
+                            }
+                        }
+
+                        6 -> {
+                            item {
+                                KidsSingAlongSongsSection(
+                                    isEs = isEs
                                 )
                             }
                         }

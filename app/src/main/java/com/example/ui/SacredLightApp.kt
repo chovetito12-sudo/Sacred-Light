@@ -883,6 +883,7 @@ private fun AuthenticatedSacredLightShell(
                             onStopVoiceQuestion = { audioManager.stopVoiceRecognition() },
                             requestedTab = requestedTreasuryTab,
                             onConsumeRequestedTab = { requestedTreasuryTab = null },
+                            onRequestSignIn = onRequestSignIn,
                             modifier = Modifier.fillMaxSize()
                         )
 

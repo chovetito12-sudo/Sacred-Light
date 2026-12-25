@@ -97,6 +97,84 @@ service cloud.firestore {
              isValidTimestamp(data.createdAt);
     }
 
+    function isValidCommunityCategory(cat) {
+      return cat in ['PRAYER_REQUEST', 'SCRIPTURE_STUDY', 'SAINTS_APPARITIONS', 'EARTH_CARE', 'FAMILY_HOMESCHOOL', 'SACRED_MUSIC_ART'];
+    }
+
+    function isValidCommunityTopic(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 60 &&
+             data.title is string &&
+             data.title.size() >= 4 &&
+             data.title.size() <= 120 &&
+             data.body is string &&
+             data.body.size() >= 10 &&
+             data.body.size() <= 1200 &&
+             data.category is string &&
+             isValidCommunityCategory(data.category) &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCommunityReply(data, topicId) {
+      return data.topicId is string &&
+             data.topicId == topicId &&
+             data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 60 &&
+             data.body is string &&
+             data.body.size() >= 2 &&
+             data.body.size() <= 800 &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCommunityChatRoom(data) {
+      return data.title is string &&
+             data.title.size() >= 2 &&
+             data.title.size() <= 80 &&
+             data.roomType is string &&
+             data.roomType in ['FELLOWSHIP_PUBLIC', 'DIRECT_MESSAGE'] &&
+             data.memberUids is list &&
+             data.memberNames is list &&
+             data.memberNames.size() <= 2 &&
+             data.createdBy is string &&
+             data.createdBy == request.auth.uid &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt) &&
+             (
+               (data.roomType == 'FELLOWSHIP_PUBLIC' && data.memberUids.size() == 0) ||
+               (data.roomType == 'DIRECT_MESSAGE' && data.memberUids.size() == 2 && request.auth.uid in data.memberUids)
+             );
+    }
+
+    function isValidCommunityChatMessage(data, roomId) {
+      return data.roomId is string &&
+             data.roomId == roomId &&
+             data.roomType is string &&
+             data.roomType in ['FELLOWSHIP_PUBLIC', 'DIRECT_MESSAGE'] &&
+             data.memberUids is list &&
+             data.senderId is string &&
+             data.senderId == request.auth.uid &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 60 &&
+             data.body is string &&
+             data.body.size() >= 2 &&
+             data.body.size() <= 800 &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt) &&
+             (
+               (data.roomType == 'FELLOWSHIP_PUBLIC' && data.memberUids.size() == 0) ||
+               (data.roomType == 'DIRECT_MESSAGE' && data.memberUids.size() == 2 && request.auth.uid in data.memberUids)
+             );
+    }
+
     // --- USER-SCOPED SUBCOLLECTIONS ---
 
     match /users/{userId}/journalEntries/{entryId} {
@@ -145,6 +223,92 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+
+    // --- MODERATED FAITH COMMUNITY BULLETIN BOARD ---
+
+    match /communityTopics/{topicId} {
+      allow list: if isSignedIn() && existing().moderationPassed == true;
+      allow get: if isSignedIn() && isValidId(topicId) && existing().moderationPassed == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(topicId) &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'title', 'body', 'category', 'moderationPassed', 'createdAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'title', 'body', 'category', 'moderationPassed', 'createdAt']) &&
+                       isValidCommunityTopic(incoming());
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(topicId) && existing().authorId == request.auth.uid;
+
+      match /replies/{replyId} {
+        allow list: if isSignedIn() && isValidId(topicId) && existing().moderationPassed == true;
+        allow get: if isSignedIn() && isValidId(topicId) && isValidId(replyId) && existing().moderationPassed == true;
+
+        allow create: if isSignedIn() &&
+                         isValidId(topicId) &&
+                         isValidId(replyId) &&
+                         incoming().keys().hasAll(['topicId', 'authorId', 'authorName', 'body', 'moderationPassed', 'createdAt']) &&
+                         incoming().keys().hasOnly(['topicId', 'authorId', 'authorName', 'body', 'moderationPassed', 'createdAt']) &&
+                         isValidCommunityReply(incoming(), topicId);
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(topicId) && isValidId(replyId) && existing().authorId == request.auth.uid;
+      }
+    }
+
+    // --- MODERATED FELLOWSHIP ROOMS & 1-ON-1 DIRECT CHAT ---
+
+    match /communityChats/{roomId} {
+      allow list: if isSignedIn() &&
+                     existing().moderationPassed == true &&
+                     (
+                       existing().roomType == 'FELLOWSHIP_PUBLIC' ||
+                       (existing().roomType == 'DIRECT_MESSAGE' && request.auth.uid in existing().memberUids)
+                     );
+      allow get: if isSignedIn() &&
+                    isValidId(roomId) &&
+                    existing().moderationPassed == true &&
+                    (
+                      existing().roomType == 'FELLOWSHIP_PUBLIC' ||
+                      (existing().roomType == 'DIRECT_MESSAGE' && request.auth.uid in existing().memberUids)
+                    );
+
+      allow create: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       incoming().keys().hasAll(['title', 'roomType', 'memberUids', 'memberNames', 'createdBy', 'moderationPassed', 'createdAt']) &&
+                       incoming().keys().hasOnly(['title', 'roomType', 'memberUids', 'memberNames', 'createdBy', 'moderationPassed', 'createdAt']) &&
+                       isValidCommunityChatRoom(incoming());
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(roomId) && existing().createdBy == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow list: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       existing().moderationPassed == true &&
+                       (
+                         existing().roomType == 'FELLOWSHIP_PUBLIC' ||
+                         (existing().roomType == 'DIRECT_MESSAGE' && request.auth.uid in existing().memberUids)
+                       );
+        allow get: if isSignedIn() &&
+                      isValidId(roomId) &&
+                      isValidId(messageId) &&
+                      existing().moderationPassed == true &&
+                      (
+                        existing().roomType == 'FELLOWSHIP_PUBLIC' ||
+                        (existing().roomType == 'DIRECT_MESSAGE' && request.auth.uid in existing().memberUids)
+                      );
+
+        allow create: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['roomId', 'roomType', 'memberUids', 'senderId', 'senderName', 'body', 'moderationPassed', 'createdAt']) &&
+                         incoming().keys().hasOnly(['roomId', 'roomType', 'memberUids', 'senderId', 'senderName', 'body', 'moderationPassed', 'createdAt']) &&
+                         isValidCommunityChatMessage(incoming(), roomId);
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(roomId) && isValidId(messageId) && existing().senderId == request.auth.uid;
+      }
     }
   }
 }

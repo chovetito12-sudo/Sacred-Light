@@ -1,0 +1,213 @@
+package com.example.data.community
+
+/**
+ * Strict deterministic pre-upload content safety moderator for the Sacred Light Community Board
+ * and Fellowship / Direct Chat.
+ *
+ * Runs BEFORE any post, reply, or chat message is uploaded to Firebase Firestore:
+ * 1. Blocks ALL sexual, explicit, adult, grooming, dating/hookup, violent, self-harm, profanity,
+ *    harassment, hate-speech, spam/scam/crypto, or personal contact/PII content.
+ * 2. Requires Bulletin Board topics to genuinely relate to faith, Scripture, saints, prayer,
+ *    family encouragement, charity, sacred music/art, or care for God's Earth.
+ * 3. Allows respectful fellowship greetings and faith-centered conversation in chat rooms and DMs
+ *    while blocking all inappropriate, explicit, or non-faith promotional/harmful behavior.
+ */
+data class ModerationResult(
+    val allowed: Boolean,
+    val reasonEn: String = "",
+    val reasonEs: String = ""
+)
+
+object CommunityContentModerator {
+
+    private val blockedExplicitAndAbuseTerms: Set<String> = setOf(
+        // Sexual / explicit / NSFW / dating / grooming
+        "sex", "sexual", "sexy", "porn", "porno", "pornography", "nsfw", "nude", "nudes", "naked",
+        "xxx", "hentai", "erotic", "erotica", "fetish", "bdsm", "onlyfans", "camgirl", "escort",
+        "prostitute", "stripper", "hookup", "horny", "orgasm", "masturbate", "masturbation",
+        "penis", "vagina", "boobs", "tits", "breasts", "butt", "asshole", "dick", "cock", "pussy",
+        "cunt", "whore", "slut", "milf", "incest", "rape", "molest", "pedophile", "grooming",
+        "sext", "sexting", "send pics", "send nudes", "hot singles", "sugar daddy", "sugar baby",
+        "tinder", "grindr", "fwb", "one night stand", "make out", "kiss me", "sleep with",
+        // Spanish explicit / sexual
+        "sexo", "sexual", "porno", "pornografia", "desnudo", "desnuda", "desnudos", "puta",
+        "puto", "zorra", "verga", "pene", "vagina", "tetas", "nalgas", "orgasmo", "masturbar",
+        "violacion", "acosar", "caliente", "cachondo", "cachonda", "coger", "follar",
+        // Profanity / slurs / violence / drugs / scams
+        "fuck", "fucking", "fucked", "fucker", "shit", "bullshit", "bitch", "bastard", "damn you",
+        "motherfucker", "stfu", "wtf", "piss off", "crap", "retard", "faggot", "nigger", "kike",
+        "chink", "spic", "nazi", "hitler", "kill yourself", "kys", "suicide", "murder", "bomb",
+        "terrorist", "shoot up", "meth", "cocaine", "heroin", "weed", "marijuana", "mdma",
+        "cabron", "pendejo", "chingar", "chingada", "mierda", "joder", "maricon", "maldito",
+        "matate", "suicidio", "drogas", "cocaina",
+        // Spam / scams / gambling / crypto
+        "bitcoin", "crypto", "forex", "casino", "gamble", "gambling", "lottery", "wire transfer",
+        "cashapp", "venmo me", "paypal me", "western union", "gift card", "click here", "buy now",
+        "free money", "get rich", "investment opportunity", "whatsapp me", "telegram me"
+    )
+
+    private val faithAndKindnessLexicon: Set<String> = setOf(
+        // Core Christian / Catholic / interfaith spiritual terms (EN)
+        "god", "jesus", "christ", "lord", "holy", "spirit", "father", "mary", "virgin", "guadalupe",
+        "lourdes", "fatima", "saint", "saints", "martyr", "blessed", "venerable", "angel", "angels",
+        "archangel", "michael", "gabriel", "raphael", "pray", "prayer", "prayers", "praying", "amen",
+        "bible", "scripture", "gospel", "psalm", "psalms", "proverbs", "genesis", "exodus", "isaiah",
+        "matthew", "mark", "luke", "john", "acts", "romans", "corinthians", "revelation", "verse",
+        "rosary", "novena", "consecration", "chaplet", "mass", "eucharist", "communion", "baptism",
+        "confession", "sacrament", "church", "parish", "cathedral", "chapel", "christian", "catholic",
+        "orthodox", "protestant", "faith", "hope", "charity", "love", "mercy", "grace", "peace",
+        "forgive", "forgiveness", "healing", "heal", "blessing", "bless", "thank", "grateful",
+        "gratitude", "praise", "worship", "adore", "adoration", "veneration", "hymn", "hymns",
+        "chant", "choir", "music", "song", "sing", "sacred", "icon", "painting", "art", "cross",
+        "crucifix", "heaven", "eternal", "soul", "heart", "family", "children", "kids", "mother",
+        "homeschool", "virtue", "kindness", "compassion", "humility", "patience", "courage",
+        "earth", "creation", "nature", "environment", "animals", "wildlife", "forest", "ocean",
+        "garden", "francis", "assisi", "juan diego", "joseph", "therese", "pio", "faustina",
+        "apparition", "vision", "miracle", "testimony", "fellowship", "community", "brother", "sister",
+        "help", "support", "encouragement", "comfort", "strength", "wisdom", "guidance", "light",
+        "sunday", "easter", "christmas", "lent", "advent", "pentecost", "fasting", "almsgiving",
+        // Spanish faith & kindness terms
+        "dios", "jesus", "jesucristo", "cristo", "senor", "santo", "santa", "santos", "espiritu",
+        "padre", "maria", "virgen", "angel", "angeles", "orar", "oracion", "oraciones", "rezar",
+        "biblia", "escritura", "evangelio", "salmo", "versiculo", "rosario", "novena", "consagracion",
+        "misa", "eucaristia", "iglesia", "parroquia", "cristiano", "catolico", "fe", "esperanza",
+        "caridad", "amor", "misericordia", "gracia", "paz", "perdon", "perdonar", "sanacion",
+        "bendicion", "bendiga", "gracias", "alabanza", "adoracion", "himno", "canto", "musica",
+        "sagrado", "cruz", "cielo", "alma", "corazon", "familia", "ninos", "virtud", "bondad",
+        "tierra", "creacion", "naturaleza", "animales", "milagro", "testimonio", "hermano", "hermana",
+        "ayuda", "fortaleza", "sabiduria", "luz", "pascua", "navidad", "cuaresma", "adviento"
+    )
+
+    private val fellowshipGreetingLexicon: Set<String> = setOf(
+        "hello", "hi", "welcome", "good morning", "good evening", "good afternoon", "greetings",
+        "hola", "buenos dias", "buenas tardes", "buenas noches", "bienvenido", "bienvenida",
+        "how are you", "como estas", "nice to meet", "gusto en saludarte", "thank you", "thanks",
+        "gracias", "agree", "beautiful", "hermoso", "wonderful", "amen", "yes", "si"
+    )
+
+    private val phoneOrLinkRegex = Regex(
+        "(https?://\\S+|www\\.\\S+|\\b\\d{3}[-.\\s]?\\d{3}[-.\\s]?\\d{4}\\b|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun normalize(text: String): String {
+        return text.lowercase()
+            .replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')
+            .replace('ñ', 'n').replace('ü', 'u')
+            .replace('@', 'a').replace('0', 'o').replace('1', 'i').replace('3', 'e').replace('$', 's')
+    }
+
+    private fun containsBlockedTerm(rawText: String): Boolean {
+        val norm = normalize(rawText)
+        val tokens = norm.split(Regex("[^a-z]+")).filter { it.isNotBlank() }.toSet()
+        for (term in blockedExplicitAndAbuseTerms) {
+            if (' ' in term) {
+                if (norm.contains(term)) return true
+            } else {
+                if (tokens.contains(term)) return true
+                if (term.length >= 5 && norm.contains(term)) return true
+            }
+        }
+        return false
+    }
+
+    private fun hasFaithRelevance(rawText: String): Boolean {
+        val norm = normalize(rawText)
+        val tokens = norm.split(Regex("[^a-z]+")).filter { it.isNotBlank() }.toSet()
+        for (kw in faithAndKindnessLexicon) {
+            if (' ' in kw) {
+                if (norm.contains(kw)) return true
+            } else if (tokens.contains(kw)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun isWarmFellowshipGreeting(rawText: String): Boolean {
+        val norm = normalize(rawText)
+        return fellowshipGreetingLexicon.any { norm.contains(it) }
+    }
+
+    fun moderateTopic(title: String, body: String): ModerationResult {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        if (cleanTitle.length < 4 || cleanBody.length < 10) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please enter a clear title (4+ characters) and a faith-focused message (10+ characters).",
+                reasonEs = "Por favor escribe un título claro (4+ caracteres) y un mensaje de fe (10+ caracteres)."
+            )
+        }
+        if (cleanTitle.length > 120 || cleanBody.length > 1200) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Posts must keep titles under 120 characters and messages under 1,200 characters.",
+                reasonEs = "El título debe tener máximo 120 caracteres y el mensaje máximo 1,200 caracteres."
+            )
+        }
+        val combined = "$cleanTitle $cleanBody"
+        if (phoneOrLinkRegex.containsMatchIn(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "For community safety, external URLs, email addresses, and phone numbers cannot be posted.",
+                reasonEs = "Por seguridad comunitaria, no se permiten enlaces externos, correos ni números telefónicos."
+            )
+        }
+        if (containsBlockedTerm(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Blocked by Auto-Moderation: Sexual, explicit, profane, violent, or inappropriate content is strictly prohibited.",
+                reasonEs = "Bloqueado por Moderación Automática: Se prohíbe estrictamente contenido sexual, explícito, ofensivo o inapropiado."
+            )
+        }
+        if (!hasFaithRelevance(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Topics on this board must relate to faith, prayer, Scripture, saints, sacred music/art, family encouragement, or caring for God's Earth.",
+                reasonEs = "Los temas de este tablón deben relacionarse con la fe, oración, Biblia, santos, música/arte sagrado, familia o cuidado de la Tierra."
+            )
+        }
+        return ModerationResult(allowed = true)
+    }
+
+    fun moderateMessageOrReply(text: String, requireFaithOrGreeting: Boolean = true): ModerationResult {
+        val clean = text.trim()
+        if (clean.length < 2) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please type a short respectful message before sending.",
+                reasonEs = "Por favor escribe un mensaje respetuoso antes de enviar."
+            )
+        }
+        if (clean.length > 800) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Messages must be under 800 characters.",
+                reasonEs = "Los mensajes deben tener menos de 800 caracteres."
+            )
+        }
+        if (phoneOrLinkRegex.containsMatchIn(clean)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "For everyone's protection, external links, emails, and phone numbers are blocked in chat.",
+                reasonEs = "Para proteger a todos, se bloquean enlaces externos, correos y teléfonos en el chat."
+            )
+        }
+        if (containsBlockedTerm(clean)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Blocked by Auto-Moderation: Explicit, sexual, profane, abusive, or inappropriate messages are never allowed here.",
+                reasonEs = "Bloqueado por Moderación Automática: Nunca se permiten mensajes sexuales, explícitos, groseros ni inapropiados."
+            )
+        }
+        if (requireFaithOrGreeting && !hasFaithRelevance(clean) && !isWarmFellowshipGreeting(clean)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please keep conversation centered on faith, prayer, Scripture, encouragement, kindness, or caring for creation.",
+                reasonEs = "Por favor mantén la conversación centrada en la fe, oración, Biblia, respeto, aliento o cuidado de la creación."
+            )
+        }
+        return ModerationResult(allowed = true)
+    }
+}

@@ -92,8 +92,12 @@ class PreferencesRepository(private val context: Context) {
     private val arcadeGameIds = listOf(
         "game_tepeyac_roses",
         "game_noah_jonah_voyage",
+        "game_prophets_heroes",
+        "game_earth_rangers",
         "rpg_galilee_assisi",
-        "rpg_lourdes_daniel"
+        "rpg_lourdes_daniel",
+        "rpg_guardians_earth",
+        "rpg_parables_kingdom"
     )
     private val arcadeBestScoreKeys = arcadeGameIds.associateWith { intPreferencesKey("arcade_best_$it") }
     private val arcadeHighestStageKeys = arcadeGameIds.associateWith { intPreferencesKey("arcade_stage_$it") }

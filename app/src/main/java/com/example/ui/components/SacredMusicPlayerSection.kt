@@ -43,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -177,10 +178,48 @@ fun SacredMusicSanctuarySection(
     val isPlaying by SacredMusicEngine.isPlaying.collectAsStateWithLifecycle()
     val volume by SacredMusicEngine.volume.collectAsStateWithLifecycle()
 
+    var musicSubTab by remember { mutableIntStateOf(0) } // 0 = Hymns + Tabs, 1 = MIDI Sanctuary, 2 = Tablature Studio
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = musicSubTab == 0,
+                    onClick = { musicSubTab = 0 },
+                    label = { Text(if (isEs) "Himnos y Tabs" else "Hymns & Tabs") },
+                    modifier = Modifier.testTag("music_subtab_hymns")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = musicSubTab == 1,
+                    onClick = { musicSubTab = 1 },
+                    label = { Text(if (isEs) "Santuario MIDI (30)" else "MIDI Sanctuary (30)") },
+                    modifier = Modifier.testTag("music_subtab_midi")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = musicSubTab == 2,
+                    onClick = { musicSubTab = 2 },
+                    label = { Text(if (isEs) "Estudio de Tablaturas" else "Tablature Studio") },
+                    modifier = Modifier.testTag("music_subtab_tablature")
+                )
+            }
+        }
+
+        if (musicSubTab == 1) {
+            SacredMidiSanctuaryTab(isEs = isEs)
+            return
+        }
+        if (musicSubTab == 2) {
+            UniversalTablatureStudioTab(isEs = isEs)
+            return
+        }
+
         // Offline Built-In Sacred Soundtrack Jukebox
         Card(
             shape = RoundedCornerShape(22.dp),
@@ -475,6 +514,13 @@ fun SacredMusicSanctuarySection(
                             }
                         }
                     }
+
+                    InlineHymnTablatureDrawer(
+                        hymnId = entry.id,
+                        title = entry.titleEn,
+                        keyOrTone = entry.composerAndEra,
+                        isEs = isEs
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

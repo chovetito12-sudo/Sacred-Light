@@ -58,6 +58,7 @@ import com.example.R
 import com.example.data.model.PrayerCategory
 import com.example.data.model.RosaryMysterySet
 import com.example.data.model.UserPreferencesState
+import com.example.data.offline.OfflineConsecrationsAndFullRosariesData
 import com.example.data.offline.OfflinePrayersAndRosaryData
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
@@ -74,9 +75,10 @@ fun PrayersRosaryNovenaContent(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var subMode by remember { mutableIntStateOf(0) } // 0 = Prayers Library, 1 = Holy Rosary, 2 = 9-Day Novenas
+    var subMode by remember { mutableIntStateOf(0) } // 0 = Prayers, 1 = Holy Rosary & Chaplets, 2 = 9-Day Novenas, 3 = All Consecrations
     val prayerCount = OfflinePrayersAndRosaryData.prayers.size
     val novenaCount = OfflinePrayersAndRosaryData.novenas.size
+    val consecrationCount = OfflineConsecrationsAndFullRosariesData.allConsecrations.size
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -100,7 +102,7 @@ fun PrayersRosaryNovenaContent(
                 FilterChip(
                     selected = subMode == 1,
                     onClick = { subMode = 1 },
-                    label = { Text(if (isEs) "Santo Rosario" else "Holy Rosary") },
+                    label = { Text(if (isEs) "Rosarios y Coronillas" else "Rosaries & Chaplets") },
                     leadingIcon = { Icon(Icons.Rounded.Spa, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     modifier = Modifier.testTag("prayers_subtab_rosary")
                 )
@@ -114,12 +116,22 @@ fun PrayersRosaryNovenaContent(
                     modifier = Modifier.testTag("prayers_subtab_novenas")
                 )
             }
+            item {
+                FilterChip(
+                    selected = subMode == 3,
+                    onClick = { subMode = 3 },
+                    label = { Text(if (isEs) "Consagraciones ($consecrationCount)" else "Consecrations ($consecrationCount)") },
+                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_consecrations")
+                )
+            }
         }
 
         CompactMoodMusicBar(
             recommendedTrack = when (subMode) {
                 1 -> SacredMusicTrack.MARIAN_LULLABY
                 2 -> SacredMusicTrack.CATHEDRAL_CHORALE
+                3 -> SacredMusicTrack.MARIAN_LULLABY
                 else -> SacredMusicTrack.DAWN_HARP
             },
             isEs = isEs
@@ -128,7 +140,8 @@ fun PrayersRosaryNovenaContent(
         when (subMode) {
             0 -> PrayersLibraryList(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
             1 -> InteractiveRosaryCompanion(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
-            else -> InteractiveNovenasList(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            2 -> InteractiveNovenasList(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            else -> ConsecrationsLibrarySection(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
         }
     }
 }
@@ -358,6 +371,12 @@ private fun InteractiveRosaryCompanion(
                 }
             }
         }
+
+        FullRosaryGuideAndChapletsPanel(
+            isEs = isEs,
+            speakingId = speakingId,
+            onSpeak = onSpeak
+        )
     }
 }
 
@@ -396,6 +415,12 @@ private fun InteractiveNovenasList(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FullNovenaInstructionsBanner(
+            isEs = isEs,
+            speakingId = speakingId,
+            onSpeak = onSpeak
+        )
+
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -612,6 +637,16 @@ private fun InteractiveNovenasList(
                             )
                         }
                     }
+
+                    NovenaCompleteDailyPrayersDrawer(
+                        novenaId = novena.id,
+                        dayNumber = selectedDay + 1,
+                        dayIntention = intentions[selectedDay],
+                        closingPrayer = closing,
+                        isEs = isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak
+                    )
                 }
             }
         }
