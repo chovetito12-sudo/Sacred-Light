@@ -72,7 +72,12 @@ data class BibleHistoryChapter(
     val narrativeEn: String,
     val narrativeEs: String,
     val whyDifferencesMatterEn: String,
-    val whyDifferencesMatterEs: String
+    val whyDifferencesMatterEs: String,
+    val fullStoryEn: String = "",
+    val fullStoryEs: String = "",
+    val keyFiguresEn: String = "",
+    val keyFiguresEs: String = "",
+    val scriptureAndHistoricalRefs: String = ""
 )
 
 /**
@@ -589,56 +594,5 @@ object OfflineWorldBiblesAndHistoryData {
     )
 
     // ==================== HISTORY OF THE BIBLE & WHY TRANSLATIONS DIFFER ====================
-    val bibleHistoryChapters: List<BibleHistoryChapter> = listOf(
-        BibleHistoryChapter(
-            id = "hist_1_scrolls",
-            eraBadge = "c. 1400 – 400 BC",
-            titleEn = "1. Oral Stories, Stone Tablets & Hebrew/Aramaic Scrolls",
-            titleEs = "1. Relatos Orales y Pergaminos en Hebreo y Arameo",
-            narrativeEn = "Before bound books existed, the Old Testament was lovingly preserved in ancient Hebrew (and chapters of Daniel & Ezra in Aramaic) on hand-copied leather and papyrus scrolls. Scribes counted every letter with reverence to keep the sacred words faithful across centuries.",
-            narrativeEs = "Antes de que existieran los libros encuadernados, el Antiguo Testamento se preservó en hebreo antiguo (y partes de Daniel y Esdras en arameo) sobre rollos copiados a mano con sumo cuidado.",
-            whyDifferencesMatterEn = "Ancient Hebrew wrote consonants without vowel marks and used rich poetic metaphors—so two faithful translators can highlight slightly different shades of the same beautiful word (like 'hesed': steadfast love, mercy, or loving-kindness).",
-            whyDifferencesMatterEs = "El hebreo antiguo escribía solo consonantes y metáforas poéticas ricas; por eso dos traductores fieles pueden resaltar matices distintos de una misma palabra (como 'hesed': amor fiel, misericordia o bondad)."
-        ),
-        BibleHistoryChapter(
-            id = "hist_2_septuagint_dss",
-            eraBadge = "c. 250 BC – 70 AD",
-            titleEn = "2. The Greek Septuagint (LXX) & Dead Sea Scrolls",
-            titleEs = "2. La Septuaginta Griega (LXX) y los Rollos del Mar Muerto",
-            narrativeEn = "In Alexandria, Egypt, Jewish scholars translated the Hebrew Scriptures into Greek—the Septuagint (LXX)—including additional Wisdom and history books (Tobit, Judith, Wisdom, Sirach, Baruch, 1–2 Maccabees). Meanwhile, the Dead Sea Scrolls at Qumran (discovered 1947) confirmed astonishing fidelity across 2,000 years!",
-            narrativeEs = "En Alejandría, eruditos tradujeron el Antiguo Testamento al griego (la Septuaginta), incluyendo libros sapienciales como Sabiduría, Eclesiástico y Tobías. Los Rollos del Mar Muerto confirmaron su asombrosa fidelidad milenaria.",
-            whyDifferencesMatterEn = "This explains why Christian Bibles have different Old Testament book counts: Catholic Bibles keep 73 books (using the Septuagint Old Testament), Orthodox Bibles 76–79, Ethiopian Tewahedo 81 (preserving 1 Enoch & Jubilees), and Protestant Bibles 66 (following the later Hebrew Masoretic canon).",
-            whyDifferencesMatterEs = "Esto explica los distintos cánones: las Biblias católicas tienen 73 libros (tradición de la Septuaginta), las ortodoxas 76–79, la etíope 81 (con 1 Enoc y Jubileos) y las protestantes 66 (canon hebreo masorético)."
-        ),
-        BibleHistoryChapter(
-            id = "hist_3_koine_aramaic",
-            eraBadge = "1st – 5th Century AD",
-            titleEn = "3. Koine Greek Gospels, Aramaic Peshitta & Ethiopian Garima Gospels",
-            titleEs = "3. Evangelios en Griego Koiné, Peshitta Aramea y Evangelios Garima",
-            narrativeEn = "Jesus taught primarily in Galilean Aramaic, and the Apostles wrote the New Testament in everyday Koine Greek so people from Jerusalem to Rome could read it. Soon Christians translated Scripture into Syriac Aramaic (the Peshitta), Ge'ez in Ethiopia (the Garima Gospels, c. 390–660 AD), Coptic in Egypt, and Latin across Europe.",
-            narrativeEs = "Jesús enseñó en arameo galileo y los Apóstoles escribieron el Nuevo Testamento en griego koiné para llegar a todos los pueblos. Pronto surgieron la Peshitta aramea, los Evangelios Garima en Etiopía y traducciones latinas.",
-            whyDifferencesMatterEn = "Translating between languages always blends precision and heart: ancient Greek has four different words for 'love' (agape, philia, storge, eros), while English and Spanish use one word 'love' / 'amor'.",
-            whyDifferencesMatterEs = "Traducir une precisión y corazón: el griego tiene varias palabras para 'amor' (ágape, filía, storgé), mientras que el español e inglés usan una sola."
-        ),
-        BibleHistoryChapter(
-            id = "hist_4_vulgate_monasteries",
-            eraBadge = "382 – 1455 AD",
-            titleEn = "4. St. Jerome's Latin Vulgate & Illuminated Monastic Codices",
-            titleEs = "4. La Vulgata Latina de San Jerónimo y Códices Iluminados",
-            narrativeEn = "In 382 AD, Pope Damasus asked St. Jerome to create a clear, unified Latin Bible—the Vulgate ('common tongue'). For a thousand years, dedicated monks and nuns hand-copied Bibles on parchment with gold leaf and Celtic, Byzantine, and Gothic illuminations like the Book of Kells.",
-            narrativeEs = "En el año 382, San Jerónimo tradujo la Vulgata Latina. Durante mil años, monjes y monjas copiaron Biblias a mano con pan de oro y arte sublime como el Libro de Kells.",
-            whyDifferencesMatterEn = "Because Latin was the common language of Western worship and scholarship for a millennium, classic Catholic Bibles (like Douay-Rheims and Torres Amat) lovingly echo Vulgate poetry alongside Hebrew and Greek.",
-            whyDifferencesMatterEs = "Como el latín fue la lengua común de la liturgia occidental por mil años, Biblias católicas clásicas como Douay-Rheims y Torres Amat conservan ecos poéticos de la Vulgata."
-        ),
-        BibleHistoryChapter(
-            id = "hist_5_printing_modern",
-            eraBadge = "1455 – Present",
-            titleEn = "5. Gutenberg, Biblia del Oso, King James & Why 80+ Modern Translations Exist",
-            titleEs = "5. Gutenberg, Biblia del Oso, King James y las Traducciones Modernas",
-            narrativeEn = "Johannes Gutenberg's 1455 printing press opened Scripture to ordinary families! Soon came William Tyndale (1526), Casiodoro de Reina's Spanish Biblia del Oso (1569), Douay-Rheims (1582), and the King James Version (1611). In the 1800s, Latter-day Saints also received The Book of Mormon as a companion testament of Christ. Today, scholars continue translating so every language, child, and generation can understand God's love clearly.",
-            narrativeEs = "La imprenta de Gutenberg (1455) acercó la Biblia a todas las familias. Surgieron Tyndale (1526), la Biblia del Oso (1569), Douay-Rheims (1582) y King James (1611). Hoy existen decenas de traducciones para que cada generación comprenda la Palabra con claridad.",
-            whyDifferencesMatterEn = "Three Translation Philosophies Explain Most Differences:\n• Word-for-Word (Literal: KJV, ASV, ESV, NASB, LBLA, YLT) — stays closest to Hebrew/Greek grammar for deep study.\n• Thought-for-Thought (Balanced: WEB, NIV, NLT, CSB, NVI, DHH, BJ) — captures natural meaning in modern speech.\n• Easy / Paraphrase (BBE, ICB, CEV, TLA, MSG) — warm, simple language ideal for kids and new readers.\nAll share the same core Gospel of Jesus' love, mercy, and hope!",
-            whyDifferencesMatterEs = "Tres Filosofías Explican las Diferencias:\n• Literal Palabra por Palabra (RVR, LBLA, BTX, KJV, ASV) — cercana a la gramática hebrea y griega para estudio profundo.\n• Equivalencia Dinámica (VBL, NVI, NTV, BJ, BLA) — transmite el sentido natural en español actual.\n• Lectura Sencilla (DHH, TLA, PDT, BS) — lenguaje cercano ideal para niños y familias.\n¡Todas comparten el mismo corazón del Evangelio: el amor, la misericordia y la esperanza en Jesús!"
-        )
-    )
+    val bibleHistoryChapters: List<BibleHistoryChapter> = OfflineExpandedBibleHistoryData.chapters
 }

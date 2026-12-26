@@ -9,7 +9,9 @@ enum class GlossaryCategory(val labelEn: String, val labelEs: String) {
     PRAYER_DEVOTION("Prayer & Devotion", "Oración y Devoción"),
     SAINTS_ORDERS("Saints & Orders", "Santos y Órdenes"),
     ARCHITECTURE_VESTMENTS("Church Art & Vestments", "Templo y Vestiduras"),
-    CHURCH_HISTORY("Councils & History", "Concilios e Historia")
+    CHURCH_HISTORY("Councils & History", "Concilios e Historia"),
+    WORLD_FAITHS_PERSPECTIVES("All Faiths & Perspectives", "Todas las Fes y Perspectivas"),
+    NAMES_OF_GOD_INTERCESSION("Names of God & Intercession", "Nombres de Dios e Intercesión")
 }
 
 data class ReligiousGlossaryTerm(
@@ -909,5 +911,6 @@ object OfflineReligiousGlossaryData {
             "Originally the hill of Jerusalem where David built his city and Solomon built the Temple; in Christian Scripture and hymns, a radiant symbol of God's faithful people and the Heavenly Jerusalem.",
             "Originalmente la colina de Jerusalén donde se levantó el Templo; en la Escritura y los himnos cristianos, símbolo luminoso del Pueblo de Dios y la Jerusalén celestial.",
             "Psalm 87; Hebrews 12:22")
-    ).sortedBy { it.termEn.lowercase() }
+    ).plus(OfflineMultiFaithGlossaryExpansionData.multiFaithAndPerspectiveTerms)
+        .sortedBy { it.termEn.lowercase() }
 }

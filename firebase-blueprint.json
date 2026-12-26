@@ -213,6 +213,61 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["suggestionId", "voterId", "choice", "updatedAt"]
+    },
+    "CommunitySharedSong": {
+      "title": "CommunitySharedSong",
+      "description": "An auto-moderated user-created song with lyrics, instruments, BPM, chords, playable notes, and tablature shared on the Community Message Board for live preview and offline download.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Firebase UID of the songwriter." },
+        "authorName": { "type": "string", "description": "Display name of the songwriter (1 to 60 characters)." },
+        "title": { "type": "string", "description": "Song title (3 to 120 characters)." },
+        "description": { "type": "string", "description": "Optional dedication or song story (0 to 600 characters)." },
+        "lyrics": { "type": "string", "description": "Wholesome faith song lyrics (8 to 2400 characters)." },
+        "instrument": {
+          "type": "string",
+          "enum": ["PIPE_ORGAN", "ACOUSTIC_GUITAR", "UKULELE", "GRAND_PIANO", "CELESTIAL_HARP", "CHOIR_STRINGS", "WOODWIND_FLUTE", "MANDOLIN_LUTE", "BELL_CARILLON"]
+        },
+        "secondaryInstruments": { "type": "array", "items": { "type": "string" } },
+        "bpm": { "type": "integer", "description": "Tempo in BPM (50 to 180)." },
+        "keySignature": { "type": "string", "description": "Musical key signature (1 to 24 characters)." },
+        "chordsLine": { "type": "string", "description": "Chord progression (0 to 240 characters)." },
+        "tablature": { "type": "string", "description": "Guitar or instrument tablature (1 to 2400 characters)." },
+        "melodyNotes": { "type": "string", "description": "Playable note sequence (1 to 1200 characters)." },
+        "moderationPassed": { "type": "boolean", "description": "Must be true after pre-upload safety check." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "title", "description", "lyrics", "instrument", "secondaryInstruments", "bpm", "keySignature", "chordsLine", "tablature", "melodyNotes", "moderationPassed", "createdAt"]
+    },
+    "CommunityWriting": {
+      "title": "CommunityWriting",
+      "description": "An auto-moderated user-authored personal prayer, testimony/miracle, spiritual writing/poem, faith experience, or intercession request shared on the Community Board.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Firebase UID of the author." },
+        "authorName": { "type": "string", "description": "Display name of the author (1 to 60 characters)." },
+        "writingType": {
+          "type": "string",
+          "enum": ["PERSONAL_PRAYER", "TESTIMONY_MIRACLE", "SPIRITUAL_WRITING", "FAITH_EXPERIENCE", "INTERCESSION_REQUEST"]
+        },
+        "title": { "type": "string", "description": "Title (4 to 120 characters)." },
+        "body": { "type": "string", "description": "Full prayer, testimony, poem, or faith experience (12 to 3000 characters)." },
+        "scriptureRef": { "type": "string", "description": "Optional Scripture or Patron Saint reference (0 to 100 characters)." },
+        "moderationPassed": { "type": "boolean", "description": "Must be true after pre-upload safety check." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "writingType", "title", "body", "scriptureRef", "moderationPassed", "createdAt"]
+    },
+    "CommunityWritingAmen": {
+      "title": "CommunityWritingAmen",
+      "description": "An authenticated user's 'Amen / Praying With You' toggle keyed by voter UID.",
+      "type": "object",
+      "properties": {
+        "writingId": { "type": "string", "description": "Parent writing document ID." },
+        "voterId": { "type": "string", "description": "Authenticated Firebase UID matching the document ID." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["writingId", "voterId", "updatedAt"]
     }
   },
   "firestore": {
@@ -251,6 +306,18 @@
     "/communitySuggestions/{suggestionId}/votes/{voterId}": {
       "schema": { "$ref": "#/entities/SuggestionPollVote" },
       "description": "Per-user live poll votes for each community app suggestion/petition."
+    },
+    "/communitySharedSongs/{songId}": {
+      "schema": { "$ref": "#/entities/CommunitySharedSong" },
+      "description": "Auto-moderated user-created songs with lyrics, instruments, notes, and tablature shared on the Community Board for preview and download."
+    },
+    "/communityWritings/{writingId}": {
+      "schema": { "$ref": "#/entities/CommunityWriting" },
+      "description": "Auto-moderated community prayers, testimonies, spiritual writings, faith experiences, and intercession requests."
+    },
+    "/communityWritings/{writingId}/amens/{voterId}": {
+      "schema": { "$ref": "#/entities/CommunityWritingAmen" },
+      "description": "Per-user 'Amen / Praying With You' support toggle on shared prayers and testimonies."
     }
   }
 }

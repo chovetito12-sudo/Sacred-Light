@@ -63,7 +63,9 @@ object CommunityContentModerator {
         "homeschool", "virtue", "kindness", "compassion", "humility", "patience", "courage",
         "earth", "creation", "nature", "environment", "animals", "wildlife", "forest", "ocean",
         "garden", "francis", "assisi", "juan diego", "joseph", "therese", "pio", "faustina",
-        "apparition", "vision", "miracle", "testimony", "fellowship", "community", "brother", "sister",
+        "apparition", "vision", "miracle", "testimony", "experience", "reflection", "devotional",
+        "poem", "poetry", "journal", "intercede", "intercession", "patron", "elyon", "jehovah",
+        "yahweh", "adonai", "shaddai", "kingdom", "fellowship", "community", "brother", "sister",
         "help", "support", "encouragement", "comfort", "strength", "wisdom", "guidance", "light",
         "sunday", "easter", "christmas", "lent", "advent", "pentecost", "fasting", "almsgiving",
         // Spanish faith & kindness terms
@@ -74,8 +76,9 @@ object CommunityContentModerator {
         "caridad", "amor", "misericordia", "gracia", "paz", "perdon", "perdonar", "sanacion",
         "bendicion", "bendiga", "gracias", "alabanza", "adoracion", "himno", "canto", "musica",
         "sagrado", "cruz", "cielo", "alma", "corazon", "familia", "ninos", "virtud", "bondad",
-        "tierra", "creacion", "naturaleza", "animales", "milagro", "testimonio", "hermano", "hermana",
-        "ayuda", "fortaleza", "sabiduria", "luz", "pascua", "navidad", "cuaresma", "adviento"
+        "tierra", "creacion", "naturaleza", "animales", "milagro", "testimonio", "experiencia",
+        "reflexion", "devocional", "poema", "escrito", "intercesion", "jehova", "yahveh", "reino",
+        "hermano", "hermana", "ayuda", "fortaleza", "sabiduria", "luz", "pascua", "navidad", "cuaresma", "adviento"
     )
 
     private val fellowshipGreetingLexicon: Set<String> = setOf(
@@ -275,6 +278,113 @@ object CommunityContentModerator {
                 allowed = false,
                 reasonEn = "Please keep conversation centered on faith, prayer, Scripture, encouragement, kindness, or caring for creation.",
                 reasonEs = "Por favor mantén la conversación centrada en la fe, oración, Biblia, respeto, aliento o cuidado de la creación."
+            )
+        }
+        return ModerationResult(allowed = true)
+    }
+
+    fun moderateSharedSong(
+        title: String,
+        description: String,
+        lyrics: String,
+        chordsLine: String,
+        tablature: String,
+        melodyNotes: String
+    ): ModerationResult {
+        val cleanTitle = title.trim()
+        val cleanDesc = description.trim()
+        val cleanLyrics = lyrics.trim()
+        val cleanTab = tablature.trim()
+        val cleanNotes = melodyNotes.trim()
+
+        if (cleanTitle.length < 3 || cleanTitle.length > 120) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Song title must be between 3 and 120 characters.",
+                reasonEs = "El título de la canción debe tener entre 3 y 120 caracteres."
+            )
+        }
+        if (cleanLyrics.length < 8 || cleanLyrics.length > 2400) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please include wholesome song lyrics (8 to 2,400 characters).",
+                reasonEs = "Por favor incluye la letra sana de tu canción (entre 8 y 2,400 caracteres)."
+            )
+        }
+        if (cleanDesc.length > 600 || cleanTab.length > 2400 || cleanNotes.length > 1200 || chordsLine.trim().length > 240) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Song description, tablature, chords, or notes exceed maximum length.",
+                reasonEs = "La descripción, tablatura, acordes o notas exceden el límite permitido."
+            )
+        }
+        val combinedText = "$cleanTitle $cleanDesc $cleanLyrics $chordsLine $cleanTab"
+        if (phoneOrLinkRegex.containsMatchIn(combinedText)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "For community safety, external URLs, emails, and phone numbers cannot be included in shared songs.",
+                reasonEs = "Por seguridad comunitaria, no se permiten enlaces externos, correos ni teléfonos en canciones compartidas."
+            )
+        }
+        if (containsBlockedTerm(combinedText)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Blocked by Auto-Moderation: Explicit, sexual, profane, violent, or inappropriate lyrics are strictly prohibited.",
+                reasonEs = "Bloqueado por Moderación Automática: Se prohíben letras sexuales, explícitas, groseras o inapropiadas."
+            )
+        }
+        if (!hasFaithRelevance("$cleanTitle $cleanDesc $cleanLyrics")) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Shared songs on this board must reflect faith, praise, prayer, Scripture, peace, kindness, family, or care for creation.",
+                reasonEs = "Las canciones compartidas deben reflejar fe, alabanza, oración, paz, bondad, familia o cuidado de la creación."
+            )
+        }
+        return ModerationResult(allowed = true)
+    }
+
+    fun moderatePrayerOrWriting(
+        title: String,
+        body: String,
+        scriptureRef: String = ""
+    ): ModerationResult {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        val cleanRef = scriptureRef.trim()
+        if (cleanTitle.length < 4 || cleanBody.length < 12) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please enter a clear title (4+ characters) and your prayer, testimony, or writing (12+ characters).",
+                reasonEs = "Por favor escribe un título claro (4+ caracteres) y tu oración, testimonio o escrito (12+ caracteres)."
+            )
+        }
+        if (cleanTitle.length > 120 || cleanBody.length > 3000 || cleanRef.length > 100) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Titles must be under 120 characters, references under 100, and prayers/writings under 3,000 characters.",
+                reasonEs = "El título debe tener máximo 120 caracteres, la referencia 100 y el texto 3,000 caracteres."
+            )
+        }
+        val combined = "$cleanTitle $cleanBody $cleanRef"
+        if (phoneOrLinkRegex.containsMatchIn(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "For community safety, external URLs, email addresses, and phone numbers cannot be posted.",
+                reasonEs = "Por seguridad comunitaria, no se permiten enlaces externos, correos ni teléfonos."
+            )
+        }
+        if (containsBlockedTerm(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Blocked by Auto-Moderation: Sexual, explicit, profane, violent, or inappropriate content is strictly prohibited.",
+                reasonEs = "Bloqueado por Moderación Automática: Se prohíbe estrictamente contenido sexual, explícito, grosero o inapropiado."
+            )
+        }
+        if (!hasFaithRelevance(combined)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Shared prayers, writings, and testimonies must genuinely relate to faith, God, prayer, Scripture, saints, gratitude, healing, or spiritual encouragement.",
+                reasonEs = "Las oraciones, escritos y testimonios deben relacionarse con la fe, Dios, oración, Biblia, santos, gratitud, sanación o aliento espiritual."
             )
         }
         return ModerationResult(allowed = true)

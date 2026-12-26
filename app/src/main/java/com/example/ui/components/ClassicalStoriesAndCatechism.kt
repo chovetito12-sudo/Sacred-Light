@@ -54,11 +54,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.material3.CircularProgressIndicator
+import com.example.data.ai.GeneratedStoryAudience
+import com.example.data.ai.WeeklyAutoStoryRepository
+import com.example.data.ai.WeeklyGeneratedStoryRecord
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -106,13 +113,114 @@ fun ClassicalAnimatedStoriesContent(
     var activeGalleryArt by remember { mutableStateOf<PublicDomainArtEntry?>(null) }
 
     val context = LocalContext.current
-    val classicalStories = OfflineCatechismAndStoriesData.classicalAnimatedStories
+    val scope = rememberCoroutineScope()
+    var weeklyRecords by remember {
+        mutableStateOf(
+            WeeklyAutoStoryRepository.loadAllStoredStories(context)
+                .filter { it.audience == GeneratedStoryAudience.CLASSICAL }
+        )
+    }
+    var isGeneratingWeekly by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        isGeneratingWeekly = true
+        weeklyRecords = WeeklyAutoStoryRepository.ensureWeeklyStoryForAudience(
+            context = context,
+            audience = GeneratedStoryAudience.CLASSICAL
+        )
+        isGeneratingWeekly = false
+    }
+
+    val weeklyArtById = remember(weeklyRecords) {
+        weeklyRecords.associate { it.id to it.artPathOrUri }
+    }
+    val classicalStories = remember(weeklyRecords) {
+        weeklyRecords.map { WeeklyAutoStoryRepository.toClassicalStory(it) } +
+            OfflineCatechismAndStoriesData.classicalAnimatedStories
+    }
     val publicGallery = OfflineClassicalMegaStories.publicDomainMasterworks
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Weekly Auto-Generated Saint & Bible Stories Card (keeps all past stories permanently!)
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("classical_weekly_stories_banner")
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isEs) {
+                                "Historias Semanales Auto-Generadas de Santos y la Biblia (${weeklyRecords.size} guardadas)"
+                            } else {
+                                "Weekly Auto-Generated Saint & Bible Stories (${weeklyRecords.size} archived)"
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "Cada semana se crea una historia nueva con audio y pintura del museo (descarga arte nuevo si no está en la app). Todas las historias anteriores permanecen en la lista."
+                            } else {
+                                "A new story with audio & matched sacred art arrives every week (downloading fresh public-domain paintings when needed). All older stories stay permanently in your list."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
+                        )
+                    }
+                    if (isGeneratingWeekly) {
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                    }
+                }
+                FilledTonalButton(
+                    onClick = {
+                        if (!isGeneratingWeekly) {
+                            scope.launch {
+                                isGeneratingWeekly = true
+                                weeklyRecords = WeeklyAutoStoryRepository.generateAndAppendStory(
+                                    context = context,
+                                    audience = GeneratedStoryAudience.CLASSICAL
+                                ).filter { it.audience == GeneratedStoryAudience.CLASSICAL }
+                                isGeneratingWeekly = false
+                            }
+                        }
+                    },
+                    enabled = !isGeneratingWeekly,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("classical_generate_weekly_story_button")
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        if (isGeneratingWeekly) {
+                            if (isEs) "Creando historia y buscando arte..." else "Generating story & artwork..."
+                        } else if (isEs) {
+                            "Generar Nueva Historia de Santo/Biblia Ahora"
+                        } else {
+                            "Generate New Saint/Bible Story Now"
+                        }
+                    )
+                }
+            }
+        }
         // Public-Domain Museum Sacred Art Gallery (Free Open-Access Masterworks)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
@@ -377,8 +485,9 @@ fun ClassicalAnimatedStoriesContent(
                     .testTag("classical_story_card_${story.id}")
             ) {
                 Column {
-                    val uniqueStoryArt = remember(story.id) {
-                        UniqueSacredArtworkResolver.uniqueArtForStory(context, story.id)
+                    val uniqueStoryArt = remember(story.id, weeklyArtById) {
+                        weeklyArtById[story.id]?.takeIf { it.isNotBlank() }
+                            ?: UniqueSacredArtworkResolver.uniqueArtForStory(context, story.id)
                     }
                     BundledOfflineAssetImage(
                         imageUriOrPath = uniqueStoryArt,

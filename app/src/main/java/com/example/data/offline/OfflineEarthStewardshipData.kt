@@ -3,7 +3,9 @@ package com.example.data.offline
 enum class EarthTopicCategory(val labelEn: String, val labelEs: String) {
     GROUPS("Groups & Orgs", "Grupos y Org."),
     PIONEERS("Leaders & Pioneers", "Líderes y Pioneros"),
-    SCIENCE_MEDICINE("Science & Medicine", "Ciencia y Medicina"),
+    SCIENCE_MEDICINE("Environmental Science", "Ciencia Ambiental"),
+    CLIMATE_CHANGE("Climate Change", "Cambio Climático"),
+    MEDICINE_WELLNESS("Medicine & Healing", "Medicina y Salud"),
     CLEAN_ENERGY("Alternative Energy", "Energía Limpia"),
     ENDANGERED_SPECIES("Endangered Species", "Especies en Peligro"),
     HOW_TO_HELP("How We Can Help", "Cómo Ayudar"),
@@ -534,6 +536,147 @@ object OfflineEarthStewardshipData {
             spiritualLensEn = "“Ask the animals, and they will teach you, or the birds in the sky, and they will tell you.” — Job 12:7",
             spiritualLensEs = "«Pregunta a los animales y te enseñarán; a las aves del cielo, y te lo harán saber.» — Job 12:7",
             url = "https://biomimicry.org/"
+        ),
+
+        // ==================== 8. CLIMATE CHANGE SCIENCE & HOPEFUL SOLUTIONS ====================
+        EarthStewardshipEntry(
+            id = "climate_greenhouse_carbon_cycle",
+            category = EarthTopicCategory.CLIMATE_CHANGE,
+            titleEn = "Climate Science 101: The Greenhouse Blanket & Carbon Cycle",
+            titleEs = "Ciencia del Clima 101: Efecto Invernadero y Ciclo del Carbono",
+            badgeEn = "NASA Climate • IPCC • Atmospheric Science",
+            badgeEs = "NASA Clima • IPCC • Ciencia Atmosférica",
+            summaryEn = "Earth's atmosphere acts like a delicate thermal blanket. Burning fossil fuels and clearing forests releases billions of tons of excess carbon dioxide and methane, trapping extra heat and intensifying droughts, floods, and storms.",
+            summaryEs = "La atmósfera terrestre funciona como una manta térmica delicada. Quemar combustibles fósiles y talar bosques libera exceso de CO₂ y metano, atrapando calor e intensificando sequías, inundaciones y tormentas.",
+            detailEn = "Before the Industrial Revolution, atmospheric CO₂ hovered near 280 parts per million (ppm); today it exceeds 420 ppm—the highest in millions of years. The encouraging truth: clean solar/wind electricity, heat pumps, public transit, reforestation, and reducing food waste can rapidly bend the curve and restore atmospheric balance.",
+            detailEs = "Antes de la Revolución Industrial el CO₂ rondaba 280 ppm; hoy supera 420 ppm. La buena noticia: la electricidad solar/eólica, el transporte limpio, la reforestación y evitar el desperdicio de alimentos pueden estabilizar el clima para las futuras generaciones.",
+            spiritualLensEn = "Caring for the climate is loving our grandchildren and the world's poorest neighbors before we even meet them (Pope Francis, Laudato Si' §25).",
+            spiritualLensEs = "Cuidar el clima es amar a nuestros nietos y a los vecinos más vulnerables de la Tierra (Papa Francisco, Laudato Si' §25).",
+            url = "https://science.nasa.gov/climate-change/"
+        ),
+        EarthStewardshipEntry(
+            id = "climate_oceans_coral_ice",
+            category = EarthTopicCategory.CLIMATE_CHANGE,
+            titleEn = "Oceans, Coral Reefs & Polar Ice: Earth's Great Thermostat",
+            titleEs = "Océanos, Arrecifes de Coral y Hielo Polar: Termostato del Planeta",
+            badgeEn = "NOAA • Marine Ecology • Blue Carbon",
+            badgeEs = "NOAA • Ecología Marina • Carbono Azul",
+            summaryEn = "Oceans absorb over 90% of excess planetary heat and roughly a quarter of human CO₂ emissions—protecting land life, yet warming waters cause coral bleaching and ocean acidification.",
+            summaryEs = "Los océanos absorben más del 90% del calor excedente y una cuarta parte del CO₂ humano, pero el calentamiento blanquea corales y acidifica el mar.",
+            detailEn = "Coastal mangroves, seagrass meadows, and kelp forests ('Blue Carbon' ecosystems) store up to 5 times more carbon per acre than tropical forests while shielding coastal towns from storm surges and nurturing baby fish.",
+            detailEs = "Los manglares, praderas marinas y bosques de algas («Carbono Azul») almacenan hasta 5 veces más carbono por hectárea que un bosque tropical y protegen las costas de huracanes.",
+            spiritualLensEn = "“The sea is His, for He made it.” — Psalm 95:5. Protecting coastal reefs and ocean life preserves God's living symphony beneath the waves.",
+            spiritualLensEs = "«Suyo es el mar, pues Él lo hizo.» — Salmo 95:5. Proteger arrecifes y océanos cuida la sinfonía viva de Dios bajo las aguas.",
+            url = "https://www.noaa.gov/climate"
+        ),
+        EarthStewardshipEntry(
+            id = "climate_regenerative_soil_reforestation",
+            category = EarthTopicCategory.CLIMATE_CHANGE,
+            titleEn = "Reforestation, Regenerative Agriculture & Living Soil Carbon",
+            titleEs = "Reforestación, Agricultura Regenerativa y Carbono en el Suelo",
+            badgeEn = "Drawdown • Composting • Agroforestry",
+            badgeEs = "Reforestación • Composta • Agroforestería",
+            summaryEn = "Healthy, living soil filled with fungi, roots, and compost pulls carbon straight out of the air and locks it underground while holding rainwater during droughts.",
+            summaryEs = "Un suelo vivo rico en hongos benéficos, raíces y composta captura carbono del aire, lo guarda bajo tierra y retiene agua de lluvia en sequías.",
+            detailEn = "Practical solutions anyone can champion: planting native shade trees, composting kitchen scraps instead of landfilling them (which cuts methane), practicing cover-cropping and no-till gardening, and supporting local regenerative family farms.",
+            detailEs = "Soluciones prácticas al alcance de todos: plantar árboles nativos, hacer composta casera (evitando gas metano en vertederos), usar cultivos de cobertura y apoyar a agricultores regenerativos locales.",
+            spiritualLensEn = "“The Lord God took the man and put him in the Garden of Eden to till it and keep it.” — Genesis 2:15",
+            spiritualLensEs = "«Tomó Dios al ser humano y lo puso en el jardín del Edén para que lo cultivara y lo cuidara.» — Génesis 2:15",
+            url = "https://drawdown.org/"
+        ),
+        EarthStewardshipEntry(
+            id = "climate_resilience_vulnerable_communities",
+            category = EarthTopicCategory.CLIMATE_CHANGE,
+            titleEn = "Climate Justice, Community Resilience & Disaster Preparedness",
+            titleEs = "Justicia Climática, Resiliencia Comunitaria y Prevención",
+            badgeEn = "Human Solidarity • Adaptation • Mercy",
+            badgeEs = "Solidaridad Humana • Adaptación • Misericordia",
+            summaryEn = "Small island nations, rural farmers, and low-income neighborhoods often face the harshest droughts, heatwaves, and floods despite emitting the least pollution.",
+            summaryEs = "Las naciones insulares, campesinos y barrios humildes sufren las sequías, olas de calor e inundaciones más duras aunque contaminen menos.",
+            detailEn = "Building local resilience means urban tree canopies that cool hot streets by 5–9°F, rainwater harvesting barrels, solar microgrids for clinics, community cooling shelters for seniors, and generous solidarity through disaster-relief ministries.",
+            detailEs = "Construir resiliencia incluye arbolado urbano que refresca calles, captación de agua de lluvia, microrredes solares en clínicas, refugios climáticos para ancianos y solidaridad en emergencias.",
+            spiritualLensEn = "“Bear one another's burdens, and so fulfill the law of Christ.” — Galatians 6:2",
+            spiritualLensEs = "«Lleven los unos las cargas de los otros, y así cumplirán la ley de Cristo.» — Gálatas 6:2",
+            url = "https://www.unep.org/topics/climate-action"
+        ),
+
+        // ==================== 9. ADDITIONAL ENVIRONMENTAL SCIENCE DEEP DIVES ====================
+        EarthStewardshipEntry(
+            id = "env_sci_watersheds_freshwater",
+            category = EarthTopicCategory.SCIENCE_MEDICINE,
+            titleEn = "Freshwater Ecology, Wetlands & Watershed Stewardship",
+            titleEs = "Ecología de Agua Dulce, Humedales y Cuencas Hidrográficas",
+            badgeEn = "Hydrology • Natural Filtration • Clean Water",
+            badgeEs = "Hidrología • Filtración Natural • Agua Limpia",
+            summaryEn = "Less than 1% of Earth's water is accessible liquid freshwater. Wetlands act as nature's kidneys—filtering sediment, absorbing floodwaters, and recharging underground aquifers.",
+            summaryEs = "Menos del 1% del agua del planeta es agua dulce líquida accesible. Los humedales son los riñones de la Tierra: filtran impurezas, frenan inundaciones y recargan acuíferos.",
+            detailEn = "Every storm drain flows to a local creek, river, or bay. Never pour motor oil, paint, unused medicines, or harsh lawn chemicals onto pavement or soil; plant native rain gardens and fix dripping faucets to save thousands of gallons each year.",
+            detailEs = "Cada alcantarilla desemboca en ríos o mares. Nunca viertas aceites, pinturas, medicamentos ni químicos tóxicos al desagüe; crea jardines de lluvia con plantas nativas y repara fugas en casa.",
+            spiritualLensEn = "St. Francis praised 'Sister Water, who is very useful and humble and precious and chaste.'",
+            spiritualLensEs = "San Francisco alabó a «la Hermana Agua, la cual es muy útil y humilde y preciosa y casta».",
+            url = "https://www.epa.gov/watersheds"
+        ),
+        EarthStewardshipEntry(
+            id = "env_sci_pollinators_microbiome",
+            category = EarthTopicCategory.SCIENCE_MEDICINE,
+            titleEn = "Pollinators, Mycorrhizal Fungi & the Web of Biodiversity",
+            titleEs = "Polinizadores, Hongos Micorrícicos y la Red de Biodiversidad",
+            badgeEn = "Botany • Entomology • Soil Biology",
+            badgeEs = "Botánica • Entomología • Biología del Suelo",
+            summaryEn = "Roughly 1 in 3 bites of food we eat depends on bees, butterflies, hummingbirds, and bats—while underground mycorrhizal fungal networks allow forest trees to share water and nutrients with neighbors.",
+            summaryEs = "Casi 1 de cada 3 bocados que comemos depende de abejas, mariposas, colibríes y murciélagos; bajo tierra, los hongos micorrícicos conectan raíces para compartir agua y nutrientes.",
+            detailEn = "Planting pesticide-free native wildflowers (milkweed, lavender, salvia, sunflowers), leaving small patches of bare soil for solitary native bees, and offering a shallow pebble bee-bath turns any balcony or backyard into a wildlife sanctuary.",
+            detailEs = "Sembrar flores nativas sin pesticidas (asclepia, lavanda, salvia, girasoles) y colocar un platito con piedritas y agua convierte cualquier balcón o patio en un refugio para polinizadores.",
+            spiritualLensEn = "Creation is not a pile of isolated parts—it is a communion of creatures woven together by divine wisdom (Psalm 104:24).",
+            spiritualLensEs = "La creación no son piezas aisladas: es una comunión viva tejida con sabiduría divina (Salmo 104:24).",
+            url = "https://www.pollinator.org/"
+        ),
+
+        // ==================== 10. MEDICINE, NATURAL HEALING & PUBLIC HEALTH ====================
+        EarthStewardshipEntry(
+            id = "med_ethnobotany_nature_pharmacy",
+            category = EarthTopicCategory.MEDICINE_WELLNESS,
+            titleEn = "Nature's Pharmacy: How Ecosystems Inspire Life-Saving Medicine",
+            titleEs = "La Farmacia de la Naturaleza: Plantas que Salvan Vidas",
+            badgeEn = "Pharmacology • Ethnobotany • WHO",
+            badgeEs = "Farmacología • Etnobotánica • OMS",
+            summaryEn = "Over 40% of modern pharmaceutical medicines trace their discovery to plants, fungi, and natural organisms—proving that protecting biodiversity directly protects human health.",
+            summaryEs = "Más del 40% de los medicamentos modernos provienen de plantas, hongos y organismos naturales: cuidar la biodiversidad salva vidas humanas.",
+            detailEn = "Landmarks of nature-inspired medicine include penicillin (from Penicillium mold), aspirin (inspired by willow bark salicin), artemisinin (Nobel-winning malaria treatment from sweet wormwood), quinine (cinchona bark), and paclitaxel (Pacific yew tree for cancer care). Note: Educational overview only—always consult a licensed physician or pharmacist before taking any medication or herbal supplement.",
+            detailEs = "Hitos médicos nacidos de la naturaleza: penicilina (hongo Penicillium), aspirina (corteza de sauce), artemisinina contra la malaria (Premio Nobel), quinina y paclitaxel. Nota: Contenido educativo—consulta siempre a un médico o profesional de salud antes de tomar medicamentos o remedios herbales.",
+            spiritualLensEn = "“The Lord created medicines out of the earth, and a sensible person will not despise them.” — Sirach 38:4",
+            spiritualLensEs = "«El Señor hizo brotar de la tierra las medicinas, y el hombre prudente no las desprecia.» — Eclesiástico 38:4",
+            url = "https://www.who.int/"
+        ),
+        EarthStewardshipEntry(
+            id = "med_hildegard_monastic_healing",
+            category = EarthTopicCategory.MEDICINE_WELLNESS,
+            titleEn = "St. Hildegard of Bingen & the Catholic Tradition of Hospitals",
+            titleEs = "Santa Hildegarda de Bingen y la Tradición de Hospitales y Sanación",
+            badgeEn = "Doctor of the Church • Holistic Care • History of Medicine",
+            badgeEs = "Doctora de la Iglesia • Salud Integral • Historia Médica",
+            summaryEn = "Centuries before modern hospitals, Christian monasteries cared for the sick regardless of wealth. St. Hildegard of Bingen (1098–1179) authored 'Physica' and 'Causae et Curae', uniting herbal science, nutrition, sleep, music, and peace of soul.",
+            summaryEs = "Siglos antes de los hospitales modernos, los monasterios cuidaban a los enfermos sin distinción. Santa Hildegarda de Bingen escribió «Physica», uniendo botánica, nutrición, descanso, música y paz interior.",
+            detailEn = "St. Basil the Great founded the first public hospital complex (the Basiliad, 369 AD), and St. Luke—author of the Third Gospel—was himself a beloved physician (Colossians 4:14). Faith embraces honest medical science, compassionate nursing, clean sanitation, and prayer for the sick working together.",
+            detailEs = "San Basilio fundó el primer gran hospital público en el año 369, y San Lucas evangelista era médico (Colosenses 4:14). La fe abraza la ciencia médica rigurosa, la enfermería compasiva y la oración por los enfermos.",
+            spiritualLensEn = "True healing honors body, mind, and spirit as a temple of the Holy Spirit (1 Corinthians 6:19).",
+            spiritualLensEs = "La verdadera sanación honra cuerpo, mente y espíritu como templo del Espíritu Santo (1 Corintios 6:19).",
+            url = "https://www.nlm.nih.gov/"
+        ),
+        EarthStewardshipEntry(
+            id = "med_preventive_wellness_clean_water",
+            category = EarthTopicCategory.MEDICINE_WELLNESS,
+            titleEn = "Preventive Public Health: Clean Air, Safe Water & Daily Wellness",
+            titleEs = "Salud Pública Preventiva: Aire Limpio, Agua Segura y Bienestar Diario",
+            badgeEn = "Public Health • Nutrition • Mental Peace",
+            badgeEs = "Salud Pública • Nutrición • Paz Mental",
+            summaryEn = "Clean drinking water, smoke-free air, hand hygiene, nutritious whole foods, restorative sleep, daily walking in nature, and strong family bonds are among the strongest predictors of a long, healthy life.",
+            summaryEs = "Agua potable limpia, aire sano, higiene, alimentos naturales, sueño reparador, caminar en la naturaleza y lazos familiares fuertes son pilares de una vida larga y saludable.",
+            detailEn = "Daily evidence-based wellness habits: hydrate with clean water, eat colorful vegetables/fruits/legumes, get 20–30 minutes of gentle morning sunlight and movement, practice slow gratitude breathing to lower stress hormones, keep vaccinations and routine checkups current with your doctor, and learn basic First Aid & CPR to help family and neighbors in emergencies.",
+            detailEs = "Hábitos diarios basados en ciencia: hidrátate bien, come frutas/verduras/legumbres, camina 20–30 minutos al sol de la mañana, practica respiración serena y gratitud para reducir el estrés, acude a tus revisiones médicas y aprende Primeros Auxilios y RCP para ayudar en emergencias.",
+            spiritualLensEn = "“A joyful heart is good medicine.” — Proverbs 17:22. Caring for our health equips us to love and serve others with energy and grace.",
+            spiritualLensEs = "«El corazón alegre es una buena medicina.» — Proverbios 17:22. Cuidar nuestra salud nos da fuerzas para amar y servir mejor.",
+            url = "https://www.cdc.gov/healthyweight/index.html"
         )
     )
 }

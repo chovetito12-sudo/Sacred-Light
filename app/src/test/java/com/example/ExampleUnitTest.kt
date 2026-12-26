@@ -586,12 +586,13 @@ class ExampleUnitTest {
                 stigmata.any { it.recognition == com.example.data.offline.StigmataRecognition.LESSER_KNOWN_REPORTED }
         )
 
-        // 2. Front-of-App Core Faith & Universal Love Primer (Jesus' Love FIRST, Christian before Catholic, Ecumenism AFTER Catholic)
+        // 2. Front-of-App Core Faith & Universal Love Primer (Jesus' Love FIRST, Christian before Catholic, Ecumenism AFTER Catholic, Names of God starting with El Elyon AFTER Ecumenism)
         val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
-        assertEquals(7, pillars.size)
+        assertEquals(8, pillars.size)
         assertEquals("jesus_love_respect", pillars.first().id)
         assertEquals("meaning_catholic", pillars[5].id)
-        assertEquals("ecumenism_unity", pillars.last().id)
+        assertEquals("ecumenism_unity", pillars[6].id)
+        assertEquals("names_of_god_el_elyon", pillars.last().id)
         assertTrue(pillars.any { it.id == "adoration_latria" && it.summaryEn.contains("God", ignoreCase = true) })
         assertTrue(pillars.any { it.id == "dulia_veneration" })
         assertTrue(pillars.any { it.id == "hyperdulia_mary" })
@@ -961,7 +962,7 @@ class ExampleUnitTest {
     fun v22_ecumenism_instruments_full_songs_4500_saints_and_matched_artwork() {
         // 1. Ecumenism pillar right after Catholic in Heart of the Faith
         val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
-        assertEquals(7, pillars.size)
+        assertTrue(pillars.size >= 7)
         assertEquals("meaning_catholic", pillars[5].id)
         assertEquals("ecumenism_unity", pillars[6].id)
         assertTrue(pillars[6].scriptureEn.contains("John 17:21"))
@@ -1107,7 +1108,275 @@ class ExampleUnitTest {
         assertTrue(webGuide.contains("Android") && webGuide.contains("iOS") && webGuide.contains("Windows") && webGuide.contains("Linux"))
         assertTrue(webGuide.contains("Firebase"))
 
-        // 4. Release Notes v23
-        assertEquals(23, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        // 4. Release Notes v23+
+        assertTrue(
+            "Expected release changelog versionCode >= 23",
+            com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 23
+        )
+    }
+
+    @Test
+    fun v24_weekly_stories_ebooks_earth_family_howto_and_user_music_sharing() {
+        // 1. Weekly Auto-Generated Stories (Classical & Kids) + permanent archive JSON round-trip
+        val weekKey = com.example.data.ai.WeeklyAutoStoryRepository.currentWeekKey()
+        assertTrue("Expected YYYY-Www weekKey, got $weekKey", Regex("""\d{4}-W\d{2}""").matches(weekKey))
+
+        val sampleSaint = com.example.data.offline.OfflineSaintsCompendium.allSaints.first()
+        val samplePassage = com.example.data.offline.OfflineScriptureData.offlineScriptures.first()
+        val classicalWeekly = com.example.data.ai.WeeklyAutoStoryRepository.buildOfflineWeeklyStory(
+            storyId = "weekly_classical_test_1",
+            weekKey = weekKey,
+            audience = com.example.data.ai.GeneratedStoryAudience.CLASSICAL,
+            useSaint = true,
+            saint = sampleSaint,
+            scripture = samplePassage,
+            artPathOrUri = null,
+            artAttrEn = "Bundled Sacred Light Art",
+            artAttrEs = "Arte incluido en Sacred Light"
+        )
+        val kidsWeekly = com.example.data.ai.WeeklyAutoStoryRepository.buildOfflineWeeklyStory(
+            storyId = "weekly_kids_test_1",
+            weekKey = weekKey,
+            audience = com.example.data.ai.GeneratedStoryAudience.KIDS,
+            useSaint = false,
+            saint = sampleSaint,
+            scripture = samplePassage,
+            artPathOrUri = null,
+            artAttrEn = "Bundled Sacred Light Art",
+            artAttrEs = "Arte incluido en Sacred Light"
+        )
+        val classicalConverted = com.example.data.ai.WeeklyAutoStoryRepository.toClassicalStory(classicalWeekly)
+        val kidsConverted = com.example.data.ai.WeeklyAutoStoryRepository.toKidsStory(kidsWeekly, isEs = false)
+        assertTrue(classicalConverted.scenes.size >= 3)
+        assertTrue(kidsConverted.scenes.size >= 3)
+        assertEquals("SAINT", classicalWeekly.sourceCategory)
+        assertEquals("BIBLE", kidsWeekly.sourceCategory)
+        assertTrue(classicalConverted.subtitleEn.contains(weekKey))
+        assertTrue(kidsConverted.subtitle.contains(weekKey))
+
+        // 2. Archive.org & Gutenberg.org Christian/Catholic Ebooks + In-App Ebook parser & asset selector
+        val curatedBooks = com.example.data.network.InAppEbookRepository.curatedChristianCatholicBooks
+        assertTrue("Expected 25+ curated Gutenberg/Archive books, found ${curatedBooks.size}", curatedBooks.size >= 25)
+        curatedBooks.forEach { book ->
+            assertTrue("Book ${book.id} missing cover thumbnail", book.thumbnailUrl?.startsWith("https://") == true)
+            assertTrue("Book ${book.id} missing readable asset", book.downloads.isNotEmpty())
+            assertTrue(
+                "Book ${book.id} must resolve a readable in-app asset",
+                com.example.data.network.InAppEbookRepository.pickBestReadableAsset(book) != null
+            )
+        }
+        val stripped = com.example.data.network.InAppEbookRepository.stripHtmlToReadableProse(
+            "<h1>Chapter I</h1><p>Peace &amp; love to all creation.</p><script>alert(1)</script>"
+        )
+        assertTrue(stripped.contains("Peace & love"))
+        org.junit.Assert.assertFalse(stripped.contains("alert"))
+        val chapters = com.example.data.network.InAppEbookRepository.splitLongTextIntoChapters(
+            "CHAPTER I\nThe Beginning\n\n" + "Grace and peace be with you always. ".repeat(60) +
+                "\n\nCHAPTER II\nStewardship\n\n" + "Care for one another and the Earth. ".repeat(60),
+            fallbackTitle = "Test Book"
+        )
+        assertTrue("Expected at least 2 chapters, got ${chapters.size}", chapters.size >= 2)
+        assertEquals("1.0 MB", com.example.data.network.InAppEbookRepository.formatFileSize(1_048_576L))
+
+        // 3. Expanded Earth Stewardship: Environmental Science, Climate Change & Medicine
+        val earthEntries = com.example.data.offline.OfflineEarthStewardshipData.entries
+        assertTrue(earthEntries.count { it.category == com.example.data.offline.EarthTopicCategory.SCIENCE_MEDICINE } >= 4)
+        assertTrue(earthEntries.count { it.category == com.example.data.offline.EarthTopicCategory.CLIMATE_CHANGE } >= 4)
+        assertTrue(earthEntries.count { it.category == com.example.data.offline.EarthTopicCategory.MEDICINE_WELLNESS } >= 3)
+
+        // 4. Family, Home, Morals, Values, Ethics, Self-Help & Self-Sufficient How-To Workshop
+        val howToGuides = com.example.data.offline.OfflineFamilyHomeHowToData.guides
+        assertTrue("Expected 14+ family & how-to guides, found ${howToGuides.size}", howToGuides.size >= 14)
+        com.example.data.offline.FamilyHowToCategory.entries.forEach { cat ->
+            assertTrue("Category ${cat.name} must have at least one guide", howToGuides.any { it.category == cat })
+        }
+        val combinedHowToText = howToGuides.joinToString(" ") {
+            "${it.titleEn} ${it.subtitleEn} ${it.stepsEn.joinToString(" ")}"
+        }.lowercase()
+        listOf(
+            "moral", "ethic", "self-help", "knit", "sew", "cook", "garden",
+            "fish", "carpentry", "weld", "science", "prospect", "engineering", "architecture"
+        ).forEach { topic ->
+            assertTrue("Family/How-To workshop missing requested topic '$topic'", combinedHowToText.contains(topic))
+        }
+
+        // 5. User Music Creator Studio & Auto-Generated 6-String Tablature + Ensemble Instruments
+        val templates = com.example.data.music.UserCreatedMusicRepository.starterTemplates
+        assertTrue(templates.size >= 3)
+        val generatedTab = com.example.data.music.UserCreatedMusicRepository.autoGenerateGuitarTabFromNotesAndChords(
+            melodyNotes = "C4 E4 G4 C5 A4 G4 E4 C4",
+            chordsLine = "C - F - G - C",
+            keySignature = "C Major"
+        )
+        listOf("e|", "B|", "G|", "D|", "A|", "E|").forEach { stringPrefix ->
+            assertTrue("Generated guitar tab missing string $stringPrefix", generatedTab.contains(stringPrefix))
+        }
+        val customSong = com.example.data.music.UserCreatedSong(
+            id = "song_test_1",
+            title = "Morning Praise in the Garden",
+            composerName = "Maria",
+            lyrics = "Morning sun shines on the hills,\nLord of grace our spirit fills,\nPeace and love through every day,\nGuide our family on Your way.",
+            instrument = com.example.media.MidiInstrument.ACOUSTIC_GUITAR.name,
+            secondaryInstruments = listOf(com.example.media.MidiInstrument.CELESTIAL_HARP.name),
+            bpm = 96,
+            keySignature = "G Major",
+            chordsLine = "G - C - D - G",
+            melodyNotes = "G4 B4 D5 G5 E5 D5 B4 G4",
+            tablature = generatedTab,
+            sourceType = com.example.data.music.UserCreatedSong.SOURCE_DOWNLOADED,
+            sharedPostId = "shared_post_42"
+        )
+        assertEquals("Morning Praise in the Garden", customSong.title)
+        assertEquals(com.example.media.MidiInstrument.ACOUSTIC_GUITAR, customSong.primaryMidiInstrument())
+        assertEquals(listOf(com.example.media.MidiInstrument.CELESTIAL_HARP), customSong.ensembleInstruments())
+        assertEquals(com.example.data.music.UserCreatedSong.SOURCE_DOWNLOADED, customSong.sourceType)
+
+        // 6. Community Shared Music pre-upload auto-moderation
+        val allowedSong = com.example.data.community.CommunityContentModerator.moderateSharedSong(
+            title = customSong.title,
+            description = "A peaceful sunrise hymn for family prayer.",
+            lyrics = customSong.lyrics,
+            chordsLine = customSong.chordsLine,
+            tablature = customSong.tablature,
+            melodyNotes = customSong.melodyNotes
+        )
+        assertTrue("Wholesome praise song must be allowed", allowedSong.allowed)
+
+        val blockedExplicitSong = com.example.data.community.CommunityContentModerator.moderateSharedSong(
+            title = "Bad Song",
+            description = "Explicit content",
+            lyrics = "Some explicit porn lyrics with https://spam.example.com and email me@test.com",
+            chordsLine = "C - G",
+            tablature = generatedTab,
+            melodyNotes = "C4 E4 G4"
+        )
+        org.junit.Assert.assertFalse("Explicit/link/PII song must be blocked", blockedExplicitSong.allowed)
+
+        // 7. Synced Privacy Policy (in-app & HTML) + v24 Release Changelog
+        val policyEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = false)
+        assertTrue(policyEn.contains("Music Creator Studio"))
+        assertTrue(policyEn.contains("Shared Music"))
+        assertTrue(policyEn.contains("In-App Ebook Viewer"))
+        assertTrue(policyEn.contains("Climate Change"))
+        assertTrue(policyEn.contains("How-To Workshop"))
+
+        val htmlPolicy = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(htmlPolicy.contains("Music Creator Studio"))
+        assertTrue(htmlPolicy.contains("Shared Music"))
+        assertTrue(htmlPolicy.contains("In-App Ebook Viewer"))
+        assertTrue(htmlPolicy.contains("Climate Change"))
+        assertTrue(htmlPolicy.contains("How-To Workshop"))
+
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 24)
+    }
+
+    @Test
+    fun v25_names_of_god_jw_revolving_daily_notif_glossary_history_intercessors_and_writings() {
+        // 1. Names of God right after Ecumenism starting with EL ELYON
+        val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
+        assertEquals("ecumenism_unity", pillars[6].id)
+        assertEquals("names_of_god_el_elyon", pillars[7].id)
+        val namesOfGod = com.example.ui.components.CoreFaithAndLovePrimerData.namesOfGod
+        assertTrue("Expected 12+ sacred names of God, got ${namesOfGod.size}", namesOfGod.size >= 12)
+        assertEquals("EL ELYON", namesOfGod.first().nameEn)
+        assertTrue(namesOfGod.first().originalScript.isNotBlank())
+
+        // 2. Jehovah's Witnesses perspective across InterpretationLens, OfflineTranslationsData, World Bibles & News
+        assertTrue(com.example.data.model.InterpretationLens.entries.contains(com.example.data.model.InterpretationLens.JEHOVAHS_WITNESS))
+        assertTrue(
+            com.example.data.offline.OfflineTranslationsData.interpretationNote(
+                com.example.data.model.InterpretationLens.JEHOVAHS_WITNESS,
+                AppLanguage.ENGLISH
+            ).contains("Jehovah", ignoreCase = true)
+        )
+        assertTrue(com.example.data.offline.OfflineExpandedBibleHistoryData.jehovahsWitnessTopics.size >= 5)
+        assertTrue(com.example.data.news.NewsPerspective.entries.contains(com.example.data.news.NewsPerspective.JEHOVAHS_WITNESS))
+        assertTrue(com.example.data.news.SacredNewsRepository.trustedFeeds.any { it.perspective == com.example.data.news.NewsPerspective.JEHOVAHS_WITNESS })
+
+        // 3. Revolving Daily Prayer, Devotional & Reflection + Reliable Daily Notification Schedule Math
+        val cycles = com.example.data.offline.OfflineDailyRevolvingDevotionsData.entries
+        assertTrue("Expected 14+ rotating daily cycles, got ${cycles.size}", cycles.size >= 14)
+        val dayA = com.example.data.offline.OfflineDailyRevolvingDevotionsData.entryForDayOfYear(100)
+        val dayB = com.example.data.offline.OfflineDailyRevolvingDevotionsData.entryForDayOfYear(101)
+        assertTrue("Consecutive days must revolve to distinct devotions", dayA.dayIndex != dayB.dayIndex)
+        assertTrue(dayA.dailyPrayerEn.length >= 60 && dayA.devotionalBodyEn.length >= 60 && dayA.reflectionPromptEn.length >= 60)
+
+        val fixedNow = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.DECEMBER, 26, 9, 0, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val nextPastTime = com.example.notifications.DailyReminderScheduler.computeNextTriggerCalendar(8, 0, fixedNow.timeInMillis)
+        assertTrue("When target time already passed today, next trigger must be tomorrow", nextPastTime.timeInMillis > fixedNow.timeInMillis)
+        assertEquals(27, nextPastTime.get(java.util.Calendar.DAY_OF_MONTH))
+        val nextLaterToday = com.example.notifications.DailyReminderScheduler.computeNextTriggerCalendar(20, 30, fixedNow.timeInMillis)
+        assertEquals(26, nextLaterToday.get(java.util.Calendar.DAY_OF_MONTH))
+
+        // 4. Expanded Multi-Faith Glossary covering all perspectives in the app
+        val glossaryTerms = com.example.data.offline.OfflineReligiousGlossaryData.allTerms
+        assertTrue(glossaryTerms.any { it.id == "gl_el_elyon" })
+        assertTrue(glossaryTerms.any { it.id == "gl_kingdom_hall" })
+        assertTrue(glossaryTerms.any { it.id == "gl_theosis" })
+        assertTrue(glossaryTerms.any { it.id == "gl_tewahedo_tabot" })
+        assertTrue(glossaryTerms.any { it.id == "gl_five_solas" })
+        assertTrue(glossaryTerms.any { it.id == "gl_book_of_mormon_term" })
+        assertTrue(glossaryTerms.any { it.id == "gl_torah" })
+        assertTrue(glossaryTerms.any { it.id == "gl_tawhid" })
+        assertTrue(glossaryTerms.any { it.id == "gl_dharma" })
+
+        // 5. Expanded 12-Chapter Detailed Bible History with full stories & Scripture/historical references
+        val historyChapters = com.example.data.offline.OfflineWorldBiblesAndHistoryData.bibleHistoryChapters
+        assertTrue("Expected 12+ detailed Bible history chapters, got ${historyChapters.size}", historyChapters.size >= 12)
+        assertTrue(
+            "Every Bible history chapter must include a full story, key figures, and Scripture/historical references",
+            historyChapters.all {
+                it.fullStoryEn.length >= 120 &&
+                    it.fullStoryEs.length >= 100 &&
+                    it.keyFiguresEn.isNotBlank() &&
+                    it.scriptureAndHistoricalRefs.isNotBlank()
+            }
+        )
+
+        // 6. Extensive Intercessors & Patron Saints Guide
+        assertEquals(7, com.example.data.offline.OfflineIntercessorGuideData.howToBeIntercessorSteps.size)
+        assertEquals(6, com.example.data.offline.OfflineIntercessorGuideData.howToAskForIntercessionSteps.size)
+        val petitions = com.example.data.offline.OfflineIntercessorGuideData.allPetitions
+        assertTrue("Expected 30+ life petitions & patron saints, got ${petitions.size}", petitions.size >= 30)
+        assertTrue(
+            "Every petition must include patron saints, why-go history, step-by-step instructions, and full bilingual prayer",
+            petitions.all {
+                it.patronSaintsEn.isNotBlank() &&
+                    it.whyGoToThemEn.length >= 60 &&
+                    it.howToPrayInstructionsEn.length >= 40 &&
+                    it.fullPrayerEn.length >= 100 &&
+                    it.fullPrayerEs.length >= 100
+            }
+        )
+
+        // 7. Community Prayers, Writings & Testimonies pre-upload moderation
+        val allowedWriting = com.example.data.community.CommunityContentModerator.moderatePrayerOrWriting(
+            title = "Thanking El Elyon for Healing My Mother",
+            body = "After nine days of praying with St. Peregrine and our parish, the scan came back clear. Praise God for His mercy!",
+            scriptureRef = "Psalm 103:2-3"
+        )
+        assertTrue("Wholesome faith testimony must pass moderation", allowedWriting.allowed)
+
+        val blockedWriting = com.example.data.community.CommunityContentModerator.moderatePrayerOrWriting(
+            title = "Spam Link",
+            body = "Click https://spam.example.org for porn and free crypto money now!",
+            scriptureRef = ""
+        )
+        org.junit.Assert.assertFalse("Explicit/spam writing must be blocked", blockedWriting.allowed)
+
+        // 8. Synced Privacy Policy & v25 Changelog
+        val policyEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = false)
+        assertTrue(policyEn.contains("El Elyon"))
+        assertTrue(policyEn.contains("Intercessors"))
+        assertTrue(policyEn.contains("RECEIVE_BOOT_COMPLETED"))
+        assertTrue(policyEn.contains("Prayers, Writings & Testimonies"))
+        val htmlPolicy = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(htmlPolicy.contains("El Elyon"))
+        assertTrue(htmlPolicy.contains("Intercessors"))
+        assertTrue(htmlPolicy.contains("RECEIVE_BOOT_COMPLETED"))
+        assertEquals(25, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

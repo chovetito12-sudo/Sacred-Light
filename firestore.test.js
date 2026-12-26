@@ -541,3 +541,198 @@ test("Community suggestions & per-user poll votes enforce auth, moderationPassed
   await assertSucceeds(aliceDb.collection("communitySuggestions").doc("sug_1").delete());
 });
 
+// --- COMMUNITY SHARED USER-CREATED MUSIC ---
+
+test("Community shared songs enforce auth, moderationPassed=true, valid instrument/BPM, immutable updates & author-only delete", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 1000);
+
+  const validSong = {
+    authorId: ALICE_UID,
+    authorName: "Alice",
+    title: "Song of Still Waters",
+    description: "A peaceful psalm hymn written on acoustic guitar.",
+    lyrics: "By quiet streams You guide my soul, Your gentle mercy makes me whole.",
+    instrument: "ACOUSTIC_GUITAR",
+    secondaryInstruments: ["CELESTIAL_HARP"],
+    bpm: 96,
+    keySignature: "C Major",
+    chordsLine: "C - G - Am - F",
+    tablature: "e|--0--1--3--5--3--1--0--|\nB|--1--------------------|",
+    melodyNotes: "C4 E4 G4 A4 G4 E4 D4 C4",
+    moderationPassed: true,
+    createdAt: now,
+  };
+
+  // Unauthenticated read/write denied
+  await assertFails(
+    unauthDb.collection("communitySharedSongs").where("moderationPassed", "==", true).get()
+  );
+  await assertFails(
+    unauthDb.collection("communitySharedSongs").doc("song_unauth").set(validSong)
+  );
+
+  // Reject unmoderated song
+  await assertFails(
+    aliceDb.collection("communitySharedSongs").doc("song_bad_mod").set({
+      ...validSong,
+      moderationPassed: false,
+    })
+  );
+
+  // Reject invalid instrument
+  await assertFails(
+    aliceDb.collection("communitySharedSongs").doc("song_bad_inst").set({
+      ...validSong,
+      instrument: "ELECTRIC_SYNTH_UNKNOWN",
+    })
+  );
+
+  // Reject out-of-range BPM
+  await assertFails(
+    aliceDb.collection("communitySharedSongs").doc("song_bad_bpm").set({
+      ...validSong,
+      bpm: 400,
+    })
+  );
+
+  // Reject impersonated authorId
+  await assertFails(
+    bobDb.collection("communitySharedSongs").doc("song_spoof").set(validSong)
+  );
+
+  // Valid shared song succeeds
+  await assertSucceeds(
+    aliceDb.collection("communitySharedSongs").doc("song_1").set(validSong)
+  );
+
+  // Bob can list moderated shared songs matching Kotlin observeSharedSongs() query
+  await assertSucceeds(
+    bobDb
+      .collection("communitySharedSongs")
+      .where("moderationPassed", "==", true)
+      .orderBy("createdAt", "desc")
+      .get()
+  );
+
+  // Updates are immutable (denied even for author)
+  await assertFails(
+    aliceDb.collection("communitySharedSongs").doc("song_1").update({ title: "Tampered" })
+  );
+
+  // Bob cannot delete Alice's shared song; Alice can
+  await assertFails(bobDb.collection("communitySharedSongs").doc("song_1").delete());
+  await assertSucceeds(aliceDb.collection("communitySharedSongs").doc("song_1").delete());
+});
+
+// --- COMMUNITY PRAYERS, WRITINGS, TESTIMONIES & FAITH EXPERIENCES ---
+
+test("Community prayers & writings enforce auth, moderationPassed=true, valid writingType, immutable updates, author-only delete, and per-UID amens", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 1000);
+
+  const validWriting = {
+    authorId: ALICE_UID,
+    authorName: "Alice",
+    writingType: "TESTIMONY_MIRACLE",
+    title: "Grateful Testimony to El Elyon",
+    body: "After praying with St. Jude and my family, peace returned to our home and healing began. Thank You, Lord!",
+    scriptureRef: "Psalm 91:1",
+    moderationPassed: true,
+    createdAt: now,
+  };
+
+  // Unauthenticated reads/writes denied
+  await assertFails(
+    unauthDb.collection("communityWritings").where("moderationPassed", "==", true).get()
+  );
+  await assertFails(
+    unauthDb.collection("communityWritings").doc("wrt_unauth").set(validWriting)
+  );
+
+  // Reject moderationPassed=false
+  await assertFails(
+    aliceDb.collection("communityWritings").doc("wrt_bad_mod").set({
+      ...validWriting,
+      moderationPassed: false,
+    })
+  );
+
+  // Reject invalid writingType
+  await assertFails(
+    aliceDb.collection("communityWritings").doc("wrt_bad_type").set({
+      ...validWriting,
+      writingType: "OFF_TOPIC_BLOG",
+    })
+  );
+
+  // Reject impersonated authorId
+  await assertFails(
+    bobDb.collection("communityWritings").doc("wrt_spoof").set(validWriting)
+  );
+
+  // Valid create succeeds
+  await assertSucceeds(
+    aliceDb.collection("communityWritings").doc("wrt_1").set(validWriting)
+  );
+
+  // Bob lists writings matching Kotlin observeWritings() query
+  await assertSucceeds(
+    bobDb
+      .collection("communityWritings")
+      .where("moderationPassed", "==", true)
+      .orderBy("createdAt", "desc")
+      .get()
+  );
+
+  // Bob toggles Amen on his own UID doc, reads amens list, cannot tamper with Alice's amen doc, then removes his amen
+  await assertSucceeds(
+    bobDb
+      .collection("communityWritings")
+      .doc("wrt_1")
+      .collection("amens")
+      .doc(BOB_UID)
+      .set({
+        writingId: "wrt_1",
+        voterId: BOB_UID,
+        updatedAt: now,
+      })
+  );
+  await assertSucceeds(
+    aliceDb.collection("communityWritings").doc("wrt_1").collection("amens").get()
+  );
+  await assertFails(
+    bobDb
+      .collection("communityWritings")
+      .doc("wrt_1")
+      .collection("amens")
+      .doc(ALICE_UID)
+      .set({
+        writingId: "wrt_1",
+        voterId: BOB_UID,
+        updatedAt: now,
+      })
+  );
+  await assertSucceeds(
+    bobDb
+      .collection("communityWritings")
+      .doc("wrt_1")
+      .collection("amens")
+      .doc(BOB_UID)
+      .delete()
+  );
+
+  // Updates to published writing are immutable; Bob cannot delete Alice's writing; Alice can
+  await assertFails(
+    aliceDb.collection("communityWritings").doc("wrt_1").update({ title: "Tampered" })
+  );
+  await assertFails(bobDb.collection("communityWritings").doc("wrt_1").delete());
+  await assertSucceeds(aliceDb.collection("communityWritings").doc("wrt_1").delete());
+});
+
+
+

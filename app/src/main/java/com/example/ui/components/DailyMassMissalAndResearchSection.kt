@@ -52,17 +52,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BookmarkAdded
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DownloadForOffline
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.model.DownloadableAsset
 import com.example.data.model.PanDirection
 import com.example.data.model.PublicDomainItem
 import com.example.data.model.ResearchSource
+import com.example.data.network.InAppEbookRepository
 import com.example.data.network.PublicDomainDownloader
 import com.example.data.network.PublicDomainResearchService
+import com.example.data.network.SavedInAppEbook
 import com.example.data.offline.OfflineExtendedPrayersAndMissalData
 import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.VoiceProfile
@@ -100,17 +108,26 @@ fun DailyMassMissalAndResearchSection(
     var showMissalTab by remember { mutableStateOf(true) }
     var expandedMassPartId by remember { mutableStateOf<String?>("mass_01_entrance") }
 
-    // Public-Domain Research & Downloads state
+    // Public-Domain Research, Growing Catholic/Christian Catalog & In-App Offline Ebook Library
     var query by remember { mutableStateOf(if (isEs) "Vidas de los Santos" else "Lives of the Saints") }
     var selectedSource by remember { mutableStateOf<ResearchSource?>(null) }
     var isSearching by remember { mutableStateOf(false) }
     var hasSearched by remember { mutableStateOf(false) }
     var searchResults by remember { mutableStateOf<List<PublicDomainItem>>(emptyList()) }
     var downloadStatusMessage by remember { mutableStateOf<String?>(null) }
+    var curatedBooks by remember { mutableStateOf(InAppEbookRepository.loadAllCuratedAndDiscoveredBooks(context)) }
+    var isDiscoveringNewBooks by remember { mutableStateOf(false) }
+    var savedEbooks by remember { mutableStateOf(InAppEbookRepository.loadSavedEbooks(context)) }
+    var savingBookId by remember { mutableStateOf<String?>(null) }
+    var viewerBookItem by remember { mutableStateOf<PublicDomainItem?>(null) }
+    var viewerSavedBook by remember { mutableStateOf<SavedInAppEbook?>(null) }
+    var viewerPreferredAsset by remember { mutableStateOf<DownloadableAsset?>(null) }
+    var libraryFilterMode by remember { mutableStateOf(0) } // 0 = Curated & Growing Catholic/Christian, 1 = Live Search, 2 = Saved in App
 
     fun performSearch(searchTerm: String, source: ResearchSource?) {
         val trimmed = searchTerm.trim()
         if (trimmed.isBlank()) return
+        libraryFilterMode = 1
         scope.launch {
             isSearching = true
             hasSearched = true
@@ -124,8 +141,9 @@ fun DailyMassMissalAndResearchSection(
     }
 
     LaunchedEffect(showMissalTab) {
-        if (!showMissalTab && !hasSearched) {
-            performSearch(query, selectedSource)
+        if (!showMissalTab) {
+            savedEbooks = InAppEbookRepository.loadSavedEbooks(context)
+            curatedBooks = InAppEbookRepository.loadAllCuratedAndDiscoveredBooks(context)
         }
     }
 
@@ -475,6 +493,94 @@ fun DailyMassMissalAndResearchSection(
                 }
             }
 
+            // Library View Selector: Featured Catholic/Christian | Live Search | Saved Offline in App
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = libraryFilterMode == 0,
+                        onClick = { libraryFilterMode = 0 },
+                        label = {
+                            Text(
+                                if (isEs) "Católicos y Cristianos (${curatedBooks.size})"
+                                else "Christian & Catholic (${curatedBooks.size})"
+                            )
+                        },
+                        modifier = Modifier.testTag("ebook_tab_curated_christian")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = libraryFilterMode == 2,
+                        onClick = {
+                            savedEbooks = InAppEbookRepository.loadSavedEbooks(context)
+                            libraryFilterMode = 2
+                        },
+                        label = {
+                            Text(
+                                if (isEs) "Guardados en la App (${savedEbooks.size})"
+                                else "Saved in App (${savedEbooks.size})"
+                            )
+                        },
+                        modifier = Modifier.testTag("ebook_tab_saved_in_app")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = libraryFilterMode == 1,
+                        onClick = {
+                            libraryFilterMode = 1
+                            if (!hasSearched) performSearch(query, selectedSource)
+                        },
+                        label = {
+                            Text(
+                                if (isEs) "Resultados en Vivo (${searchResults.size})"
+                                else "Live Search (${searchResults.size})"
+                            )
+                        },
+                        modifier = Modifier.testTag("ebook_tab_live_search")
+                    )
+                }
+            }
+
+            if (libraryFilterMode == 0) {
+                FilledTonalButton(
+                    onClick = {
+                        if (!isDiscoveringNewBooks) {
+                            scope.launch {
+                                isDiscoveringNewBooks = true
+                                val before = curatedBooks.size
+                                curatedBooks = InAppEbookRepository.discoverMoreChristianCatholicBooks(context, isEs)
+                                val added = (curatedBooks.size - before).coerceAtLeast(0)
+                                downloadStatusMessage = if (added > 0) {
+                                    if (isEs) "¡Se añadieron $added nuevos libros Cristianos y Católicos desde Gutenberg.org y Archive.org!"
+                                    else "Added $added new Christian & Catholic books from Gutenberg.org & Archive.org!"
+                                } else {
+                                    if (isEs) "Catálogo actualizado con ${curatedBooks.size} libros gratuitos."
+                                    else "Catalog refreshed with ${curatedBooks.size} free Christian & Catholic books."
+                                }
+                                isDiscoveringNewBooks = false
+                            }
+                        }
+                    },
+                    enabled = !isDiscoveringNewBooks,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("discover_more_catholic_books_button")
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        if (isDiscoveringNewBooks) {
+                            if (isEs) "Buscando nuevos libros en Gutenberg y Archive..." else "Adding new books from Gutenberg & Archive..."
+                        } else if (isEs) {
+                            "Añadir Nuevos Libros Católicos y Cristianos (Gutenberg / Archive)"
+                        } else {
+                            "Discover & Add More Christian & Catholic Books"
+                        }
+                    )
+                }
+            }
+
             if (downloadStatusMessage != null) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
@@ -490,140 +596,357 @@ fun DailyMassMissalAndResearchSection(
                 }
             }
 
-            if (isSearching) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 20.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(if (isEs) "Buscando en bibliotecas públicas..." else "Searching public-domain libraries...")
-                }
-            } else if (searchResults.isEmpty() && hasSearched) {
-                Text(
-                    text = if (isEs) {
-                        "No se encontraron resultados o sin conexión a internet. Prueba otro tema o usa los recursos offline."
-                    } else {
-                        "No live results found or currently offline. Try another topic or explore all offline compendiums."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(8.dp)
-                )
-            } else {
-                searchResults.forEach { item ->
+            val savedIds = remember(savedEbooks) { savedEbooks.map { it.id }.toSet() }
+
+            if (libraryFilterMode == 2) {
+                // Dedicated "Saved Offline Inside App" Shelf
+                if (savedEbooks.isEmpty()) {
                     Card(
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.Top
+                            Text(
+                                text = if (isEs) "Aún no tienes libros guardados dentro de la app" else "No ebooks saved inside the app yet",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (isEs) {
+                                    "Toca «Guardar en App» en cualquier libro de Gutenberg.org o Archive.org para leerlo en el visor integrado 100% sin internet."
+                                } else {
+                                    "Tap “Save in App” on any Gutenberg.org or Archive.org book to store its EPUB, TXT, HTML, or PDF inside Sacred Light for 100% offline reading."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    savedEbooks.forEach { saved ->
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("saved_in_app_book_${saved.id}")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                val fallbackArtRes = when (item.source) {
-                                    ResearchSource.INTERNET_ARCHIVE -> R.drawable.img_sacred_library_banner
-                                    ResearchSource.PROJECT_GUTENBERG -> R.drawable.img_ancient_bibles_codex
-                                    ResearchSource.WIKIPEDIA -> R.drawable.img_classical_saints_communion_1798052165971
-                                }
-                                val resolvedCover = remember(item.id, item.thumbnailUrl, item.pageUrl) {
-                                    item.thumbnailUrl?.takeIf { it.isNotBlank() }
-                                        ?: UniqueSacredArtworkResolver.bookCoverThumbnailUrl(
-                                            bookUrl = item.pageUrl,
-                                            context = context,
-                                            fallbackId = item.id
-                                        )
-                                }
-                                BundledOfflineAssetImage(
-                                    imageUriOrPath = resolvedCover,
-                                    fallbackDrawableRes = fallbackArtRes,
-                                    contentDescription = item.title,
-                                    contentScale = ContentScale.Crop,
-                                    enableFullscreenOnClick = true,
-                                    fullscreenTitle = item.title,
-                                    fullscreenSubtitle = item.creator,
-                                    modifier = Modifier
-                                        .size(72.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                )
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.Top
                                 ) {
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        shape = RoundedCornerShape(50)
+                                    BundledOfflineAssetImage(
+                                        imageUriOrPath = saved.thumbnailUrl
+                                            ?: UniqueSacredArtworkResolver.bookCoverThumbnailUrl(saved.sourcePageUrl, context, saved.id),
+                                        fallbackDrawableRes = R.drawable.img_sacred_library_banner,
+                                        contentDescription = saved.title,
+                                        contentScale = ContentScale.Crop,
+                                        enableFullscreenOnClick = true,
+                                        fullscreenTitle = saved.title,
+                                        fullscreenSubtitle = saved.creator,
+                                        modifier = Modifier
+                                            .size(72.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            shape = RoundedCornerShape(50)
+                                        ) {
+                                            Text(
+                                                text = "${saved.format} • ${InAppEbookRepository.formatFileSize(saved.sizeBytes)} • Offline",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                            )
+                                        }
                                         Text(
-                                            text = if (isEs) item.source.labelEs else item.source.labelEn,
+                                            text = saved.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = saved.creator,
                                             style = MaterialTheme.typography.labelSmall,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    Text(
-                                        text = item.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = item.creator,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            Text(
-                                text = item.summary,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
-
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(item.downloads) { asset ->
-                                    FilledTonalButton(
+                                    IconButton(
                                         onClick = {
-                                            downloadStatusMessage = PublicDomainDownloader.downloadAsset(
-                                                context = context,
-                                                title = item.title,
-                                                asset = asset,
-                                                isSpanish = isEs
-                                            )
+                                            savedEbooks = InAppEbookRepository.deleteSavedEbook(context, saved.id)
                                         }
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.Download,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(15.dp)
+                                            Icons.Rounded.DeleteOutline,
+                                            contentDescription = if (isEs) "Eliminar libro guardado" else "Remove saved book",
+                                            tint = MaterialTheme.colorScheme.error
                                         )
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(asset.label)
                                     }
                                 }
-                                item {
-                                    OutlinedButton(
-                                        onClick = { PublicDomainDownloader.openInBrowser(context, item.pageUrl) }
+                                Button(
+                                    onClick = {
+                                        viewerBookItem = null
+                                        viewerSavedBook = saved
+                                        viewerPreferredAsset = null
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(if (isEs) "Leer Offline en Visor Integrado" else "Read Offline in App Viewer")
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                val displayedBooks = if (libraryFilterMode == 0) {
+                    curatedBooks.filter { selectedSource == null || it.source == selectedSource }
+                } else {
+                    searchResults
+                }
+
+                if (libraryFilterMode == 1 && isSearching) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 20.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(if (isEs) "Buscando en bibliotecas públicas..." else "Searching public-domain libraries...")
+                    }
+                } else if (displayedBooks.isEmpty()) {
+                    Text(
+                        text = if (isEs) {
+                            "No se encontraron resultados o sin conexión a internet. Prueba la pestaña Católicos y Cristianos o tus Libros Guardados."
+                        } else {
+                            "No live results found or currently offline. Explore the Christian & Catholic catalog or your Saved in App library."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                } else {
+                    displayedBooks.forEach { item ->
+                        val isSavedInApp = savedIds.contains(item.id)
+                        val isCurrentlySaving = savingBookId == item.id
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("public_book_card_${item.id}")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    val fallbackArtRes = when (item.source) {
+                                        ResearchSource.INTERNET_ARCHIVE -> R.drawable.img_sacred_library_banner
+                                        ResearchSource.PROJECT_GUTENBERG -> R.drawable.img_ancient_bibles_codex
+                                        ResearchSource.WIKIPEDIA -> R.drawable.img_classical_saints_communion_1798052165971
+                                    }
+                                    val resolvedCover = remember(item.id, item.thumbnailUrl, item.pageUrl) {
+                                        item.thumbnailUrl?.takeIf { it.isNotBlank() }
+                                            ?: UniqueSacredArtworkResolver.bookCoverThumbnailUrl(
+                                                bookUrl = item.pageUrl,
+                                                context = context,
+                                                fallbackId = item.id
+                                            )
+                                    }
+                                    BundledOfflineAssetImage(
+                                        imageUriOrPath = resolvedCover,
+                                        fallbackDrawableRes = fallbackArtRes,
+                                        contentDescription = item.title,
+                                        contentScale = ContentScale.Crop,
+                                        enableFullscreenOnClick = true,
+                                        fullscreenTitle = item.title,
+                                        fullscreenSubtitle = item.creator,
+                                        modifier = Modifier
+                                            .size(74.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                                shape = RoundedCornerShape(50)
+                                            ) {
+                                                Text(
+                                                    text = if (isEs) item.source.labelEs else item.source.labelEn,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                            if (isSavedInApp) {
+                                                Surface(
+                                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                                    shape = RoundedCornerShape(50)
+                                                ) {
+                                                    Text(
+                                                        text = if (isEs) "Offline" else "Saved",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Text(
+                                            text = item.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = item.creator,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = item.summary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                // Primary Actions: Read Inside Dedicated Ebook Viewer + Save Inside App Offline
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            viewerBookItem = item
+                                            viewerSavedBook = savedEbooks.firstOrNull { it.id == item.id }
+                                            viewerPreferredAsset = InAppEbookRepository.pickBestReadableAsset(item)
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag("read_in_app_book_${item.id}")
+                                    ) {
+                                        Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(if (isEs) "Leer en App" else "Read in App")
+                                    }
+                                    FilledTonalButton(
+                                        onClick = {
+                                            if (isSavedInApp) {
+                                                savedEbooks = InAppEbookRepository.deleteSavedEbook(context, item.id)
+                                                downloadStatusMessage = if (isEs) "Libro eliminado de almacenamiento interno." else "Removed from app offline shelf."
+                                            } else if (savingBookId == null) {
+                                                scope.launch {
+                                                    savingBookId = item.id
+                                                    val res = InAppEbookRepository.downloadAndStoreBookInApp(context, item)
+                                                    res.onSuccess { rec ->
+                                                        savedEbooks = InAppEbookRepository.loadSavedEbooks(context)
+                                                        downloadStatusMessage = if (isEs) {
+                                                            "«${rec.title}» guardado offline en la app (${rec.format}, ${InAppEbookRepository.formatFileSize(rec.sizeBytes)})!"
+                                                        } else {
+                                                            "Saved “${rec.title}” inside app (${rec.format}, ${InAppEbookRepository.formatFileSize(rec.sizeBytes)})!"
+                                                        }
+                                                    }.onFailure { err ->
+                                                        downloadStatusMessage = err.localizedMessage
+                                                            ?: if (isEs) "Error al guardar libro." else "Could not store book right now."
+                                                    }
+                                                    savingBookId = null
+                                                }
+                                            }
+                                        },
+                                        enabled = !isCurrentlySaving,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag("save_in_app_book_${item.id}")
                                     ) {
                                         Icon(
-                                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                            if (isSavedInApp) Icons.Rounded.BookmarkAdded else Icons.Rounded.DownloadForOffline,
                                             contentDescription = null,
-                                            modifier = Modifier.size(15.dp)
+                                            modifier = Modifier.size(16.dp)
                                         )
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(if (isEs) "Ver Página" else "Open Page")
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(
+                                            when {
+                                                isCurrentlySaving -> if (isEs) "Guardando..." else "Saving..."
+                                                isSavedInApp -> if (isEs) "Guardado ✓" else "Saved ✓"
+                                                else -> if (isEs) "Guardar App" else "Save in App"
+                                            }
+                                        )
+                                    }
+                                }
+
+                                // Format chips open directly in the dedicated viewer (EPUB/PDF/TXT/HTML) or download
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(item.downloads) { asset ->
+                                        val viewableInApp = asset.format.uppercase() in setOf("EPUB", "TXT", "PDF", "HTML")
+                                        OutlinedButton(
+                                            onClick = {
+                                                if (viewableInApp) {
+                                                    viewerBookItem = item
+                                                    viewerSavedBook = null
+                                                    viewerPreferredAsset = asset
+                                                } else {
+                                                    downloadStatusMessage = PublicDomainDownloader.downloadAsset(
+                                                        context = context,
+                                                        title = item.title,
+                                                        asset = asset,
+                                                        isSpanish = isEs
+                                                    )
+                                                }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = if (viewableInApp) Icons.Rounded.MenuBook else Icons.Rounded.Download,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(asset.format)
+                                        }
+                                    }
+                                    item {
+                                        OutlinedButton(
+                                            onClick = { PublicDomainDownloader.openInBrowser(context, item.pageUrl) }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(if (isEs) "Web" else "Web")
+                                        }
                                     }
                                 }
                             }
@@ -632,5 +955,22 @@ fun DailyMassMissalAndResearchSection(
                 }
             }
         }
+    }
+
+    if (viewerBookItem != null || viewerSavedBook != null) {
+        InAppEbookViewerDialog(
+            bookItem = viewerBookItem,
+            savedBook = viewerSavedBook,
+            preferredAsset = viewerPreferredAsset,
+            isEs = isEs,
+            speakingId = speakingId,
+            onSpeak = onSpeak,
+            onSavedLibraryChanged = { updated -> savedEbooks = updated },
+            onDismiss = {
+                viewerBookItem = null
+                viewerSavedBook = null
+                viewerPreferredAsset = null
+            }
+        )
     }
 }

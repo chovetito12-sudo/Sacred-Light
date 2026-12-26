@@ -208,6 +208,83 @@ service cloud.firestore {
              isValidTimestamp(data.updatedAt);
     }
 
+    function isValidMidiInstrument(inst) {
+      return inst in [
+        'PIPE_ORGAN', 'ACOUSTIC_GUITAR', 'UKULELE', 'GRAND_PIANO',
+        'CELESTIAL_HARP', 'CHOIR_STRINGS', 'WOODWIND_FLUTE',
+        'MANDOLIN_LUTE', 'BELL_CARILLON'
+      ];
+    }
+
+    function isValidCommunitySharedSong(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 60 &&
+             data.title is string &&
+             data.title.size() >= 3 &&
+             data.title.size() <= 120 &&
+             data.description is string &&
+             data.description.size() <= 600 &&
+             data.lyrics is string &&
+             data.lyrics.size() >= 8 &&
+             data.lyrics.size() <= 2400 &&
+             data.instrument is string &&
+             isValidMidiInstrument(data.instrument) &&
+             data.secondaryInstruments is list &&
+             data.secondaryInstruments.size() <= 4 &&
+             data.bpm is int &&
+             data.bpm >= 50 &&
+             data.bpm <= 180 &&
+             data.keySignature is string &&
+             data.keySignature.size() >= 1 &&
+             data.keySignature.size() <= 24 &&
+             data.chordsLine is string &&
+             data.chordsLine.size() <= 240 &&
+             data.tablature is string &&
+             data.tablature.size() >= 1 &&
+             data.tablature.size() <= 2400 &&
+             data.melodyNotes is string &&
+             data.melodyNotes.size() >= 1 &&
+             data.melodyNotes.size() <= 1200 &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidWritingType(wType) {
+      return wType in ['PERSONAL_PRAYER', 'TESTIMONY_MIRACLE', 'SPIRITUAL_WRITING', 'FAITH_EXPERIENCE', 'INTERCESSION_REQUEST'];
+    }
+
+    function isValidCommunityWriting(data) {
+      return data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 60 &&
+             data.writingType is string &&
+             isValidWritingType(data.writingType) &&
+             data.title is string &&
+             data.title.size() >= 4 &&
+             data.title.size() <= 120 &&
+             data.body is string &&
+             data.body.size() >= 12 &&
+             data.body.size() <= 3000 &&
+             data.scriptureRef is string &&
+             data.scriptureRef.size() <= 100 &&
+             data.moderationPassed == true &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidWritingAmen(data, writingId, voterId) {
+      return data.writingId is string &&
+             data.writingId == writingId &&
+             data.voterId is string &&
+             data.voterId == voterId &&
+             data.voterId == request.auth.uid &&
+             isValidTimestamp(data.updatedAt);
+    }
+
     // --- USER-SCOPED SUBCOLLECTIONS ---
 
     match /users/{userId}/journalEntries/{entryId} {
@@ -371,6 +448,66 @@ service cloud.firestore {
                                  isValidSuggestionVote(incoming(), suggestionId, voterId);
 
         allow delete: if isOwner(voterId) && isValidId(suggestionId) && isValidId(voterId);
+      }
+    }
+
+    // --- COMMUNITY SHARED USER-CREATED MUSIC (PREVIEW & DOWNLOAD) ---
+
+    match /communitySharedSongs/{songId} {
+      allow list: if isSignedIn() && existing().moderationPassed == true;
+      allow get: if isSignedIn() && isValidId(songId) && existing().moderationPassed == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(songId) &&
+                       incoming().keys().hasAll([
+                         'authorId', 'authorName', 'title', 'description', 'lyrics',
+                         'instrument', 'secondaryInstruments', 'bpm', 'keySignature',
+                         'chordsLine', 'tablature', 'melodyNotes', 'moderationPassed', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorId', 'authorName', 'title', 'description', 'lyrics',
+                         'instrument', 'secondaryInstruments', 'bpm', 'keySignature',
+                         'chordsLine', 'tablature', 'melodyNotes', 'moderationPassed', 'createdAt'
+                       ]) &&
+                       isValidCommunitySharedSong(incoming());
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(songId) && existing().authorId == request.auth.uid;
+    }
+
+    // --- COMMUNITY PRAYERS, WRITINGS, TESTIMONIES & FAITH EXPERIENCES ---
+
+    match /communityWritings/{writingId} {
+      allow list: if isSignedIn() && existing().moderationPassed == true;
+      allow get: if isSignedIn() && isValidId(writingId) && existing().moderationPassed == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(writingId) &&
+                       incoming().keys().hasAll([
+                         'authorId', 'authorName', 'writingType', 'title',
+                         'body', 'scriptureRef', 'moderationPassed', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorId', 'authorName', 'writingType', 'title',
+                         'body', 'scriptureRef', 'moderationPassed', 'createdAt'
+                       ]) &&
+                       isValidCommunityWriting(incoming());
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(writingId) && existing().authorId == request.auth.uid;
+
+      match /amens/{voterId} {
+        allow list: if isSignedIn() && isValidId(writingId);
+        allow get: if isSignedIn() && isValidId(writingId) && isValidId(voterId);
+
+        allow create, update: if isOwner(voterId) &&
+                                 isValidId(writingId) &&
+                                 isValidId(voterId) &&
+                                 incoming().keys().hasAll(['writingId', 'voterId', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['writingId', 'voterId', 'updatedAt']) &&
+                                 isValidWritingAmen(incoming(), writingId, voterId);
+
+        allow delete: if isOwner(voterId) && isValidId(writingId) && isValidId(voterId);
       }
     }
   }

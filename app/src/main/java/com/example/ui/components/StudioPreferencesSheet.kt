@@ -1008,6 +1008,40 @@ fun StudioPreferencesSheet(
             )
 
             if (prefs.dailyReminderEnabled) {
+                val notifsReady = DailyReminderScheduler.areNotificationsReady(context)
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (notifsReady) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = if (notifsReady) {
+                                if (isEs) {
+                                    "✓ Activo y verificado (resiste reinicios y ahorro de batería) • Próxima hora: ${DailyReminderScheduler.formatReminderTime(prefs.dailyReminderHour, prefs.dailyReminderMinute, true)}"
+                                } else {
+                                    "✓ Active & Doze-ready (auto-rearms after reboot) • Daily time: ${DailyReminderScheduler.formatReminderTime(prefs.dailyReminderHour, prefs.dailyReminderMinute, false)}"
+                                }
+                            } else {
+                                if (isEs) {
+                                    "⚠ Las notificaciones están bloqueadas en los Ajustes de Android. Toca «Abrir Ajustes» abajo para activarlas."
+                                } else {
+                                    "⚠ Notifications are currently blocked in Android Settings. Tap 'Open OS Settings' below to enable them."
+                                }
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (notifsReady) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                }
+
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(studioReminderTimes) { (hour, minute) ->
                         val selected = prefs.dailyReminderHour == hour && prefs.dailyReminderMinute == minute
@@ -1015,6 +1049,7 @@ fun StudioPreferencesSheet(
                             selected = selected,
                             onClick = {
                                 onSetDailyReminder(true, hour, minute)
+                                DailyReminderScheduler.scheduleDailyReminder(context, hour, minute, isEs)
                                 reminderStatusNote = if (isEs) {
                                     "Programado para las ${DailyReminderScheduler.formatReminderTime(hour, minute, true)}"
                                 } else {
@@ -1027,28 +1062,49 @@ fun StudioPreferencesSheet(
                     }
                 }
 
-                FilledTonalButton(
-                    onClick = {
-                        val shown = DailyReminderReceiver.showReminderNotification(
-                            context = context,
-                            isSpanish = isEs,
-                            isTest = true
-                        )
-                        reminderStatusNote = if (shown) {
-                            if (isEs) "Notificación de prueba enviada." else "Test reminder notification sent."
-                        } else {
-                            if (isEs) "Activa el permiso de notificaciones para ver el aviso." else "Grant notification permission to preview the reminder."
-                        }
-                    },
-                    modifier = Modifier.testTag("studio_test_reminder_button")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.NotificationsActive,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (isEs) "Enviar Notificación de Prueba" else "Send Test Reminder")
+                    FilledTonalButton(
+                        onClick = {
+                            DailyReminderScheduler.scheduleDailyReminder(
+                                context = context,
+                                hour = prefs.dailyReminderHour,
+                                minute = prefs.dailyReminderMinute,
+                                isSpanish = isEs
+                            )
+                            val shown = DailyReminderReceiver.showReminderNotification(
+                                context = context,
+                                isSpanish = isEs,
+                                isTest = true
+                            )
+                            reminderStatusNote = if (shown) {
+                                if (isEs) "Notificación de prueba enviada y recordatorio reprogramado." else "Test reminder sent & daily schedule refreshed!"
+                            } else {
+                                if (isEs) "Activa el permiso de notificaciones en Ajustes de Android para ver el aviso." else "Enable notifications in Android Settings to receive reminders."
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("studio_test_reminder_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.NotificationsActive,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isEs) "Probar Ahora" else "Test Now")
+                    }
+                    OutlinedButton(
+                        onClick = { DailyReminderScheduler.openAppNotificationSettings(context) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("studio_open_os_notif_settings_button")
+                    ) {
+                        Text(if (isEs) "Ajustes Android" else "OS Settings")
+                    }
                 }
             }
 

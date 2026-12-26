@@ -71,6 +71,82 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Names of God (Starting With El Elyon), Revolving Front-Page Daily Prayer/Devotional/Reflection, Reliable Daily Notifications Fix, Extensive Intercessors & Patron Saints Guide, Jehovah's Witnesses Perspective, Multi-Faith Glossary, 12-Chapter Detailed Bible History & Community Prayers/Writings/Testimonies Board!",
+            headlineEs = "¡Nombres de Dios (desde El Elyon), Oración/Devocional/Reflexión Diaria Rotativa, Corrección de Notificaciones Diarias, Guía Completa de Intercesores y Santos Patronos, Perspectiva Testigos de Jehová, Glosario Multife, Historia Bíblica Detallada y Tablón de Oraciones, Escritos y Testimonios!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Heart of the Faith: Sacred Names of God Starting With EL ELYON",
+                    titleEs = "Corazón de la Fe: Nombres Sagrados de Dios Comenzando por EL ELYON",
+                    detailEn = "Right after Ecumenism on the front page, explore 15 Sacred Names of God starting with El Elyon (God Most High), YHWH, Elohim, Adonai, El Shaddai, El Roi, Yahweh Jireh, Yahweh Rapha, Yahweh Shalom & Abba/Emmanuel—complete with Hebrew scripts, meanings, Scripture & Read-Aloud!",
+                    detailEs = "Justo después de Ecumenismo en la portada, explora 15 Nombres Sagrados de Dios desde El Elyon (Dios Altísimo), YHWH, Elohim, Adonai, El Shaddai, El Roi, Yahveh Jireh, Rafa, Shalom y Abba/Emmanuel con hebreo, citas bíblicas y lectura en voz alta."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Revolving Front-Page Daily Prayer, Devotional & Reflection + Fixed Daily Notifications",
+                    titleEs = "Oración, Devocional y Reflexión Diaria Rotativa + Notificaciones Diarias Reparadas",
+                    detailEn = "Today now greets you with an automatically rotating Daily Prayer, Daily Devotional & Daily Reflection (with Prev/Today/Next day arrows & Listen audio), AND daily notifications now use Doze-safe alarms, automatic reboot/timezone recovery, a high-importance channel, and live OS diagnostics in Studio Settings!",
+                    detailEs = "Hoy ahora muestra cada día una nueva Oración, Devocional y Reflexión rotativa con audio, y las notificaciones diarias fueron reparadas con alarmas seguras ante Doze, restauración automática tras reinicio, canal de alta importancia y diagnóstico en Ajustes."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Extensive Intercessors & Patron Saints Guide (36 Life Petitions & How-To Steps)",
+                    titleEs = "Guía Extensa de Intercesores y Santos Patronos (36 Necesidades y Pasos)",
+                    detailEn = "Brand-new Treasury tab with step-by-step instructions on how to be an intercessor (7 steps), how to ask friends & Saints for intercession (6 steps with Latria vs. Dulia clarity), and 36 searchable life petitions linked to Patron Saints with patronage, stories, instructions & complete prayers!",
+                    detailEs = "Nueva pestaña en Tesoro con guías paso a paso sobre cómo ser intercesor (7 pasos), cómo pedir intercesión (6 pasos), y 36 necesidades de la vida vinculadas a sus Santos Patronos con historia, instrucciones y oraciones completas."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Jehovah's Witnesses Perspective, Expanded Multi-Faith Glossary & 12-Chapter Detailed Bible History",
+                    titleEs = "Perspectiva Testigos de Jehová, Glosario Multife Ampliado e Historia Bíblica Detallada",
+                    detailEn = "Added Jehovah's Witnesses to Faith Perspectives, World Bibles & Daily News (JW.org RSS), expanded the Glossary with 50+ terms spanning ALL faiths & perspectives in the app, and upgraded Bible History to 12 full detailed chapters with stories, key figures & historical/Scripture references!",
+                    detailEs = "Añadimos Testigos de Jehová a Perspectivas, Biblias y Noticias (JW.org), ampliamos el Glosario con 50+ términos de todas las fes y perspectivas de la app, y expandimos la Historia Bíblica a 12 capítulos completos con relatos y referencias históricas."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Community Message Board: Share Your Own Prayers, Writings, Testimonies & Faith Experiences",
+                    titleEs = "Tablón Comunitario: Publica Tus Propias Oraciones, Escritos, Testimonios y Experiencias",
+                    detailEn = "New 'Prayers & Testimonies' tab in the auto-moderated Community Board where believers share personal prayers, miracles/testimonies, poems/spiritual writings, faith experiences & intercession requests—with live 'Amen / Praying With You' support!",
+                    detailEs = "Nueva pestaña «Oraciones y Testimonios» en la Comunidad auto-moderada para publicar oraciones personales, milagros, escritos, experiencias de fe y peticiones con botón en vivo «Amén / Orando Contigo»."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 24,
+            versionName = "24.0",
+            headlineEn = "Create & Share Your Own Music on the Message Board (with Inline Preview & Download), Weekly Auto-Generated Stories, In-App Ebook Viewer, Expanded Earth Climate/Science/Medicine & Family Self-Sufficient How-To Workshop!",
+            headlineEs = "¡Crea y Comparte tu Propia Música en el Tablón (con Vista Previa y Descarga), Historias Semanales Auto-Generadas, Visor de Ebooks, Ciencia/Clima/Medicina y Taller Familiar de Autosuficiencia!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "User Music Creator Studio & Community Message Board Shared Music",
+                    titleEs = "Estudio Creador de Música Propia y Música Compartida en el Tablón",
+                    detailEn = "Compose and save songs offline with lyrics, 9 playable instruments + ensemble layers, BPM, key, tap-to-play melody note pad, and auto-generated 6-string guitar tablature! Share straight to the Community Message Board (with pre-upload safety checks) where others preview live audio, switch instruments, view lyrics/tablature right on the post, and tap 'Download to App' for offline playback!",
+                    detailEs = "Compón y guarda canciones offline con letra, 9 instrumentos en vivo + acompañamiento, tempo, tono, teclado de notas y tablatura automática de 6 cuerdas. Compártelas en el Tablón Comunitario (con auto-moderación) donde otros escuchan la vista previa en vivo directo en la publicación y tocan «Descargar a la App»."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Weekly Auto-Generated Bible & Saint Stories (Classical & Kids)",
+                    titleEs = "Nuevas Historias Semanales de Santos y Biblia (Clásicas e Infantiles)",
+                    detailEn = "Both Classical Stories and Kids Stories now auto-generate a fresh Saint & Bible story every week with audio narration, in-app matched artwork + weekly public-domain artwork download fallback, keeping all past generated stories permanently in your app list!",
+                    detailEs = "Tanto Historias Clásicas como Cuentos Infantiles generan automáticamente un nuevo relato semanal de Santos y de la Biblia con narración por voz y arte de la app o descargado de dominio público, guardando siempre las historias anteriores en tu lista."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Gutenberg.org & Archive.org Christian Library + Dedicated In-App Ebook Viewer",
+                    titleEs = "Biblioteca Cristiana Gutenberg/Archive.org + Visor de Ebooks Integrado",
+                    detailEn = "Discover 30+ curated & continuously expanding Christian/Catholic books with cover thumbnails, open EPUB, TXT, HTML & PDF directly inside Sacred Light's dedicated In-App Ebook Viewer (with chapter navigation, page controls & font sizing), and save books inside the app for offline reading!",
+                    detailEs = "Explora más de 30 libros cristianos y católicos en constante crecimiento con portadas, abre EPUB, TXT, HTML y PDF directo en el Visor de Ebooks integrado (con capítulos, páginas y tamaño de letra) y guárdalos dentro de la app sin conexión."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Expanded Earth Stewardship (Climate Change, Environmental Science & Medicine)",
+                    titleEs = "Tierra Ampliada: Ciencia Ambiental, Cambio Climático y Medicina",
+                    detailEn = "Added dedicated Climate Change & Medicine/Healing categories plus expanded Environmental Science deep-dives covering ecosystems, clean grids, soil carbon, biodiversity, holistic health & stewardship of God's creation.",
+                    detailEs = "Añadimos categorías dedicadas a Cambio Climático y Medicina/Salud más guías profundas de Ciencia Ambiental sobre ecosistemas, energía limpia, suelos, biodiversidad y cuidado integral de la creación."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "NEW Family, Home, Morals, Ethics, Self-Help & Self-Sufficient 'How-To' Workshop",
+                    titleEs = "NUEVO Taller de Familia, Hogar, Valores, Ética, Autoayuda y Guías «Cómo Hacer»",
+                    detailEn = "A brand-new Treasury tab with step-by-step wholesome guides on family morals, ethics & self-help plus hands-on self-sufficiency tutorials: knitting, sewing, breadmaking & cooking, organic gardening, fishing, carpentry, welding fundamentals, family science projects, prospecting, engineering & sustainable architecture!",
+                    detailEs = "Nueva pestaña en Tesoro con guías paso a paso de moral, valores, ética familiar y autoayuda, más tutoriales prácticos de autosuficiencia: tejido, costura, cocina y panadería, huerta orgánica, pesca, carpintería, soldadura, proyectos científicos, prospección, ingeniería y arquitectura sostenible."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 23,
+            versionName = "23.0",
             headlineEn = "4 Immersive Full-Section Visual Atmospheres (Cathedral-Museum Treasury, Cartoony Kids Garden, Cozy Library Journal & Majestic Creation Earth) + Synced Tutorial, Privacy Policy & Cross-Platform Web App Guide!",
             headlineEs = "¡4 Ambientes Visuales por Sección (Tesoro Catedral/Museo, Jardín Infantil de Caricatura, Diario Biblioteca y Tierra Creación Majestuosa) + Tutorial, Privacidad y Guía Web Multiplataforma!",
             highlights = listOf(

@@ -14,47 +14,55 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
-import java.util.Calendar
+import com.example.data.offline.OfflineDailyRevolvingDevotionsData
 
 class DailyReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val isSpanish = intent.getBooleanExtra(EXTRA_IS_SPANISH, false)
-        showReminderNotification(context = context, isSpanish = isSpanish, isTest = false)
+        val action = intent.action
+        when (action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                // Re-arm daily reminder automatically after reboot, clock change, or app update
+                DailyReminderScheduler.rescheduleFromSavedPrefsIfEnabled(
+                    context = context,
+                    forceNextDay = false
+                )
+            }
+            else -> {
+                val isSpanish = intent.getBooleanExtra(EXTRA_IS_SPANISH, false)
+                showReminderNotification(context = context, isSpanish = isSpanish, isTest = false)
+                // Always schedule tomorrow's exact reminder immediately so it never stops firing
+                DailyReminderScheduler.rescheduleFromSavedPrefsIfEnabled(
+                    context = context,
+                    forceNextDay = true
+                )
+            }
+        }
     }
 
     companion object {
-        const val CHANNEL_ID = "sacred_light_daily_reminder"
+        // Fresh v2 high-importance channel ensures audible & visible delivery even if an older channel was muted
+        const val CHANNEL_ID = "sacred_light_daily_reminder_v2"
         const val NOTIFICATION_ID = 4077
         const val EXTRA_IS_SPANISH = "extra_is_spanish"
 
-        private val englishReminders = listOf(
-            "Peace be with you. Take a quiet minute for today's Gospel reflection and prayer.",
-            "Holy Mother Mary gently invites you to pause, breathe, and pray with a grateful heart.",
-            "Come to Me, all who are weary, and I will give you rest. (Matthew 11:28)",
-            "May today bring kindness, patience, and reverence for every living creature on Earth.",
-            "Saint Juan Diego says: Am I not here, who am your Mother? Open today's blessing."
-        )
-
-        private val spanishReminders = listOf(
-            "La paz sea contigo. Toma un minuto de calma para la reflexión y oración de hoy.",
-            "La Santísima Madre María te invita con ternura a pausar y orar con gratitud.",
-            "Vengan a mí todos los que están cansados, y yo los aliviaré. (Mateo 11:28)",
-            "Que hoy traiga bondad, paciencia y amor por toda la creación en la Tierra.",
-            "San Juan Diego te recuerda: ¿No estoy yo aquí, que soy tu Madre? Abre tu bendición."
-        )
-
         fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val manager = context.getSystemService(NotificationManager::class.java)
+                val manager = context.getSystemService(NotificationManager::class.java) ?: return
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Daily Prayer Reminders",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    "Daily Prayer & Devotional Reminders",
+                    NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "Gentle daily devotional reflections, scripture readings, and prayer reminders."
+                    description = "Daily revolving prayer, devotional, and Scripture reflections from Sacred Light."
+                    enableVibration(true)
+                    setShowBadge(true)
                 }
-                manager?.createNotificationChannel(channel)
+                manager.createNotificationChannel(channel)
             }
         }
 
@@ -70,6 +78,9 @@ class DailyReminderReceiver : BroadcastReceiver() {
                 ) == PackageManager.PERMISSION_GRANTED
                 if (!granted) return false
             }
+            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                return false
+            }
 
             ensureChannel(context)
 
@@ -83,30 +94,38 @@ class DailyReminderReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val dayIndex = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-            val messages = if (isSpanish) spanishReminders else englishReminders
+            val todaysDevotion = OfflineDailyRevolvingDevotionsData.entryForDayOfYear()
             val body = if (isTest) {
                 if (isSpanish) {
-                    "Tus recordatorios diarios de oración están activos. Puedes apagarlos o cambiar la hora cuando gustes."
+                    "¡Tus notificaciones diarias están funcionando! Hoy: ${todaysDevotion.themeEs} — “${todaysDevotion.scriptureVerseEs}” (${todaysDevotion.scriptureRef})"
                 } else {
-                    "Your daily prayer reminders are active. You can change the time or turn them off anytime in Studio Settings."
+                    "Your daily prayer notifications are working! Today: ${todaysDevotion.themeEn} — “${todaysDevotion.scriptureVerseEn}” (${todaysDevotion.scriptureRef})"
                 }
             } else {
-                messages[dayIndex % messages.size]
+                if (isSpanish) {
+                    "“${todaysDevotion.scriptureVerseEs}” (${todaysDevotion.scriptureRef}) • ${todaysDevotion.dailyPrayerEs}"
+                } else {
+                    "“${todaysDevotion.scriptureVerseEn}” (${todaysDevotion.scriptureRef}) • ${todaysDevotion.dailyPrayerEn}"
+                }
             }
 
             val title = if (isSpanish) {
-                if (isTest) "Luz Sagrada • Recordatorio Activo" else "Luz Sagrada • Momento de Oración"
+                if (isTest) "Luz Sagrada • Recordatorio Activo ✓"
+                else "Luz Sagrada • ${todaysDevotion.themeEs}"
             } else {
-                if (isTest) "Sacred Light • Reminder Active" else "Sacred Light • Daily Moment of Grace"
+                if (isTest) "Sacred Light • Daily Reminder Active ✓"
+                else "Sacred Light • ${todaysDevotion.themeEn}"
             }
 
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification_sacred_light)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent)
                 .build()

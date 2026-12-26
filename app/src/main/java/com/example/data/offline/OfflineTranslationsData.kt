@@ -303,6 +303,11 @@ object OfflineTranslationsData {
         } else {
             "Latter-day Saint & Book of Mormon Lens: Unites the Holy Bible and The Book of Mormon as companion witnesses of Jesus Christ, personal revelation through the Holy Ghost, service, and eternal family love."
         }
+        InterpretationLens.JEHOVAHS_WITNESS -> if (language == AppLanguage.SPANISH) {
+            "Testigos de Jehová y Esperanza del Reino: Honra el nombre personal de Dios Jehová (YHWH, Salmo 83:18), el estudio cuidadoso de las Escrituras, a Cristo Jesús como Hijo de Dios y Rey del Reino celestial, el amor al prójimo en la predicación y la esperanza de paz eterna en un Paraíso en la Tierra (Salmo 37:29)."
+        } else {
+            "Jehovah's Witnesses & Kingdom Hope Lens: Honors God's personal name Jehovah (YHWH, Psalm 83:18), careful Bible study, Christ Jesus as God's Son and King of God's Kingdom, neighborly ministry, peaceful neutrality, and the promise of a restored Paradise Earth (Psalm 37:29; Revelation 21:3–4)."
+        }
     }
 
     val spanishDevotionals: List<DailyDevotional> = listOf(

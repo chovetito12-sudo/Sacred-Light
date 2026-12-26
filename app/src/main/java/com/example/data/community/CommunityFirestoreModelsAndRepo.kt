@@ -438,6 +438,180 @@ class CommunityBoardRepository(context: Context) {
         requireUid()
         db.collection("communitySuggestions").document(suggestionId).delete().await()
     }
+
+    // --- COMMUNITY SHARED USER-CREATED MUSIC (PREVIEW ON POST + DOWNLOAD TO APP) ---
+
+    fun observeSharedSongs(): Flow<Result<List<CommunitySharedSong>>> = callbackFlow {
+        val reg = db.collection("communitySharedSongs")
+            .whereEqualTo("moderationPassed", true)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(80)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeSharedSongs error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunitySharedSong::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun shareMusicPost(
+        title: String,
+        description: String,
+        lyrics: String,
+        instrument: String,
+        secondaryInstruments: List<String>,
+        bpm: Int,
+        keySignature: String,
+        chordsLine: String,
+        tablature: String,
+        melodyNotes: String,
+        isEs: Boolean
+    ): Result<String> {
+        val safeTab = tablature.trim().ifBlank { "Chords: ${chordsLine.trim().ifBlank { "C - G - Am - F" }}" }
+        val safeNotes = melodyNotes.trim().ifBlank { "C4 E4 G4 A4 G4 E4 D4 C4" }
+        val check = CommunityContentModerator.moderateSharedSong(
+            title = title,
+            description = description,
+            lyrics = lyrics,
+            chordsLine = chordsLine,
+            tablature = safeTab,
+            melodyNotes = safeNotes
+        )
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val songId = "song_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val validInstrument = com.example.media.MidiInstrument.entries
+                .firstOrNull { it.name == instrument }?.name ?: com.example.media.MidiInstrument.ACOUSTIC_GUITAR.name
+            val cleanSecondary = secondaryInstruments
+                .filter { code -> com.example.media.MidiInstrument.entries.any { it.name == code } && code != validInstrument }
+                .distinct()
+                .take(4)
+            val data = hashMapOf<String, Any>(
+                "authorId" to uid,
+                "authorName" to currentDisplayName(),
+                "title" to title.trim().take(120),
+                "description" to description.trim().take(600),
+                "lyrics" to lyrics.trim().take(2400),
+                "instrument" to validInstrument,
+                "secondaryInstruments" to cleanSecondary,
+                "bpm" to bpm.coerceIn(50, 180),
+                "keySignature" to keySignature.trim().ifBlank { "C Major" }.take(24),
+                "chordsLine" to chordsLine.trim().take(240),
+                "tablature" to safeTab.take(2400),
+                "melodyNotes" to safeNotes.take(1200),
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communitySharedSongs").document(songId).set(data).await()
+            songId
+        }
+    }
+
+    suspend fun deleteSharedSong(songId: String): Result<Unit> = runCatching {
+        requireUid()
+        db.collection("communitySharedSongs").document(songId).delete().await()
+    }
+
+    // --- COMMUNITY PRAYERS, WRITINGS, TESTIMONIES & FAITH EXPERIENCES ---
+
+    fun observeWritings(): Flow<Result<List<CommunityWriting>>> = callbackFlow {
+        val reg = db.collection("communityWritings")
+            .whereEqualTo("moderationPassed", true)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(80)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeWritings error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityWriting::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observeWritingAmens(writingId: String): Flow<Result<List<CommunityWritingAmen>>> = callbackFlow {
+        val reg = db.collection("communityWritings")
+            .document(writingId)
+            .collection("amens")
+            .limit(500)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeWritingAmens error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    doc.toObject(CommunityWritingAmen::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun postWriting(
+        writingType: CommunityWritingType,
+        title: String,
+        body: String,
+        scriptureRef: String,
+        isEs: Boolean
+    ): Result<String> {
+        val check = CommunityContentModerator.moderatePrayerOrWriting(title, body, scriptureRef)
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val writingId = "wrt_${UUID.randomUUID().toString().replace("-", "").take(16)}"
+            val data = hashMapOf<String, Any>(
+                "authorId" to uid,
+                "authorName" to currentDisplayName(),
+                "writingType" to writingType.name,
+                "title" to title.trim().take(120),
+                "body" to body.trim().take(3000),
+                "scriptureRef" to scriptureRef.trim().take(100),
+                "moderationPassed" to true,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("communityWritings").document(writingId).set(data).await()
+            writingId
+        }
+    }
+
+    suspend fun deleteWriting(writingId: String): Result<Unit> = runCatching {
+        requireUid()
+        db.collection("communityWritings").document(writingId).delete().await()
+    }
+
+    suspend fun toggleWritingAmen(writingId: String, currentlyPrayed: Boolean): Result<Unit> = runCatching {
+        val uid = requireUid()
+        val amenRef = db.collection("communityWritings")
+            .document(writingId)
+            .collection("amens")
+            .document(uid)
+        if (currentlyPrayed) {
+            amenRef.delete().await()
+        } else {
+            val data = hashMapOf<String, Any>(
+                "writingId" to writingId,
+                "voterId" to uid,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            amenRef.set(data).await()
+        }
+    }
 }
 
 enum class SuggestionCategory(
@@ -482,5 +656,59 @@ data class SuggestionPollVote(
     val suggestionId: String = "",
     val voterId: String = "",
     val choice: String = PollVoteChoice.YES.name,
+    val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class CommunitySharedSong(
+    @DocumentId val id: String = "",
+    val authorId: String = "",
+    val authorName: String = "",
+    val title: String = "",
+    val description: String = "",
+    val lyrics: String = "",
+    val instrument: String = "ACOUSTIC_GUITAR",
+    val secondaryInstruments: List<String> = emptyList(),
+    val bpm: Int = 98,
+    val keySignature: String = "C Major",
+    val chordsLine: String = "",
+    val tablature: String = "",
+    val melodyNotes: String = "",
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+enum class CommunityWritingType(
+    val labelEn: String,
+    val labelEs: String
+) {
+    PERSONAL_PRAYER("My Prayer", "Mi Oración"),
+    TESTIMONY_MIRACLE("Testimony & Miracle", "Testimonio y Milagro"),
+    SPIRITUAL_WRITING("Spiritual Writing / Poem", "Escrito / Poema"),
+    FAITH_EXPERIENCE("Faith Experience", "Experiencia de Fe"),
+    INTERCESSION_REQUEST("Intercession Request", "Petición de Intercesión")
+}
+
+@Keep
+@IgnoreExtraProperties
+data class CommunityWriting(
+    @DocumentId val id: String = "",
+    val authorId: String = "",
+    val authorName: String = "",
+    val writingType: String = CommunityWritingType.PERSONAL_PRAYER.name,
+    val title: String = "",
+    val body: String = "",
+    val scriptureRef: String = "",
+    val moderationPassed: Boolean = true,
+    val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class CommunityWritingAmen(
+    @DocumentId val id: String = "",
+    val writingId: String = "",
+    val voterId: String = "",
     val updatedAt: Timestamp? = null
 )

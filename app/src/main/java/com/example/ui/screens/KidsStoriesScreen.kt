@@ -52,13 +52,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.example.data.ai.GeneratedStoryAudience
+import com.example.data.ai.WeeklyAutoStoryRepository
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -138,9 +143,31 @@ fun KidsStoriesScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val isEs = strings.isEs
-    val stories = remember(prefs.language) {
-        OfflineKidsGardenData.allKidsStoriesFor(prefs.language)
+    var weeklyKidsRecords by remember {
+        mutableStateOf(
+            WeeklyAutoStoryRepository.loadAllStoredStories(context)
+                .filter { it.audience == GeneratedStoryAudience.KIDS }
+        )
+    }
+    var isGeneratingWeeklyKids by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        isGeneratingWeeklyKids = true
+        weeklyKidsRecords = WeeklyAutoStoryRepository.ensureWeeklyStoryForAudience(
+            context = context,
+            audience = GeneratedStoryAudience.KIDS
+        )
+        isGeneratingWeeklyKids = false
+    }
+
+    val weeklyKidsArtById = remember(weeklyKidsRecords) {
+        weeklyKidsRecords.associate { it.id to it.artPathOrUri }
+    }
+    val stories = remember(prefs.language, weeklyKidsRecords) {
+        weeklyKidsRecords.map { WeeklyAutoStoryRepository.toKidsStory(it, isEs) } +
+            OfflineKidsGardenData.allKidsStoriesFor(prefs.language)
     }
     var selectedTab by remember { mutableIntStateOf(0) }
     var activeStoryId by remember { mutableStateOf<String?>(null) }
@@ -560,11 +587,90 @@ fun KidsStoriesScreen(
                                 }
                             }
 
+                            item {
+                                Card(
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                    ),
+                                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("kids_weekly_stories_banner")
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = if (isEs) {
+                                                        "Club Semanal de Cuentos de Santos y la Biblia (${weeklyKidsRecords.size} guardados)"
+                                                    } else {
+                                                        "Weekly Kids Saint & Bible Story Club (${weeklyKidsRecords.size} saved)"
+                                                    },
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                )
+                                                Text(
+                                                    text = if (isEs) {
+                                                        "¡Un cuento nuevo con voz y arte sagrado cada semana! Todos los cuentos anteriores se quedan guardados aquí."
+                                                    } else {
+                                                        "A brand-new voiced Bible or Saint adventure with fresh artwork arrives every week—and all older stories stay right here!"
+                                                    },
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
+                                                )
+                                            }
+                                            if (isGeneratingWeeklyKids) {
+                                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                            }
+                                        }
+                                        FilledTonalButton(
+                                            onClick = {
+                                                if (!isGeneratingWeeklyKids) {
+                                                    scope.launch {
+                                                        isGeneratingWeeklyKids = true
+                                                        weeklyKidsRecords = WeeklyAutoStoryRepository.generateAndAppendStory(
+                                                            context = context,
+                                                            audience = GeneratedStoryAudience.KIDS
+                                                        ).filter { it.audience == GeneratedStoryAudience.KIDS }
+                                                        isGeneratingWeeklyKids = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !isGeneratingWeeklyKids,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("kids_generate_weekly_story_button")
+                                        ) {
+                                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                if (isGeneratingWeeklyKids) {
+                                                    if (isEs) "Creando cuento semanal..." else "Creating weekly story..."
+                                                } else if (isEs) {
+                                                    "Crear Nuevo Cuento Infantil Ahora"
+                                                } else {
+                                                    "Generate New Kids Story Now"
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
                             items(stories, key = { it.id }) { story ->
                                 val isSaved = savedKeys.contains("${BookmarkType.KIDS_STORY.name}:${story.id}")
                                 val artRes = OfflineKidsGardenData.storyArtworkFor(story.id)
-                                val artUrl = remember(story.id) {
-                                    OfflineBundledArtResolver.kidsStoryAssetUri(context, story.id)
+                                val artUrl = remember(story.id, weeklyKidsArtById) {
+                                    weeklyKidsArtById[story.id]?.takeIf { it.isNotBlank() }
+                                        ?: OfflineBundledArtResolver.kidsStoryAssetUri(context, story.id)
                                         ?: OfflineKidsGardenData.storyArtworkUrlFor(story.id)
                                 }
                                 Card(

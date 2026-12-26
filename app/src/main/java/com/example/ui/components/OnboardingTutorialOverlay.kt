@@ -660,15 +660,55 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
             )
             Text(
                 text = if (isEs) {
-                    "Muchas pestañas superiores (en Tesoro, Jardín Infantil, Museo de Arte y Música) se deslizan horizontalmente para mostrar más secciones:\n• HOY: Corazón de la Fe (7 pilares: Amor de Jesús, Adoración, Dulía, Hiperdulía, Cristiano, Católico y Ecumenismo), Vista Previa de Noticias Diarias, Lectura Diaria y Plan Bíblico.\n• CHAT: Conversa por voz o texto con Jesús, Madre María (8 voces femeninas cálidas y fluidas) y San Juan Diego.\n• JARDÍN INFANTIL (Estilo Caricatura • Desliza ◀ ▶): Cuentos, Oraciones Infantiles, 24 Cantos Completos con 9 Instrumentos y Bolita Saltarina, 10 Juegos, Libros y Homeschool K–6.\n• TESORO (Ambiente Catedral/Museo/Biblioteca • Desliza ◀ ▶): $syncedBiblesCount Biblias Offline, Oraciones/Rosarios (arte único por cuenta)/Novenas (arte único por día)/Consagraciones con Lector Pantalla Completa (A-/A+), 4,400+ Santos y Santoral, Apariciones y Estigmas, Gran Museo y Reliquias, 18 Manuscritos completos, Música/MIDI/9 Instrumentos, Tierra Majestuosa y Espacio, Noticias Diarias, Gutenberg/Archive.org, Glosario, Mapas y Tablón Comunitario.\n• DIARIO (Ambiente Biblioteca Acogedora): Escritorio privado de reflexiones, oración y marcadores.\n• ESTUDIO (Ícono superior derecho): Voces, Idioma, Temas, Auto-Actualización, Privacidad y Tutorial."
+                    "Muchas pestañas superiores (en Tesoro, Jardín Infantil, Museo de Arte, Música y Tablón Comunitario) se deslizan horizontalmente para mostrar más secciones:\n• HOY: Corazón de la Fe (8 pilares: Amor de Jesús, Adoración, Dulía, Hiperdulía, Cristiano, Católico, Ecumenismo y Nombres de Dios desde El Elyon), Oración, Devocional y Reflexión Diaria Rotativa, Vista Previa de Noticias Diarias, Lectura Diaria y Plan Bíblico.\n• CHAT: Conversa por voz o texto con Jesús, Madre María (8 voces femeninas cálidas y fluidas) y San Juan Diego.\n• JARDÍN INFANTIL (Estilo Caricatura • Desliza ◀ ▶): Cuentos (con nuevos relatos semanales auto-generados), Oraciones Infantiles, 24 Cantos Completos con 9 Instrumentos, 10 Juegos, Libros y Homeschool K–6.\n• TESORO (Ambiente Catedral/Museo/Biblioteca • Desliza ◀ ▶): $syncedBiblesCount Biblias Offline + Historia Bíblica Detallada (12 capítulos) + Perspectiva Testigos de Jehová, Oraciones/Rosarios/Novenas/Consagraciones con Letra Grande (A-/A+), Guía Completa de Intercesores y Santos Patronos (36+ necesidades), 4,400+ Santos y Santoral, Historias Clásicas, Apariciones y Estigmas, Gran Museo y Reliquias, 18 Manuscritos completos, Música/MIDI/9 Instrumentos + Estudio Creador de Música Propia, Tierra Majestuosa, Taller Familiar y del Hogar, Noticias Diarias, Gutenberg/Archive.org con Visor de Ebooks, Glosario Multife ($glossaryCount+ términos), Mapas y Tablón Comunitario (con Oraciones/Testimonios/Escritos y Música Compartida).\n• DIARIO (Ambiente Biblioteca Acogedora): Escritorio privado de reflexiones, oración y marcadores.\n• ESTUDIO (Ícono superior derecho): Voces, Idioma, Recordatorios Diarios, Temas, Auto-Actualización, Privacidad y Tutorial."
                 } else {
-                    "Many top tab bars and filter strips (inside Treasury, Kids Garden, Art Museum & Music) scroll sideways—swipe left and right ◀ ▶ to discover every tool!\n• TODAY: Heart of the Faith (7 pillars: Jesus' Love, Adoration, Dulia, Hyperdulia, Christian, Catholic & Ecumenism), Daily News Preview, Daily Mass Readings & Bible Plan.\n• CHAT: Voice/text companion with Jesus, Holy Mother Mary (8 warm, fluid feminine voices) & St. Juan Diego.\n• KIDS GARDEN (Cartoony Storybook Style • Swipe ◀ ▶): Stories, Kids Prayers, 24 Full Multi-Verse Sing-Along Songs with 9 Playable Instruments, 10 Multi-Genre Games, Faith Books & K–6 Homeschool.\n• TREASURY (Cathedral / Museum / Library Vibe • Swipe ◀ ▶): $syncedBiblesCount Offline Bibles, Prayers/Rosaries (new art per bead)/Novenas (new art per day)/Consecrations with Large-Font Reader (A-/A+), 4,400+ Offline Saints & Santoral, Apparitions & Stigmata, Grand Art & Relics Museum, 18 Complete Manuscripts, Music/Spanish Hymns/68+ MIDIs/9-Instrument Tabs, Majestic Creation Earth & Space, Daily News, Gutenberg/Archive.org, Glossary, Maps & Community Board.\n• JOURNAL (Cozy Library Scriptorium Vibe): Personal reflections, gratitude notebook & saved treasures.\n• STUDIO (Top-right icon): Voices, Language, Themes, Auto-Update, Privacy Policy & Replay Tutorial."
+                    "Many top tab bars and filter strips (inside Treasury, Kids Garden, Art Museum, Music & Community Board) scroll sideways—swipe left and right ◀ ▶ to discover every tool!\n• TODAY: Heart of the Faith (8 pillars: Jesus' Love, Adoration, Dulia, Hyperdulia, Christian, Catholic, Ecumenism & Names of God starting with El Elyon), Revolving Daily Prayer, Devotional & Reflection, Daily News Preview, Daily Mass Readings & Bible Plan.\n• CHAT: Voice/text companion with Jesus, Holy Mother Mary (8 warm, fluid feminine voices) & St. Juan Diego.\n• KIDS GARDEN (Cartoony Storybook Style • Swipe ◀ ▶): Stories (with weekly auto-generated Bible & Saint stories + voice & art), Kids Prayers, 24 Full Sing-Along Songs with 9 Playable Instruments, 10 Multi-Genre Games, Faith Books & K–6 Homeschool.\n• TREASURY (Cathedral / Museum / Library Vibe • Swipe ◀ ▶): $syncedBiblesCount Offline Bibles + 12-Chapter Detailed Bible History + Jehovah's Witnesses Perspective, Prayers/Rosaries/Novenas/Consecrations with Large-Font Reader, Complete Intercessors & Patron Saints Guide (36+ life needs), 4,400+ Offline Saints & Santoral, Classical Stories, Apparitions & Stigmata, Grand Art & Relics Museum, 18 Complete Manuscripts, Music/68+ MIDIs/9-Instrument Tabs + User Music Creator Studio, Majestic Earth, Family/Home/How-To Workshop, Daily News, Gutenberg/Archive.org In-App Ebook Viewer, Multi-Faith Glossary ($glossaryCount+ terms), Maps & Community Board (with Prayers, Writings & Testimonies + Shared Music!).\n• JOURNAL (Cozy Library Scriptorium Vibe): Personal reflections, gratitude notebook & saved treasures.\n• STUDIO (Top-right icon): Voices, Language, Reliable Daily Reminders, Themes, Auto-Update, Privacy Policy & Replay Tutorial."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Favorite,
+        title = if (isEs) "Nombres de Dios (El Elyon), Devocional Diario Rotativo, Intercesores y Testimonios" else "Names of God (El Elyon), Revolving Daily Devotion, Intercessors Guide & Testimonies",
+        body = if (isEs) {
+            "Descubre los 15 Nombres Sagrados de Dios comenzando por El Elyon en el Corazón de la Fe; disfruta cada día una nueva Oración, Devocional y Reflexión en la portada; explora la Guía de Intercesores (cómo ser intercesor, cómo pedir intercesión y 36 necesidades con sus Santos Patronos y oraciones completas); lee Historia Bíblica detallada y la perspectiva Testigos de Jehová; y comparte tus propias oraciones, escritos y testimonios en Comunidad."
+        } else {
+            "Explore 15 Sacred Names of God starting with El Elyon inside Heart of the Faith; enjoy a fresh Revolving Daily Prayer, Devotional & Reflection on Today; use the Extensive Intercessors & Patron Saints Guide (how to be an intercessor, how to ask, and 36 life needs with full prayers & Saints); study expanded 12-chapter Bible History, Multi-Faith Glossary & Jehovah's Witnesses perspective; and post your own prayers, writings & testimonies in Community."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.MusicNote,
+        title = if (isEs) "Estudio Creador de Música, 9 Instrumentos y Música Compartida en el Tablón" else "Create & Save Your Own Music + Share, Preview & Download on the Message Board",
+        body = if (isEs) {
+            "Compón y guarda tus propias canciones offline con letra, 9 instrumentos en vivo (Guitarra, Ukelele, Piano, Órgano, Arpa, Cuerdas, Flauta, Mandolina y Campanas), teclado de notas y tablatura automática de 6 cuerdas—y compártelas en el Tablón Comunitario donde otros escuchan la vista previa directo en la publicación y la descargan a su app con 1 toque. Incluye 24 cantos infantiles completos, $musicTracksCount pistas, $hymnsCount+ himnos y 68+ MIDIs."
+        } else {
+            "Compose and save your own songs offline with lyrics, 9 live playable instruments, tap-to-play melody pad & auto-generated 6-string guitar tablature—then share directly to the Community Message Board where others can preview audio, switch instruments, read lyrics/tabs right on the post, and tap Download to App! Also includes 24 full kids sing-along songs, $musicTracksCount soundtracks, $hymnsCount+ hymns & 68+ MIDIs."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.MenuBook,
+        title = if (isEs) "Nuevas Historias Semanales (Clásicas e Infantiles) + Visor de Ebooks Gutenberg/Archive.org" else "Weekly Auto-Generated Stories + Dedicated In-App Ebook Viewer (Gutenberg & Archive.org)",
+        body = if (isEs) {
+            "Cada semana se añaden automáticamente nuevas historias de Santos y de la Biblia con narración por voz y arte propio o descargado de dominio público, conservando siempre las anteriores en la lista. Además, abre libros EPUB, TXT, HTML y PDF de Gutenberg.org y Archive.org con portadas en el Visor Integrado y guárdalos dentro de la app para leer sin conexión."
+        } else {
+            "Fresh Saint & Bible stories with audio narration and matched/weekly public-domain artwork are auto-generated each week in both Classical & Kids Stories while keeping every past story in your archive. Browse 30+ growing Christian & Catholic books from Gutenberg.org & Archive.org with cover previews, read EPUB/TXT/HTML/PDF inside the dedicated In-App Ebook Viewer, and save them offline inside the app!"
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Eco,
+        title = if (isEs) "Tierra (Ciencia, Cambio Climático y Medicina) + Taller Familiar, Valores y Autosuficiencia" else "Expanded Earth Care (Climate, Science & Medicine) + Family, Values & Self-Sufficient How-To",
+        body = if (isEs) {
+            "Explora Ciencia Ambiental, Cambio Climático, Medicina y Salud, Energía Limpia y Espacio bajo la atmósfera de Creación Majestuosa—más la nueva pestaña Familia, Hogar, Moral, Ética, Autoayuda y Guías Prácticas «Cómo Hacer» (tejido, costura, cocina, huerta, pesca, carpintería, soldadura, experimentos científicos, prospección, ingeniería, arquitectura y vida autosuficiente)."
+        } else {
+            "Explore Environmental Science, Climate Change, Medicine & Healing, Clean Energy & Space under God's Majestic Creation theme—plus the new Family, Home, Morals, Ethics, Self-Help & Self-Sufficient How-To Workshop tab (knitting, sewing, cooking, gardening, fishing, carpentry, welding, science projects, prospecting, engineering, architecture & sustainable living)."
+        }
+    )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Palette,
@@ -721,32 +761,12 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     )
 
     FeatureHighlightCard(
-        icon = Icons.Rounded.MusicNote,
-        title = if (isEs) "9 Instrumentos, 24 Cantos Infantiles Completos, Himnos en Español, 68+ MIDIs y Tablaturas" else "9 Playable Instruments, 24 Full Sing-Along Songs, Spanish Hymns & 68+ MIDIs",
-        body = if (isEs) {
-            "Cambia en vivo entre 9 instrumentos (Guitarra, Ukelele, Piano, Órgano, Arpa, Cuerdas, Flauta, Mandolina y Campanas) que actualizan audio y tablatura en las 24 canciones infantiles completas, $musicTracksCount pistas, $hymnsCount+ himnos (32+ en Español), 68+ MIDIs y 46+ tablaturas—100% offline."
-        } else {
-            "Switch live across 9 instruments (Guitar, Ukulele, Piano, Organ, Harp, Strings, Flute, Mandolin & Bells)—updating both audio & tablature across all 24 full multi-verse kids sing-along songs, $musicTracksCount soundtracks, $hymnsCount+ hymns (32+ Spanish), 68+ MIDIs & 46+ tabs—100% offline."
-        }
-    )
-
-    FeatureHighlightCard(
         icon = Icons.Rounded.VideogameAsset,
-        title = if (isEs) "10 Juegos Multi-Género, Paisajes en Capas, Rompecabezas y Quiz de Caricatura" else "10 Multi-Genre Games, Scrolling Parallax Worlds, Cartoony Puzzles & Quiz",
+        title = if (isEs) "10 Juegos Multi-Género, Noticias con Fotos, $glossaryCount+ Glosario y $mapsCount Mapas" else "10 Multi-Genre Games, Real-Photo Daily News, $glossaryCount+ Glossary & $mapsCount Maps",
         body = if (isEs) {
-            "Incluye Metroidvania, Roguelite, Plataformas, RPG, Estrategia Ecológica, Rompecabezas Bíblicos de Caricatura (3 modos) y Quiz Bíblico Ilustrado (12 escenas únicas)—con pantalla completa real en horizontal/vertical, héroes más grandes acordes a cada historia y controles mejorados."
+            "Incluye 10 juegos multi-género con Rompecabezas y Quiz de Caricatura, Noticias diarias con fotos reales, $apparitionsCount apariciones, $kidsBooksCount libros infantiles, Homeschool K–6 y Tablón Comunitario con Encuestas de Sugerencias, Música Compartida y aviso por correo al creador."
         } else {
-            "Play Metroidvania, Roguelite, Precision Platformer, Action RPG, Eco-Sanctuary Strategy, Cartoony Bible Puzzle Suite (3 modes) & 12-story Illustrated Cartoony Quiz—with true unclipped landscape full-screen, multi-layer parallax worlds & larger story-matched heroes!"
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.Eco,
-        title = if (isEs) "Tierra Majestuosa, Noticias con Fotos Reales, Gutenberg/Archive.org, $glossaryCount+ Glosario y $mapsCount Mapas" else "Majestic Earth Care, Real-Photo Daily News, Book Previews, $glossaryCount+ Glossary & $mapsCount Maps",
-        body = if (isEs) {
-            "Guía de Ecología, Ciencia, Energía Limpia y Espacio con ambiente de Creación, Noticias diarias con fotos reales, portadas en Gutenberg.org y Archive.org, $apparitionsCount apariciones, $kidsBooksCount libros infantiles, Homeschool K–6 y Tablón Comunitario con Encuestas y aviso por correo al creador."
-        } else {
-            "Earth, Science, Clean Energy & Space stewardship wrapped in God's Creation theme, Daily Faith & Earth News with real photos, Gutenberg.org & Archive.org cover previews, $apparitionsCount apparitions, $kidsBooksCount Kids Faith Books, K–6 Homeschool & Community Petition Polls."
+            "Play 10 multi-genre offline games (including Cartoony Bible Puzzles & 12-story Illustrated Quiz), Daily Faith & Earth News with real photos, $apparitionsCount apparitions, $kidsBooksCount Kids Faith Books, K–6 Homeschool & Community Petition Polls + Shared Music."
         }
     )
 }
@@ -773,9 +793,9 @@ private fun StudioSettingsGuideStepContent(isEs: Boolean) {
         icon = Icons.Rounded.Translate,
         title = if (isEs) "Idioma, Biblias y Perspectiva de Fe" else "Language, Bible Edition & Faith Perspective",
         body = if (isEs) {
-            "Cambia entre Inglés y Español al instante, elige tu Biblia preferida y selecciona tu perspectiva (Universal, Católica y Mariana, Ortodoxa, Evangelio, Histórica, Familia y Tierra, Etíope 81 Libros, o Iglesia de Jesucristo SUD / Libro de Mormón)."
+            "Cambia entre Inglés y Español al instante, elige tu Biblia preferida y selecciona tu perspectiva (Universal, Católica y Mariana, Ortodoxa, Evangelio, Histórica, Familia y Tierra, Etíope 81 Libros, Iglesia de Jesucristo SUD / Libro de Mormón, o Testigos de Jehová)."
         } else {
-            "Switch English/Español instantly, choose your Bible translation, and set your interpretation perspective (Universal, Catholic & Marian, Orthodox, Gospel, Historical, Family & Earth Care, Ethiopian 81-Book, or Church of Jesus Christ LDS & Book of Mormon)."
+            "Switch English/Español instantly, choose your Bible translation, and set your interpretation perspective (Universal, Catholic & Marian, Orthodox, Gospel, Historical, Family & Earth Care, Ethiopian 81-Book, Church of Jesus Christ LDS & Book of Mormon, or Jehovah's Witnesses)."
         }
     )
 

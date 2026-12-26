@@ -245,7 +245,7 @@ fun TodayScreen(
                 }
             }
 
-            // Front-of-App Core Faith & Universal Love Primer (Latria, Dulia, Hyperdulia, Catholic, Jesus' Law of Love)
+            // Front-of-App Core Faith & Universal Love Primer (Latria, Dulia, Hyperdulia, Catholic, Ecumenism & Names of God)
             if (!prefs.kidsOnlyMode) {
                 item {
                     CoreFaithAndLovePrimerCard(
@@ -253,6 +253,17 @@ fun TodayScreen(
                         speakingId = speakingId,
                         onSpeak = onSpeak,
                         onOpenEarthCare = { onOpenTreasuryTab(19) },
+                        onOpenConverse = onOpenConverse
+                    )
+                }
+
+                // Revolving Daily Prayer, Devotional & Reflection Card (rotates automatically every day)
+                item {
+                    com.example.ui.components.FrontPageRevolvingDailyDevotionCard(
+                        isEs = strings.isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak,
+                        onReflectInJournal = onReflectInJournal,
                         onOpenConverse = onOpenConverse
                     )
                 }

@@ -171,6 +171,9 @@ private fun MiniEqualizerBars() {
 @Composable
 fun SacredMusicSanctuarySection(
     isEs: Boolean,
+    onRequestSignIn: () -> Unit = {},
+    onOpenCommunitySharedMusic: () -> Unit = {},
+    initialSubTab: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -178,7 +181,7 @@ fun SacredMusicSanctuarySection(
     val isPlaying by SacredMusicEngine.isPlaying.collectAsStateWithLifecycle()
     val volume by SacredMusicEngine.volume.collectAsStateWithLifecycle()
 
-    var musicSubTab by remember { mutableIntStateOf(0) } // 0 = Hymns + Tabs, 1 = MIDI Sanctuary, 2 = Tablature Studio
+    var musicSubTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab.coerceIn(0, 3)) } // 0 = Hymns + Tabs, 1 = MIDI Sanctuary, 2 = Tablature Studio, 3 = Create & Share Music
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -191,6 +194,14 @@ fun SacredMusicSanctuarySection(
                     onClick = { musicSubTab = 0 },
                     label = { Text(if (isEs) "Himnos y Tabs" else "Hymns & Tabs") },
                     modifier = Modifier.testTag("music_subtab_hymns")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = musicSubTab == 3,
+                    onClick = { musicSubTab = 3 },
+                    label = { Text(if (isEs) "★ Crear y Compartir Música" else "★ Create & Share Music") },
+                    modifier = Modifier.testTag("music_subtab_creator_studio")
                 )
             }
             item {
@@ -211,6 +222,14 @@ fun SacredMusicSanctuarySection(
             }
         }
 
+        if (musicSubTab == 3) {
+            UserMusicCreatorStudioSection(
+                isEs = isEs,
+                onRequestSignIn = onRequestSignIn,
+                onOpenCommunitySharedMusic = onOpenCommunitySharedMusic
+            )
+            return
+        }
         if (musicSubTab == 1) {
             SacredMidiSanctuaryTab(isEs = isEs)
             return

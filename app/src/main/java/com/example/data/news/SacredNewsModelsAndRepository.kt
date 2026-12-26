@@ -32,6 +32,7 @@ enum class NewsPerspective(val desk: NewsDesk, val labelEn: String, val labelEs:
     ORTHODOX(NewsDesk.RELIGIOUS_PERSPECTIVES, "Orthodox & Eastern", "Ortodoxa y Oriental"),
     PROTESTANT(NewsDesk.RELIGIOUS_PERSPECTIVES, "Protestant & Evangelical", "Protestante y Evangélica"),
     LATTER_DAY_SAINT(NewsDesk.RELIGIOUS_PERSPECTIVES, "Latter-day Saint", "Santos de los Últimos Días"),
+    JEHOVAHS_WITNESS(NewsDesk.RELIGIOUS_PERSPECTIVES, "Jehovah's Witnesses", "Testigos de Jehová"),
     INTERFAITH_PEACE(NewsDesk.RELIGIOUS_PERSPECTIVES, "Interfaith & World Faiths", "Interreligioso y Paz")
 }
 
@@ -171,6 +172,12 @@ object SacredNewsRepository {
             url = "https://newsroom.churchofjesuschrist.org/rss",
             desk = NewsDesk.RELIGIOUS_PERSPECTIVES,
             perspective = NewsPerspective.LATTER_DAY_SAINT
+        ),
+        NewsFeedSource(
+            name = "JW.org Official Newsroom",
+            url = "https://www.jw.org/en/news/rss/FullNewsRSS/feed.xml",
+            desk = NewsDesk.RELIGIOUS_PERSPECTIVES,
+            perspective = NewsPerspective.JEHOVAHS_WITNESS
         ),
         NewsFeedSource(
             name = "Religion News Service (Interfaith)",
@@ -687,6 +694,7 @@ object SacredNewsRepository {
         NewsPerspective.ORTHODOX -> R.drawable.img_classical_holy_mass_1798052168275
         NewsPerspective.PROTESTANT -> R.drawable.img_ancient_bibles_codex
         NewsPerspective.LATTER_DAY_SAINT -> R.drawable.img_hero_sanctuary_1798035482719
+        NewsPerspective.JEHOVAHS_WITNESS -> R.drawable.img_classical_good_shepherd_1798037955611
         NewsPerspective.INTERFAITH_PEACE -> R.drawable.img_sacred_hearth_1798035481162
     }
 
@@ -832,6 +840,18 @@ object SacredNewsRepository {
             publishedDate = "Daily Public Feed",
             desk = NewsDesk.RELIGIOUS_PERSPECTIVES,
             perspective = NewsPerspective.LATTER_DAY_SAINT,
+            isLiveFetched = false
+        ),
+        NewsArticle(
+            id = "offline_faith_jw",
+            title = "Jehovah's Witnesses Newsroom: Global Bible Education, Relief & Religious Freedom",
+            summary = "Updates on multilingual Bible translation into 1,000+ languages, disaster-relief rebuilding, international conventions, and peaceful Christian community life.",
+            fullBody = "Jehovah's Witnesses honor God's personal name Jehovah (YHWH, Psalm 83:18), study the Scriptures daily, look to Christ Jesus as reigning King of God's Kingdom, practice peaceful Christian neutrality, and share the Bible's hope of a restored Paradise Earth (Psalm 37:29; Revelation 21:3–4). Tap Refresh while online to load the latest public updates from JW.org Newsroom.",
+            sourceName = "JW.org Newsroom",
+            sourceUrl = "https://www.jw.org/en/news/",
+            publishedDate = "Daily Public Feed",
+            desk = NewsDesk.RELIGIOUS_PERSPECTIVES,
+            perspective = NewsPerspective.JEHOVAHS_WITNESS,
             isLiveFetched = false
         ),
         NewsArticle(

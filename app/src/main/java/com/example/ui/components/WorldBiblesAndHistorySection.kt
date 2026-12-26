@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.model.CompanionMode
+import com.example.data.offline.OfflineExpandedBibleHistoryData
 import com.example.data.offline.OfflineWorldBiblesAndHistoryData
 import com.example.data.offline.WorldBibleEdition
 import com.example.data.offline.WorldBibleGroup
@@ -172,7 +173,8 @@ fun WorldBiblesAndHistorySection(
             if (isEs) "$syncedBibleCount Traducciones" else "$syncedBibleCount Translations",
             if (isEs) "Etíope (81)" else "Ethiopian (81)",
             if (isEs) "Libro de Mormón" else "Book of Mormon",
-            if (isEs) "Historia Bíblica" else "Bible History"
+            if (isEs) "Historia Bíblica (${OfflineWorldBiblesAndHistoryData.bibleHistoryChapters.size})" else "Bible History (${OfflineWorldBiblesAndHistoryData.bibleHistoryChapters.size})",
+            if (isEs) "Testigos de Jehová" else "Jehovah's Witnesses"
         )
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -510,10 +512,12 @@ fun WorldBiblesAndHistorySection(
                 OfflineWorldBiblesAndHistoryData.bibleHistoryChapters.forEach { chapter ->
                     val audioId = "bible_hist_${chapter.id}"
                     val isSpeaking = speakingId == audioId
+                    var showFullStory by remember(chapter.id) { mutableStateOf(false) }
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.testTag("bible_hist_card_${chapter.id}")
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -539,6 +543,66 @@ fun WorldBiblesAndHistorySection(
                                 text = if (isEs) chapter.narrativeEs else chapter.narrativeEn,
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                            val fullStory = if (isEs) chapter.fullStoryEs else chapter.fullStoryEn
+                            if (fullStory.isNotBlank()) {
+                                OutlinedButton(
+                                    onClick = { showFullStory = !showFullStory },
+                                    modifier = Modifier.testTag("bible_hist_story_toggle_${chapter.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        if (showFullStory) {
+                                            if (isEs) "Ocultar Historia Completa y Referencias" else "Hide Full Story & References"
+                                        } else {
+                                            if (isEs) "Leer Historia Completa y Referencias" else "Read Full Story & Historical References"
+                                        }
+                                    )
+                                }
+                                if (showFullStory) {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = if (isEs) "Relato Histórico Completo" else "Full Historical Story",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = fullStory,
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                            val keyFigs = if (isEs) chapter.keyFiguresEs else chapter.keyFiguresEn
+                                            if (keyFigs.isNotBlank()) {
+                                                Text(
+                                                    text = (if (isEs) "Figuras Clave: " else "Key Figures: ") + keyFigs,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                            if (chapter.scriptureAndHistoricalRefs.isNotBlank()) {
+                                                Text(
+                                                    text = (if (isEs) "Referencias Bíblicas e Históricas: " else "Scripture & Historical References: ") + chapter.scriptureAndHistoricalRefs,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontStyle = FontStyle.Italic,
+                                                    color = MaterialTheme.colorScheme.secondary
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
@@ -557,24 +621,178 @@ fun WorldBiblesAndHistorySection(
                                     )
                                 }
                             }
-                            FilledTonalButton(
-                                onClick = {
-                                    val speakText = if (isEs) {
-                                        "${chapter.titleEs}. ${chapter.narrativeEs} ${chapter.whyDifferencesMatterEs}"
-                                    } else {
-                                        "${chapter.titleEn}. ${chapter.narrativeEn} ${chapter.whyDifferencesMatterEn}"
-                                    }
-                                    onSpeak(audioId, speakText, VoiceProfile.Narrator)
-                                },
-                                modifier = Modifier.testTag("bible_hist_listen_${chapter.id}")
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                FilledTonalButton(
+                                    onClick = {
+                                        val speakText = if (isEs) {
+                                            "${chapter.titleEs}. ${chapter.narrativeEs} ${chapter.fullStoryEs} ${chapter.whyDifferencesMatterEs}"
+                                        } else {
+                                            "${chapter.titleEn}. ${chapter.narrativeEn} ${chapter.fullStoryEn} ${chapter.whyDifferencesMatterEn}"
+                                        }
+                                        onSpeak(audioId, speakText, VoiceProfile.Narrator)
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("bible_hist_listen_${chapter.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar Historia" else "Listen to Chapter"))
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        val q = if (isEs) {
+                                            "Cuéntame más sobre '${chapter.titleEs}' (${chapter.scriptureAndHistoricalRefs}) con detalles bíblicos e históricos."
+                                        } else {
+                                            "Tell me more about '${chapter.titleEn}' (${chapter.scriptureAndHistoricalRefs}) with warm biblical and historical context."
+                                        }
+                                        onAskCharacterLive(CompanionMode.JESUS, q)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (isEs) "Explorar" else "Ask Guide")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            5 -> {
+                // Jehovah's Witnesses Faith & Perspectives Section (100% Offline)
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)),
+                    modifier = Modifier.testTag("jw_perspectives_header_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text(
+                                text = if (isEs) "Testigos de Jehová: Fe y Perspectivas Bíblicas" else "Jehovah's Witnesses: Faith & Perspectives",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(
+                            text = if (isEs) {
+                                "Guía respetuosa y 100% sin conexión sobre las creencias, la esperanza del Reino, la Traducción del Nuevo Mundo y el énfasis en el nombre divino Jehová (YHWH), junto a los puentes de amor y paz compartidos con toda la familia cristiana."
+                            } else {
+                                "A respectful, 100% offline study guide exploring Jehovah's Witnesses beliefs, God's Kingdom and earthly paradise hope, the New World Translation, and honoring God's personal name Jehovah (YHWH)—highlighting shared bridges of peace and Scripture."
+                            },
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+
+                OfflineExpandedBibleHistoryData.jehovahsWitnessTopics.forEach { topic ->
+                    val audioId = "jw_topic_${topic.id}"
+                    val isSpeaking = speakingId == audioId
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.testTag("jw_topic_card_${topic.id}")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = "${topic.badge} • ${topic.scriptureRef}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar Historia" else "Listen to Chapter"))
+                            }
+                            Text(
+                                text = if (isEs) topic.titleEs else topic.titleEn,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (isEs) topic.summaryEs else topic.summaryEn,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                            ) {
+                                Text(
+                                    text = if (isEs) topic.keyPointsEs else topic.keyPointsEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+                            ) {
+                                Text(
+                                    text = if (isEs) topic.ecumenicalBridgeEs else topic.ecumenicalBridgeEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        val speech = if (isEs) {
+                                            "${topic.titleEs}. ${topic.summaryEs} ${topic.keyPointsEs}"
+                                        } else {
+                                            "${topic.titleEn}. ${topic.summaryEn} ${topic.keyPointsEn}"
+                                        }
+                                        onSpeak(audioId, speech, VoiceProfile.Narrator)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar" else "Listen"))
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        val prompt = if (isEs) {
+                                            "Explícame respetuosamente la perspectiva de los Testigos de Jehová sobre '${topic.titleEs}' (${topic.scriptureRef}) y cómo dialoga con otras tradiciones cristianas."
+                                        } else {
+                                            "Respectfully explain the Jehovah's Witnesses perspective on '${topic.titleEn}' (${topic.scriptureRef}) and how it compares with other Christian traditions."
+                                        }
+                                        onAskCharacterLive(CompanionMode.JESUS, prompt)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (isEs) "Preguntar" else "Ask Guide")
+                                }
                             }
                         }
                     }

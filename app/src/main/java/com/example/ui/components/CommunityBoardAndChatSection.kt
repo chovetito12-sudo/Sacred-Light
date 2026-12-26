@@ -16,10 +16,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Login
 import androidx.compose.material.icons.rounded.Poll
 import androidx.compose.material.icons.rounded.PushPin
@@ -50,13 +52,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.community.CommunityBoardRepository
 import com.example.data.community.CommunityCategory
 import com.example.data.community.CommunityChatMessage
 import com.example.data.community.CommunityChatRoom
 import com.example.data.community.CommunityReply
+import com.example.data.community.CommunitySharedSong
 import com.example.data.community.CommunitySuggestion
 import com.example.data.community.CommunityTopic
+import com.example.data.community.CommunityWriting
+import com.example.data.music.UserCreatedMusicRepository
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
@@ -65,6 +71,8 @@ import kotlinx.coroutines.launch
 fun CommunityBoardAndChatSection(
     isEs: Boolean,
     onRequestSignIn: () -> Unit,
+    onOpenMusicCreator: () -> Unit = {},
+    initialSubTab: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -72,7 +80,7 @@ fun CommunityBoardAndChatSection(
     val currentUser = Firebase.auth.currentUser
     val repo = remember(context) { CommunityBoardRepository(context) }
 
-    var subTab by remember { mutableIntStateOf(0) } // 0 = Bulletin Board, 1 = Fellowship Rooms, 2 = Direct Chat (1-on-1)
+    var subTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab) } // 0 = Bulletin Board, 1 = Fellowship Rooms, 2 = Direct Chat, 3 = Feedback & Polls, 4 = Shared Music
     var statusNotice by remember { mutableStateOf<String?>(null) }
     var isErrorNotice by remember { mutableStateOf(false) }
 
@@ -161,16 +169,33 @@ fun CommunityBoardAndChatSection(
 
         // Live Firestore Collections
         var topics by remember(myUid) { mutableStateOf<List<CommunityTopic>>(emptyList()) }
+        var writings by remember(myUid) { mutableStateOf<List<CommunityWriting>>(emptyList()) }
+        var sharedSongs by remember(myUid) { mutableStateOf<List<CommunitySharedSong>>(emptyList()) }
         var suggestions by remember(myUid) { mutableStateOf<List<CommunitySuggestion>>(emptyList()) }
         var publicRooms by remember(myUid) { mutableStateOf<List<CommunityChatRoom>>(emptyList()) }
         var directRooms by remember(myUid) { mutableStateOf<List<CommunityChatRoom>>(emptyList()) }
         var activeTopic by remember { mutableStateOf<CommunityTopic?>(null) }
         var activeChatRoom by remember { mutableStateOf<CommunityChatRoom?>(null) }
+        val localSongs by UserCreatedMusicRepository.songs.collectAsStateWithLifecycle()
+
+        LaunchedEffect(context) {
+            UserCreatedMusicRepository.ensureLoaded(context)
+        }
 
         LaunchedEffect(myUid) {
             launch {
                 repo.observeTopics().collect { res ->
                     res.onSuccess { topics = it }
+                }
+            }
+            launch {
+                repo.observeWritings().collect { res ->
+                    res.onSuccess { writings = it }
+                }
+            }
+            launch {
+                repo.observeSharedSongs().collect { res ->
+                    res.onSuccess { sharedSongs = it }
                 }
             }
             launch {
@@ -218,6 +243,32 @@ fun CommunityBoardAndChatSection(
                     leadingIcon = { Icon(Icons.Rounded.Forum, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     label = { Text(if (isEs) "Tablón (${topics.size})" else "Bulletin Board (${topics.size})") },
                     modifier = Modifier.testTag("community_subtab_board")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = subTab == 5,
+                    onClick = {
+                        subTab = 5
+                        activeTopic = null
+                        activeChatRoom = null
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.AutoStories, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    label = { Text(if (isEs) "Oraciones y Testimonios (${writings.size})" else "Prayers & Testimonies (${writings.size})") },
+                    modifier = Modifier.testTag("community_subtab_prayers_writings")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = subTab == 4,
+                    onClick = {
+                        subTab = 4
+                        activeTopic = null
+                        activeChatRoom = null
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.LibraryMusic, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    label = { Text(if (isEs) "Música Compartida (${sharedSongs.size})" else "Shared Music (${sharedSongs.size})") },
+                    modifier = Modifier.testTag("community_subtab_shared_music")
                 )
             }
             item {
@@ -304,6 +355,59 @@ fun CommunityBoardAndChatSection(
         }
 
         when (subTab) {
+            5 -> {
+                CommunityPrayersAndWritingsView(
+                    writings = writings,
+                    myUid = myUid,
+                    repo = repo,
+                    isEs = isEs,
+                    onStartDirectChat = { otherUid, otherName ->
+                        scope.launch {
+                            repo.openOrCreateDirectChat(otherUid, otherName)
+                                .onSuccess { dm ->
+                                    subTab = 2
+                                    activeChatRoom = dm
+                                }
+                                .onFailure { e ->
+                                    statusNotice = e.message
+                                    isErrorNotice = true
+                                }
+                        }
+                    },
+                    onNotice = { msg, err ->
+                        statusNotice = msg
+                        isErrorNotice = err
+                    }
+                )
+            }
+
+            4 -> {
+                CommunitySharedMusicBoardView(
+                    sharedSongs = sharedSongs,
+                    myUid = myUid,
+                    repo = repo,
+                    isEs = isEs,
+                    onOpenMusicCreator = onOpenMusicCreator,
+                    onStartDirectChat = { otherUid, otherName ->
+                        scope.launch {
+                            repo.openOrCreateDirectChat(otherUid, otherName)
+                                .onSuccess { dm ->
+                                    subTab = 2
+                                    activeChatRoom = dm
+                                }
+                                .onFailure { e ->
+                                    statusNotice = e.message
+                                    isErrorNotice = true
+                                }
+                        }
+                    },
+                    onNotice = { msg, err ->
+                        statusNotice = msg
+                        isErrorNotice = err
+                    }
+                )
+            }
+
             3 -> {
                 PermanentFeedbackAndPollsView(
                     suggestions = suggestions,
@@ -487,6 +591,67 @@ fun CommunityBoardAndChatSection(
                             Spacer(Modifier.width(6.dp))
                             Text(if (isEs) "Verificar y Publicar Tema" else "Auto-Check & Post Topic")
                         }
+                    }
+                }
+
+                if (sharedSongs.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = if (isEs) "♪ Canciones Compartidas Recientes (Escucha y Descarga)"
+                            else "♪ Latest Shared Music Posts (Preview & Download)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        FilledTonalButton(onClick = { subTab = 4 }) {
+                            Text(if (isEs) "Ver Todas (${sharedSongs.size})" else "All (${sharedSongs.size})")
+                        }
+                    }
+                    sharedSongs.take(2).forEach { song ->
+                        CommunitySharedMusicPostCard(
+                            song = song,
+                            myUid = myUid,
+                            isAlreadyDownloaded = localSongs.any { it.sharedPostId == song.id },
+                            isEs = isEs,
+                            onDownloadToApp = {
+                                UserCreatedMusicRepository.downloadSharedSongToApp(
+                                    context = context,
+                                    postId = song.id,
+                                    title = song.title,
+                                    authorName = song.authorName,
+                                    lyrics = song.lyrics,
+                                    instrument = song.instrument,
+                                    secondaryInstruments = song.secondaryInstruments,
+                                    bpm = song.bpm,
+                                    keySignature = song.keySignature,
+                                    chordsLine = song.chordsLine,
+                                    tablature = song.tablature,
+                                    melodyNotes = song.melodyNotes
+                                )
+                                statusNotice = if (isEs) {
+                                    "✓ «${song.title}» descargada a tu app sin conexión."
+                                } else {
+                                    "✓ Downloaded \"${song.title}\" into your app for offline play!"
+                                }
+                                isErrorNotice = false
+                            },
+                            onStartDirectChat = {
+                                scope.launch {
+                                    repo.openOrCreateDirectChat(song.authorId, song.authorName)
+                                        .onSuccess { dm ->
+                                            subTab = 2
+                                            activeChatRoom = dm
+                                        }
+                                }
+                            },
+                            onDelete = {
+                                scope.launch { repo.deleteSharedSong(song.id) }
+                            }
+                        )
                     }
                 }
 

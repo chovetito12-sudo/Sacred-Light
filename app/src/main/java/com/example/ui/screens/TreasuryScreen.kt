@@ -101,9 +101,12 @@ import com.example.ui.components.SacredArtMuseumSection
 import com.example.ui.components.SacredLiteratureLibrarySection
 import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
+import com.example.data.offline.OfflineIntercessorGuideData
 import com.example.data.offline.OfflineReligiousGlossaryData
 import com.example.ui.components.CommunityBoardAndChatSection
 import com.example.ui.components.EarthStewardshipSection
+import com.example.ui.components.FamilyHomeAndHowToSection
+import com.example.ui.components.IntercessorGuideSection
 import com.example.ui.components.ReligiousGlossarySection
 import com.example.ui.components.SacredNewsHubSection
 import com.example.ui.components.WorldBiblesAndHistorySection
@@ -143,13 +146,15 @@ fun TreasuryScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var musicInitialSubTab by remember { mutableIntStateOf(0) }
+    var communityInitialSubTab by remember { mutableIntStateOf(0) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedTheme by remember { mutableStateOf(ScriptureTheme.ALL) }
     var readerItem by remember { mutableStateOf<TreasuryReaderItem?>(null) }
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 21)
+            selectedTab = requestedTab.coerceIn(0, 23)
             onConsumeRequestedTab()
         }
     }
@@ -301,6 +306,7 @@ fun TreasuryScreen(
                     TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})" else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})", "treasury_tab_life_moments", true),
                     TreasuryTabSpec(7, if (strings.isEs) "Apariciones y Estigmas" else "Apparitions & Stigmata", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
                     TreasuryTabSpec(8, if (strings.isEs) "Oraciones y Novenas (${OfflinePrayersAndRosaryData.novenas.size})" else "Prayers & Novenas (${OfflinePrayersAndRosaryData.novenas.size})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
+                    TreasuryTabSpec(23, if (strings.isEs) "Intercesores y Santos (${OfflineIntercessorGuideData.allPetitions.size})" else "Intercessors & Saints (${OfflineIntercessorGuideData.allPetitions.size})", "treasury_tab_intercessors", true),
                     TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})" else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})", "treasury_tab_classical_stories", true),
                     TreasuryTabSpec(10, if (strings.isEs) "Misal, Gutenberg y Archive.org" else "Missal, Gutenberg & Archive.org", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(11, strings.tabScriptures, "treasury_tab_scriptures", true),
@@ -308,9 +314,10 @@ fun TreasuryScreen(
                     TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(14, if (strings.isEs) "Gutenberg, Archive y Enlaces" else "Gutenberg, Archive & Links", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
-                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada" else "Sacred Music", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
+                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada y Estudio" else "Sacred Music & Studio", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
                     TreasuryTabSpec(17, if (strings.isEs) "Glosario, Medidas y Mapas" else "Glossary, Measures & Maps", "treasury_tab_glossary", true),
-                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Ciencia y Espacio" else "Earth, Science & Space", "treasury_tab_earth_stewardship", true)
+                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Clima, Ciencia y Medicina" else "Earth, Climate, Science & Medicine", "treasury_tab_earth_stewardship", true),
+                    TreasuryTabSpec(22, if (strings.isEs) "Familia, Hogar y «Cómo Hacer»" else "Family, Home & How-To", "treasury_tab_family_home_howto", true)
                 ).filter { it.visible }
             }
 
@@ -629,7 +636,15 @@ fun TreasuryScreen(
 
                     16 -> {
                         item {
-                            SacredMusicSanctuarySection(isEs = strings.isEs)
+                            SacredMusicSanctuarySection(
+                                isEs = strings.isEs,
+                                onRequestSignIn = onRequestSignIn,
+                                initialSubTab = musicInitialSubTab,
+                                onOpenCommunitySharedMusic = {
+                                    communityInitialSubTab = 4
+                                    selectedTab = 21
+                                }
+                            )
                         }
                     }
 
@@ -685,7 +700,40 @@ fun TreasuryScreen(
                         item {
                             CommunityBoardAndChatSection(
                                 isEs = strings.isEs,
-                                onRequestSignIn = onRequestSignIn
+                                onRequestSignIn = onRequestSignIn,
+                                initialSubTab = communityInitialSubTab,
+                                onOpenMusicCreator = {
+                                    musicInitialSubTab = 3
+                                    selectedTab = 16
+                                }
+                            )
+                        }
+                    }
+
+                    22 -> {
+                        item {
+                            FamilyHomeAndHowToSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    23 -> {
+                        item {
+                            IntercessorGuideSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onAskCompanion = onAskCompanion,
+                                onReflectInJournal = onReflectInJournal,
+                                onOpenSaintsCompendium = { selectedTab = 0 },
+                                onOpenCommunityPrayersBoard = {
+                                    communityInitialSubTab = 5
+                                    selectedTab = 21
+                                }
                             )
                         }
                     }

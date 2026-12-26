@@ -163,6 +163,12 @@ enum class InterpretationLens(
         "Iglesia de Jesucristo (SUD y Libro de Mormón)",
         "Reads the Bible alongside The Book of Mormon as another testament of Jesus Christ, eternal families, and living faith",
         "Lee la Biblia junto al Libro de Mormón como otro testamento de Jesucristo, familias eternas y fe viva"
+    ),
+    JEHOVAHS_WITNESS(
+        "Jehovah's Witnesses & Kingdom Hope",
+        "Testigos de Jehová y Esperanza del Reino",
+        "Honors God's personal name Jehovah (YHWH), daily Bible study, Christ Jesus as reigning King of God's Kingdom, peaceful neutrality, and hope of a restored Paradise Earth",
+        "Honra el nombre personal de Dios Jehová (YHWH), el estudio bíblico diario, a Cristo Jesús como Rey del Reino de Dios, la neutralidad pacífica y la esperanza de un Paraíso en la Tierra"
     );
 
     companion object {

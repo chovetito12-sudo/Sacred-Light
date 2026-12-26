@@ -221,6 +221,8 @@ fun EarthStewardshipSection(
                 EarthTopicCategory.GROUPS -> R.drawable.img_earth_garden_1798035484558
                 EarthTopicCategory.PIONEERS -> R.drawable.img_saint_francis_assisi
                 EarthTopicCategory.SCIENCE_MEDICINE -> R.drawable.img_homeschool_earth_care
+                EarthTopicCategory.CLIMATE_CHANGE -> R.drawable.img_classical_calming_storm_1798037956329
+                EarthTopicCategory.MEDICINE_WELLNESS -> R.drawable.img_classical_lourdes_grotto_1798052167724
                 EarthTopicCategory.CLEAN_ENERGY -> R.drawable.img_hero_sanctuary_1798035482719
                 EarthTopicCategory.ENDANGERED_SPECIES -> R.drawable.img_story_creation_garden_1798067957974
                 EarthTopicCategory.HOW_TO_HELP -> R.drawable.img_story_good_samaritan
