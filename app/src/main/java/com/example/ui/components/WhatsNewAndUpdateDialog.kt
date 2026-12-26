@@ -71,6 +71,44 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Feminine Spanish Holy Mother Mary Voices Fix, Full-View Scriptures Layout, Enriched Home How-To & 22 Downloadable Offline Handbooks, Download/Post Community Prayers & Journal, AI One-of-a-Kind Prayer Studio, Save AI Chats to Journal & Exact Synced Counts App-Wide!",
+            headlineEs = "¡Voces Femeninas Reparadas para Madre María en Español, Escrituras Sin Recortes, Taller del Hogar con 22 Manuales Descargables, Descarga/Publicación entre Comunidad y Diario, Estudio de Oración Única con IA, Guardar Chats IA en Diario y Contadores 100% Sincronizados!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Feminine Spanish Voices Fixed for Holy Mother Mary (Guadalupe & Star of the Sea)",
+                    titleEs = "Voces Femeninas Reparadas para Madre María (Voz de Guadalupe y Estrella del Mar)",
+                    detailEn = "Fixed an Android Spanish TTS voice token mapping where 'es-us-x-esf' resolved to a male voice—Dulce Voz de Guadalupe, Estrella del Mar Armoniosa, and all 8 Mary voice presets now use strictly verified warm, natural, fluid feminine Spanish & English voices!",
+                    detailEs = "Corregimos la asignación de voces TTS en español donde 'es-us-x-esf' sonaba masculina: ahora Dulce Voz de Guadalupe, Estrella del Mar Armoniosa y las 8 voces de Madre María usan exclusivamente voces femeninas cálidas, naturales y fluidas."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "AI One-of-a-Kind Custom Prayer Studio & Save Any AI Chat to Journal",
+                    titleEs = "Estudio de Oración Única con IA y Guardar Cualquier Chat IA en el Diario",
+                    detailEn = "Tap 'Custom Prayer Studio' in Converse to craft unique prayers tailored to your exact circumstance, situation & specific petition—grounded directly in Scripture, Saints' stories, Names of God (El Elyon) & all known sacred sources (works online & offline!). Plus tap Bookmark on any AI reply—or the top bar icon—to save a single reply or the entire AI conversation straight to your Journal!",
+                    detailEs = "Toca «Crear Oración Única» en Conversar para redactar oraciones irrepetibles según tu circunstancia, situación y petición—basadas directamente en la Escritura, historias de Santos, Nombres de Dios y todas las fuentes sagradas (online y offline). Además guarda cualquier respuesta o toda la conversación con IA en tu Diario con 1 toque."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Download Community Prayers & Writings to Journal + Post Directly From Journal",
+                    titleEs = "Descargar Oraciones de la Comunidad al Diario + Publicar Desde el Diario",
+                    detailEn = "Save any believer's prayer, writing, or testimony from Community straight into your Spiritual Journal (with author credit & Scripture ref), AND tap the globe icon on any Journal entry to publish it directly to the auto-moderated Community Prayers & Testimonies board!",
+                    detailEs = "Descarga cualquier oración, escrito o testimonio de la Comunidad directamente a tu Diario Espiritual, y toca el ícono de compartir en cualquier nota de tu Diario para publicarla en Oraciones y Testimonios de la Comunidad (con verificación automática)."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Enriched Home How-To Workshop + 22 Downloadable Offline Handbooks & Full-View Scriptures",
+                    titleEs = "Taller del Hogar Más Detallado + 22 Manuales Descargables y Escrituras Sin Recortes",
+                    detailEn = "Every Home How-To guide now includes time estimates, prep checklists, exact measurements & workshop tips, troubleshooting fixes, and 22 free Gutenberg.org/Archive.org handbooks downloadable inside the app for offline reading! Also fixed the Scriptures tab so filters scroll smoothly with generous reading room.",
+                    detailEs = "Cada guía del Hogar ahora incluye tiempo estimado, preparación, medidas exactas, soluciones a errores comunes y 22 manuales gratuitos de Gutenberg/Archive.org descargables dentro de la app. También arreglamos la pestaña de Escrituras para dar amplio espacio de lectura."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "100% Synced Live Feature & Tab Counts Across Today, Treasury, Kids Garden & Tutorial",
+                    titleEs = "Contadores Reales 100% Sincronizados en Hoy, Tesoro, Jardín Infantil y Tutorial",
+                    detailEn = "Every tab badge, Today dashboard tile, Tutorial tour, and Privacy summary now pulls from one unified live catalog metrics engine so every displayed count matches the exact items inside its section!",
+                    detailEs = "Todas las pestañas, tarjetas de inicio, tutorial y política de privacidad ahora se sincronizan con un único motor de conteo real para coincidir exactamente con el contenido de cada sección."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 25,
+            versionName = "25.0",
             headlineEn = "Names of God (Starting With El Elyon), Revolving Front-Page Daily Prayer/Devotional/Reflection, Reliable Daily Notifications Fix, Extensive Intercessors & Patron Saints Guide, Jehovah's Witnesses Perspective, Multi-Faith Glossary, 12-Chapter Detailed Bible History & Community Prayers/Writings/Testimonies Board!",
             headlineEs = "¡Nombres de Dios (desde El Elyon), Oración/Devocional/Reflexión Diaria Rotativa, Corrección de Notificaciones Diarias, Guía Completa de Intercesores y Santos Patronos, Perspectiva Testigos de Jehová, Glosario Multife, Historia Bíblica Detallada y Tablón de Oraciones, Escritos y Testimonios!",
             highlights = listOf(

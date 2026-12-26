@@ -57,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -85,6 +86,7 @@ import com.example.data.offline.OfflineSaintsCompendium
 import com.example.data.offline.OfflineScriptureData
 import com.example.data.offline.OfflineSpanishTraditionData
 import com.example.data.offline.OfflineTranslationsData
+import com.example.data.offline.SacredLightCatalogMetrics
 import com.example.media.VoiceProfile
 import com.example.ui.components.ApparitionsCompendiumSection
 import com.example.ui.components.CatechismAndAdultQuizContent
@@ -142,9 +144,17 @@ fun TreasuryScreen(
     onStopVoiceQuestion: () -> Unit = {},
     requestedTab: Int? = null,
     onConsumeRequestedTab: () -> Unit = {},
+    requestedCommunitySubTab: Int? = null,
+    onConsumeRequestedCommunitySubTab: () -> Unit = {},
+    onSaveCommunityWritingToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit = { _, _, _, _ -> },
     onRequestSignIn: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val liveChronoSaintsCount = remember(context) { SacredLightCatalogMetrics.chronologicalSaintsCount(context) }
+    val liveMuseumArtCount = remember(context) { SacredLightCatalogMetrics.offlineMuseumArtworksCount(context) }
+    val liveEbooksCount = remember(context) { SacredLightCatalogMetrics.curatedEbooksCatalogCount(context) }
+
     var selectedTab by remember { mutableIntStateOf(0) }
     var musicInitialSubTab by remember { mutableIntStateOf(0) }
     var communityInitialSubTab by remember { mutableIntStateOf(0) }
@@ -156,6 +166,13 @@ fun TreasuryScreen(
         if (requestedTab != null) {
             selectedTab = requestedTab.coerceIn(0, 23)
             onConsumeRequestedTab()
+        }
+    }
+
+    LaunchedEffect(requestedCommunitySubTab) {
+        if (requestedCommunitySubTab != null) {
+            communityInitialSubTab = requestedCommunitySubTab
+            onConsumeRequestedCommunitySubTab()
         }
     }
 
@@ -241,9 +258,9 @@ fun TreasuryScreen(
                             )
                             Text(
                                 text = if (strings.isEs) {
-                                    "4,400+ Santos • ${OfflineLifeMomentsScriptureData.entries.size} Salmos/Proverbios • ${OfflineApparitionsCompendiumData.allApparitions.size} Apariciones • ${OfflinePrayersAndRosaryData.prayers.size} Oraciones"
+                                    "$liveChronoSaintsCount Santos • ${SacredLightCatalogMetrics.offlineBiblesCount} Biblias • $liveMuseumArtCount Obras • ${SacredLightCatalogMetrics.prayersCount} Oraciones"
                                 } else {
-                                    "4,400+ Saints • ${OfflineLifeMomentsScriptureData.entries.size} Psalms/Proverbs • ${OfflineApparitionsCompendiumData.allApparitions.size} Apparitions • ${OfflinePrayersAndRosaryData.prayers.size} Prayers"
+                                    "$liveChronoSaintsCount Saints • ${SacredLightCatalogMetrics.offlineBiblesCount} Bibles • $liveMuseumArtCount Artworks • ${SacredLightCatalogMetrics.prayersCount} Prayers"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -260,64 +277,36 @@ fun TreasuryScreen(
                             )
                         }
                     }
-
-                    SectionAtmosphereCrestBanner(
-                        atmosphere = activeAtmosphere,
-                        isEs = strings.isEs
-                    )
-
-                if (selectedTab == 11) {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text(strings.searchTreasuryHint) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(
-                                        Icons.Rounded.Close,
-                                        contentDescription = if (strings.isEs) "Limpiar búsqueda" else "Clear search"
-                                    )
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("treasury_search_input")
-                    )
                 }
-            }
 
-            val allTreasuryTabs = remember(strings.isEs, prefs.disabledFeatures) {
+            val allTreasuryTabs = remember(strings.isEs, prefs.disabledFeatures, liveChronoSaintsCount, liveMuseumArtCount, liveEbooksCount) {
                 data class TreasuryTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
+                val m = SacredLightCatalogMetrics
                 listOf(
-                    TreasuryTabSpec(0, if (strings.isEs) "Santoral (${OfflineSaintsCompendium.allSaints.size})" else "Santoral (${OfflineSaintsCompendium.allSaints.size})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(0, if (strings.isEs) "Santoral (${m.santoralSaintsCount})" else "Santoral (${m.santoralSaintsCount})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", true),
                     TreasuryTabSpec(21, if (strings.isEs) "Comunidad y Chat de Fe" else "Community Board & Chat", "treasury_tab_community_board", true),
-                    TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos (4,000+)" else "Saints Timeline (4,000+)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
-                    TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
-                    TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices" else "Historic Manuscripts", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
-                    TreasuryTabSpec(3, if (strings.isEs) "${com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias Offline e Historia" else "${com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Offline Bibles & History", "treasury_tab_world_bibles", prefs.isFeatureEnabled(AppFeatureModule.WORLD_BIBLES)),
-                    TreasuryTabSpec(4, if (strings.isEs) "Lectura Bíblica Diaria" else "Daily Bible Plan", "treasury_tab_daily_bible_plan", true),
-                    TreasuryTabSpec(5, if (strings.isEs) "Biblioteca de Santos (30)" else "Saints & Classics (30)", "treasury_tab_sacred_library", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
-                    TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${OfflineLifeMomentsScriptureData.entries.size})" else "Psalms & Feelings (${OfflineLifeMomentsScriptureData.entries.size})", "treasury_tab_life_moments", true),
-                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones y Estigmas" else "Apparitions & Stigmata", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
-                    TreasuryTabSpec(8, if (strings.isEs) "Oraciones y Novenas (${OfflinePrayersAndRosaryData.novenas.size})" else "Prayers & Novenas (${OfflinePrayersAndRosaryData.novenas.size})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
-                    TreasuryTabSpec(23, if (strings.isEs) "Intercesores y Santos (${OfflineIntercessorGuideData.allPetitions.size})" else "Intercessors & Saints (${OfflineIntercessorGuideData.allPetitions.size})", "treasury_tab_intercessors", true),
-                    TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})" else "Classical Stories (${OfflineCatechismAndStoriesData.classicalAnimatedStories.size})", "treasury_tab_classical_stories", true),
-                    TreasuryTabSpec(10, if (strings.isEs) "Misal, Gutenberg y Archive.org" else "Missal, Gutenberg & Archive.org", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
-                    TreasuryTabSpec(11, strings.tabScriptures, "treasury_tab_scriptures", true),
-                    TreasuryTabSpec(12, if (strings.isEs) "Catecismo y Quiz" else "Catechism & Quiz", "treasury_tab_catechism", true),
+                    TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos ($liveChronoSaintsCount)" else "Saints Timeline ($liveChronoSaintsCount)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias ($liveMuseumArtCount)" else "Art Museum & Relics ($liveMuseumArtCount)", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
+                    TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices (${m.manuscriptsCount})" else "Historic Manuscripts (${m.manuscriptsCount})", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
+                    TreasuryTabSpec(3, if (strings.isEs) "${m.offlineBiblesCount} Biblias Offline e Historia" else "${m.offlineBiblesCount} Offline Bibles & History", "treasury_tab_world_bibles", prefs.isFeatureEnabled(AppFeatureModule.WORLD_BIBLES)),
+                    TreasuryTabSpec(4, if (strings.isEs) "Plan Bíblico (${m.dailyBiblePlanDaysCount} Días)" else "Daily Bible Plan (${m.dailyBiblePlanDaysCount} Days)", "treasury_tab_daily_bible_plan", true),
+                    TreasuryTabSpec(5, if (strings.isEs) "Biblioteca de Santos (${m.sacredClassicBooksCount})" else "Saints & Classics (${m.sacredClassicBooksCount})", "treasury_tab_sacred_library", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${m.lifeMomentsPsalmsCount})" else "Psalms & Feelings (${m.lifeMomentsPsalmsCount})", "treasury_tab_life_moments", true),
+                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones (${m.apparitionsCount}) y Estigmas (${m.stigmataCount})" else "Apparitions (${m.apparitionsCount}) & Stigmata (${m.stigmataCount})", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
+                    TreasuryTabSpec(8, if (strings.isEs) "Oraciones (${m.prayersCount}) y Novenas (${m.novenasCount})" else "Prayers (${m.prayersCount}) & Novenas (${m.novenasCount})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
+                    TreasuryTabSpec(23, if (strings.isEs) "Intercesores y Santos (${m.intercessorPetitionsCount})" else "Intercessors & Saints (${m.intercessorPetitionsCount})", "treasury_tab_intercessors", true),
+                    TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${m.classicalStoriesCount})" else "Classical Stories (${m.classicalStoriesCount})", "treasury_tab_classical_stories", true),
+                    TreasuryTabSpec(10, if (strings.isEs) "Misal y Ebooks ($liveEbooksCount)" else "Missal & Ebooks ($liveEbooksCount)", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(11, "${strings.tabScriptures} (${m.scripturesPassagesCount})", "treasury_tab_scriptures", true),
+                    TreasuryTabSpec(12, if (strings.isEs) "Catecismo y Quiz (${m.catechismChaptersCount})" else "Catechism & Quiz (${m.catechismChaptersCount})", "treasury_tab_catechism", true),
                     TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(14, if (strings.isEs) "Gutenberg, Archive y Enlaces" else "Gutenberg, Archive & Links", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
-                    TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación" else "Communion & Confirmation", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
-                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada y Estudio" else "Sacred Music & Studio", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
-                    TreasuryTabSpec(17, if (strings.isEs) "Glosario, Medidas y Mapas" else "Glossary, Measures & Maps", "treasury_tab_glossary", true),
-                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Clima, Ciencia y Medicina" else "Earth, Climate, Science & Medicine", "treasury_tab_earth_stewardship", true),
-                    TreasuryTabSpec(22, if (strings.isEs) "Familia, Hogar y «Cómo Hacer»" else "Family, Home & How-To", "treasury_tab_family_home_howto", true)
+                    TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación (${m.sacramentLessonsCount})" else "Communion & Confirmation (${m.sacramentLessonsCount})", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
+                    TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada (${m.totalMusicWorksCount})" else "Sacred Music (${m.totalMusicWorksCount})", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
+                    TreasuryTabSpec(17, if (strings.isEs) "Glosario (${m.glossaryTermsCount}) y Mapas (${m.biblicalMapsCount})" else "Glossary (${m.glossaryTermsCount}) & Maps (${m.biblicalMapsCount})", "treasury_tab_glossary", true),
+                    TreasuryTabSpec(19, if (strings.isEs) "Tierra, Clima y Medicina (${m.earthStewardshipTopicsCount})" else "Earth, Climate & Medicine (${m.earthStewardshipTopicsCount})", "treasury_tab_earth_stewardship", true),
+                    TreasuryTabSpec(22, if (strings.isEs) "Hogar, Cómo Hacer (${m.familyHowToGuidesCount}) y Manuales (${m.familyHowToHandbooksCount})" else "Home How-To (${m.familyHowToGuidesCount}) & Handbooks (${m.familyHowToHandbooksCount})", "treasury_tab_family_home_howto", true)
                 ).filter { it.visible }
             }
 
@@ -372,45 +361,25 @@ fun TreasuryScreen(
                 }
             }
 
-            if (selectedTab == 11) {
-                // Quick Bible Version Switcher right inside Scriptures tab
-                LazyRow(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(availableTranslations) { translation ->
-                        FilterChip(
-                            selected = prefs.activeTranslation == translation,
-                            onClick = { onSelectTranslation(translation) },
-                            label = { Text("${translation.shortCode} • ${translation.displayName.substringBefore(" (")}") },
-                            modifier = Modifier.testTag("treasury_version_${translation.shortCode.lowercase()}")
-                        )
-                    }
-                }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(ScriptureTheme.entries) { theme ->
-                        FilterChip(
-                            selected = selectedTheme == theme,
-                            onClick = { selectedTheme = theme },
-                            label = { Text(strings.scriptureThemeLabel(theme)) }
-                        )
-                    }
-                }
-            }
-
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = 12.dp,
-                    bottom = 110.dp
+                    top = 10.dp,
+                    bottom = 132.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item(key = "treasury_atmosphere_crest") {
+                    SectionAtmosphereCrestBanner(
+                        atmosphere = activeAtmosphere,
+                        isEs = strings.isEs
+                    )
+                }
+
                 when (selectedTab) {
                     0 -> {
                         item {
@@ -559,6 +528,71 @@ fun TreasuryScreen(
                     }
 
                     11 -> {
+                        item(key = "scriptures_controls_header") {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    placeholder = { Text(strings.searchTreasuryHint) },
+                                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                    trailingIcon = {
+                                        if (searchQuery.isNotEmpty()) {
+                                            IconButton(onClick = { searchQuery = "" }) {
+                                                Icon(
+                                                    Icons.Rounded.Close,
+                                                    contentDescription = if (strings.isEs) "Limpiar búsqueda" else "Clear search"
+                                                )
+                                            }
+                                        }
+                                    },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(18.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("treasury_search_input")
+                                )
+
+                                // Quick Bible Version Switcher right inside scrollable Scriptures feed
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(availableTranslations) { translation ->
+                                        FilterChip(
+                                            selected = prefs.activeTranslation == translation,
+                                            onClick = { onSelectTranslation(translation) },
+                                            label = { Text("${translation.shortCode} • ${translation.displayName.substringBefore(" (")}") },
+                                            modifier = Modifier.testTag("treasury_version_${translation.shortCode.lowercase()}")
+                                        )
+                                    }
+                                }
+
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(ScriptureTheme.entries) { theme ->
+                                        FilterChip(
+                                            selected = selectedTheme == theme,
+                                            onClick = { selectedTheme = theme },
+                                            label = { Text(strings.scriptureThemeLabel(theme)) }
+                                        )
+                                    }
+                                }
+
+                                Text(
+                                    text = if (strings.isEs) {
+                                        "Mostrando ${filteredScriptures.size} de ${OfflineScriptureData.offlineScriptures.size} pasajes (${prefs.activeTranslation.displayName})"
+                                    } else {
+                                        "Showing ${filteredScriptures.size} of ${OfflineScriptureData.offlineScriptures.size} passages (${prefs.activeTranslation.displayName})"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
                         if (filteredScriptures.isEmpty()) {
                             item {
                                 Text(
@@ -702,6 +736,7 @@ fun TreasuryScreen(
                                 isEs = strings.isEs,
                                 onRequestSignIn = onRequestSignIn,
                                 initialSubTab = communityInitialSubTab,
+                                onSaveWritingToJournal = onSaveCommunityWritingToJournal,
                                 onOpenMusicCreator = {
                                     musicInitialSubTab = 3
                                     selectedTab = 16

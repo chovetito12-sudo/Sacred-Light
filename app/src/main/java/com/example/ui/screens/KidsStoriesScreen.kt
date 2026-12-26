@@ -355,14 +355,15 @@ fun KidsStoriesScreen(
                     val booksCount = OfflineKidsFaithBooksData.allBooks.size
                     val kidsPrayersCount = OfflineKidsPrayersAndSongsData.kidsPrayers.size
                     val kidsSongsCount = OfflineKidsPrayersAndSongsData.kidsSingAlongSongs.size
+                    val homeschoolCount = com.example.data.offline.SacredLightCatalogMetrics.homeschoolLessonsCount
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(4, if (isEs) "Libros de Fe ($booksCount)" else "Faith Books ($booksCount)", "garden_tab_faith_books", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(1, if (isEs) "Juegos y Quiz" else "Games & Quiz", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
+                        KidsTabSpec(1, if (isEs) "Juegos y Quiz (10)" else "Games & Quiz (10)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(2, if (isEs) "Biblia y Ángeles" else "Bible & Angels", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(3, if (isEs) "Escuela K–6" else "K–6 Homeschool", "garden_tab_homeschool", prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL))
+                        KidsTabSpec(3, if (isEs) "Escuela K–6 ($homeschoolCount)" else "K–6 Homeschool ($homeschoolCount)", "garden_tab_homeschool", prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL))
                     ).filter { it.visible }.ifEmpty {
                         listOf(KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", true))
                     }

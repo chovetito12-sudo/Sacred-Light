@@ -77,9 +77,14 @@ import com.example.data.model.CompanionMode
 import com.example.data.model.MessageSender
 import com.example.data.model.SaintVoiceCatalog
 import com.example.data.model.UserPreferencesState
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.BookmarkAdded
+import androidx.compose.material.icons.rounded.VolunteerActivism
+import com.example.data.ai.AiPrayerParameters
 import com.example.data.offline.AppStrings
 import com.example.media.LiveSubtitleState
 import com.example.media.VoiceProfile
+import com.example.ui.components.AiPrayerStudioSheet
 import com.example.ui.components.LivingCompanionAvatarStage
 import com.example.ui.theme.CandleGold
 import com.example.ui.theme.CandleGoldLight
@@ -191,12 +196,15 @@ fun ConverseScreen(
     onStopVoiceInput: () -> Unit,
     onClearVoiceError: () -> Unit,
     onOpenStudio: () -> Unit,
+    onCraftCustomPrayer: (AiPrayerParameters) -> Unit = {},
+    onSaveChatToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit = { _, _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var inputText by remember { mutableStateOf("") }
     var showClearDialog by remember { mutableStateOf(false) }
     var showSummonGuide by remember { mutableStateOf(false) }
+    var showPrayerStudio by remember { mutableStateOf(false) }
     var micPermissionNotice by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val kidsMode = prefs.kidsMode
@@ -244,6 +252,15 @@ fun ConverseScreen(
         if (messages.isNotEmpty()) {
             listState.animateScrollToItem(messages.lastIndex)
         }
+    }
+
+    if (showPrayerStudio) {
+        AiPrayerStudioSheet(
+            isEs = strings.isEs,
+            isResponding = isAiResponding,
+            onDismiss = { showPrayerStudio = false },
+            onCraftPrayer = onCraftCustomPrayer
+        )
     }
 
     if (showClearDialog) {
@@ -353,6 +370,29 @@ fun ConverseScreen(
                                 )
                             }
                             if (messages.isNotEmpty()) {
+                                IconButton(
+                                    onClick = {
+                                        val transcript = messages.joinToString("\n\n") { m ->
+                                            val who = strings.senderName(MessageSender.fromName(m.sender))
+                                            val refPart = m.scriptureRef?.takeIf { it.isNotBlank() }?.let { " [$it]" }.orEmpty()
+                                            "$who$refPart:\n${m.text}"
+                                        }.take(4900)
+                                        val firstRef = messages.lastOrNull { !it.scriptureRef.isNullOrBlank() }?.scriptureRef
+                                        val chatTitle = if (strings.isEs) {
+                                            "Conversación con IA • ${strings.modeLabel(companionMode)}"
+                                        } else {
+                                            "AI Companion Chat • ${strings.modeLabel(companionMode)}"
+                                        }
+                                        onSaveChatToJournal(chatTitle, transcript, firstRef, false)
+                                    },
+                                    modifier = Modifier.testTag("save_full_chat_journal_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.BookmarkAdd,
+                                        contentDescription = if (strings.isEs) "Guardar toda la conversación en el Diario" else "Save entire chat to Journal",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                                 IconButton(
                                     onClick = { showClearDialog = true },
                                     modifier = Modifier.testTag("clear_chat_button")
@@ -464,6 +504,23 @@ fun ConverseScreen(
                                     )
                                 },
                                 modifier = Modifier.testTag("converse_offline_chat_chip")
+                            )
+                        }
+                        item {
+                            FilterChip(
+                                selected = showPrayerStudio,
+                                onClick = { showPrayerStudio = true },
+                                label = {
+                                    Text(if (strings.isEs) "Crear Oración Única" else "Custom Prayer Studio")
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.VolunteerActivism,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                modifier = Modifier.testTag("converse_prayer_studio_chip")
                             )
                         }
                         item {
@@ -614,7 +671,8 @@ fun ConverseScreen(
                                         prefs = prefs,
                                         strings = strings,
                                         speakingId = speakingId,
-                                        onSpeak = onSpeakMessage
+                                        onSpeak = onSpeakMessage,
+                                        onSaveToJournal = onSaveChatToJournal
                                     )
                                 }
 
@@ -896,7 +954,8 @@ private fun ChatBubbleCard(
     prefs: UserPreferencesState,
     strings: AppStrings,
     speakingId: String?,
-    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
+    onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    onSaveToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit
 ) {
     val sender = MessageSender.fromName(message.sender)
     val isUser = sender == MessageSender.USER
@@ -904,6 +963,7 @@ private fun ChatBubbleCard(
     val isJuanDiego = sender == MessageSender.JUAN_DIEGO
     val audioId = "chat_${message.id.ifBlank { message.text.hashCode().toString() }}"
     val isSpeaking = speakingId == audioId
+    var savedToJournal by remember(message.id, message.text) { mutableStateOf(false) }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1007,15 +1067,44 @@ private fun ChatBubbleCard(
                                 )
                             }
                         }
-                        IconButton(
-                            onClick = { onSpeak(audioId, message.text, voiceProfile) }
-                        ) {
-                            Icon(
-                                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                                contentDescription = if (isSpeaking) strings.stop else strings.listen,
-                                tint = accentColor,
-                                modifier = Modifier.size(20.dp)
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = {
+                                    val senderTitle = strings.senderName(sender)
+                                    val looksLikePrayer = message.text.contains("Amen", ignoreCase = true) ||
+                                        message.text.contains("Amén", ignoreCase = true)
+                                    val titlePrefix = if (looksLikePrayer) {
+                                        if (strings.isEs) "Oración con $senderTitle" else "Prayer with $senderTitle"
+                                    } else {
+                                        if (strings.isEs) "Palabra de $senderTitle" else "Word from $senderTitle"
+                                    }
+                                    onSaveToJournal(
+                                        titlePrefix,
+                                        message.text,
+                                        message.scriptureRef,
+                                        looksLikePrayer
+                                    )
+                                    savedToJournal = true
+                                },
+                                modifier = Modifier.testTag("chat_save_journal_${message.id.ifBlank { message.text.hashCode().toString() }}")
+                            ) {
+                                Icon(
+                                    imageVector = if (savedToJournal) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd,
+                                    contentDescription = if (strings.isEs) "Guardar en Diario" else "Save to Journal",
+                                    tint = accentColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            IconButton(
+                                onClick = { onSpeak(audioId, message.text, voiceProfile) }
+                            ) {
+                                Icon(
+                                    imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = if (isSpeaking) strings.stop else strings.listen,
+                                    tint = accentColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
 

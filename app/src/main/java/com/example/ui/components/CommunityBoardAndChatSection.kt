@@ -72,6 +72,7 @@ fun CommunityBoardAndChatSection(
     isEs: Boolean,
     onRequestSignIn: () -> Unit,
     onOpenMusicCreator: () -> Unit = {},
+    onSaveWritingToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit = { _, _, _, _ -> },
     initialSubTab: Int = 0,
     modifier: Modifier = Modifier
 ) {
@@ -377,7 +378,8 @@ fun CommunityBoardAndChatSection(
                     onNotice = { msg, err ->
                         statusNotice = msg
                         isErrorNotice = err
-                    }
+                    },
+                    onSaveToJournal = onSaveWritingToJournal
                 )
             }
 

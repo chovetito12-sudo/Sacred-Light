@@ -202,14 +202,14 @@ enum class MaryVoicePreset(
     val rate: Float,
     val preferBrightVoice: Boolean
 ) {
-    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna y Cálida", 1.02f, 0.96f, true),
-    GUADALUPE_GRACE("Soothing Lady of Guadalupe", "Dulce Voz de Guadalupe", 1.00f, 0.94f, false),
-    CHARISMATIC_COMPANION("Warm Charismatic Friend", "Compañera Cálida y Carismática", 1.04f, 0.99f, true),
-    NAZARETH_HEARTH("Velvet Soothing Mezzo", "Mezzosoprano Serena de Nazaret", 0.98f, 0.94f, false),
-    LUMINOUS_GRACE("Radiant Joyful Soprano", "Soprano Luminosa y Alegre", 1.06f, 1.00f, true),
-    GENTLE_LULLABY("Soft Flowing Lullaby", "Arrullo Fluido y Dulce", 1.01f, 0.92f, true),
-    CONSOLING_HEART("Consoling Compassionate Heart", "Corazón Compasivo y Sereno", 0.99f, 0.95f, false),
-    STAR_OF_THE_SEA("Graceful Star of the Sea", "Estrella del Mar Armoniosa", 1.05f, 0.97f, true);
+    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna y Cálida", 1.03f, 0.96f, true),
+    GUADALUPE_GRACE("Soothing Lady of Guadalupe", "Dulce Voz de Guadalupe", 1.04f, 0.94f, true),
+    CHARISMATIC_COMPANION("Warm Charismatic Friend", "Compañera Cálida y Carismática", 1.05f, 0.99f, true),
+    NAZARETH_HEARTH("Velvet Soothing Mezzo", "Mezzosoprano Serena de Nazaret", 1.01f, 0.94f, false),
+    LUMINOUS_GRACE("Radiant Joyful Soprano", "Soprano Luminosa y Alegre", 1.07f, 1.00f, true),
+    GENTLE_LULLABY("Soft Flowing Lullaby", "Arrullo Fluido y Dulce", 1.02f, 0.92f, true),
+    CONSOLING_HEART("Consoling Compassionate Heart", "Corazón Compasivo y Sereno", 1.01f, 0.95f, false),
+    STAR_OF_THE_SEA("Graceful Star of the Sea", "Estrella del Mar Armoniosa", 1.06f, 0.97f, true);
 
     companion object {
         fun fromName(name: String?): MaryVoicePreset =

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -18,19 +20,26 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -43,6 +52,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -55,15 +65,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.model.PublicDomainItem
+import com.example.data.network.InAppEbookRepository
+import com.example.data.network.SavedInAppEbook
 import com.example.data.offline.FamilyHowToCategory
+import com.example.data.offline.FamilyHowToDeepSupplement
 import com.example.data.offline.FamilyHowToGuide
+import com.example.data.offline.FamilyHowToHandbook
 import com.example.data.offline.OfflineFamilyHomeHowToData
+import com.example.data.offline.OfflineFamilyHowToHandbooksData
 import com.example.media.VoiceProfile
 
 @Composable
@@ -74,11 +91,43 @@ fun FamilyHomeAndHowToSection(
     onAskCompanion: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var modeFilter by remember { mutableIntStateOf(0) } // 0 = All, 1 = Family/Values/Self-Help, 2 = Hands-On How-To
+    val context = LocalContext.current
+    var modeFilter by remember { mutableIntStateOf(0) } // 0 = All, 1 = Family/Values, 2 = Practical How-To, 3 = Handbooks Library
     var selectedCategory by remember { mutableStateOf<FamilyHowToCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var expandedId by remember { mutableStateOf<String?>(OfflineFamilyHomeHowToData.guides.firstOrNull()?.id) }
     val checkedSteps = remember { mutableStateMapOf<String, Boolean>() }
+
+    var savedEbooks by remember { mutableStateOf<List<SavedInAppEbook>>(emptyList()) }
+    var viewingPublicHandbook by remember { mutableStateOf<PublicDomainItem?>(null) }
+    var viewingSavedHandbook by remember { mutableStateOf<SavedInAppEbook?>(null) }
+
+    LaunchedEffect(context) {
+        savedEbooks = InAppEbookRepository.loadSavedEbooks(context)
+    }
+
+    val savedHandbookIds = remember(savedEbooks) { savedEbooks.map { it.id }.toSet() }
+    val savedHowToHandbooks = remember(savedEbooks) {
+        val knownIds = OfflineFamilyHowToHandbooksData.handbooks.map { it.id }.toSet()
+        savedEbooks.filter { it.id in knownIds }
+    }
+
+    val openExternalUrl: (String) -> Unit = { url ->
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
+
+    val openHandbookInApp: (FamilyHowToHandbook) -> Unit = { hb ->
+        val existingSaved = savedEbooks.firstOrNull { it.id == hb.id }
+        if (existingSaved != null) {
+            viewingSavedHandbook = existingSaved
+            viewingPublicHandbook = null
+        } else {
+            viewingPublicHandbook = hb.toPublicDomainItem(isEs)
+            viewingSavedHandbook = null
+        }
+    }
 
     val filteredGuides = remember(modeFilter, selectedCategory, searchQuery, isEs) {
         val q = searchQuery.trim()
@@ -102,6 +151,25 @@ fun FamilyHomeAndHowToSection(
         }
     }
 
+    val filteredHandbooks = remember(selectedCategory, searchQuery, isEs) {
+        val q = searchQuery.trim()
+        OfflineFamilyHowToHandbooksData.handbooks.filter { hb ->
+            val matchCat = selectedCategory == null || hb.category == selectedCategory
+            val matchQuery = q.isEmpty() ||
+                hb.titleEn.contains(q, ignoreCase = true) ||
+                hb.titleEs.contains(q, ignoreCase = true) ||
+                hb.author.contains(q, ignoreCase = true) ||
+                hb.summaryEn.contains(q, ignoreCase = true) ||
+                hb.summaryEs.contains(q, ignoreCase = true) ||
+                hb.category.labelEn.contains(q, ignoreCase = true) ||
+                hb.category.labelEs.contains(q, ignoreCase = true)
+            matchCat && matchQuery
+        }
+    }
+
+    val valuesCount = remember { OfflineFamilyHomeHowToData.guides.count { !it.category.isPracticalHowTo } }
+    val practicalCount = remember { OfflineFamilyHomeHowToData.guides.count { it.category.isPracticalHowTo } }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -122,17 +190,17 @@ fun FamilyHomeAndHowToSection(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(150.dp)
+                        .height(156.dp)
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(150.dp)
+                        .height(156.dp)
                         .background(
                             Brush.verticalGradient(
                                 listOf(
                                     Color.Black.copy(alpha = 0.20f),
-                                    Color(0xFF1F2B1D).copy(alpha = 0.88f)
+                                    Color(0xFF1F2B1D).copy(alpha = 0.90f)
                                 )
                             )
                         )
@@ -151,23 +219,29 @@ fun FamilyHomeAndHowToSection(
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = if (isEs) "HOGAR, VALORES Y TALLER AUTOSUFICIENTE (100% OFFLINE)"
-                            else "FAMILY, VALUES & SELF-SUFFICIENT WORKSHOP (100% OFFLINE)",
+                            text = if (isEs) {
+                                "${OfflineFamilyHomeHowToData.guides.size} GUÍAS OFFLINE • ${OfflineFamilyHowToHandbooksData.handbooks.size} MANUALES DESCARGABLES"
+                            } else {
+                                "${OfflineFamilyHomeHowToData.guides.size} OFFLINE GUIDES • ${OfflineFamilyHowToHandbooksData.handbooks.size} DOWNLOADABLE HANDBOOKS"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFFFE082)
                         )
                     }
                     Text(
-                        text = if (isEs) "Familia, Moral, Superación y Guías «Cómo Hacer»"
-                        else "Family, Home, Ethics, Self-Help & Wholesome How-To Guides",
+                        text = if (isEs) "Familia, Moral, Superación y Taller «Cómo Hacer»"
+                        else "Family, Home, Ethics, Self-Help & Practical How-To Workshop",
                         style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                     Text(
-                        text = if (isEs) "Tejido, costura, panadería, huerta, pesca, carpintería, soldadura, ciencia, geología, ingeniería, arquitectura y vida sostenible."
-                        else "Knitting, sewing, baking, gardening, fishing, carpentry, welding, science projects, prospecting, engineering, architecture & sustainable living.",
+                        text = if (isEs) {
+                            "Instrucciones detalladas paso a paso, trucos de taller, solución de problemas y manuales completos de Gutenberg.org y Archive.org para guardar en la app."
+                        } else {
+                            "Detailed step-by-step instructions, measurements, workshop pro-tips, troubleshooting & full public-domain handbooks you can download right into the app."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.92f)
                     )
@@ -175,7 +249,50 @@ fun FamilyHomeAndHowToSection(
             }
         }
 
-        // Primary Mode Toggle: All | Family, Values & Self-Help | Hands-On How-To
+        // Saved Offline Handbooks Quick Shelf (when user has downloaded any handbook into the app)
+        if (savedHowToHandbooks.isNotEmpty()) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(
+                            Icons.Rounded.BookmarkAdded,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = if (isEs) "Tus Manuales Guardados Offline (${savedHowToHandbooks.size})"
+                            else "Your Downloaded Offline Handbooks (${savedHowToHandbooks.size})",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(savedHowToHandbooks, key = { it.id }) { saved ->
+                            FilledTonalButton(
+                                onClick = {
+                                    viewingSavedHandbook = saved
+                                    viewingPublicHandbook = null
+                                }
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(saved.title.take(28), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Primary Mode Toggle: All | Family/Values | Hands-On How-To | Downloadable Handbooks
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 FilterChip(
@@ -186,7 +303,7 @@ fun FamilyHomeAndHowToSection(
                     },
                     label = {
                         Text(
-                            if (isEs) "Todo (${OfflineFamilyHomeHowToData.guides.size})"
+                            if (isEs) "Todas las Guías (${OfflineFamilyHomeHowToData.guides.size})"
                             else "All Guides (${OfflineFamilyHomeHowToData.guides.size})"
                         )
                     },
@@ -201,7 +318,7 @@ fun FamilyHomeAndHowToSection(
                         selectedCategory = null
                     },
                     leadingIcon = { Icon(Icons.Rounded.Favorite, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                    label = { Text(if (isEs) "Familia, Valores y Superación" else "Family, Morals & Self-Help") },
+                    label = { Text(if (isEs) "Familia y Valores ($valuesCount)" else "Family & Self-Help ($valuesCount)") },
                     modifier = Modifier.testTag("family_howto_mode_values")
                 )
             }
@@ -213,8 +330,25 @@ fun FamilyHomeAndHowToSection(
                         selectedCategory = null
                     },
                     leadingIcon = { Icon(Icons.Rounded.Build, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                    label = { Text(if (isEs) "Taller «Cómo Hacer»" else "Hands-On How-To Workshop") },
+                    label = { Text(if (isEs) "Taller «Cómo Hacer» ($practicalCount)" else "How-To Workshop ($practicalCount)") },
                     modifier = Modifier.testTag("family_howto_mode_howto")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = modeFilter == 3,
+                    onClick = {
+                        modeFilter = 3
+                        selectedCategory = null
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.DownloadForOffline, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    label = {
+                        Text(
+                            if (isEs) "Manuales Descargables (${OfflineFamilyHowToHandbooksData.handbooks.size})"
+                            else "Handbooks to Download (${OfflineFamilyHowToHandbooksData.handbooks.size})"
+                        )
+                    },
+                    modifier = Modifier.testTag("family_howto_mode_handbooks")
                 )
             }
         }
@@ -225,8 +359,8 @@ fun FamilyHomeAndHowToSection(
             onValueChange = { searchQuery = it },
             placeholder = {
                 Text(
-                    if (isEs) "Buscar (tejer, coser, pan, huerta, pesca, carpintería, soldadura, valores...)"
-                    else "Search guides (knitting, sewing, bread, garden, fishing, carpentry, welding, ethics...)"
+                    if (isEs) "Buscar guías o manuales (tejer, coser, pan, huerta, pesca, carpintería, soldadura...)"
+                    else "Search guides or handbooks (knitting, sewing, bread, garden, fishing, carpentry, welding...)"
                 )
             },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
@@ -258,7 +392,6 @@ fun FamilyHomeAndHowToSection(
                     selected = selectedCategory == cat,
                     onClick = {
                         selectedCategory = if (selectedCategory == cat) null else cat
-                        modeFilter = 0
                     },
                     label = { Text(if (isEs) cat.labelEs else cat.labelEn) },
                     modifier = Modifier.testTag("family_howto_cat_${cat.name.lowercase()}")
@@ -266,31 +399,187 @@ fun FamilyHomeAndHowToSection(
             }
         }
 
-        if (filteredGuides.isEmpty()) {
-            Text(
-                text = if (isEs) "No se encontraron guías con esa búsqueda. Prueba con otra palabra clave."
-                else "No guides matched your search. Try another skill or topic.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(12.dp)
-            )
-        }
+        if (modeFilter == 3) {
+            // Dedicated Downloadable Handbooks Library View
+            if (filteredHandbooks.isEmpty()) {
+                Text(
+                    text = if (isEs) "No se encontraron manuales con esa búsqueda."
+                    else "No handbooks matched your search.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(12.dp)
+                )
+            } else {
+                filteredHandbooks.forEach { hb ->
+                    HandbookDownloadCard(
+                        handbook = hb,
+                        isSavedOffline = hb.id in savedHandbookIds,
+                        isEs = isEs,
+                        onReadAndDownload = { openHandbookInApp(hb) },
+                        onOpenWeb = { openExternalUrl(hb.pageUrl) }
+                    )
+                }
+            }
+        } else {
+            if (filteredGuides.isEmpty()) {
+                Text(
+                    text = if (isEs) "No se encontraron guías con esa búsqueda. Prueba con otra palabra clave."
+                    else "No guides matched your search. Try another skill or topic.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
 
-        filteredGuides.forEach { guide ->
-            val isExpanded = expandedId == guide.id
-            FamilyHowToGuideCard(
-                guide = guide,
-                isEs = isEs,
-                isExpanded = isExpanded,
-                speakingId = speakingId,
-                checkedSteps = checkedSteps,
-                onToggleExpand = { expandedId = if (isExpanded) null else guide.id },
-                onToggleStep = { stepKey ->
-                    checkedSteps[stepKey] = !(checkedSteps[stepKey] ?: false)
-                },
-                onSpeak = onSpeak,
-                onAskCompanion = onAskCompanion
+            filteredGuides.forEach { guide ->
+                val isExpanded = expandedId == guide.id
+                val supplement = remember(guide.category) {
+                    OfflineFamilyHowToHandbooksData.supplementFor(guide)
+                }
+                val matchingHandbooks = remember(guide.category) {
+                    OfflineFamilyHowToHandbooksData.handbooksFor(guide.category)
+                }
+                FamilyHowToGuideCard(
+                    guide = guide,
+                    supplement = supplement,
+                    handbooks = matchingHandbooks,
+                    savedHandbookIds = savedHandbookIds,
+                    isEs = isEs,
+                    isExpanded = isExpanded,
+                    speakingId = speakingId,
+                    checkedSteps = checkedSteps,
+                    onToggleExpand = { expandedId = if (isExpanded) null else guide.id },
+                    onToggleStep = { stepKey ->
+                        checkedSteps[stepKey] = !(checkedSteps[stepKey] ?: false)
+                    },
+                    onReadAndDownloadHandbook = openHandbookInApp,
+                    onOpenHandbookWeb = openExternalUrl,
+                    onSpeak = onSpeak,
+                    onAskCompanion = onAskCompanion
+                )
+            }
+        }
+    }
+
+    if (viewingPublicHandbook != null || viewingSavedHandbook != null) {
+        InAppEbookViewerDialog(
+            bookItem = viewingPublicHandbook,
+            savedBook = viewingSavedHandbook,
+            isEs = isEs,
+            speakingId = speakingId,
+            onSpeak = onSpeak,
+            onSavedLibraryChanged = { updated -> savedEbooks = updated },
+            onDismiss = {
+                viewingPublicHandbook = null
+                viewingSavedHandbook = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun HandbookDownloadCard(
+    handbook: FamilyHowToHandbook,
+    isSavedOffline: Boolean,
+    isEs: Boolean,
+    onReadAndDownload: () -> Unit,
+    onOpenWeb: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(
+            1.dp,
+            if (isSavedOffline) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("howto_handbook_card_${handbook.id}")
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = "${if (isEs) handbook.category.labelEs else handbook.category.labelEn} • ${if (isEs) handbook.source.labelEs else handbook.source.labelEn}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+                if (isSavedOffline) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Text(
+                            text = if (isEs) "Guardado Offline" else "Saved in App",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+            Text(
+                text = handbook.displayTitle(isEs),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
             )
+            Text(
+                text = handbook.author,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = handbook.displaySummary(isEs),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilledTonalButton(
+                    onClick = onReadAndDownload,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("howto_download_handbook_${handbook.id}")
+                ) {
+                    Icon(
+                        imageVector = if (isSavedOffline) Icons.AutoMirrored.Rounded.MenuBook else Icons.Rounded.DownloadForOffline,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        if (isSavedOffline) {
+                            if (isEs) "Leer Offline" else "Read Offline"
+                        } else {
+                            if (isEs) "Leer y Guardar en App" else "Read & Save to App"
+                        },
+                        maxLines = 1
+                    )
+                }
+                OutlinedButton(
+                    onClick = onOpenWeb,
+                    modifier = Modifier.testTag("howto_web_handbook_${handbook.id}")
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (isEs) "Enlace" else "Web")
+                }
+            }
         }
     }
 }
@@ -298,12 +587,17 @@ fun FamilyHomeAndHowToSection(
 @Composable
 private fun FamilyHowToGuideCard(
     guide: FamilyHowToGuide,
+    supplement: FamilyHowToDeepSupplement?,
+    handbooks: List<FamilyHowToHandbook>,
+    savedHandbookIds: Set<String>,
     isEs: Boolean,
     isExpanded: Boolean,
     speakingId: String?,
     checkedSteps: Map<String, Boolean>,
     onToggleExpand: () -> Unit,
     onToggleStep: (String) -> Unit,
+    onReadAndDownloadHandbook: (FamilyHowToHandbook) -> Unit,
+    onOpenHandbookWeb: (String) -> Unit,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onAskCompanion: (String) -> Unit
 ) {
@@ -385,6 +679,39 @@ private fun FamilyHowToGuideCard(
 
             AnimatedVisibility(visible = isExpanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Estimated Time & Preparation Checklist
+                    if (supplement != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.40f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(Icons.Rounded.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                    Text(
+                                        text = if (isEs) "Tiempo y Preparación: ${supplement.estimatedTimeEs}"
+                                        else "Time & Preparation: ${supplement.estimatedTimeEn}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                val prepList = if (isEs) supplement.prepChecklistEs else supplement.prepChecklistEn
+                                prepList.forEach { prep ->
+                                    Text(
+                                        text = "✓ $prep",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Tools & Materials
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
@@ -476,6 +803,55 @@ private fun FamilyHowToGuideCard(
                         }
                     }
 
+                    // Detailed Measurements, Pro Techniques & Troubleshooting Tips
+                    if (supplement != null) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(Icons.Rounded.TipsAndUpdates, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                    Text(
+                                        text = if (isEs) "Medidas Exactas y Consejos de Taller" else "Exact Measurements & Pro Workshop Techniques",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                val proList = if (isEs) supplement.proTechniquesEs else supplement.proTechniquesEn
+                                proList.forEach { tip ->
+                                    Text(
+                                        text = "★ $tip",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+                                    Text(
+                                        text = if (isEs) "Solución de Problemas Comunes" else "Common Mistakes & Quick Fixes",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                }
+                                val fixes = if (isEs) supplement.troubleshootingEs else supplement.troubleshootingEn
+                                fixes.forEach { fix ->
+                                    Text(
+                                        text = "• $fix",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Safety & Ethics Callout
                     Surface(
                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
@@ -524,6 +900,28 @@ private fun FamilyHowToGuideCard(
                         )
                     }
 
+                    // External Handbooks & Manuals Downloadable Directly to the App
+                    if (handbooks.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = if (isEs) "Manuales Completos para Leer y Descargar en la App (${handbooks.size})"
+                                else "Complete Handbooks — Read & Download Into App (${handbooks.size})",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            handbooks.forEach { hb ->
+                                HandbookDownloadCard(
+                                    handbook = hb,
+                                    isSavedOffline = hb.id in savedHandbookIds,
+                                    isEs = isEs,
+                                    onReadAndDownload = { onReadAndDownloadHandbook(hb) },
+                                    onOpenWeb = { onOpenHandbookWeb(hb.pageUrl) }
+                                )
+                            }
+                        }
+                    }
+
                     // Audio Narration + Ask Companion
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -536,6 +934,10 @@ private fun FamilyHowToGuideCard(
                                     append(guide.displaySubtitle(isEs)).append(". ")
                                     steps.forEachIndexed { idx, s ->
                                         append("${if (isEs) "Paso" else "Step"} ${idx + 1}: $s ")
+                                    }
+                                    supplement?.let { sup ->
+                                        val tips = if (isEs) sup.proTechniquesEs else sup.proTechniquesEn
+                                        tips.forEach { append(it).append(" ") }
                                     }
                                     append(guide.displaySafety(isEs))
                                 }
@@ -554,9 +956,9 @@ private fun FamilyHowToGuideCard(
                         OutlinedButton(
                             onClick = {
                                 val prompt = if (isEs) {
-                                    "Ayúdame con consejos sencillos y valores familiares sobre: ${guide.titleEs}."
+                                    "Ayúdame con instrucciones detalladas, medidas y valores familiares sobre: ${guide.titleEs}."
                                 } else {
-                                    "Please share wholesome family tips and encouragement about: ${guide.titleEn}."
+                                    "Please share detailed workshop tips, measurements, and family guidance about: ${guide.titleEn}."
                                 }
                                 onAskCompanion(prompt)
                             },

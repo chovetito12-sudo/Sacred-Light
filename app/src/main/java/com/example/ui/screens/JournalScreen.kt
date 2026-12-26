@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -56,12 +57,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.example.data.community.CommunityBoardRepository
+import com.example.data.community.CommunityWritingType
 import com.example.data.model.BookmarkType
 import com.example.data.model.JournalCategory
 import com.example.data.model.JournalEntry
@@ -73,7 +78,10 @@ import com.example.ui.theme.SectionAtmosphere
 import com.example.ui.theme.SectionAtmosphereContainer
 import com.example.ui.theme.SectionAtmosphereCrestBanner
 import com.example.viewmodel.DataUiState
+import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -105,8 +113,14 @@ fun JournalScreen(
     onRemoveBookmark: (SavedBookmark) -> Unit,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onAskCompanionAboutEntry: (JournalEntry) -> Unit,
+    onRequestSignIn: () -> Unit = {},
+    onOpenCommunityPrayers: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val communityRepo = remember(context) { CommunityBoardRepository(context) }
+
     var selectedTab by remember { mutableIntStateOf(0) }
     var filterFamilyOnly by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf<JournalCategory?>(null) }
@@ -120,6 +134,10 @@ fun JournalScreen(
     var draftScriptureRef by remember { mutableStateOf("") }
     var draftFamilyShared by remember { mutableStateOf(false) }
     var entryToDelete by remember { mutableStateOf<JournalEntry?>(null) }
+    var entryToShareCommunity by remember { mutableStateOf<JournalEntry?>(null) }
+    var shareWritingType by remember { mutableStateOf(CommunityWritingType.PERSONAL_PRAYER) }
+    var isSharingToCommunity by remember { mutableStateOf(false) }
+    var communityShareFeedback by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
 
     LaunchedEffect(prefillDraft) {
         if (prefillDraft != null) {
@@ -169,6 +187,110 @@ fun JournalScreen(
         )
     }
 
+    if (entryToShareCommunity != null) {
+        val target = entryToShareCommunity!!
+        val signedIn = Firebase.auth.currentUser != null
+        AlertDialog(
+            onDismissRequest = { if (!isSharingToCommunity) entryToShareCommunity = null },
+            title = {
+                Text(
+                    if (strings.isEs) "Publicar en la Comunidad" else "Post to Community Board"
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!signedIn) {
+                        Text(
+                            text = if (strings.isEs) {
+                                "Inicia sesión con Google para publicar tu oración o reflexión de tu diario en la sección de Oraciones y Testimonios de la Comunidad."
+                            } else {
+                                "Sign in with Google to share your journal prayer, testimony, or writing on the Community Prayers & Testimonies board."
+                            },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    } else {
+                        Text(
+                            text = if (strings.isEs) {
+                                "Elige la categoría para publicar “${target.title}” en Oraciones y Testimonios (se verifica automáticamente antes de publicar):"
+                            } else {
+                                "Choose a category to post “${target.title}” to Community Prayers & Testimonies (auto-moderated before upload):"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(CommunityWritingType.entries) { wt ->
+                                FilterChip(
+                                    selected = shareWritingType == wt,
+                                    onClick = { shareWritingType = wt },
+                                    label = { Text(if (strings.isEs) wt.labelEs else wt.labelEn) },
+                                    modifier = Modifier.testTag("journal_share_type_${wt.name.lowercase()}")
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                if (!signedIn) {
+                    Button(
+                        onClick = {
+                            entryToShareCommunity = null
+                            onRequestSignIn()
+                        },
+                        modifier = Modifier.testTag("journal_share_signin_button")
+                    ) {
+                        Text(if (strings.isEs) "Iniciar Sesión con Google" else "Sign In with Google")
+                    }
+                } else {
+                    Button(
+                        enabled = !isSharingToCommunity,
+                        onClick = {
+                            isSharingToCommunity = true
+                            scope.launch {
+                                communityRepo.postWriting(
+                                    writingType = shareWritingType,
+                                    title = target.title,
+                                    body = target.content.take(3000),
+                                    scriptureRef = target.scriptureRef.orEmpty(),
+                                    isEs = strings.isEs
+                                ).onSuccess {
+                                    communityShareFeedback = Pair(
+                                        if (strings.isEs) "✓ ¡Publicado en Oraciones y Testimonios de la Comunidad!"
+                                        else "✓ Published from your Journal to Community Prayers & Testimonies!",
+                                        false
+                                    )
+                                    entryToShareCommunity = null
+                                }.onFailure { err ->
+                                    communityShareFeedback = Pair(
+                                        err.message ?: (if (strings.isEs) "No se pudo publicar." else "Could not post to community."),
+                                        true
+                                    )
+                                    entryToShareCommunity = null
+                                }
+                                isSharingToCommunity = false
+                            }
+                        },
+                        modifier = Modifier.testTag("journal_confirm_post_community_button")
+                    ) {
+                        Text(
+                            if (isSharingToCommunity) (if (strings.isEs) "Publicando..." else "Publishing...")
+                            else (if (strings.isEs) "Publicar Ahora" else "Publish Now")
+                        )
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isSharingToCommunity,
+                    onClick = { entryToShareCommunity = null }
+                ) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
+
     SectionAtmosphereContainer(
         atmosphere = SectionAtmosphere.COZY_LIBRARY_JOURNAL,
         modifier = modifier
@@ -204,6 +326,39 @@ fun JournalScreen(
                         atmosphere = SectionAtmosphere.COZY_LIBRARY_JOURNAL,
                         isEs = strings.isEs
                     )
+                    communityShareFeedback?.let { (msg, isError) ->
+                        Surface(
+                            color = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("journal_community_share_feedback")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = msg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (!isError) {
+                                    TextButton(onClick = {
+                                        communityShareFeedback = null
+                                        onOpenCommunityPrayers()
+                                    }) {
+                                        Text(if (strings.isEs) "Ver" else "View")
+                                    }
+                                }
+                                TextButton(onClick = { communityShareFeedback = null }) {
+                                    Text("✕")
+                                }
+                            }
+                        }
+                    }
                 }
 
                 PrimaryTabRow(
@@ -346,7 +501,16 @@ fun JournalScreen(
                                             showEditorSheet = true
                                         },
                                         onDelete = { entryToDelete = entry },
-                                        onReflectWithAi = { onAskCompanionAboutEntry(entry) }
+                                        onReflectWithAi = { onAskCompanionAboutEntry(entry) },
+                                        onPostToCommunity = {
+                                            shareWritingType = when (JournalCategory.fromName(entry.category)) {
+                                                JournalCategory.PRAYER -> CommunityWritingType.PERSONAL_PRAYER
+                                                JournalCategory.GRATITUDE -> CommunityWritingType.TESTIMONY_MIRACLE
+                                                JournalCategory.FAMILY -> CommunityWritingType.FAITH_EXPERIENCE
+                                                else -> CommunityWritingType.SPIRITUAL_WRITING
+                                            }
+                                            entryToShareCommunity = entry
+                                        }
                                     )
                                 }
                             }
@@ -628,7 +792,8 @@ private fun JournalEntryCard(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    onReflectWithAi: () -> Unit
+    onReflectWithAi: () -> Unit,
+    onPostToCommunity: () -> Unit
 ) {
     val locale = remember(strings.lang) { Locale.forLanguageTag(strings.lang.localeTag) }
     val formatter = remember(locale) { SimpleDateFormat("MMM d, yyyy • h:mm a", locale) }
@@ -740,6 +905,16 @@ private fun JournalEntryCard(
                             imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
                             contentDescription = if (isSpeaking) strings.stop else strings.listen,
                             tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(
+                        onClick = onPostToCommunity,
+                        modifier = Modifier.testTag("journal_post_community_btn_${entry.id}")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Public,
+                            contentDescription = if (strings.isEs) "Publicar en Comunidad" else "Post to Community",
+                            tint = MaterialTheme.colorScheme.secondary
                         )
                     }
                     IconButton(onClick = onEdit) {

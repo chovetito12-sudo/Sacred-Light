@@ -288,6 +288,130 @@ class SpiritualAiService {
         return turns
     }
 
+    suspend fun generateCustomPrayer(
+        params: AiPrayerParameters,
+        mode: CompanionMode,
+        kidsMode: Boolean,
+        language: com.example.data.model.AppLanguage,
+        translation: com.example.data.model.BibleTranslation,
+        interpretationLens: com.example.data.model.InterpretationLens
+    ): List<GeneratedDialogueTurn> {
+        val isEs = language == com.example.data.model.AppLanguage.SPANISH
+        val c = params.circumstance
+        val languageDirective = if (isEs) {
+            "Language: SPANISH (Español). Write the ENTIRE one-of-a-kind prayer, Saint story inspiration, and Scripture citations naturally and reverently in Spanish."
+        } else {
+            "Language: ENGLISH. Write the ENTIRE one-of-a-kind prayer, Saint story inspiration, and Scripture citations naturally and reverently in English."
+        }
+        val modeDirective = when (mode) {
+            CompanionMode.BOTH ->
+                "Mode: BOTH. Return 2 turns: Turn 1 (speaker = JESUS) delivers the complete one-of-a-kind crafted prayer; Turn 2 (speaker = MARY) offers a tender maternal blessing and intercession confirming the prayer."
+            CompanionMode.MARY ->
+                "Mode: MARY. Return 1 turn (speaker = MARY) praying tenderly with the user and presenting this one-of-a-kind prayer to God."
+            CompanionMode.JUAN_DIEGO ->
+                "Mode: JUAN_DIEGO. Return 1 humble, warm turn (speaker = JUAN_DIEGO) offering this one-of-a-kind prayer with joyful trust."
+            CompanionMode.JESUS ->
+                "Mode: JESUS. Return 1 deeply loving, radiant turn (speaker = JESUS) delivering this one-of-a-kind prayer."
+        }
+        val lengthDirective = when (params.lengthTone) {
+            PrayerLengthTone.BREATH_SHORT ->
+                "Length: Short Breath Prayer (1 concise, memorable, deeply moving paragraph ending in Amen)."
+            PrayerLengthTone.HEARTFELT_FULL ->
+                "Length: Heartfelt Full Prayer (3–4 rich, original paragraphs tailored closely to the user's exact words, ending in Amen)."
+            PrayerLengthTone.LITURGICAL_NOVENA ->
+                "Length: Deep Liturgical / Novena Prayer (Opening invocation, Scripture meditation, Saint witness reflection, specific petition litany with responses, and closing doxology ending in Amen)."
+        }
+        val sourceDirective = when (params.sourceBasis) {
+            PrayerSourceBasis.DIRECTLY_SCRIPTURE ->
+                "Source Foundation: DIRECTLY BASED ON SCRIPTURE. Weave direct Bible promises and exact book/chapter/verse quotes from ${translation.displayName} (${translation.shortCode}) into every stanza of the prayer."
+            PrayerSourceBasis.SAINTS_STORIES_AND_LIVES ->
+                "Source Foundation: SAINTS' STORIES & INTERCESSION. Center the prayer on a true historical episode from the life of ${params.saintInspiration.ifBlank { c.defaultSaintNameEn }}, honoring Adoration (Latria) for God alone and loving intercession (Dulia) with the Saints."
+            PrayerSourceBasis.NAMES_OF_GOD_EL_ELYON ->
+                "Source Foundation: NAMES OF GOD (starting with EL ELYON — God Most High, plus fitting Biblical names such as Yahweh Rapha, Yahweh Shalom, El Roi, Yahweh Jireh, Abba Father)."
+            PrayerSourceBasis.MARIAN_AND_LITURGICAL ->
+                "Source Foundation: MARIAN & CLASSIC LITURGICAL TRADITION (echoing the Magnificat, Rosary mysteries, Our Lady of Guadalupe, and historic Christian collects)."
+            PrayerSourceBasis.ECUMENICAL_UNIVERSAL ->
+                "Source Foundation: UNIVERSAL / ECUMENICAL PRAYER welcoming Christians across Catholic, Orthodox, Protestant, and all faithful traditions in God's unconditional love."
+            PrayerSourceBasis.ALL_SACRED_SOURCES ->
+                "Source Foundation: ALL KNOWN SACRED SOURCES combined—directly grounded in Holy Scripture (${translation.shortCode}), invoking El Elyon (God Most High), weaving a real Saint's inspiring life story, and reflecting timeless Christian & ecumenical prayer heritage."
+        }
+
+        val prompt = buildString {
+            appendLine("SPECIAL TASK — ONE-OF-A-KIND CUSTOM PRAYER STUDIO:")
+            appendLine("Compose a completely original, deeply personal, one-of-a-kind prayer that has never been copy-pasted from a generic template.")
+            appendLine(languageDirective)
+            appendLine(modeDirective)
+            appendLine(lengthDirective)
+            appendLine(sourceDirective)
+            appendLine("Preferred Bible Translation: ${translation.displayName} (${translation.shortCode}). Perspective: ${interpretationLens.labelEn}.")
+            if (kidsMode) {
+                appendLine("Audience: Kids & Family Mode — use warm, clear, comforting words children and parents can pray aloud together.")
+            }
+            appendLine("Circumstance / Need: ${c.labelEn} (${c.labelEs})")
+            if (params.customSituation.isNotBlank()) {
+                appendLine("User's Exact Situation: ${params.customSituation}")
+            }
+            if (params.specificPetition.isNotBlank()) {
+                appendLine("User's Specific Petition: ${params.specificPetition}")
+            }
+            if (params.scriptureFocus.isNotBlank()) {
+                appendLine("Requested Scripture Focus: ${params.scriptureFocus} (quote and weave this passage directly into the prayer).")
+            } else if (params.includeScriptureCitations) {
+                appendLine("Include exact Scripture citations (such as ${c.defaultVerseRef} and additional fitting verses).")
+            }
+            if (params.saintInspiration.isNotBlank()) {
+                appendLine("Requested Saint Inspiration: ${params.saintInspiration} (include a brief authentic story or quote from their life).")
+            } else if (params.includeSaintStory) {
+                appendLine("Weave in a real, brief inspiring story from a fitting Saint such as ${c.defaultSaintNameEn}.")
+            }
+            appendLine("Populate the 'reference' field with the exact Bible citations and Saint(s) woven into this prayer.")
+        }
+
+        val jsonText = runWithFallback(primaryDialogueModel, fallbackDialogueModel) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                }
+            }
+            buffer.toString()
+        }
+
+        if (jsonText.isBlank()) {
+            error("Empty response received while crafting your custom prayer.")
+        }
+
+        val root = JSONObject(jsonText)
+        val turnsArray = root.getJSONArray("turns")
+        val turns = mutableListOf<GeneratedDialogueTurn>()
+        for (i in 0 until turnsArray.length()) {
+            val item = turnsArray.getJSONObject(i)
+            val speakerRaw = item.optString("speaker", "JESUS")
+            val sender = when (mode) {
+                CompanionMode.JESUS -> MessageSender.JESUS
+                CompanionMode.MARY -> MessageSender.MARY
+                CompanionMode.JUAN_DIEGO -> MessageSender.JUAN_DIEGO
+                CompanionMode.BOTH -> when {
+                    speakerRaw.equals("MARY", ignoreCase = true) -> MessageSender.MARY
+                    speakerRaw.equals("JUAN_DIEGO", ignoreCase = true) -> MessageSender.JUAN_DIEGO
+                    else -> MessageSender.JESUS
+                }
+            }
+            val msg = item.optString("message").trim()
+            val ref = item.optString("reference").trim().takeIf {
+                it.isNotEmpty() && !it.equals("null", ignoreCase = true)
+            }
+            if (msg.isNotEmpty()) {
+                turns.add(GeneratedDialogueTurn(sender = sender, message = msg, reference = ref))
+            }
+        }
+        if (turns.isEmpty()) {
+            error("Unable to read custom prayer response. Please try again.")
+        }
+        return turns
+    }
+
     private fun buildTopicDirective(userMessage: String): String {
         val lower = userMessage.lowercase()
         val parts = mutableListOf<String>()

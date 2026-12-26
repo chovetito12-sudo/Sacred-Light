@@ -502,6 +502,93 @@ class SacredLightViewModel(
         }
     }
 
+    fun sendCustomPrayerRequest(params: com.example.data.ai.AiPrayerParameters) {
+        if (_isAiResponding.value) return
+        val activeMode = _companionMode.value
+        val prefs = preferences.value
+        val isEs = prefs.language == AppLanguage.SPANISH
+        val summaryText = params.userRequestSummary(isEs)
+
+        viewModelScope.launch {
+            _chatError.value = null
+            _isAiResponding.value = true
+
+            val userWrite = repository.addChatMessage(
+                userId = currentUserId,
+                sender = MessageSender.USER,
+                text = summaryText,
+                mode = activeMode,
+                scriptureRef = params.scriptureFocus.ifBlank { null },
+                kidsFriendly = prefs.kidsMode
+            )
+            if (userWrite.isFailure) {
+                _chatError.value = userWrite.exceptionOrNull()?.localizedMessage
+                    ?: if (isEs) "No se pudo guardar tu petición de oración." else "Could not save your prayer request."
+                _isAiResponding.value = false
+                return@launch
+            }
+
+            try {
+                val useOfflineEngine = !_isDeviceOnline.value || _offlineChatMode.value
+                val turns = if (useOfflineEngine) {
+                    com.example.data.ai.OfflineAiPrayerComposer.composeOfflinePrayer(
+                        params = params,
+                        mode = activeMode,
+                        language = prefs.language,
+                        translation = prefs.activeTranslation
+                    )
+                } else {
+                    try {
+                        aiService.generateCustomPrayer(
+                            params = params,
+                            mode = activeMode,
+                            kidsMode = prefs.kidsMode,
+                            language = prefs.language,
+                            translation = prefs.activeTranslation,
+                            interpretationLens = prefs.interpretationLens
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Online custom prayer failed; falling back to offline prayer composer", e)
+                        com.example.data.ai.OfflineAiPrayerComposer.composeOfflinePrayer(
+                            params = params,
+                            mode = activeMode,
+                            language = prefs.language,
+                            translation = prefs.activeTranslation
+                        )
+                    }
+                }
+                val spokenPairs = mutableListOf<Pair<MessageSender, String>>()
+                for (turn in turns) {
+                    repository.addChatMessage(
+                        userId = currentUserId,
+                        sender = turn.sender,
+                        text = turn.message,
+                        mode = activeMode,
+                        scriptureRef = turn.reference,
+                        kidsFriendly = prefs.kidsMode
+                    )
+                    spokenPairs.add(turn.sender to turn.message)
+                }
+                if (prefs.autoSpeakReplies && spokenPairs.isNotEmpty()) {
+                    _latestSpokenTurns.value = spokenPairs
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Custom prayer crafting failed", e)
+                _chatError.value = e.localizedMessage ?: if (isEs) {
+                    "No se pudo crear la oración ahora. Inténtalo de nuevo."
+                } else {
+                    "Could not craft your custom prayer right now. Please try again."
+                }
+            } finally {
+                _isAiResponding.value = false
+            }
+        }
+    }
+
     fun clearConversation() {
         viewModelScope.launch {
             val result = repository.clearChatHistory(currentUserId)

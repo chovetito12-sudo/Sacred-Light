@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.BookmarkAdded
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
@@ -65,6 +67,7 @@ fun CommunityPrayersAndWritingsView(
     isEs: Boolean,
     onStartDirectChat: (otherUid: String, otherName: String) -> Unit,
     onNotice: (String, Boolean) -> Unit,
+    onSaveToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit = { _, _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
@@ -246,7 +249,8 @@ fun CommunityPrayersAndWritingsView(
                     repo = repo,
                     isEs = isEs,
                     onStartDirectChat = onStartDirectChat,
-                    onNotice = onNotice
+                    onNotice = onNotice,
+                    onSaveToJournal = onSaveToJournal
                 )
             }
         }
@@ -260,10 +264,12 @@ private fun CommunityWritingFeedCard(
     repo: CommunityBoardRepository,
     isEs: Boolean,
     onStartDirectChat: (otherUid: String, otherName: String) -> Unit,
-    onNotice: (String, Boolean) -> Unit
+    onNotice: (String, Boolean) -> Unit,
+    onSaveToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var amens by remember(entry.id) { mutableStateOf<List<CommunityWritingAmen>>(emptyList()) }
+    var savedToJournal by remember(entry.id) { mutableStateOf(false) }
 
     LaunchedEffect(entry.id) {
         repo.observeWritingAmens(entry.id).collect { res ->
@@ -405,6 +411,48 @@ private fun CommunityWritingFeedCard(
                         Text(if (isEs) "Alentar" else "Encourage")
                     }
                 }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    val authorLabel = entry.authorName.ifBlank { if (isEs) "Amigo de Fe" else "Faith Friend" }
+                    val attribution = if (isEs) {
+                        "Compartido en Comunidad por $authorLabel (${typeEnum.labelEs})\n\n${entry.body}"
+                    } else {
+                        "Saved from Community • Shared by $authorLabel (${typeEnum.labelEn})\n\n${entry.body}"
+                    }
+                    val isPrayerType = typeEnum == CommunityWritingType.PERSONAL_PRAYER ||
+                        typeEnum == CommunityWritingType.INTERCESSION_REQUEST
+                    onSaveToJournal(
+                        entry.title,
+                        attribution,
+                        entry.scriptureRef.ifBlank { null },
+                        isPrayerType
+                    )
+                    savedToJournal = true
+                    onNotice(
+                        if (isEs) "✓ Guardado en tu Diario Espiritual (pestaña Diario)."
+                        else "✓ Downloaded & saved to your Spiritual Journal!",
+                        false
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("writing_save_journal_btn_${entry.id}")
+            ) {
+                Icon(
+                    imageVector = if (savedToJournal) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    if (savedToJournal) {
+                        if (isEs) "Guardado en Diario ✓" else "Saved to Journal ✓"
+                    } else {
+                        if (isEs) "Descargar y Guardar en Diario" else "Download & Save to Journal"
+                    }
+                )
             }
         }
     }

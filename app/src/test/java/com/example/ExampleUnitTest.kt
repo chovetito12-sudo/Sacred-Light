@@ -887,7 +887,8 @@ class ExampleUnitTest {
         assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-es-x-eed-local"))
         assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-us-x-esd-network"))
         assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-es-x-eec-local"))
-        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-us-x-esf-network"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-us-x-esf-network"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-us-x-sfb-network"))
 
         // 2. Synced 120 Offline World Bibles Everywhere (Zero Downloads Needed)
         assertEquals(120, OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount)
@@ -1377,6 +1378,98 @@ class ExampleUnitTest {
         assertTrue(htmlPolicy.contains("El Elyon"))
         assertTrue(htmlPolicy.contains("Intercessors"))
         assertTrue(htmlPolicy.contains("RECEIVE_BOOT_COMPLETED"))
-        assertEquals(25, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 25)
+    }
+
+    @Test
+    fun v26_spanish_mary_voices_howto_handbooks_ai_prayer_studio_and_synced_counts() {
+        // 1. Feminine Spanish Holy Mother Mary voice presets (Guadalupe & Star of the Sea)
+        val guadalupe = com.example.data.model.MaryVoicePreset.GUADALUPE_GRACE
+        val starOfSea = com.example.data.model.MaryVoicePreset.STAR_OF_THE_SEA
+        assertTrue("Guadalupe preset pitch must stay warm feminine >= 1.0f", guadalupe.pitch >= 1.0f)
+        assertTrue("Star of the Sea preset pitch must stay warm feminine >= 1.0f", starOfSea.pitch >= 1.0f)
+        assertTrue(
+            "All 8 Mary presets must keep feminine pitch >= 1.0f",
+            com.example.data.model.MaryVoicePreset.entries.all { it.pitch >= 1.0f }
+        )
+
+        // 2. Home How-To Deep Supplements (all 10 categories) + 22 Downloadable Handbooks
+        com.example.data.offline.FamilyHowToCategory.entries.forEach { cat ->
+            val sup = com.example.data.offline.OfflineFamilyHowToHandbooksData.supplements[cat]
+            assertTrue("Expected deep supplement for $cat", sup != null)
+            assertTrue("Expected rich prep steps for $cat", sup!!.prepChecklistEn.size >= 2 && sup.prepChecklistEs.size >= 2)
+            assertTrue("Expected measurements/pro tips for $cat", sup.proTechniquesEn.size >= 2 && sup.proTechniquesEs.size >= 2)
+            assertTrue("Expected troubleshooting fixes for $cat", sup.troubleshootingEn.size >= 2)
+        }
+        val handbooks = com.example.data.offline.OfflineFamilyHowToHandbooksData.handbooks
+        assertTrue("Expected 20+ downloadable Home How-To handbooks, got ${handbooks.size}", handbooks.size >= 20)
+        assertTrue(
+            "Every handbook must provide valid downloadable Gutenberg/Archive ebook assets",
+            handbooks.all { hb ->
+                val item = hb.toPublicDomainItem(isEs = false)
+                item.downloads.isNotEmpty() &&
+                    item.pageUrl.startsWith("https://") &&
+                    hb.summaryEn.length >= 40 &&
+                    hb.summaryEs.length >= 40
+            }
+        )
+
+        // 3. AI One-of-a-Kind Custom Prayer Studio (Offline Composer across Scripture, Saints & El Elyon)
+        val paramsEn = com.example.data.ai.AiPrayerParameters(
+            circumstance = com.example.data.ai.PrayerCircumstance.HEALING_SICKNESS,
+            customSituation = "My father is recovering after heart surgery",
+            specificPetition = "Complete recovery, peaceful sleep, and strength for our family",
+            sourceBasis = com.example.data.ai.PrayerSourceBasis.ALL_SACRED_SOURCES,
+            scriptureFocus = "Psalm 91",
+            saintInspiration = "St. Padre Pio",
+            lengthTone = com.example.data.ai.PrayerLengthTone.LITURGICAL_NOVENA,
+            includeSaintStory = true,
+            includeScriptureCitations = true
+        )
+        val prayerTurnsEn = com.example.data.ai.OfflineAiPrayerComposer.composeOfflinePrayer(
+            params = paramsEn,
+            mode = CompanionMode.BOTH,
+            language = AppLanguage.ENGLISH,
+            translation = BibleTranslation.KJV
+        )
+        assertEquals(2, prayerTurnsEn.size)
+        assertTrue(prayerTurnsEn[0].message.contains("heart surgery"))
+        assertTrue(prayerTurnsEn[0].message.contains("Complete recovery"))
+        assertTrue(prayerTurnsEn[0].message.contains("Psalm 91"))
+        assertTrue(prayerTurnsEn[0].message.contains("St. Padre Pio"))
+        assertTrue(prayerTurnsEn[0].message.contains("El Elyon"))
+
+        val spanishTranslation = BibleTranslation.entries.first { it.language == AppLanguage.SPANISH }
+        val prayerTurnsEs = com.example.data.ai.OfflineAiPrayerComposer.composeOfflinePrayer(
+            params = paramsEn.copy(sourceBasis = com.example.data.ai.PrayerSourceBasis.DIRECTLY_SCRIPTURE),
+            mode = CompanionMode.MARY,
+            language = AppLanguage.SPANISH,
+            translation = spanishTranslation
+        )
+        assertEquals(1, prayerTurnsEs.size)
+        assertTrue(prayerTurnsEs[0].message.contains("Psalm 91"))
+        assertTrue(prayerTurnsEs[0].message.contains("Amén"))
+
+        // 4. Unified Live Catalog Metrics (single source of truth matching real data lists)
+        val m = com.example.data.offline.SacredLightCatalogMetrics
+        assertEquals(OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount, m.offlineBiblesCount)
+        assertEquals(OfflineSaintsCompendium.allSaints.size, m.santoralSaintsCount)
+        assertEquals(OfflinePrayersAndRosaryData.prayers.size, m.prayersCount)
+        assertEquals(OfflinePrayersAndRosaryData.novenas.size, m.novenasCount)
+        assertEquals(com.example.data.offline.OfflineIntercessorGuideData.allPetitions.size, m.intercessorPetitionsCount)
+        assertEquals(com.example.data.offline.OfflineReligiousGlossaryData.allTerms.size, m.glossaryTermsCount)
+        assertEquals(com.example.data.offline.OfflineFamilyHomeHowToData.guides.size, m.familyHowToGuidesCount)
+        assertEquals(com.example.data.offline.OfflineFamilyHowToHandbooksData.handbooks.size, m.familyHowToHandbooksCount)
+        assertEquals(com.example.data.offline.OfflineScriptureData.offlineScriptures.size, m.scripturesPassagesCount)
+
+        // 5. Synced Privacy Policy & v26 Release Changelog
+        val policyEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = false)
+        assertTrue(policyEn.contains("Custom Prayer Studio"))
+        assertTrue(policyEn.contains("handbooks"))
+        assertTrue(policyEn.contains("Save AI Chats") || policyEn.contains("Saved AI Chats"))
+        val htmlPolicy = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(htmlPolicy.contains("Custom Prayer Studio"))
+        assertTrue(htmlPolicy.contains("handbooks"))
+        assertEquals(26, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

@@ -82,6 +82,8 @@ import com.example.data.ai.SpiritualAiService
 import com.example.data.model.AppFeatureModule
 import com.example.data.model.AppLanguage
 import com.example.data.model.BookmarkType
+import com.example.data.model.JournalCategory
+import com.example.data.model.JournalMood
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.AppStrings
 import com.example.data.repository.LocalSacredLightRepository
@@ -289,6 +291,7 @@ private fun AuthenticatedSacredLightShell(
 
     var currentDestination by remember { mutableStateOf(SacredDestination.TODAY) }
     var requestedTreasuryTab by remember { mutableStateOf<Int?>(null) }
+    var requestedCommunitySubTab by remember { mutableStateOf<Int?>(null) }
     var requestedKidsTab by remember { mutableStateOf<Int?>(null) }
     var pendingJournalDraft by remember { mutableStateOf<JournalDraftPrefill?>(null) }
     var showSignOutDialog by remember { mutableStateOf(false) }
@@ -842,6 +845,19 @@ private fun AuthenticatedSacredLightShell(
                             onStopVoiceInput = { audioManager.stopVoiceRecognition() },
                             onClearVoiceError = { audioManager.clearVoiceError() },
                             onOpenStudio = { showStudioSheet = true },
+                            onCraftCustomPrayer = { params -> viewModel.sendCustomPrayerRequest(params) },
+                            onSaveChatToJournal = { title, content, scriptureRef, isPrayer ->
+                                viewModel.saveJournalEntry(
+                                    existingId = null,
+                                    title = title.take(120),
+                                    content = content.take(5000),
+                                    category = if (isPrayer) JournalCategory.PRAYER else JournalCategory.REFLECTION,
+                                    mood = JournalMood.PEACEFUL,
+                                    scriptureRef = scriptureRef?.take(120),
+                                    familyShared = false,
+                                    onSaved = {}
+                                )
+                            },
                             modifier = Modifier.fillMaxSize()
                         )
 
@@ -895,6 +911,20 @@ private fun AuthenticatedSacredLightShell(
                             onStopVoiceQuestion = { audioManager.stopVoiceRecognition() },
                             requestedTab = requestedTreasuryTab,
                             onConsumeRequestedTab = { requestedTreasuryTab = null },
+                            requestedCommunitySubTab = requestedCommunitySubTab,
+                            onConsumeRequestedCommunitySubTab = { requestedCommunitySubTab = null },
+                            onSaveCommunityWritingToJournal = { title, content, scriptureRef, isPrayer ->
+                                viewModel.saveJournalEntry(
+                                    existingId = null,
+                                    title = title.take(120),
+                                    content = content.take(5000),
+                                    category = if (isPrayer) JournalCategory.PRAYER else JournalCategory.REFLECTION,
+                                    mood = JournalMood.GRATEFUL,
+                                    scriptureRef = scriptureRef?.take(120),
+                                    familyShared = false,
+                                    onSaved = {}
+                                )
+                            },
                             onRequestSignIn = onRequestSignIn,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -980,6 +1010,12 @@ private fun AuthenticatedSacredLightShell(
                                     "I wrote a journal reflection titled '${entry.title}': \"${entry.content.take(400)}\". Jesus and Mother Mary, could you share a gentle word of encouragement and peace about this?"
                                 }
                                 viewModel.sendChatMessage(prompt)
+                            },
+                            onRequestSignIn = onRequestSignIn,
+                            onOpenCommunityPrayers = {
+                                requestedTreasuryTab = 21
+                                requestedCommunitySubTab = 5
+                                currentDestination = SacredDestination.TREASURY
                             },
                             modifier = Modifier.fillMaxSize()
                         )

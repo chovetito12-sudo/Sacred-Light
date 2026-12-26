@@ -93,6 +93,7 @@ import com.example.data.offline.AppStrings
 import com.example.data.offline.BibleReaderCharacter
 import com.example.data.offline.OfflineApparitionsCompendiumData
 import com.example.data.offline.OfflineCatechismAndStoriesData
+import com.example.data.offline.SacredLightCatalogMetrics
 import com.example.data.offline.OfflineDailyBiblePlanData
 import com.example.data.offline.OfflineKidsGardenData
 import com.example.data.offline.OfflineLifeMomentsScriptureData
@@ -143,6 +144,9 @@ fun TodayScreen(
     onSwitchKidsOnlyMode: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val liveMuseumArtCount = remember(context) { SacredLightCatalogMetrics.offlineMuseumArtworksCount(context) }
+    val liveChronoSaintsCount = remember(context) { SacredLightCatalogMetrics.chronologicalSaintsCount(context) }
     val audioId = "devotional_${devotional.id}"
     val isSpeaking = speakingId == audioId
     val kidsMode = prefs.kidsMode
@@ -524,7 +528,7 @@ fun TodayScreen(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_sacred_music",
                                         title = if (strings.isEs) "Música Sagrada Offline" else "Offline Sacred Music",
-                                        subtitle = if (strings.isEs) "24 pistas instrumentales y 36+ himnos" else "24 offline tracks & 36+ hymns",
+                                        subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.offlineMusicTracksCount} pistas • ${SacredLightCatalogMetrics.hymnsCount} himnos • ${SacredLightCatalogMetrics.midiWorksCount} MIDIs" else "${SacredLightCatalogMetrics.offlineMusicTracksCount} tracks • ${SacredLightCatalogMetrics.hymnsCount} hymns • ${SacredLightCatalogMetrics.midiWorksCount} MIDIs",
                                         icon = Icons.Rounded.MusicNote,
                                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.80f),
                                         fullWidth = true,
@@ -550,8 +554,8 @@ fun TodayScreen(
                                 add(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_world_bibles",
-                                        title = if (strings.isEs) "${com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias 100% Offline" else "${com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Offline Bibles",
-                                        subtitle = if (strings.isEs) "Todas listas sin descarga • EN, ES, Griego, Latín, Arameo, Etíope y SUD" else "All ready offline • EN, ES, Greek, Latin, Aramaic, Ethiopian & LDS",
+                                        title = if (strings.isEs) "${SacredLightCatalogMetrics.offlineBiblesCount} Biblias 100% Offline" else "${SacredLightCatalogMetrics.offlineBiblesCount} Offline Bibles",
+                                        subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.bibleHistoryChaptersCount} cap. Historia Bíblica • ${SacredLightCatalogMetrics.interpretationPerspectivesCount} perspectivas" else "${SacredLightCatalogMetrics.bibleHistoryChaptersCount}-ch Bible History • ${SacredLightCatalogMetrics.interpretationPerspectivesCount} perspectives",
                                         icon = Icons.AutoMirrored.Rounded.MenuBook,
                                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.88f),
                                         onClick = { onOpenTreasuryTab(3) }
@@ -563,7 +567,7 @@ fun TodayScreen(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_homeschool_academy",
                                         title = if (strings.isEs) "Escuela K–6 en Casa" else "K–6 Faith Homeschool",
-                                        subtitle = if (strings.isEs) "49 lecciones offline • 7 materias y tutores IA" else "49 offline lessons • 7 subjects & AI tutors",
+                                        subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.homeschoolLessonsCount} lecciones offline • 7 materias y tutores IA" else "${SacredLightCatalogMetrics.homeschoolLessonsCount} offline lessons • 7 subjects & AI tutors",
                                         icon = Icons.Rounded.School,
                                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.88f),
                                         onClick = onOpenHomeschoolAcademy
@@ -575,7 +579,7 @@ fun TodayScreen(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_art_museum",
                                         title = if (strings.isEs) "Museo de Arte y Reliquias" else "Art Museum & Relics",
-                                        subtitle = if (strings.isEs) "60+ obras offline, estatuas, vitrales y reliquias" else "60+ offline artworks, statues, glass & relics",
+                                        subtitle = if (strings.isEs) "$liveMuseumArtCount obras offline, estatuas y reliquias" else "$liveMuseumArtCount offline artworks, statues & relics",
                                         icon = Icons.Rounded.Museum,
                                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.82f),
                                         onClick = { onOpenTreasuryTab(1) }
@@ -587,7 +591,7 @@ fun TodayScreen(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_manuscripts",
                                         title = if (strings.isEs) "Códices y Manuscritos" else "Historic Manuscripts",
-                                        subtitle = if (strings.isEs) "18 códices originales (Arameo, Griego, Latín)" else "18 original codices (Aramaic, Greek, Latin)",
+                                        subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.manuscriptsCount} códices originales 100% offline" else "${SacredLightCatalogMetrics.manuscriptsCount} original codices 100% offline",
                                         icon = Icons.Rounded.HistoryEdu,
                                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.82f),
                                         onClick = { onOpenTreasuryTab(2) }
@@ -598,7 +602,7 @@ fun TodayScreen(
                                 add(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_sacred_library",
-                                        title = if (strings.isEs) "Biblioteca de Santos (30)" else "Saints & Classics (30)",
+                                        title = if (strings.isEs) "Biblioteca de Santos (${SacredLightCatalogMetrics.sacredClassicBooksCount})" else "Saints & Classics (${SacredLightCatalogMetrics.sacredClassicBooksCount})",
                                         subtitle = if (strings.isEs) "Agustín, Tomás, Teresa, Francisco y Enoc offline" else "Augustine, Aquinas, Teresa, Francis & 1 Enoch",
                                         icon = Icons.Rounded.HistoryEdu,
                                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
@@ -620,8 +624,8 @@ fun TodayScreen(
                                 add(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_santoral",
-                                        title = if (strings.isEs) "Santoral y Santos" else "Santoral & Saints",
-                                        subtitle = if (strings.isEs) "$saintsCount crónicas completas" else "$saintsCount full saint chronicles",
+                                        title = if (strings.isEs) "Santoral y Cronología" else "Santoral & Timeline",
+                                        subtitle = if (strings.isEs) "$saintsCount crónicas • $liveChronoSaintsCount en cronología" else "$saintsCount chronicles • $liveChronoSaintsCount timeline",
                                         icon = Icons.Rounded.CalendarMonth,
                                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
                                         onClick = { onOpenTreasuryTab(0) }
@@ -632,8 +636,8 @@ fun TodayScreen(
                                 add(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_apparitions",
-                                        title = if (strings.isEs) "Apariciones" else "Apparitions",
-                                        subtitle = if (strings.isEs) "$apparitionsCount oficiales y reportadas" else "$apparitionsCount official & reported",
+                                        title = if (strings.isEs) "Apariciones y Estigmas" else "Apparitions & Stigmata",
+                                        subtitle = if (strings.isEs) "$apparitionsCount apariciones • ${SacredLightCatalogMetrics.stigmataCount} estigmas" else "$apparitionsCount apparitions • ${SacredLightCatalogMetrics.stigmataCount} stigmata",
                                         icon = Icons.Rounded.AutoAwesome,
                                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
                                         onClick = { onOpenTreasuryTab(7) }
@@ -654,9 +658,19 @@ fun TodayScreen(
                             }
                             add(
                                 HomeFeatureTileSpec(
+                                    tag = "today_tile_intercessors",
+                                    title = if (strings.isEs) "Intercesores y Santos" else "Intercessors & Saints",
+                                    subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.intercessorPetitionsCount} peticiones con oraciones y patronos" else "${SacredLightCatalogMetrics.intercessorPetitionsCount} life needs with prayers & saints",
+                                    icon = Icons.Rounded.Favorite,
+                                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.78f),
+                                    onClick = { onOpenTreasuryTab(23) }
+                                )
+                            )
+                            add(
+                                HomeFeatureTileSpec(
                                     tag = "today_tile_classical_stories",
                                     title = if (strings.isEs) "Historias Clásicas" else "Classical Stories",
-                                    subtitle = if (strings.isEs) "$classicalCount historias detalladas" else "$classicalCount detailed stories",
+                                    subtitle = if (strings.isEs) "$classicalCount historias detalladas + semanales" else "$classicalCount detailed stories + weekly",
                                     icon = Icons.Rounded.Museum,
                                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
                                     onClick = { onOpenTreasuryTab(9) }
@@ -667,7 +681,7 @@ fun TodayScreen(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_kids_garden",
                                         title = if (strings.isEs) "Jardín San Juan Diego" else "St. Juan Diego Garden",
-                                        subtitle = if (strings.isEs) "$kidsStoriesCount cuentos largos y juegos" else "$kidsStoriesCount full stories & games",
+                                        subtitle = if (strings.isEs) "$kidsStoriesCount cuentos • ${SacredLightCatalogMetrics.kidsSingAlongSongsCount} cantos • ${SacredLightCatalogMetrics.kidsFaithBooksCount} libros" else "$kidsStoriesCount stories • ${SacredLightCatalogMetrics.kidsSingAlongSongsCount} songs • ${SacredLightCatalogMetrics.kidsFaithBooksCount} books",
                                         icon = Icons.Rounded.ChildCare,
                                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
                                         onClick = onOpenKidsStories
@@ -678,8 +692,8 @@ fun TodayScreen(
                                 add(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_sacred_music",
-                                        title = if (strings.isEs) "Música Sagrada" else "Sacred Music",
-                                        subtitle = if (strings.isEs) "24 pistas offline y 36+ himnos" else "24 offline tracks & 36+ hymns",
+                                        title = if (strings.isEs) "Música Sagrada (${SacredLightCatalogMetrics.totalMusicWorksCount})" else "Sacred Music (${SacredLightCatalogMetrics.totalMusicWorksCount})",
+                                        subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.offlineMusicTracksCount} pistas • ${SacredLightCatalogMetrics.hymnsCount} himnos • ${SacredLightCatalogMetrics.midiWorksCount} MIDIs" else "${SacredLightCatalogMetrics.offlineMusicTracksCount} tracks • ${SacredLightCatalogMetrics.hymnsCount} hymns • ${SacredLightCatalogMetrics.midiWorksCount} MIDIs",
                                         icon = Icons.Rounded.MusicNote,
                                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.76f),
                                         onClick = { onOpenTreasuryTab(16) }
@@ -691,7 +705,7 @@ fun TodayScreen(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_local_churches",
                                         title = if (strings.isEs) "Iglesias y Sacramentos" else "Churches & Sacraments",
-                                        subtitle = if (strings.isEs) "Parroquias, Comunión y Confirmación" else "Parishes, Communion & Confirmation",
+                                        subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.sacramentLessonsCount} lecciones • Parroquias y Comunión" else "${SacredLightCatalogMetrics.sacramentLessonsCount} lessons • Parishes & Sacraments",
                                         icon = Icons.Rounded.Church,
                                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
                                         onClick = { onOpenTreasuryTab(13) }
@@ -701,11 +715,21 @@ fun TodayScreen(
                             add(
                                 HomeFeatureTileSpec(
                                     tag = "today_tile_earth_stewardship",
-                                    title = if (strings.isEs) "Tierra, Ciencia y Espacio" else "Earth, Science & Space",
-                                    subtitle = if (strings.isEs) "Ecología, energía limpia, medicina y fauna" else "Groups, pioneers, clean energy, wildlife & space",
+                                    title = if (strings.isEs) "Tierra, Clima y Medicina (${SacredLightCatalogMetrics.earthStewardshipTopicsCount})" else "Earth, Climate & Medicine (${SacredLightCatalogMetrics.earthStewardshipTopicsCount})",
+                                    subtitle = if (strings.isEs) "Ecología, clima, energía limpia, medicina y espacio" else "Ecology, climate, clean energy, medicine & space",
                                     icon = Icons.Rounded.Eco,
                                     color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f),
                                     onClick = { onOpenTreasuryTab(19) }
+                                )
+                            )
+                            add(
+                                HomeFeatureTileSpec(
+                                    tag = "today_tile_family_howto",
+                                    title = if (strings.isEs) "Hogar y «Cómo Hacer»" else "Family & Home How-To",
+                                    subtitle = if (strings.isEs) "${SacredLightCatalogMetrics.familyHowToGuidesCount} guías detalladas • ${SacredLightCatalogMetrics.familyHowToHandbooksCount} manuales" else "${SacredLightCatalogMetrics.familyHowToGuidesCount} detailed guides • ${SacredLightCatalogMetrics.familyHowToHandbooksCount} handbooks",
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                    onClick = { onOpenTreasuryTab(22) }
                                 )
                             )
                             add(

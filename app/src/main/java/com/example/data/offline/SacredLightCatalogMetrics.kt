@@ -1,0 +1,169 @@
+package com.example.data.offline
+
+import android.content.Context
+import com.example.data.model.AppLanguage
+import com.example.data.model.BibleTranslation
+import com.example.data.model.CompanionAvatarCatalog
+import com.example.data.model.InterpretationLens
+import com.example.media.MidiInstrument
+import com.example.media.SacredMusicTrack
+
+/**
+ * Single authoritative source of truth for EVERY live item count across Sacred Light.
+ * Ensures Today dashboard tiles, all 24 Treasury tabs, all 7 Kids Garden tabs,
+ * the Onboarding Tutorial, Privacy Policy, and AI Companion prompts stay 100% in sync
+ * with the exact real data inside every section!
+ */
+object SacredLightCatalogMetrics {
+
+    // Bibles & Scripture
+    val offlineBiblesCount: Int
+        get() = OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
+
+    val completeOfflineFullTextBiblesCount: Int
+        get() = CompleteOfflineBibleRepository.editions.size
+
+    val quickTranslationsCount: Int
+        get() = BibleTranslation.entries.size
+
+    val interpretationPerspectivesCount: Int
+        get() = InterpretationLens.entries.size
+
+    val bibleHistoryChaptersCount: Int
+        get() = OfflineExpandedBibleHistoryData.chapters.size
+
+    val dailyBiblePlanDaysCount: Int
+        get() = OfflineDailyBiblePlanData.readingPlan.size
+
+    val scripturesPassagesCount: Int
+        get() = OfflineScriptureData.offlineScriptures.size
+
+    val lifeMomentsPsalmsCount: Int
+        get() = OfflineLifeMomentsScriptureData.entries.size
+
+    // Saints, Apparitions & Intercessors
+    val santoralSaintsCount: Int
+        get() = OfflineSaintsCompendium.allSaints.size
+
+    val apparitionsCount: Int
+        get() = OfflineApparitionsCompendiumData.allApparitions.size
+
+    val stigmataCount: Int
+        get() = OfflineApparitionsAndStigmataExpansion.allStigmata.size
+
+    val intercessorPetitionsCount: Int
+        get() = OfflineIntercessorGuideData.allPetitions.size
+
+    // Prayers, Novenas, Rosaries & Devotions
+    val prayersCount: Int
+        get() = OfflinePrayersAndRosaryData.prayers.size
+
+    val novenasCount: Int
+        get() = OfflinePrayersAndRosaryData.novenas.size
+
+    val additionalRosariesAndChapletsCount: Int
+        get() = OfflineConsecrationsAndFullRosariesData.allAdditionalRosariesAndChaplets.size
+
+    val consecrationsCount: Int
+        get() = OfflineConsecrationsAndFullRosariesData.allConsecrations.size
+
+    val totalPrayersAndDevotionsCount: Int
+        get() = prayersCount + novenasCount + additionalRosariesAndChapletsCount + consecrationsCount
+
+    val revolvingDailyDevotionsCount: Int
+        get() = OfflineDailyRevolvingDevotionsData.entries.size
+
+    // Stories, Literature, Catechism & Sacraments
+    val classicalStoriesCount: Int
+        get() = OfflineCatechismAndStoriesData.classicalAnimatedStories.size
+
+    val sacredClassicBooksCount: Int
+        get() = OfflineSacredLiteratureData.books.size
+
+    val catechismChaptersCount: Int
+        get() = OfflineCatechismAndStoriesData.catechismChapters.size
+
+    val sacramentLessonsCount: Int
+        get() = OfflineSacramentsPrepData.lessons.size
+
+    // Manuscripts, Glossary, Measures & Maps
+    val manuscriptsCount: Int
+        get() = OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.size
+
+    val curatedMuseumCoreArtCount: Int
+        get() = OfflineSacredMuseumAndManuscriptsData.curatedArtworks.size +
+            OfflineDevotionalArtGalleryData.allDevotionalArtworks.size
+
+    val glossaryTermsCount: Int
+        get() = OfflineReligiousGlossaryData.allTerms.size
+
+    val biblicalMeasuresCount: Int
+        get() = OfflineBiblicalWeightsAndMeasuresData.allUnits.size
+
+    val biblicalMapsCount: Int
+        get() = OfflineBiblicalMapsData.allMaps.size
+
+    // Music, Hymns, MIDI, Tablature & Instruments
+    val offlineMusicTracksCount: Int
+        get() = SacredMusicTrack.entries.size
+
+    val hymnsCount: Int
+        get() = OfflineSacredMusicLibraryData.publicAccessHymns.size
+
+    val midiWorksCount: Int
+        get() = OfflineMidiAndTablatureData.sacredMidiLibrary.size
+
+    val standaloneTablatureCount: Int
+        get() = OfflineMidiAndTablatureData.standaloneTablatureLibrary.size
+
+    val playableInstrumentsCount: Int
+        get() = MidiInstrument.entries.size
+
+    val totalMusicWorksCount: Int
+        get() = offlineMusicTracksCount + hymnsCount + midiWorksCount + standaloneTablatureCount
+
+    // Earth Stewardship & Family/Home How-To
+    val earthStewardshipTopicsCount: Int
+        get() = OfflineEarthStewardshipData.entries.size
+
+    val familyHowToGuidesCount: Int
+        get() = OfflineFamilyHomeHowToData.guides.size
+
+    val familyHowToHandbooksCount: Int
+        get() = OfflineFamilyHowToHandbooksData.handbooks.size
+
+    val familyHomeTotalItemsCount: Int
+        get() = familyHowToGuidesCount + familyHowToHandbooksCount
+
+    // Kids Garden, Homeschool & Avatars
+    val kidsBaseStoriesCount: Int
+        get() = OfflineKidsGardenData.allKidsStoriesFor(AppLanguage.ENGLISH).size
+
+    val kidsPrayersCount: Int
+        get() = OfflineKidsPrayersAndSongsData.kidsPrayers.size
+
+    val kidsSingAlongSongsCount: Int
+        get() = OfflineKidsPrayersAndSongsData.kidsSingAlongSongs.size
+
+    val kidsFaithBooksCount: Int
+        get() = OfflineKidsFaithBooksData.allBooks.size
+
+    val homeschoolLessonsCount: Int
+        get() = OfflineHomeschoolCurriculumData.allLessons.size
+
+    val companionAvatarsCount: Int
+        get() = CompanionAvatarCatalog.allAvatars.size
+
+    // Context-aware dynamic totals (Chronological Saints JSON + Grand Offline Museum + Full-Expansion Saints)
+    fun chronologicalSaintsCount(context: Context): Int =
+        runCatching { OfflineChronologicalSaintsRepository.loadAll(context).size }
+            .getOrDefault(santoralSaintsCount)
+
+    fun offlineMuseumArtworksCount(context: Context): Int =
+        runCatching { OfflineGrandMuseumCatalog.buildAllOfflineArtworks(context, false).size }
+            .getOrDefault(curatedMuseumCoreArtCount)
+
+    fun curatedEbooksCatalogCount(context: Context): Int =
+        runCatching { com.example.data.network.InAppEbookRepository.loadAllCuratedAndDiscoveredBooks(context).size }
+            .getOrDefault(36)
+}

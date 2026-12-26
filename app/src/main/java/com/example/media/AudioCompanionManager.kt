@@ -549,7 +549,8 @@ class AudioCompanionManager(context: Context) {
         val effectivePitch = when {
             profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.78f).coerceIn(0.68f, 0.80f)
             profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.12f).coerceIn(1.06f, 1.16f)
-            profile.preferFemale == true -> profile.pitch.coerceIn(0.96f, 1.08f)
+            profile is VoiceProfile.Mary && language == AppLanguage.SPANISH -> profile.pitch.coerceIn(1.01f, 1.09f)
+            profile.preferFemale == true -> profile.pitch.coerceIn(0.97f, 1.08f)
             profile.preferFemale == false -> profile.pitch.coerceIn(0.82f, 0.96f)
             else -> profile.pitch.coerceIn(0.85f, 1.08f)
         }
@@ -1062,8 +1063,12 @@ internal object VoiceGenderClassifier {
         "aua", "auc", "afh",
         "ena", "enc", "end", "ahp", "cxx", "usf", "ief", "ing", "inc", "ine",
         // Google TTS Spanish female voice codes (es-US, es-ES, es-MX)
-        // NOTE: eed & eef & esd are MALE in Google Speech Services! eea, eec, eee, esf, esc, sfb are FEMALE!
-        "esf", "esc", "esg", "esb", "esa",
+        // VERIFIED Google Speech Services genders:
+        //   es-US FEMALE: sfb, esc
+        //   es-US MALE:   esd, esf (es-us-x-esf is MALE!)
+        //   es-ES FEMALE: eea, eec, eee
+        //   es-ES MALE:   eed, eef
+        "esc",
         "eea", "eec", "eee",
         "mxc", "mxd", "mxf",
         // Google Cloud / Neural2 / Wavenet female suffixes
@@ -1085,7 +1090,7 @@ internal object VoiceGenderClassifier {
         "aub", "aud",
         "ene", "usm", "iem", "ind", "inf", "cid",
         // Google TTS Spanish male voice codes (es-US, es-ES, es-MX)
-        "esd", "ese", "eed", "eef", "mxa", "mxb", "mxe",
+        "esd", "ese", "esf", "eed", "eef", "mxa", "mxb", "mxe",
         // Google Cloud / Neural2 / Wavenet male suffixes
         "studioq",
         // Samsung / OEM / generic male codes
