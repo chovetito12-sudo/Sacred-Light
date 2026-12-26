@@ -8,8 +8,14 @@ import java.util.Calendar
 
 object OfflineSaintsCompendium {
 
+    private fun normalizedSaintKey(name: String): String =
+        name.lowercase()
+            .replace(Regex("^(saint|st\\.?|blessed|bl\\.?|venerable|ven\\.?|servant of god|pope|mother|father|brother|sister)\\s+"), "")
+            .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ñ", "n")
+            .replace(Regex("[^a-z0-9]"), "")
+
     val allSaints: List<CompendiumSaint> by lazy {
-        (OfflineSaintsCompendiumA.januaryToJune +
+        val primary = (OfflineSaintsCompendiumA.januaryToJune +
             OfflineSaintsCompendiumB.julyToDecember +
             OfflineSaintsCompendiumC.globalExpansion +
             OfflineSaintsCompendiumD.janToMarExtra +
@@ -19,17 +25,37 @@ object OfflineSaintsCompendium {
             OfflineSaintsCompendiumH.beatifiedAndGlobalSaints +
             OfflineSaintsCompendiumI.venerablesAndNonCanonizedWitnesses)
             .distinctBy { it.id }
+
+        val seenKeys = primary.map { normalizedSaintKey(it.nameEn) }.toHashSet()
+        val uniqueModern = OfflineModernAndContemporarySaints.modernWitnesses.filter { m ->
+            val k = normalizedSaintKey(m.nameEn)
+            k.length < 4 || seenKeys.add(k)
+        }
+
+        (primary + uniqueModern)
+            .distinctBy { it.id }
             .sortedWith(compareBy<CompendiumSaint> { it.month }.thenBy { it.day }.thenBy { it.nameEn })
     }
 
     /**
+     * Loads the complete 4,400+ offline Saints, Martyrs, Blessed & Venerables Compendium & Santoral
+     * combining all handcrafted + modern profiles with every historical entry in
+     * `assets/offline_data/chronological_saints_index.json`.
+     */
+    fun fullOfflineCompendium(context: android.content.Context): List<CompendiumSaint> =
+        OfflineFullSaintsExpansionEngine.loadCompleteOfflineSaints(context)
+
+    /**
      * Resolves authentic, LIVE-VERIFIED public-domain saint paintings, statues, icons & historic
-     * portraits (495+ verified Wikimedia Commons URLs bundled in `assets/encyclopedia/verified_saint_media.json`),
-     * falling back cleanly to curated famous portraits when context is not supplied.
+     * portraits (495+ verified bundled assets + curated portraits), returning matched offline artwork
+     * for all 4,400+ saints, martyrs, blessed, and venerables.
      */
     fun saintPortraitUrlFor(saint: CompendiumSaint, context: android.content.Context? = null): String? {
         if (context != null) {
             OfflineBundledArtResolver.saintAssetUri(context, saint.id)?.let { return it }
+            if (!saint.artworkUrl.isNullOrBlank() && saint.artworkUrl.startsWith("file:///android_asset/")) {
+                return saint.artworkUrl
+            }
             com.example.data.encyclopedia.SacredEncyclopediaService
                 .verifiedArtworkUrl(context, saint.id)
                 ?.let { return it }

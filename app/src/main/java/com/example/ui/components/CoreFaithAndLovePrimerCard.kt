@@ -125,6 +125,17 @@ object CoreFaithAndLovePrimerData {
             summaryEs = "La palabra «católico» proviene del griego antiguo katholikós (kat' holon), que significa «universal» o «según el todo». Usada ya por San Ignacio de Antioquía hacia el año 107 d.C., expresa una fe con brazos abiertos a toda nación, cultura, idioma y familia humana en unidad y respeto.",
             scriptureEn = "“There is neither Jew nor Greek... for you are all one in Christ Jesus.” — Galatians 3:28",
             scriptureEs = "«Ya no hay judío ni griego... porque todos ustedes son uno en Cristo Jesús.» — Gálatas 3:28"
+        ),
+        CoreFaithPillar(
+            id = "ecumenism_unity",
+            chipEn = "7. Ecumenism",
+            chipEs = "7. Ecumenismo",
+            headingEn = "Ecumenism — Walking Together in Christ's Prayer for Unity",
+            headingEs = "Ecumenismo — Caminando Juntos en la Oración de Jesús por la Unidad",
+            summaryEn = "Ecumenism (from the Greek oikoumenē, “the whole inhabited world”) is the joyful, humble effort among Catholic, Orthodox, Protestant, Anglican, Evangelical, Ethiopian Tewahedo, and all Christian communities—as well as respectful dialogue with neighbors of every faith—to heal divisions, listen with charity, pray together, and serve the poor and Earth side by side. Ecumenism never forces uniformity or abandons truth; instead it honors what unites us in Christ's love and fulfills Jesus' own prayer on the night before the Cross: “that they may all be one.”",
+            summaryEs = "El Ecumenismo (del griego oikoumenē, «toda la tierra habitada») es el esfuerzo alegre y humilde entre comunidades católicas, ortodoxas, protestantes, anglicanas, evangélicas, etíopes y todos los cristianos—junto al diálogo respetuoso con personas de toda fe—para sanar divisiones, escucharse con caridad, orar unidos y servir juntos a los pobres y a la Tierra. El ecumenismo no borra la verdad ni la identidad, sino que celebra lo que nos une en el amor de Cristo y cumple la oración de Jesús: «que todos sean uno».",
+            scriptureEn = "“Father, may they all be one, as You are in Me and I am in You, so that the world may believe.” — John 17:21 • Ephesians 4:3–6",
+            scriptureEs = "«Padre, que todos sean uno, como Tú en Mí y Yo en Ti, para que el mundo crea.» — Juan 17:21 • Efesios 4:3–6"
         )
     )
 }
@@ -132,7 +143,7 @@ object CoreFaithAndLovePrimerData {
 /**
  * Welcoming front-of-app card on TodayScreen clearly explaining Jesus' message of love first,
  * followed by Adoration (Latria), Veneration (Dulia), Hyperdulia, What It Means to Be Christian,
- * and the universal meaning of "Catholic".
+ * the universal meaning of "Catholic", and Ecumenism.
  */
 @Composable
 fun CoreFaithAndLovePrimerCard(
@@ -188,9 +199,9 @@ fun CoreFaithAndLovePrimerCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (isEs) {
-                            "Corazón de la Fe: Amor de Jesús, Dulía, Hiperdulía, Cristiano y Católico"
+                            "Corazón de la Fe: Amor, Dulía, Cristiano, Católico y Ecumenismo"
                         } else {
-                            "Heart of the Faith: Jesus' Love, Dulia, Hyperdulia, Christian & Catholic"
+                            "Heart of the Faith: Jesus' Love, Dulia, Christian, Catholic & Ecumenism"
                         },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
@@ -198,9 +209,9 @@ fun CoreFaithAndLovePrimerCard(
                     )
                     Text(
                         text = if (isEs) {
-                            "Amor a todos y la Tierra • Adoración solo a Dios • Qué es ser Cristiano y «Católico»"
+                            "Amor a todos y la Tierra • Adoración solo a Dios • Cristiano, «Católico» y Ecumenismo"
                         } else {
-                            "Love for everyone & Earth • Worship God alone • What it means to be Christian & “Catholic”"
+                            "Love for all & Earth • Worship God alone • Christian, “Catholic” & Ecumenism"
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

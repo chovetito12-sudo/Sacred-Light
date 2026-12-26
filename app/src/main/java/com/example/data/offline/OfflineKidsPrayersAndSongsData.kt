@@ -396,7 +396,11 @@ object OfflineKidsPrayersAndSongsData {
         )
     )
 
-    val kidsSingAlongSongs: List<KidsSingAlongSong> = listOf(
+    val kidsSingAlongSongs: List<KidsSingAlongSong> by lazy {
+        CompleteSingAlongSongEnricher.enrichAllSongs(baseKidsSingAlongSongs)
+    }
+
+    private val baseKidsSingAlongSongs: List<KidsSingAlongSong> = listOf(
         KidsSingAlongSong(
             id = "ks_jesus_loves_me",
             titleEn = "Jesus Loves Me (This I Know)",

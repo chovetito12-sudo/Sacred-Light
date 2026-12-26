@@ -68,6 +68,7 @@ fun InlineHymnTablatureDrawer(
     isEs: Boolean
 ) {
     var showTab by remember(hymnId) { mutableStateOf(false) }
+    val playback by MidiSynthPlayer.state.collectAsStateWithLifecycle()
     val sheet = remember(hymnId, title, keyOrTone) {
         OfflineMidiAndTablatureData.tablatureForSacredHymn(hymnId, title, keyOrTone)
     }
@@ -80,13 +81,22 @@ fun InlineHymnTablatureDrawer(
             Spacer(Modifier.width(4.dp))
             Text(
                 if (showTab) {
-                    if (isEs) "Ocultar Tablatura de Guitarra y Piano ▲" else "Hide Guitar & Piano Tablature ▲"
+                    if (isEs) "Ocultar Tablatura e Instrumentos ▲" else "Hide Tablature & Instruments ▲"
                 } else {
-                    if (isEs) "Ver Tablatura de Guitarra, Acordes y Piano ▼" else "Show Guitar Tablature, Chords & Piano ▼"
+                    if (isEs) "Ver Tablatura y Cambiar Instrumento ▼" else "Show Tablature & Change Instrument ▼"
                 }
             )
         }
         if (showTab) {
+            val renderedTab = remember(hymnId, playback.instrument, isEs) {
+                com.example.data.offline.InstrumentTablatureRenderer.formatTablatureForInstrument(
+                    instrument = playback.instrument,
+                    guitarTab = sheet.guitarTab,
+                    chordsText = sheet.chords,
+                    pianoNotes = sheet.pianoNotes,
+                    isEs = isEs
+                )
+            }
             Surface(
                 color = CandleGoldLight.copy(alpha = 0.45f),
                 shape = RoundedCornerShape(12.dp),
@@ -94,8 +104,23 @@ fun InlineHymnTablatureDrawer(
             ) {
                 Column(
                     modifier = Modifier.padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(MidiInstrument.entries) { inst ->
+                            FilterChip(
+                                selected = playback.instrument == inst,
+                                onClick = { MidiSynthPlayer.setInstrument(inst) },
+                                label = { Text(if (isEs) inst.labelEs else inst.labelEn) }
+                            )
+                        }
+                    }
+                    Text(
+                        text = com.example.data.offline.InstrumentTablatureRenderer.headerForInstrument(playback.instrument, isEs),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
                     Text(
                         text = sheet.chords,
                         style = MaterialTheme.typography.labelMedium,
@@ -103,15 +128,10 @@ fun InlineHymnTablatureDrawer(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = sheet.guitarTab,
+                        text = renderedTab,
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "${if (isEs) "Piano:" else "Piano:"} ${sheet.pianoNotes}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
             }
@@ -528,6 +548,27 @@ fun UniversalTablatureStudioTab(
                     }
                 }
 
+                Text(
+                    text = if (isEs) "Instrumento de Reproducción y Tablatura (${MidiInstrument.entries.size} Instrumentos):"
+                    else "Instrument for Audio & Tablature (${MidiInstrument.entries.size} Instruments):",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.testTag("tablature_studio_instrument_row")
+                ) {
+                    items(MidiInstrument.entries) { inst ->
+                        FilterChip(
+                            selected = playback.instrument == inst,
+                            onClick = { MidiSynthPlayer.setInstrument(inst) },
+                            label = { Text(if (isEs) inst.labelEs else inst.labelEn) },
+                            modifier = Modifier.testTag("tablature_inst_${inst.name}")
+                        )
+                    }
+                }
+
                 OutlinedTextField(
                     value = customTitle,
                     onValueChange = { customTitle = it },
@@ -570,7 +611,7 @@ fun UniversalTablatureStudioTab(
                                         id = customPlayId,
                                         events = events,
                                         bpm = 96,
-                                        instrument = MidiInstrument.ACOUSTIC_GUITAR
+                                        instrument = playback.instrument
                                     )
                                 }
                             }
@@ -735,7 +776,7 @@ fun UniversalTablatureStudioTab(
                                         id = playId,
                                         events = events,
                                         bpm = 96,
-                                        instrument = MidiInstrument.ACOUSTIC_GUITAR
+                                        instrument = playback.instrument
                                     )
                                 }
                             }
@@ -756,6 +797,15 @@ fun UniversalTablatureStudioTab(
                         color = MaterialTheme.colorScheme.primary
                     )
 
+                    val renderedInstrumentTab = remember(tab.id, playback.instrument, transposedChords, isEs) {
+                        com.example.data.offline.InstrumentTablatureRenderer.formatTablatureForInstrument(
+                            instrument = playback.instrument,
+                            guitarTab = tab.guitarTab,
+                            chordsText = transposedChords,
+                            pianoNotes = tab.playableNoteString,
+                            isEs = isEs
+                        )
+                    }
                     Surface(
                         color = CandleGoldLight.copy(alpha = 0.45f),
                         shape = RoundedCornerShape(12.dp),
@@ -766,13 +816,19 @@ fun UniversalTablatureStudioTab(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
+                                text = com.example.data.offline.InstrumentTablatureRenderer.headerForInstrument(playback.instrument, isEs),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                            Text(
                                 text = "${if (isEs) "Acordes:" else "Chords:"} $transposedChords",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = tab.guitarTab,
+                                text = renderedInstrumentTab,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontFamily = FontFamily.Monospace,
                                 color = MaterialTheme.colorScheme.onSurface

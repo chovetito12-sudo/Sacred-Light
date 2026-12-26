@@ -186,8 +186,11 @@ private fun InteractiveRosaryCompanion(
 
     val context = LocalContext.current
     var showFullscreenRosary by remember { mutableStateOf(false) }
-    val mysteryArtUri = remember(selectedSet, decadeIndex) {
-        UniqueSacredArtworkResolver.uniqueArtForRosaryMystery(context, selectedSet, decadeIndex)
+    val beadArtUri = remember(selectedSet, decadeIndex, beadStep) {
+        UniqueSacredArtworkResolver.uniqueArtForRosaryBead(context, selectedSet, decadeIndex, beadStep)
+    }
+    val beadMeditationCue = remember(selectedSet, decadeIndex, beadStep, isEs) {
+        UniqueSacredArtworkResolver.rosaryBeadMeditationCue(selectedSet, decadeIndex, beadStep, isEs)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,18 +215,46 @@ private fun InteractiveRosaryCompanion(
                 modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                BundledOfflineAssetImage(
-                    imageUriOrPath = mysteryArtUri,
-                    fallbackDrawableRes = R.drawable.img_classical_guadalupe_roses_1798052163654,
-                    contentDescription = mysteryTitle,
-                    contentScale = ContentScale.Crop,
-                    enableFullscreenOnClick = true,
-                    fullscreenTitle = "${decadeIndex + 1}. $mysteryTitle",
-                    fullscreenSubtitle = "${if (isEs) selectedSet.titleEs else selectedSet.titleEn} • ${currentMystery.scriptureRef}",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(148.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    BundledOfflineAssetImage(
+                        imageUriOrPath = beadArtUri,
+                        fallbackDrawableRes = R.drawable.img_classical_guadalupe_roses_1798052163654,
+                        contentDescription = "$mysteryTitle — $activeBeadTitle",
+                        contentScale = ContentScale.Crop,
+                        enableFullscreenOnClick = true,
+                        fullscreenTitle = "${decadeIndex + 1}. $mysteryTitle — $activeBeadTitle",
+                        fullscreenSubtitle = beadMeditationCue,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(176.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .testTag("rosary_bead_artwork_image")
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(10.dp)
+                    ) {
+                        Text(
+                            text = if (isEs) {
+                                "$activeBeadTitle • Arte ${beadStep + 1}/12 • Toca para ampliar"
+                            } else {
+                                "$activeBeadTitle • Bead Art ${beadStep + 1}/12 • Tap to Zoom"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = beadMeditationCue,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.secondary
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -410,8 +441,8 @@ private fun InteractiveRosaryCompanion(
             FullscreenPrayerReaderDialog(
                 title = "${decadeIndex + 1}. $mysteryTitle",
                 subtitle = "${if (isEs) selectedSet.titleEs else selectedSet.titleEn} • ${currentMystery.scriptureRef} • $activeBeadTitle",
-                bodyText = "$reflection\n\n$activeBeadTitle:\n$activePrayerBody",
-                artworkUri = mysteryArtUri,
+                bodyText = "$beadMeditationCue\n\n$reflection\n\n$activeBeadTitle:\n$activePrayerBody",
+                artworkUri = beadArtUri,
                 fallbackArtworkRes = R.drawable.img_classical_guadalupe_roses_1798052163654,
                 isEs = isEs,
                 isSpeaking = speakingId == audioId,
@@ -541,7 +572,21 @@ private fun InteractiveNovenasList(
             val closing = if (isEs) novena.closingPrayerEs else novena.closingPrayerEn
             val feastDay = if (isEs) novena.feastDayEs else novena.feastDayEn
             val uniqueNovenaUri = remember(novena.id) {
-                UniqueSacredArtworkResolver.uniqueArtForNovena(novenaContext, novena.id)
+                UniqueSacredArtworkResolver.uniqueArtForNovena(
+                    context = novenaContext,
+                    novenaId = novena.id,
+                    titleEn = novena.titleEn,
+                    patronEn = novena.patronEn
+                )
+            }
+            val novenaDayArtUri = remember(novena.id, selectedDay) {
+                UniqueSacredArtworkResolver.uniqueArtForNovenaDay(
+                    context = novenaContext,
+                    novenaId = novena.id,
+                    dayIndex = selectedDay,
+                    titleEn = novena.titleEn,
+                    patronEn = novena.patronEn
+                )
             }
             val thumbRes = if (novena.artworkRes != 0) novena.artworkRes else when {
                 novena.id.contains("guadalupe") || novena.id.contains("mary") || novena.id.contains("lady") || novena.id.contains("fatima") || novena.id.contains("lourdes") || novena.id.contains("carmel") || novena.id.contains("knot") -> R.drawable.img_classical_guadalupe_roses_1798052163654
@@ -678,8 +723,39 @@ private fun InteractiveNovenasList(
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                BundledOfflineAssetImage(
+                                    imageUriOrPath = novenaDayArtUri,
+                                    fallbackDrawableRes = thumbRes,
+                                    contentDescription = "$title — ${if (isEs) "Día ${selectedDay + 1}" else "Day ${selectedDay + 1}"}",
+                                    contentScale = ContentScale.Crop,
+                                    enableFullscreenOnClick = true,
+                                    fullscreenTitle = "$title — ${if (isEs) "Día ${selectedDay + 1} de 9" else "Day ${selectedDay + 1} of 9"}",
+                                    fullscreenSubtitle = intentions[selectedDay],
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(142.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .testTag("novena_day_art_${novena.id}_${selectedDay + 1}")
+                                )
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(8.dp)
+                                ) {
+                                    Text(
+                                        text = if (isEs) "Día ${selectedDay + 1} de 9 • Arte único • Toca para ampliar" else "Day ${selectedDay + 1} of 9 • Unique Art • Tap to Zoom",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
                             Text(
                                 text = intentions[selectedDay],
                                 style = MaterialTheme.typography.titleSmall,
@@ -724,7 +800,7 @@ private fun InteractiveNovenasList(
                     title = "$title — ${if (isEs) "Día ${selectedDay + 1}" else "Day ${selectedDay + 1}"}",
                     subtitle = "$patron${if (feastDay.isNotBlank()) " • $feastDay" else ""}",
                     bodyText = fullText,
-                    artworkUri = uniqueNovenaUri,
+                    artworkUri = novenaDayArtUri ?: uniqueNovenaUri,
                     fallbackArtworkRes = thumbRes,
                     isEs = isEs,
                     isSpeaking = isSpeaking,
@@ -826,7 +902,13 @@ private fun PrayersLibraryList(
             val audioId = "prayer_${prayer.id}"
             val isSpeaking = speakingId == audioId
             val uniquePrayerArt = remember(prayer.id) {
-                UniqueSacredArtworkResolver.uniqueArtForPrayer(prayerContext, prayer.id, prayer.category)
+                UniqueSacredArtworkResolver.uniqueArtForPrayer(
+                    context = prayerContext,
+                    prayerId = prayer.id,
+                    category = prayer.category,
+                    titleEn = prayer.titleEn,
+                    originEn = prayer.originEn
+                )
             }
 
             Card(

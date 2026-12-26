@@ -21,9 +21,12 @@ enum class MidiInstrument(
 ) {
     PIPE_ORGAN("Cathedral Organ", "Órgano Catedralicio"),
     ACOUSTIC_GUITAR("Acoustic Guitar", "Guitarra Acústica"),
+    UKULELE("Acoustic Ukulele", "Ukelele Acústico"),
     GRAND_PIANO("Grand Piano", "Piano Clásico"),
     CELESTIAL_HARP("Celestial Harp", "Arpa Celestial"),
     CHOIR_STRINGS("Choir & Strings", "Coro y Cuerdas"),
+    WOODWIND_FLUTE("Sacred Flute", "Flauta Dulce"),
+    MANDOLIN_LUTE("Mandolin & Lute", "Mandolina y Laúd"),
     BELL_CARILLON("Sanctuary Bells", "Campanas Sagradas")
 }
 
@@ -270,6 +273,16 @@ object MidiSynthPlayer {
                         (if (hasHarmony) 0.35 * sin(2 * PI * freq2 * t) else 0.0)
                     wave * attack * decay * release * 0.68
                 }
+                MidiInstrument.UKULELE -> {
+                    val fastAttack = (t / 0.008).coerceIn(0.0, 1.0)
+                    val brightDecay = exp(-5.8 * t)
+                    val ukeFreq = freq * 1.0 // nylon re-entrant shimmer
+                    val wave = 0.70 * sin(2 * PI * ukeFreq * t) +
+                        0.26 * sin(2 * PI * ukeFreq * 2.0 * t) * exp(-3.2 * t) +
+                        0.12 * sin(2 * PI * ukeFreq * 3.0 * t) * exp(-6.0 * t) +
+                        0.14 * sin(2 * PI * ukeFreq * 1.5 * t) * exp(-4.8 * t)
+                    wave * fastAttack * brightDecay * release * 0.72
+                }
                 MidiInstrument.GRAND_PIANO -> {
                     val decay = exp(-2.9 * t)
                     val wave = 0.65 * sin(2 * PI * freq * t) +
@@ -295,6 +308,25 @@ object MidiSynthPlayer {
                         0.12 * sin(2 * PI * fMod * 3.0 * t) +
                         0.28 * sin(2 * PI * freq2 * t)
                     wave * slowAttack * release * 0.52
+                }
+                MidiInstrument.WOODWIND_FLUTE -> {
+                    val breathAttack = (t / 0.045).coerceIn(0.0, 1.0)
+                    val vibrato = sin(2 * PI * 5.8 * t) * 0.005
+                    val fMod = freq * (1.0 + vibrato)
+                    val wave = 0.78 * sin(2 * PI * fMod * t) +
+                        0.18 * sin(2 * PI * fMod * 2.0 * t) +
+                        0.05 * sin(2 * PI * fMod * 3.0 * t)
+                    wave * breathAttack * release * 0.58
+                }
+                MidiInstrument.MANDOLIN_LUTE -> {
+                    val fastAttack = (t / 0.006).coerceIn(0.0, 1.0)
+                    val tremolo = 0.80 + 0.20 * sin(2 * PI * 11.5 * t)
+                    val decay = exp(-4.8 * t)
+                    val wave = 0.56 * sin(2 * PI * freq * t) +
+                        0.32 * sin(2 * PI * freq * 2.0 * t) * exp(-2.2 * t) +
+                        0.18 * sin(2 * PI * freq * 3.0 * t) * exp(-4.2 * t) +
+                        0.14 * sin(2 * PI * (freq * 1.003) * t)
+                    wave * fastAttack * decay * release * tremolo * 0.68
                 }
                 MidiInstrument.BELL_CARILLON -> {
                     val decay = exp(-3.8 * t)

@@ -47,11 +47,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,10 +105,24 @@ fun SaintsCompendiumAndSantoralSection(
     var sortOrder by remember { mutableStateOf(CompendiumSortOrder.CALENDAR) }
     var activeSaint by remember { mutableStateOf<CompendiumSaint?>(null) }
 
-    val allSaints = remember { OfflineSaintsCompendium.allSaints }
-    val monthSaints = remember(selectedMonth) { OfflineSaintsCompendium.saintsForMonth(selectedMonth) }
+    var allSaints by remember { mutableStateOf(OfflineSaintsCompendium.allSaints) }
+    LaunchedEffect(Unit) {
+        val expanded = withContext(Dispatchers.IO) {
+            OfflineSaintsCompendium.fullOfflineCompendium(context)
+        }
+        if (expanded.size > allSaints.size) {
+            allSaints = expanded
+        }
+    }
+
+    var santoralVisibleLimit by remember(selectedMonth, selectedDay, allSaints.size) { mutableIntStateOf(60) }
+    var compendiumVisibleLimit by remember(searchQuery, selectedCategory, selectedCanonizationStatus, sortOrder, allSaints.size) { mutableIntStateOf(60) }
+
+    val monthSaints = remember(selectedMonth, allSaints) {
+        allSaints.filter { it.month == selectedMonth }.sortedWith(compareBy({ it.day }, { it.nameEn }))
+    }
     val distinctDaysInMonth = remember(monthSaints) { monthSaints.map { it.day }.distinct().sorted() }
-    val santoralDaySaints = remember(selectedMonth, selectedDay) {
+    val santoralDaySaints = remember(selectedMonth, selectedDay, allSaints, monthSaints) {
         val day = selectedDay
         if (day != null) {
             val exact = allSaints.filter { it.month == selectedMonth && it.day == day }
@@ -115,7 +132,7 @@ fun SaintsCompendiumAndSantoralSection(
         }
     }
 
-    val filteredCompendium = remember(searchQuery, selectedCategory, selectedCanonizationStatus, sortOrder, isEs) {
+    val filteredCompendium = remember(allSaints, searchQuery, selectedCategory, selectedCanonizationStatus, sortOrder, isEs) {
         val q = searchQuery.trim()
         val base = allSaints.filter { s ->
             val catMatch = when (selectedCategory) {
@@ -364,7 +381,7 @@ fun SaintsCompendiumAndSantoralSection(
                 }
             }
 
-            santoralDaySaints.forEach { saint ->
+            santoralDaySaints.take(santoralVisibleLimit).forEach { saint ->
                 CompendiumSaintRowCard(
                     saint = saint,
                     isEs = isEs,
@@ -381,6 +398,20 @@ fun SaintsCompendiumAndSantoralSection(
                     },
                     onOpenDetail = { activeSaint = saint }
                 )
+            }
+            if (santoralVisibleLimit < santoralDaySaints.size) {
+                val rem = santoralDaySaints.size - santoralVisibleLimit
+                FilledTonalButton(
+                    onClick = { santoralVisibleLimit += 60 },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("santoral_load_more_button")
+                ) {
+                    Text(
+                        if (isEs) "Cargar 60 santos más ($rem restantes)"
+                        else "Load 60 More Saints ($rem remaining)"
+                    )
+                }
             }
         } else {
             // Full Compendium Search, Sort (A-Z, Chronological, Calendar), and Category Filters
@@ -444,15 +475,15 @@ fun SaintsCompendiumAndSantoralSection(
 
             Text(
                 text = if (isEs) {
-                    "Mostrando ${filteredCompendium.size} de ${allSaints.size} santos canonizados, beatos, venerables y mártires (100% offline)"
+                    "Mostrando ${minOf(compendiumVisibleLimit, filteredCompendium.size)} de ${filteredCompendium.size} (${allSaints.size} santos canonizados, beatos, venerables y mártires 100% offline)"
                 } else {
-                    "Showing ${filteredCompendium.size} of ${allSaints.size} canonized saints, beatified, venerables & martyrs (100% offline)"
+                    "Showing ${minOf(compendiumVisibleLimit, filteredCompendium.size)} of ${filteredCompendium.size} (${allSaints.size} canonized saints, beatified, venerables & martyrs 100% offline)"
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            filteredCompendium.forEach { saint ->
+            filteredCompendium.take(compendiumVisibleLimit).forEach { saint ->
                 CompendiumSaintRowCard(
                     saint = saint,
                     isEs = isEs,
@@ -469,6 +500,20 @@ fun SaintsCompendiumAndSantoralSection(
                     },
                     onOpenDetail = { activeSaint = saint }
                 )
+            }
+            if (compendiumVisibleLimit < filteredCompendium.size) {
+                val rem = filteredCompendium.size - compendiumVisibleLimit
+                FilledTonalButton(
+                    onClick = { compendiumVisibleLimit += 60 },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("compendium_load_more_button")
+                ) {
+                    Text(
+                        if (isEs) "Cargar 60 santos más ($rem restantes)"
+                        else "Load 60 More Saints ($rem remaining)"
+                    )
+                }
             }
         }
     }

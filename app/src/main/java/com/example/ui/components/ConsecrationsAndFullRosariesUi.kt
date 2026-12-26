@@ -42,6 +42,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.ui.platform.LocalContext
 import com.example.data.offline.OfflineConsecrationsAndFullRosariesData
@@ -394,8 +400,23 @@ fun FullRosaryGuideAndChapletsPanel(
             val fullPrayers = if (isEs) guide.completePrayersTextEs else guide.completePrayersTextEn
             val audioId = "chaplet_${guide.id}"
             val isSpeaking = speakingId == audioId
+            var activeChapletStep by remember(guide.id) { mutableIntStateOf(0) }
             val uniqueChapletArt = remember(guide.id) {
-                UniqueSacredArtworkResolver.uniqueArtForDevotion(chapletContext, guide.id)
+                UniqueSacredArtworkResolver.uniqueArtForDevotion(
+                    context = chapletContext,
+                    devotionId = guide.id,
+                    titleEn = guide.titleEn,
+                    originOrTraditionEn = guide.originEn
+                )
+            }
+            val stepBeadArt = remember(guide.id, activeChapletStep) {
+                UniqueSacredArtworkResolver.uniqueArtForChapletBead(
+                    context = chapletContext,
+                    chapletId = guide.id,
+                    beadIndex = activeChapletStep,
+                    titleEn = guide.titleEn,
+                    originEn = guide.originEn
+                )
             }
 
             Card(
@@ -460,18 +481,60 @@ fun FullRosaryGuideAndChapletsPanel(
                     )
 
                     if (expanded) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                BundledOfflineAssetImage(
+                                    imageUriOrPath = stepBeadArt ?: uniqueChapletArt,
+                                    fallbackDrawableRes = guide.artworkRes,
+                                    contentDescription = "$title — ${if (isEs) "Paso ${activeChapletStep + 1}" else "Step ${activeChapletStep + 1}"}",
+                                    contentScale = ContentScale.Crop,
+                                    enableFullscreenOnClick = true,
+                                    fullscreenTitle = "$title — ${if (isEs) "Cuenta / Paso ${activeChapletStep + 1}" else "Bead / Step ${activeChapletStep + 1}"}",
+                                    fullscreenSubtitle = guideSteps.getOrElse(activeChapletStep) { origin },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(144.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                )
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(8.dp)
+                                ) {
+                                    Text(
+                                        text = if (isEs) "Cuenta ${activeChapletStep + 1}/${guideSteps.size.coerceAtLeast(1)} • Arte único" else "Bead ${activeChapletStep + 1}/${guideSteps.size.coerceAtLeast(1)} • Unique Art",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            if (guideSteps.isNotEmpty()) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    itemsIndexed(guideSteps) { idx, _ ->
+                                        FilterChip(
+                                            selected = activeChapletStep == idx,
+                                            onClick = { activeChapletStep = idx },
+                                            label = { Text(if (isEs) "Paso ${idx + 1}" else "Bead ${idx + 1}") }
+                                        )
+                                    }
+                                }
+                            }
                             Text(
                                 text = if (isEs) "Instrucciones Paso a Paso" else "Step-by-Step Instructions",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            guideSteps.forEach { s ->
+                            guideSteps.forEachIndexed { idx, s ->
                                 Text(
                                     text = s,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    fontWeight = if (idx == activeChapletStep) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (idx == activeChapletStep) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Surface(
@@ -635,7 +698,12 @@ fun ConsecrationsLibrarySection(
             val audioId = "consecration_${item.id}"
             val isSpeaking = speakingId == audioId
             val uniqueConsArt = remember(item.id) {
-                UniqueSacredArtworkResolver.uniqueArtForDevotion(consContext, item.id)
+                UniqueSacredArtworkResolver.uniqueArtForDevotion(
+                    context = consContext,
+                    devotionId = item.id,
+                    titleEn = item.titleEn,
+                    originOrTraditionEn = item.traditionEn
+                )
             }
 
             Card(

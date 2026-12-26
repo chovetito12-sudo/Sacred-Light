@@ -78,18 +78,48 @@ fun ChronologicalSaintsTimelineSection(
     var searchQuery by remember { mutableStateOf("") }
     var visibleLimit by remember(selectedCentury, selectedStatus, searchQuery) { mutableIntStateOf(60) }
 
-    val inAppById = remember {
-        OfflineSaintsCompendium.allSaints.associateBy { it.id }
+    var inAppById by remember {
+        mutableStateOf(OfflineSaintsCompendium.allSaints.associateBy { it.id })
+    }
+    var inAppByNormName by remember {
+        mutableStateOf(
+            OfflineSaintsCompendium.allSaints.associateBy {
+                it.nameEn.lowercase().replace(Regex("[^a-z0-9]"), "")
+            }
+        )
     }
 
     LaunchedEffect(Unit) {
-        allRecords = withContext(Dispatchers.IO) {
-            OfflineChronologicalSaintsRepository.loadAll(context)
+        val loaded = withContext(Dispatchers.IO) {
+            val recs = OfflineChronologicalSaintsRepository.loadAll(context)
+            val fullSaints = OfflineSaintsCompendium.fullOfflineCompendium(context)
+            Triple(
+                recs,
+                fullSaints.associateBy { it.id },
+                fullSaints.associateBy {
+                    it.nameEn.lowercase()
+                        .replace(Regex("^(saint|st\\.?|blessed|venerable|san|santa|beato|beata)\\s+"), "")
+                        .replace(Regex("[^a-z0-9]"), "")
+                }
+            )
         }
+        allRecords = loaded.first
+        inAppById = loaded.second
+        inAppByNormName = loaded.third
     }
 
-    val inAppLinkedCount = remember(allRecords) {
-        allRecords.count { it.inAppSaintId != null }
+    val resolveFullSaint: (ChronologicalSaintRecord) -> CompendiumSaint? = { rec ->
+        rec.inAppSaintId?.let { inAppById[it] }
+            ?: inAppById["chrono_saint_${rec.id.removePrefix("chrono_")}"]
+            ?: inAppByNormName[
+                rec.name.lowercase()
+                    .replace(Regex("^(saint|st\\.?|blessed|venerable|san|santa|beato|beata)\\s+"), "")
+                    .replace(Regex("[^a-z0-9]"), "")
+            ]
+    }
+
+    val inAppLinkedCount = remember(allRecords, inAppById) {
+        allRecords.count { resolveFullSaint(it) != null }
     }
 
     val filteredRecords = remember(allRecords, selectedCentury, selectedStatus, searchQuery) {
@@ -176,9 +206,9 @@ fun ChronologicalSaintsTimelineSection(
                 }
                 Text(
                     text = if (isEs) {
-                        "Ordenados cronológicamente desde el siglo I hasta hoy con nacimiento, fallecimiento, patronazgo y fiesta. Los que están en nuestra app abren su biografía completa; los demás enlazan directo a Wikipedia."
+                        "Ordenados cronológicamente desde el siglo I hasta hoy con nacimiento, fallecimiento, patronazgo, historia completa, narración y retrato sin conexión (más enlace a Wikipedia)."
                     } else {
-                        "Ordered chronologically from the 1st century to today with birth, death, patronage, and feast day. Entries in our app open their full story page; all others link directly to Wikipedia."
+                        "Ordered chronologically from the 1st century to today with birth, death, patronage, full offline story, audio narration & artwork (plus Wikipedia reference link)."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -278,7 +308,7 @@ fun ChronologicalSaintsTimelineSection(
                 }
             }
 
-            val linkedSaint = rec.inAppSaintId?.let { inAppById[it] }
+            val linkedSaint = resolveFullSaint(rec)
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
@@ -396,7 +426,19 @@ fun ChronologicalSaintsTimelineSection(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
-                                Text(if (isEs) "Abrir Historia en la App" else "Open In-App Story")
+                                Text(if (isEs) "Abrir Historia en la App" else "Open Full Story")
+                            }
+                            OutlinedButton(
+                                onClick = { openExternalSafe(rec.wikipediaUrl(isEs)) },
+                                modifier = Modifier.testTag("chrono_open_wiki_${rec.id}")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text("Wiki")
                             }
                         } else {
                             FilledTonalButton(

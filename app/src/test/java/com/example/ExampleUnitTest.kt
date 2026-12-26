@@ -586,16 +586,18 @@ class ExampleUnitTest {
                 stigmata.any { it.recognition == com.example.data.offline.StigmataRecognition.LESSER_KNOWN_REPORTED }
         )
 
-        // 2. Front-of-App Core Faith & Universal Love Primer (Jesus' Love FIRST, Christian before Catholic, Catholic LAST)
+        // 2. Front-of-App Core Faith & Universal Love Primer (Jesus' Love FIRST, Christian before Catholic, Ecumenism AFTER Catholic)
         val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
-        assertEquals(6, pillars.size)
+        assertEquals(7, pillars.size)
         assertEquals("jesus_love_respect", pillars.first().id)
-        assertEquals("meaning_catholic", pillars.last().id)
+        assertEquals("meaning_catholic", pillars[5].id)
+        assertEquals("ecumenism_unity", pillars.last().id)
         assertTrue(pillars.any { it.id == "adoration_latria" && it.summaryEn.contains("God", ignoreCase = true) })
         assertTrue(pillars.any { it.id == "dulia_veneration" })
         assertTrue(pillars.any { it.id == "hyperdulia_mary" })
         assertTrue(pillars.any { it.id == "meaning_christian" })
         assertTrue(pillars.any { it.id == "meaning_catholic" && it.summaryEn.contains("universal", ignoreCase = true) })
+        assertTrue(pillars.any { it.id == "ecumenism_unity" && it.headingEn.contains("Unity", ignoreCase = true) && it.summaryEn.contains("oikoumen", ignoreCase = true) })
 
         // 3. Expanded Earth, Environment, Science, Medicine, Energy, Endangered Species, Space & Spirit Hub
         val earthEntries = com.example.data.offline.OfflineEarthStewardshipData.entries
@@ -945,13 +947,120 @@ class ExampleUnitTest {
             quizQuestions.map { it.scene }.toSet().size
         )
 
-        // 7. Suggestion Email Notification Policy & Release Notes v21
-        assertEquals(21, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        // 7. Suggestion Email Notification Policy & Release Notes v21+
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 21)
         assertTrue(
             com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(false)
                 .contains("chovetito12@gmail.com")
         )
         val htmlText = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
         assertTrue("HTML privacy policy must mention v21 email alerts", htmlText.contains("chovetito12@gmail.com"))
+    }
+
+    @Test
+    fun v22_ecumenism_instruments_full_songs_4500_saints_and_matched_artwork() {
+        // 1. Ecumenism pillar right after Catholic in Heart of the Faith
+        val pillars = com.example.ui.components.CoreFaithAndLovePrimerData.pillars
+        assertEquals(7, pillars.size)
+        assertEquals("meaning_catholic", pillars[5].id)
+        assertEquals("ecumenism_unity", pillars[6].id)
+        assertTrue(pillars[6].scriptureEn.contains("John 17:21"))
+
+        // 2. 9 Playable Instruments + Dynamic Instrument Tablature Renderer + 24 Full Multi-Verse Sing-Along Songs
+        assertEquals(9, com.example.media.MidiInstrument.entries.size)
+        com.example.media.MidiInstrument.entries.forEach { inst ->
+            val rendered = com.example.data.offline.InstrumentTablatureRenderer.formatTablatureForInstrument(
+                instrument = inst,
+                guitarTab = "e|---0---3---0---1---|",
+                chordsText = "C  G  Am  F",
+                pianoNotes = "C4 E4 G4 | G4 B4 D5",
+                isEs = false
+            )
+            assertTrue("Instrument ${inst.name} must render non-blank tablature", rendered.isNotBlank())
+        }
+        val singAlongSongs = com.example.data.offline.OfflineKidsPrayersAndSongsData.kidsSingAlongSongs
+        assertTrue("Expected 24+ full kids sing-along songs, got ${singAlongSongs.size}", singAlongSongs.size >= 24)
+        assertTrue(
+            "Every kids sing-along song must be expanded to full multi-verse length (>= 8 bouncing-ball steps)",
+            singAlongSongs.all { it.steps.size >= 8 }
+        )
+
+        // 3. Expanded Modern/Contemporary Saints + 4,000+ Chronological Offline Saints Engine
+        val modernCount = com.example.data.offline.OfflineModernAndContemporarySaints.modernWitnesses.size
+        assertTrue("Expected 50+ newly authored modern/contemporary saints/blessed/venerables, got $modernCount", modernCount >= 50)
+        assertTrue(
+            "Expected OfflineSaintsCompendium.allSaints to include newly merged modern saints (520+)",
+            OfflineSaintsCompendium.allSaints.size >= 520
+        )
+        val chronoAssetFile = java.io.File("src/main/assets/offline_data/chronological_saints_index.json")
+        assertTrue("Expected chronological_saints_index.json asset", chronoAssetFile.exists())
+        val chronoCount = com.example.data.offline.OfflineFullSaintsExpansionEngine
+            .countChronologicalEntriesInRawJson(chronoAssetFile.readText(Charsets.UTF_8))
+        assertTrue("Expected 3,800+ chronological saints in offline asset, got $chronoCount", chronoCount >= 3800)
+        assertEquals(2 to 14, com.example.data.offline.OfflineFullSaintsExpansionEngine.parseFeastDate("14 February", "valentine"))
+        assertEquals(7 to 26, com.example.data.offline.OfflineFullSaintsExpansionEngine.parseFeastDate("July 26", "anne"))
+        assertTrue(com.example.data.offline.OfflineFullSaintsExpansionEngine.inferIsFemale("Catherine of Siena", "Virgin and Doctor"))
+        assertTrue(!com.example.data.offline.OfflineFullSaintsExpansionEngine.inferIsFemale("Francis of Assisi", "Friar and Founder"))
+
+        // 4. Author/Subject-Matched Prayer Artwork, Distinct Per-Bead Rosary Artwork (12 per decade), and Distinct Per-Day Novena Artwork (9 per novena)
+        assertEquals(
+            "saint_francis",
+            com.example.data.offline.UniqueSacredArtworkResolver.resolveAuthorOrSubjectArtKey(
+                id = "pr_peace",
+                titleEn = "Prayer of Saint Francis",
+                authorOrSourceEn = "Attributed to St. Francis of Assisi"
+            )
+        )
+        assertEquals(
+            "saint_teresa_avila",
+            com.example.data.offline.UniqueSacredArtworkResolver.resolveAuthorOrSubjectArtKey(
+                id = "pr_teresa",
+                titleEn = "Nada Te Turbe",
+                authorOrSourceEn = "St. Teresa of Ávila"
+            )
+        )
+        assertEquals(
+            "statue_st_michael_rome",
+            com.example.data.offline.UniqueSacredArtworkResolver.resolveAuthorOrSubjectArtKey(
+                id = "pr_michael",
+                titleEn = "Prayer to Saint Michael the Archangel",
+                authorOrSourceEn = "Pope Leo XIII"
+            )
+        )
+        assertEquals(
+            "saint_faustina",
+            com.example.data.offline.UniqueSacredArtworkResolver.resolveAuthorOrSubjectArtKey(
+                id = "chaplet_divine_mercy",
+                titleEn = "Chaplet of Divine Mercy",
+                authorOrSourceEn = "St. Faustina Kowalska"
+            )
+        )
+
+        // Verify EVERY Rosary Mystery (all 20!) has 12 DISTINCT per-bead artwork keys
+        com.example.data.model.RosaryMysterySet.entries.forEach { set ->
+            for (decade in 0..4) {
+                val beadKeys = com.example.data.offline.UniqueSacredArtworkResolver.rosaryBeadArtworkKeys(set, decade)
+                assertEquals("Expected 12 bead artworks for ${set.name} decade $decade", 12, beadKeys.size)
+                assertEquals(
+                    "All 12 beads in ${set.name} decade $decade must have DISTINCT artworks",
+                    12,
+                    beadKeys.toSet().size
+                )
+            }
+        }
+
+        // Verify EVERY 9-Day Novena has 9 DISTINCT per-day artwork keys
+        OfflinePrayersAndRosaryData.novenas.forEach { nov ->
+            val dayKeys = com.example.data.offline.UniqueSacredArtworkResolver.novenaDayArtworkKeys(
+                novenaId = nov.id,
+                titleEn = nov.titleEn,
+                patronEn = nov.patronEn
+            )
+            assertEquals("Expected 9 daily artworks for ${nov.id}", 9, dayKeys.size)
+            assertEquals("All 9 days of ${nov.id} must have DISTINCT artworks", 9, dayKeys.toSet().size)
+        }
+
+        // 5. Release Notes v22
+        assertEquals(22, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

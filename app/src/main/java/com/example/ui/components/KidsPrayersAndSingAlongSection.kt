@@ -528,7 +528,7 @@ fun KidsSingAlongSongsSection(
                     }
                 }
 
-                // Tempo & Instrument Pickers
+                // Tempo Controls
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
                         FilterChip(
@@ -551,17 +551,42 @@ fun KidsSingAlongSongsSection(
                             label = { Text(if (isEs) "Alegre (1.2x)" else "Lively (1.2x)") }
                         )
                     }
+                }
+
+                // Dedicated Instrument Switcher (Changes BOTH Live Audio & Tablature/Fingering!)
+                Text(
+                    text = if (isEs) "Cambiar Instrumento (Audio y Tablatura — ${MidiInstrument.entries.size} Instrumentos):"
+                    else "Change Instrument (Live Audio & Tablature — ${MidiInstrument.entries.size} Instruments):",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.testTag("kids_singalong_instrument_row")
+                ) {
                     items(MidiInstrument.entries) { inst ->
                         FilterChip(
                             selected = playback.instrument == inst,
                             onClick = { MidiSynthPlayer.setInstrument(inst) },
-                            label = { Text(if (isEs) inst.labelEs else inst.labelEn) }
+                            label = { Text(if (isEs) inst.labelEs else inst.labelEn) },
+                            modifier = Modifier.testTag("kids_singalong_inst_${inst.name}")
                         )
                     }
                 }
 
-                // Full Lyrics & Guitar / Piano Tablature
+                // Instrument-Adapted Tablature & Complete Multi-Verse Lyrics
                 if (showTablature) {
+                    val activeInstrument = playback.instrument
+                    val renderedTab = remember(selectedSong.id, activeInstrument, isEs) {
+                        com.example.data.offline.InstrumentTablatureRenderer.formatTablatureForInstrument(
+                            instrument = activeInstrument,
+                            guitarTab = selectedSong.guitarTab,
+                            chordsText = selectedSong.keySignature,
+                            pianoNotes = selectedSong.pianoNotes,
+                            isEs = isEs
+                        )
+                    }
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
                         shape = RoundedCornerShape(14.dp),
@@ -569,24 +594,24 @@ fun KidsSingAlongSongsSection(
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (isEs) "Tablatura de Guitarra / Ukelele y Notas de Piano (Sin Conexión)"
-                                else "Guitar / Ukulele Tablature & Piano Notes (100% Offline)",
+                                text = com.example.data.offline.InstrumentTablatureRenderer.headerForInstrument(activeInstrument, isEs),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = selectedSong.guitarTab,
+                                text = renderedTab,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontFamily = FontFamily.Monospace,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${if (isEs) "Piano / Melodía:" else "Piano / Melody:"} ${selectedSong.pianoNotes}",
-                                style = MaterialTheme.typography.bodySmall,
+                                text = if (isEs) "Letra Completa (Todas las Estrofas):" else "Complete Song Lyrics (All Verses):",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.secondary
                             )
                             Text(

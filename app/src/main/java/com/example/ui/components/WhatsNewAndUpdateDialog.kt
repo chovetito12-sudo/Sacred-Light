@@ -71,6 +71,38 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Ecumenism Pillar, 9-Instrument Sing-Along & Full Songs, 4,400+ Offline Saints & Santoral, and Per-Bead Rosary / Per-Day Novena Artwork!",
+            headlineEs = "¡Ecumenismo, 9 Instrumentos y Canciones Completas, 4,400+ Santos y Santoral Offline, y Arte Único por Cuenta del Rosario y por Día de Novena!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Ecumenism Added to the Heart of the Faith Primer",
+                    titleEs = "Ecumenismo Añadido al Corazón de la Fe en Portada",
+                    detailEn = "The front-of-app Heart of the Faith guide now includes Ecumenism right after Catholic—explaining Christ's prayer 'that they may all be one' (John 17:21) and respectful Christian unity.",
+                    detailEs = "La guía del Corazón de la Fe en portada ahora incluye el Ecumenismo justo después de Católico, explicando la oración de Jesús «que todos sean uno» (Jn 17, 21)."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "9-Instrument Switcher & Full Multi-Verse Sing-Along Songs",
+                    titleEs = "Selector de 9 Instrumentos y Canciones Completas para Cantar",
+                    detailEn = "Switch live between Acoustic Guitar, Ukulele, Grand Piano, Pipe Organ, Celestial Harp, Choir Strings, Woodwind Flute, Mandolin/Lute, and Bell Carillon—changing BOTH audio playback and instrument-adapted tablature across all 24 full multi-verse kids sing-along songs and Universal Tablature Studio!",
+                    detailEs = "Cambia en vivo entre Guitarra, Ukelele, Piano, Órgano, Arpa, Cuerdas, Flauta, Mandolina y Campanas—actualizando tanto el sonido como la tablatura en las 24 canciones infantiles completas y el Estudio de Tablaturas."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "4,400+ Offline Saints, Martyrs, Blessed & Venerables (Including Modern Witnesses)",
+                    titleEs = "4,400+ Santos, Mártires, Beatos y Venerables Offline (Incluyendo Testigos Modernos)",
+                    detailEn = "Expanded the offline Compendium, Daily Santoral & Chronological Timeline with 65+ newly authored 19th–21st-century contemporary saints/blessed/venerables PLUS all 4,000+ historical witnesses—each with full bilingual story, patronage, feast day, voice narration, and bundled artwork.",
+                    detailEs = "Expandimos el Compendio, Santoral Diario y Cronología con más de 65 santos, beatos y venerables contemporáneos más los 4,000+ testigos históricos completos offline con historia, patronazgo, audio y retrato."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Author-Matched Prayer Art, Per-Bead Rosary Mystery Art & Per-Day Novena Art",
+                    titleEs = "Arte por Autor en Oraciones, Imagen Única por Cuenta del Rosario y por Día de Novena",
+                    detailEn = "Every Prayer, Consecration, Chaplet & Novena now matches artwork to its original author saint or subject; every individual Rosary bead (12 per decade across all 20 Mysteries) shows a NEW mystery painting + meditation cue; and every Novena displays a distinct artwork for each of Days 1–9!",
+                    detailEs = "Cada Oración, Consagración, Coronilla y Novena muestra arte acorde a su santo autor o tema; cada cuenta individual del Rosario cambia a una obra distinta de su Misterio; y cada Novena presenta un arte único para cada Día del 1 al 9."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 21,
+            versionName = "21.0",
             headlineEn = "Natural Voices, 120 Synced Offline Bibles, Restored Museum & Relics, Huge Spanish/MIDI Library & Overhauled Multi-Genre Games!",
             headlineEs = "¡Voces Naturales, 120 Biblias Offline, Museo y Reliquias Restaurados, Gran Biblioteca en Español/MIDI y Juegos Renovados!",
             highlights = listOf(
