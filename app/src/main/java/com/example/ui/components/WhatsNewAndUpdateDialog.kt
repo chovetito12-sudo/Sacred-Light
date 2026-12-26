@@ -71,6 +71,38 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "4 Immersive Full-Section Visual Atmospheres (Cathedral-Museum Treasury, Cartoony Kids Garden, Cozy Library Journal & Majestic Creation Earth) + Synced Tutorial, Privacy Policy & Cross-Platform Web App Guide!",
+            headlineEs = "¡4 Ambientes Visuales por Sección (Tesoro Catedral/Museo, Jardín Infantil de Caricatura, Diario Biblioteca y Tierra Creación Majestuosa) + Tutorial, Privacidad y Guía Web Multiplataforma!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Treasury: Gilded Cathedral, Museum & Illuminated Library Aesthetic",
+                    titleEs = "Tesoro: Ambiente de Catedral, Museo y Biblioteca Iluminada",
+                    detailEn = "Switching to Treasury transforms the entire section with warm limestone & antique parchment tones, custom Gothic lancet arches & rose-window artwork, serif museum headings, and candlelight dark mode!",
+                    detailEs = "Al entrar a Tesoro, toda la sección se viste de piedra catedralicia, pergamino dorado, arcos góticos y rosetón dibujados a mano, tipografía serif de museo y modo nocturno a luz de vela."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Kids Garden: Joyful Cartoony Storybook World",
+                    titleEs = "Jardín Infantil: Mundo Alegre de Cuento y Caricatura",
+                    detailEn = "The entire Kids Garden now bursts with bright sky-blue, sunshine yellow & meadow green colors, chunky storybook corners, and an illustrated smiling sun, pastel rainbow, fluffy clouds & rolling hills backdrop.",
+                    detailEs = "Todo el Jardín Infantil cobra vida con cielo azul, sol sonriente, arcoíris pastel, nubes esponjosas, colinas verdes y tarjetas redondeadas estilo cuento ilustrado."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Journal: Cozy Wooden Library & Private Scriptorium",
+                    titleEs = "Diario: Acogedora Biblioteca de Madera y Scriptorium Privado",
+                    detailEn = "Personal reflections & bookmarks now sit inside a quiet mahogany & banker's-lamp green library complete with subtle bookshelves, warm reading-lamp glow, lined vellum paper & a crimson bookmark ribbon.",
+                    detailEs = "Tus reflexiones y marcadores viven ahora en una cálida biblioteca de madera con estanterías, luz tenue de lámpara de lectura, papel rayado de pergamino y listón marcador."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Earth, Science & Space: God's Majestic Creation + Synced Tutorial & Privacy",
+                    titleEs = "Tierra, Ciencia y Espacio: La Majestuosa Creación de Dios + Tutorial y Privacidad",
+                    detailEn = "Earth Stewardship & the Earth News desk glow with emerald forest, ocean teal, alpine mountain peaks, dawn skies & twinkling stars (Psalm 19:1 & 104:24). Tutorial & Privacy Policy are fully synced, plus a complete Web App Guide (docs/WEB_APP_CROSS_PLATFORM_GUIDE.md) for Android, iOS, Windows & Linux browsers!",
+                    detailEs = "Cuidado de la Tierra y Noticias Ambientales brillan con montañas, aurora, bosques esmeralda, océanos y estrellas (Salmos 19 y 104). Tutorial y Privacidad actualizados al 100%, más la Guía para crear la Web App multiplataforma."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 22,
+            versionName = "22.0",
             headlineEn = "Ecumenism Pillar, 9-Instrument Sing-Along & Full Songs, 4,400+ Offline Saints & Santoral, and Per-Bead Rosary / Per-Day Novena Artwork!",
             headlineEs = "¡Ecumenismo, 9 Instrumentos y Canciones Completas, 4,400+ Santos y Santoral Offline, y Arte Único por Cuenta del Rosario y por Día de Novena!",
             highlights = listOf(

@@ -1060,7 +1060,54 @@ class ExampleUnitTest {
             assertEquals("All 9 days of ${nov.id} must have DISTINCT artworks", 9, dayKeys.toSet().size)
         }
 
-        // 5. Release Notes v22
-        assertEquals(22, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        // 5. Release Notes v22+
+        assertTrue(
+            "Expected release changelog versionCode >= 22",
+            com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 22
+        )
+    }
+
+    @Test
+    fun v23_section_atmospheres_synced_tutorial_privacy_and_web_guide() {
+        // 1. All 4 immersive full-section visual atmospheres exist with valid light & dark M3 color schemes
+        val atmospheres = com.example.ui.theme.SectionAtmosphere.entries
+        assertEquals(4, atmospheres.size)
+        atmospheres.forEach { atmo ->
+            assertTrue("Missing EN badge for ${atmo.name}", atmo.badgeEn.isNotBlank())
+            assertTrue("Missing ES badge for ${atmo.name}", atmo.badgeEs.isNotBlank())
+            assertTrue("Missing EN motto for ${atmo.name}", atmo.mottoEn.isNotBlank())
+            assertTrue("Missing ES motto for ${atmo.name}", atmo.mottoEs.isNotBlank())
+            val light = com.example.ui.theme.colorSchemeForAtmosphere(atmo, darkTheme = false)
+            val dark = com.example.ui.theme.colorSchemeForAtmosphere(atmo, darkTheme = true)
+            assertTrue(
+                "Light & dark backgrounds must differ for ${atmo.name}",
+                light.background != dark.background
+            )
+        }
+
+        // 2. Privacy Policy (in-app & standalone HTML) synced with Ecumenism, 9 instruments, 4,400+ saints & 4 visual atmospheres
+        val policyEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = false)
+        assertTrue(policyEn.contains("Ecumenism"))
+        assertTrue(policyEn.contains("4,400+"))
+        assertTrue(policyEn.contains("9 live playable instruments"))
+        assertTrue(policyEn.contains("Cathedral-Museum"))
+        assertTrue(policyEn.contains("Cartoony Kids Garden"))
+        assertTrue(policyEn.contains("Cozy Library Journal"))
+        assertTrue(policyEn.contains("Majestic Creation Earth"))
+
+        val htmlPolicy = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(htmlPolicy.contains("Ecumenism"))
+        assertTrue(htmlPolicy.contains("4,400+"))
+        assertTrue(htmlPolicy.contains("Cathedral-Museum Library Treasury"))
+
+        // 3. Cross-Platform Web App (PWA) & Sync Guide exists with Android, iOS, Windows & Linux guidance
+        val webGuideFile = java.io.File("../docs/WEB_APP_CROSS_PLATFORM_GUIDE.md")
+        assertTrue("Expected docs/WEB_APP_CROSS_PLATFORM_GUIDE.md to exist", webGuideFile.exists())
+        val webGuide = webGuideFile.readText(Charsets.UTF_8)
+        assertTrue(webGuide.contains("Android") && webGuide.contains("iOS") && webGuide.contains("Windows") && webGuide.contains("Linux"))
+        assertTrue(webGuide.contains("Firebase"))
+
+        // 4. Release Notes v23
+        assertEquals(23, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

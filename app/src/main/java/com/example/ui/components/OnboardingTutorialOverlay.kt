@@ -555,9 +555,9 @@ private fun AgeAndModeStepContent(
         EditionChoiceCard(
             title = if (isEs) "Solo Niños" else "Kids-Only Edition",
             subtitle = if (isEs) {
-                "Jardín de San Juan Diego: 50+ cuentos bíblicos largos, 11 libros infantiles de fe, juegos HD-2D, Homeschool K–6 y chat infantil"
+                "Jardín de Cuento (estilo caricatura): 50+ cuentos bíblicos, 24 cantos completos con 9 instrumentos, 11 libros de fe, 10 juegos, Homeschool K–6 y chat infantil"
             } else {
-                "St. Juan Diego's Kids Garden: 50+ long Bible stories, 11 Kids Faith Books, HD-2D games, K–6 Homeschool & kids voice chat"
+                "Cartoony Storybook Garden: 50+ Bible stories, 24 full sing-along songs with 9 instruments, 11 Faith Books, 10 games, K–6 Homeschool & kids voice chat"
             },
             icon = Icons.Rounded.ChildCare,
             selected = kidsOnlyMode,
@@ -569,9 +569,9 @@ private fun AgeAndModeStepContent(
         EditionChoiceCard(
             title = if (isEs) "Versión Completa" else "Full-Featured",
             subtitle = if (isEs) {
-                "Todo 100% offline: ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias offline, 4,000+ Santos/Mártires, Museo de Arte y 18 Manuscritos completos, Música/MIDI/Tablaturas, 10 Juegos, Noticias, Comunidad y Diario"
+                "Todo 100% offline: ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias, 4,400+ Santos/Santoral, Tesoro estilo Catedral/Museo, Jardín Infantil, Diario Biblioteca, Tierra Majestuosa, 9 Instrumentos, 10 Juegos, Noticias y Comunidad"
             } else {
-                "Everything 100% offline: ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Offline Bibles, 4,000+ Saints Timeline, Full Art Museum & 18 Complete Manuscripts, Music/MIDI/Tabs, 10 Games, Daily News, Community & Journal"
+                "Everything 100% offline: ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Bibles, 4,400+ Saints/Santoral, Cathedral-Museum Treasury, Cartoony Kids Garden, Library Journal, Majestic Earth, 9 Instruments, 10 Games, News & Community"
             },
             icon = Icons.Rounded.AutoAwesome,
             selected = !kidsOnlyMode,
@@ -660,9 +660,9 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
             )
             Text(
                 text = if (isEs) {
-                    "Muchas pestañas superiores (en Tesoro, Jardín Infantil, Museo de Arte y Música) se deslizan horizontalmente para mostrar más secciones:\n• HOY: Guía de Amor de Jesús y Dulía/Hiperdulía, Vista Previa de Noticias Diarias, Lectura Diaria y Plan Bíblico.\n• CHAT: Conversa por voz o texto con Jesús, Madre María (voces femeninas suaves y naturales) y San Juan Diego.\n• JARDÍN INFANTIL (Desliza pestañas ◀ ▶): Cuentos, Oraciones Infantiles, Cantos con Bolita Saltarina, 10 Juegos (Metroidvania, Roguelite, RPG, Estrategia, Rompecabezas y Quiz de Caricatura), Libros y Homeschool K–6.\n• TESORO (Desliza pestañas ◀ ▶): $syncedBiblesCount Biblias Offline, Oraciones/Rosarios/Novenas/Consagraciones (con Lector Pantalla Completa y Letra Grande A-/A+), 4,000+ Santos, Apariciones y Estigmas, Museo de Arte y Reliquias (María, Jesús, Padre, Espíritu, Santos y Tierra), 18 Manuscritos completos, Música/MIDI/Tablaturas, Tierra y Ciencia, Noticias Diarias, Gutenberg/Archive.org, Glosario, Mapas y Tablón Comunitario.\n• ESTUDIO (Ícono superior derecho): Voces, Idioma, Temas, Auto-Actualización, Privacidad y Tutorial."
+                    "Muchas pestañas superiores (en Tesoro, Jardín Infantil, Museo de Arte y Música) se deslizan horizontalmente para mostrar más secciones:\n• HOY: Corazón de la Fe (7 pilares: Amor de Jesús, Adoración, Dulía, Hiperdulía, Cristiano, Católico y Ecumenismo), Vista Previa de Noticias Diarias, Lectura Diaria y Plan Bíblico.\n• CHAT: Conversa por voz o texto con Jesús, Madre María (8 voces femeninas cálidas y fluidas) y San Juan Diego.\n• JARDÍN INFANTIL (Estilo Caricatura • Desliza ◀ ▶): Cuentos, Oraciones Infantiles, 24 Cantos Completos con 9 Instrumentos y Bolita Saltarina, 10 Juegos, Libros y Homeschool K–6.\n• TESORO (Ambiente Catedral/Museo/Biblioteca • Desliza ◀ ▶): $syncedBiblesCount Biblias Offline, Oraciones/Rosarios (arte único por cuenta)/Novenas (arte único por día)/Consagraciones con Lector Pantalla Completa (A-/A+), 4,400+ Santos y Santoral, Apariciones y Estigmas, Gran Museo y Reliquias, 18 Manuscritos completos, Música/MIDI/9 Instrumentos, Tierra Majestuosa y Espacio, Noticias Diarias, Gutenberg/Archive.org, Glosario, Mapas y Tablón Comunitario.\n• DIARIO (Ambiente Biblioteca Acogedora): Escritorio privado de reflexiones, oración y marcadores.\n• ESTUDIO (Ícono superior derecho): Voces, Idioma, Temas, Auto-Actualización, Privacidad y Tutorial."
                 } else {
-                    "Many top tab bars and filter strips (inside Treasury, Kids Garden, Art Museum & Music) scroll sideways—swipe left and right ◀ ▶ to discover every tool!\n• TODAY: Front-page Jesus' Love & Dulia/Hyperdulia Guide, Daily News Preview, Daily Mass Readings & Bible Plan.\n• CHAT: Voice/text companion with Jesus, Holy Mother Mary (warm, natural feminine voices) & St. Juan Diego.\n• KIDS GARDEN (Swipe tabs ◀ ▶): Stories, Kids Prayers, Bouncing-Ball Sing-Along Songs, 10 Multi-Genre Games (Metroidvania, Roguelite, Platformer, RPG, Strategy, Cartoony Bible Puzzles & Illustrated Quiz), Faith Books & K–6 Homeschool.\n• TREASURY (Swipe tabs ◀ ▶): $syncedBiblesCount Offline Bibles, Prayers/Rosaries/Novenas/Consecrations (with Fullscreen Large-Font Reader A-/A+), 4,000+ Saints Timeline, Apparitions & Stigmata, Grand Art Museum & Relics (Mary, Jesus, Father, Holy Spirit, Saints & Earth), 18 Complete Offline Manuscripts, Music/Spanish Hymns/68+ MIDIs/Tablature Studio, Earth & Science, Daily News, Gutenberg/Archive.org, Glossary, Maps & Community Board.\n• STUDIO (Top-right icon): Voices, Language, Themes, Auto-Update, Privacy Policy & Replay Tutorial."
+                    "Many top tab bars and filter strips (inside Treasury, Kids Garden, Art Museum & Music) scroll sideways—swipe left and right ◀ ▶ to discover every tool!\n• TODAY: Heart of the Faith (7 pillars: Jesus' Love, Adoration, Dulia, Hyperdulia, Christian, Catholic & Ecumenism), Daily News Preview, Daily Mass Readings & Bible Plan.\n• CHAT: Voice/text companion with Jesus, Holy Mother Mary (8 warm, fluid feminine voices) & St. Juan Diego.\n• KIDS GARDEN (Cartoony Storybook Style • Swipe ◀ ▶): Stories, Kids Prayers, 24 Full Multi-Verse Sing-Along Songs with 9 Playable Instruments, 10 Multi-Genre Games, Faith Books & K–6 Homeschool.\n• TREASURY (Cathedral / Museum / Library Vibe • Swipe ◀ ▶): $syncedBiblesCount Offline Bibles, Prayers/Rosaries (new art per bead)/Novenas (new art per day)/Consecrations with Large-Font Reader (A-/A+), 4,400+ Offline Saints & Santoral, Apparitions & Stigmata, Grand Art & Relics Museum, 18 Complete Manuscripts, Music/Spanish Hymns/68+ MIDIs/9-Instrument Tabs, Majestic Creation Earth & Space, Daily News, Gutenberg/Archive.org, Glossary, Maps & Community Board.\n• JOURNAL (Cozy Library Scriptorium Vibe): Personal reflections, gratitude notebook & saved treasures.\n• STUDIO (Top-right icon): Voices, Language, Themes, Auto-Update, Privacy Policy & Replay Tutorial."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -671,32 +671,42 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     }
 
     FeatureHighlightCard(
-        icon = Icons.Rounded.MenuBook,
-        title = if (isEs) "$syncedBiblesCount Biblias 100% Offline (Sin Descarga Necesaria)" else "$syncedBiblesCount Bibles — 100% Offline Right From Install",
+        icon = Icons.Rounded.Palette,
+        title = if (isEs) "4 Ambientes Visuales Inmersivos por Sección" else "4 Immersive Full-Section Visual Atmospheres",
         body = if (isEs) {
-            "Todas las $syncedBiblesCount ediciones bíblicas están sincronizadas y listas sin internet desde el primer momento (en Biblias, Traducciones y Plan Diario) — no necesitas descargar nada. Incluye lectura de 300k+ versículos, búsqueda instantánea y 30 clásicos espirituales offline."
+            "Cada sección transforma su atmósfera automáticamente: Tesoro adopta un ambiente de Catedral, Museo y Biblioteca iluminada; el Jardín Infantil luce un estilo alegre de cuento y caricatura; el Diario ofrece una acogedora Biblioteca de madera y pergamino; y las secciones de Tierra, Ciencia y Espacio reflejan la Majestuosa Creación de Dios."
         } else {
-            "All $syncedBiblesCount Bible editions are synced across the Bibles tab, Translations tab & Tutorial and available 100% offline right from install—zero download required! Search 300,000+ verses offline plus 30 classic spiritual works."
+            "Each section transforms its entire look automatically: Treasury wraps you in a gilded Cathedral, Museum & illuminated Library; Kids Garden comes alive with a bright, joyful Cartoony Storybook sky & meadow; Journal becomes a Cozy Wooden Library scriptorium; and Earth, Science & Space sections glow with God's Majestic Creation."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.MenuBook,
+        title = if (isEs) "$syncedBiblesCount Biblias 100% Offline y 4,400+ Santos/Santoral" else "$syncedBiblesCount Offline Bibles & 4,400+ Offline Saints & Santoral",
+        body = if (isEs) {
+            "Todas las $syncedBiblesCount ediciones bíblicas están sincronizadas desde la instalación sin descargas. Explora 4,400+ Santos, Mártires, Beatos y Venerables offline (incluyendo 65+ testigos contemporáneos del siglo XIX–XXI) en el Santoral Diario, Compendio y Cronología, con historia, patronazgo, audio y arte."
+        } else {
+            "All $syncedBiblesCount Bible editions are synced offline right from install—zero downloads needed! Explore 4,400+ offline Saints, Martyrs, Blessed & Venerables (including 65+ modern 19th–21st c. witnesses) across the Daily Santoral, Compendium & Timeline with full stories, patronage, audio & art."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Forum,
-        title = if (isEs) "Chat IA con Voces Naturales (EN/ES), Buscador Bíblico y Santos" else "AI Chat: Natural EN/ES Voices, Bible Verse Finder & Saints",
+        title = if (isEs) "Chat IA con Voces Naturales (EN/ES), Buscador Bíblico y Ecumenismo" else "AI Chat: Natural EN/ES Voices, Bible Verse Finder & Heart of Faith",
         body = if (isEs) {
-            "Jesús y San Juan Diego hablan con voces masculinas verificadas en Español e Inglés, y Madre María cuenta con 8 voces femeninas cálidas, fluidas y naturales. Pregunta «¿Dónde dice la Biblia...?», sobre Santos, Apariciones o Visiones online u offline."
+            "Jesús y San Juan Diego hablan con voces masculinas verificadas en Español e Inglés, y Madre María ofrece 8 voces femeninas cálidas y fluidas. Pregunta «¿Dónde dice la Biblia...?», sobre Santos, Apariciones o Ecumenismo online u offline."
         } else {
-            "Jesus & St. Juan Diego use verified masculine voices in English & Spanish, and Holy Mother Mary offers 8 warm, fluid, soothing feminine voices. Ask “Where in the Bible does it say...?” or explore Saints, Apparitions & Prophecies online or offline."
+            "Jesus & St. Juan Diego use verified masculine voices in English & Spanish, and Holy Mother Mary offers 8 warm, fluid feminine voices. Ask “Where in the Bible does it say...?” or explore Saints, Apparitions & Ecumenism online or offline."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.HistoryEdu,
-        title = if (isEs) "Lector Pantalla Completa (A-/A+) en Oraciones, Rosarios, Novenas y Consagraciones" else "Fullscreen Large-Font Reader (A-/A+) for Prayers, Rosaries, Novenas & Consecrations",
+        title = if (isEs) "Arte por Autor en Oraciones, Imagen por Cuenta del Rosario y por Día de Novena" else "Author-Matched Prayer Art, Per-Bead Rosary Art & Per-Day Novena Art",
         body = if (isEs) {
-            "Toca «Pantalla Completa / Letra Grande» en cualquier Oración, Misterio del Rosario, Coronilla, Novena (46+) o Consagración (12) para leer cómodamente con texto grande ajustable (16–34 sp), arte sagrado único y narración en audio."
+            "Cada Oración, Consagración (12), Coronilla y Novena (46+) muestra arte acorde a su santo autor o tema. En el Rosario, cada cuenta individual muestra una pintura distinta de su Misterio; cada Novena cambia de arte cada Día (1–9); y todo incluye Lector Pantalla Completa con Letra Grande (A-/A+)."
         } else {
-            "Tap “Full Screen / Large Font” on any Prayer, Rosary Mystery, Chaplet, 9-day Novena (46+) or Consecration (12) for distraction-free reading with adjustable A-/A+ text sizing (16–34sp), unique sacred artwork & audio playback."
+            "Every Prayer, Consecration (12), Chaplet & Novena (46+) pairs artwork to its original author saint or subject. Every Rosary bead (12 per decade) reveals a fresh Mystery artwork, every Novena Day (1–9) displays distinct art, and all include a Fullscreen Large-Font Reader (A-/A+)."
         }
     )
 
@@ -712,11 +722,11 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.MusicNote,
-        title = if (isEs) "Himnos en Español, 68+ Obras MIDI y 46+ Tablaturas Offline" else "Expanded Spanish Hymns, 68+ Offline MIDIs & 46+ Tablature Sheets",
+        title = if (isEs) "9 Instrumentos, 24 Cantos Infantiles Completos, Himnos en Español, 68+ MIDIs y Tablaturas" else "9 Playable Instruments, 24 Full Sing-Along Songs, Spanish Hymns & 68+ MIDIs",
         body = if (isEs) {
-            "Disfruta $musicTracksCount pistas sagradas, $hymnsCount+ himnos (incluyendo 32+ cantos católicos/cristianos en Español como Pescador de Hombres, La Guadalupana y Entre Tus Manos), 68+ obras en el Santuario MIDI y 46+ tablaturas de guitarra/piano en el Estudio—100% offline."
+            "Cambia en vivo entre 9 instrumentos (Guitarra, Ukelele, Piano, Órgano, Arpa, Cuerdas, Flauta, Mandolina y Campanas) que actualizan audio y tablatura en las 24 canciones infantiles completas, $musicTracksCount pistas, $hymnsCount+ himnos (32+ en Español), 68+ MIDIs y 46+ tablaturas—100% offline."
         } else {
-            "Enjoy $musicTracksCount soundtracks, $hymnsCount+ hymns (including 32+ beloved Spanish Catholic & Christian hymns/canticles), 68+ playable compositions in the Offline MIDI Sanctuary, and 46+ guitar/piano tablature sheets—all 100% offline."
+            "Switch live across 9 instruments (Guitar, Ukulele, Piano, Organ, Harp, Strings, Flute, Mandolin & Bells)—updating both audio & tablature across all 24 full multi-verse kids sing-along songs, $musicTracksCount soundtracks, $hymnsCount+ hymns (32+ Spanish), 68+ MIDIs & 46+ tabs—100% offline."
         }
     )
 
@@ -732,11 +742,11 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Eco,
-        title = if (isEs) "Noticias con Fotos Reales, Gutenberg/Archive.org, Tierra, $glossaryCount+ Glosario y $mapsCount Mapas" else "Real-Photo Daily News, Book Cover Previews, Earth Care, $glossaryCount+ Glossary & $mapsCount Maps",
+        title = if (isEs) "Tierra Majestuosa, Noticias con Fotos Reales, Gutenberg/Archive.org, $glossaryCount+ Glosario y $mapsCount Mapas" else "Majestic Earth Care, Real-Photo Daily News, Book Previews, $glossaryCount+ Glossary & $mapsCount Maps",
         body = if (isEs) {
-            "Noticias diarias con fotos reales de artículos, portadas reales de libros en Gutenberg.org y Archive.org, $apparitionsCount apariciones, $kidsBooksCount libros infantiles, Homeschool K–6 y Tablón Comunitario con Encuestas de Sugerencias y aviso por correo al creador."
+            "Guía de Ecología, Ciencia, Energía Limpia y Espacio con ambiente de Creación, Noticias diarias con fotos reales, portadas en Gutenberg.org y Archive.org, $apparitionsCount apariciones, $kidsBooksCount libros infantiles, Homeschool K–6 y Tablón Comunitario con Encuestas y aviso por correo al creador."
         } else {
-            "Daily Faith & Earth News with real article photos, real book/PDF cover thumbnails for Gutenberg.org & Archive.org, $apparitionsCount apparitions, $kidsBooksCount Kids Faith Books, K–6 Homeschool & Community Petition Polls with creator email notification."
+            "Earth, Science, Clean Energy & Space stewardship wrapped in God's Creation theme, Daily Faith & Earth News with real photos, Gutenberg.org & Archive.org cover previews, $apparitionsCount apparitions, $kidsBooksCount Kids Faith Books, K–6 Homeschool & Community Petition Polls."
         }
     )
 }

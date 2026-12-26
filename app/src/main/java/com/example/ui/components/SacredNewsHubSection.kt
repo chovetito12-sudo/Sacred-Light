@@ -66,8 +66,12 @@ import com.example.data.news.NewsHistoryEntry
 import com.example.data.news.NewsPerspective
 import com.example.data.news.SacredNewsRepository
 import com.example.data.news.SacredNewsState
+import androidx.compose.ui.graphics.luminance
 import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.VoiceProfile
+import com.example.ui.theme.SectionAtmosphere
+import com.example.ui.theme.SectionAtmosphereCrestBanner
+import com.example.ui.theme.colorSchemeForAtmosphere
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,15 +104,30 @@ fun SacredNewsHubSection(
         newsState.savedArticles.map { it.id }.toSet()
     }
 
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.25f
+    val newsColorScheme = if (activeTab == 0) {
+        colorSchemeForAtmosphere(SectionAtmosphere.MAJESTIC_CREATION_EARTH, isDark)
+    } else {
+        MaterialTheme.colorScheme
+    }
+
+    MaterialTheme(colorScheme = newsColorScheme) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.testTag("sacred_news_hub_section")
     ) {
+        if (activeTab == 0) {
+            SectionAtmosphereCrestBanner(
+                atmosphere = SectionAtmosphere.MAJESTIC_CREATION_EARTH,
+                isEs = isEs
+            )
+        }
+
         // Header & Storage Control Panel
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -590,6 +609,7 @@ fun SacredNewsHubSection(
                 Spacer(Modifier.height(24.dp))
             }
         }
+    }
     }
 }
 

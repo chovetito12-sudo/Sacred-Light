@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.data.model.BookmarkType
 import com.example.data.model.JournalCategory
@@ -68,6 +69,9 @@ import com.example.data.model.JournalMood
 import com.example.data.model.SavedBookmark
 import com.example.data.offline.AppStrings
 import com.example.media.VoiceProfile
+import com.example.ui.theme.SectionAtmosphere
+import com.example.ui.theme.SectionAtmosphereContainer
+import com.example.ui.theme.SectionAtmosphereCrestBanner
 import com.example.viewmodel.DataUiState
 import com.google.firebase.Timestamp
 import java.text.SimpleDateFormat
@@ -165,44 +169,60 @@ fun JournalScreen(
         )
     }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
+    SectionAtmosphereContainer(
+        atmosphere = SectionAtmosphere.COZY_LIBRARY_JOURNAL,
+        modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 720.dp)
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 720.dp)
             ) {
-                Text(
-                    text = strings.journalTitle,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = strings.journalSubtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = strings.journalTitle,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontFamily = FontFamily.Serif
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = strings.journalSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    SectionAtmosphereCrestBanner(
+                        atmosphere = SectionAtmosphere.COZY_LIBRARY_JOURNAL,
+                        isEs = strings.isEs
+                    )
+                }
 
-            PrimaryTabRow(selectedTabIndex = selectedTab) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text(strings.tabJournal) },
-                    modifier = Modifier.testTag("journal_tab_entries")
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text(strings.tabBookmarks) },
-                    modifier = Modifier.testTag("journal_tab_bookmarks")
-                )
-            }
+                PrimaryTabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+                ) {
+                    Tab(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        text = { Text(strings.tabJournal) },
+                        modifier = Modifier.testTag("journal_tab_entries")
+                    )
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        text = { Text(strings.tabBookmarks) },
+                        modifier = Modifier.testTag("journal_tab_bookmarks")
+                    )
+                }
 
             if (selectedTab == 0) {
                 LazyRow(
@@ -448,6 +468,7 @@ fun JournalScreen(
                     .testTag("new_journal_fab")
             )
         }
+    }
     }
 
     if (showEditorSheet) {

@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,6 +113,9 @@ import com.example.ui.components.KidsPrayersGardenSection
 import com.example.ui.components.KidsSingAlongSongsSection
 import com.example.ui.components.KnownArtworkGalleryPanel
 import com.example.ui.components.VirtueMatchMemoryGame
+import com.example.ui.theme.SectionAtmosphere
+import com.example.ui.theme.SectionAtmosphereContainer
+import com.example.ui.theme.SectionAtmosphereCrestBanner
 
 @Composable
 fun KidsStoriesScreen(
@@ -265,8 +269,8 @@ fun KidsStoriesScreen(
         }
     } else if (currentStory != null) {
         val renderStoryContent: @Composable (Boolean) -> Unit = { fullScreen ->
-            Surface(
-                color = MaterialTheme.colorScheme.background,
+            SectionAtmosphereContainer(
+                atmosphere = SectionAtmosphere.CARTOONY_KIDS_GARDEN,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (fullScreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier)
@@ -306,8 +310,12 @@ fun KidsStoriesScreen(
             }
         }
     } else {
+        SectionAtmosphereContainer(
+            atmosphere = SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+            modifier = modifier
+        ) {
         Box(
-            modifier = modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter
         ) {
             Column(
@@ -343,7 +351,8 @@ fun KidsStoriesScreen(
                 }
                 PrimaryScrollableTabRow(
                     selectedTabIndex = activeKidsTabIdx,
-                    edgePadding = 12.dp
+                    edgePadding = 12.dp,
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
                 ) {
                     visibleKidsTabs.forEach { tabSpec ->
                         Tab(
@@ -360,6 +369,13 @@ fun KidsStoriesScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    item {
+                        SectionAtmosphereCrestBanner(
+                            atmosphere = SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+                            isEs = isEs
+                        )
+                    }
+
                     // Saint Juan Diego's Kids Garden Hero Banner
                     item {
                         Box(
@@ -367,6 +383,11 @@ fun KidsStoriesScreen(
                                 .fillMaxWidth()
                                 .height(206.dp)
                                 .clip(RoundedCornerShape(26.dp))
+                                .border(
+                                    width = 2.5.dp,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    shape = RoundedCornerShape(26.dp)
+                                )
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.img_juan_diego_garden_1798037980907),
@@ -769,6 +790,7 @@ fun KidsStoriesScreen(
                     item { Spacer(Modifier.height(100.dp)) }
                 }
             }
+        }
         }
     }
 }

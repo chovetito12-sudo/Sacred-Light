@@ -1,6 +1,8 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -95,22 +98,29 @@ fun EarthStewardshipSection(
             panDirection = PanDirection.ZOOM_IN_CENTER,
             isKidsStyle = false,
             badgeLabel = if (isEs) {
-                "Tierra, Ecología, Ciencia, Energía, Fauna y Espacio"
+                "La Majestuosa Creación de Dios • Tierra, Ciencia y Espacio"
             } else {
-                "Earth Care, Science, Clean Energy, Wildlife & Space"
+                "God's Majestic Creation • Earth, Science & Space"
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(176.dp)
+                .height(186.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .border(
+                    width = 2.dp,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(22.dp)
+                )
         )
 
         Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(15.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
@@ -119,9 +129,21 @@ fun EarthStewardshipSection(
                     } else {
                         "Love God, Love Every Neighbor & Care for Our Common Home"
                     },
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = FontFamily.Serif
+                    ),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = if (isEs) {
+                        "«¡Cuán numerosas son tus obras, Señor! Todas las hiciste con sabiduría; la tierra está llena de tus criaturas.» (Salmo 104:24) • Inspirado en el Cántico de las Criaturas de San Francisco de Asís y Laudato Si'."
+                    } else {
+                        "“How many are Your works, O Lord! In wisdom You made them all; the earth is full of Your living creatures.” (Psalm 104:24) • Inspired by St. Francis of Assisi's Canticle of the Sun & Laudato Si'."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
                     text = if (isEs) {

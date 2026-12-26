@@ -58,9 +58,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.SectionAtmosphere
+import com.example.ui.theme.SectionAtmosphereContainer
+import com.example.ui.theme.SectionAtmosphereCrestBanner
 import com.example.data.model.AppFeatureModule
 import com.example.data.model.BibleTranslation
 import com.example.data.model.BookmarkType
@@ -194,51 +198,68 @@ fun TreasuryScreen(
         }
     }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
+    val activeAtmosphere = if (selectedTab == 19) {
+        SectionAtmosphere.MAJESTIC_CREATION_EARTH
+    } else {
+        SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
+    }
+
+    SectionAtmosphereContainer(
+        atmosphere = activeAtmosphere,
+        modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 720.dp)
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 720.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = strings.treasuryTitle,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = if (strings.isEs) {
-                                "${OfflineSaintsCompendium.allSaints.size} Santos • ${OfflineLifeMomentsScriptureData.entries.size} Salmos/Proverbios • ${OfflineApparitionsCompendiumData.allApparitions.size} Apariciones • ${OfflinePrayersAndRosaryData.prayers.size} Oraciones"
-                            } else {
-                                "${OfflineSaintsCompendium.allSaints.size} Saints • ${OfflineLifeMomentsScriptureData.entries.size} Psalms/Proverbs • ${OfflineApparitionsCompendiumData.allApparitions.size} Apparitions • ${OfflinePrayersAndRosaryData.prayers.size} Prayers"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(
-                        onClick = onOpenStudio,
-                        modifier = Modifier.testTag("treasury_studio_button")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = strings.studioAndAccess,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = strings.treasuryTitle,
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontFamily = FontFamily.Serif
+                                ),
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = if (strings.isEs) {
+                                    "4,400+ Santos • ${OfflineLifeMomentsScriptureData.entries.size} Salmos/Proverbios • ${OfflineApparitionsCompendiumData.allApparitions.size} Apariciones • ${OfflinePrayersAndRosaryData.prayers.size} Oraciones"
+                                } else {
+                                    "4,400+ Saints • ${OfflineLifeMomentsScriptureData.entries.size} Psalms/Proverbs • ${OfflineApparitionsCompendiumData.allApparitions.size} Apparitions • ${OfflinePrayersAndRosaryData.prayers.size} Prayers"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(
+                            onClick = onOpenStudio,
+                            modifier = Modifier.testTag("treasury_studio_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = strings.studioAndAccess,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
-                }
+
+                    SectionAtmosphereCrestBanner(
+                        atmosphere = activeAtmosphere,
+                        isEs = strings.isEs
+                    )
 
                 if (selectedTab == 11) {
                     OutlinedTextField(
@@ -306,7 +327,8 @@ fun TreasuryScreen(
 
             PrimaryScrollableTabRow(
                 selectedTabIndex = selectedVisibleIndex,
-                edgePadding = 12.dp
+                edgePadding = 12.dp,
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
             ) {
                 allTreasuryTabs.forEach { tabSpec ->
                     val isNewsTab = tabSpec.id == 20
@@ -701,6 +723,7 @@ fun TreasuryScreen(
                 }
             )
         }
+    }
     }
 }
 
