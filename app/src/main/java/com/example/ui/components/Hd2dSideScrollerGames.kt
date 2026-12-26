@@ -510,6 +510,37 @@ private fun buildSideScrollerLevel(stage: SideScrollerStageConfig): Triple<List<
     return Triple(platforms, items, obstacles)
 }
 
+internal fun SideScrollerAdventure.genreTag(): GameGenreTag = when (this) {
+    SideScrollerAdventure.TEPEYAC_ROSE_QUEST -> GameGenreTag.SIDE_SCROLLER
+    SideScrollerAdventure.NOAH_JONAH_VOYAGE -> GameGenreTag.PLATFORMER
+    SideScrollerAdventure.PROPHETS_HEROES_LIGHT -> GameGenreTag.METROIDVANIA
+    SideScrollerAdventure.EARTH_RANGERS_RESCUE -> GameGenreTag.ROGUELITE
+}
+
+internal fun SideScrollerAdventure.biomeForStage(stageIndex: Int): ParallaxBiomeTheme = when (this) {
+    SideScrollerAdventure.TEPEYAC_ROSE_QUEST -> when (stageIndex % 4) {
+        0 -> ParallaxBiomeTheme.TEPEYAC_SUNRISE
+        1 -> ParallaxBiomeTheme.GALILEE_VALLEY
+        2 -> ParallaxBiomeTheme.STARLIGHT_NIGHT
+        else -> ParallaxBiomeTheme.CELESTIAL_CLOUDS
+    }
+    SideScrollerAdventure.NOAH_JONAH_VOYAGE -> when (stageIndex % 3) {
+        0 -> ParallaxBiomeTheme.OCEAN_ARK_HARBOR
+        1 -> ParallaxBiomeTheme.SOLAR_MEADOW
+        else -> ParallaxBiomeTheme.CELESTIAL_CLOUDS
+    }
+    SideScrollerAdventure.PROPHETS_HEROES_LIGHT -> when (stageIndex % 3) {
+        0 -> ParallaxBiomeTheme.DESERT_CANYON
+        1 -> ParallaxBiomeTheme.STARLIGHT_NIGHT
+        else -> ParallaxBiomeTheme.GALILEE_VALLEY
+    }
+    SideScrollerAdventure.EARTH_RANGERS_RESCUE -> when (stageIndex % 3) {
+        0 -> ParallaxBiomeTheme.REDWOOD_FOREST
+        1 -> ParallaxBiomeTheme.SOLAR_MEADOW
+        else -> ParallaxBiomeTheme.OCEAN_ARK_HARBOR
+    }
+}
+
 @Composable
 fun Hd2dSideScrollerGamePlay(
     adventure: SideScrollerAdventure,
@@ -524,15 +555,27 @@ fun Hd2dSideScrollerGamePlay(
     val groundY = 0.79f
     val controlPrefsState = rememberGameControlPrefs()
     val controlPrefs = controlPrefsState.value
+    val activeAvatar = controlPrefs.resolveAvatarForGame(adventure.id)
+    val genreTag = remember(adventure) { adventure.genreTag() }
     var showCustomizer by remember { mutableStateOf(false) }
 
     var stageIndex by remember(adventure) { mutableIntStateOf(initialStageIndex.coerceIn(0, adventure.stages.lastIndex)) }
     val stage = adventure.stages[stageIndex]
+    val stageBiome = remember(adventure, stageIndex) { adventure.biomeForStage(stageIndex) }
 
     val levelData = remember(adventure, stageIndex) { buildSideScrollerLevel(stage) }
     val platforms = levelData.first
     val obstacles = levelData.third
     val npcWorldX = remember(stage) { (stage.worldWidth * stage.npc.worldXRatio).coerceIn(320f, stage.worldWidth - 360f) }
+
+    // Genre-specific interactive world landmarks
+    val springPadXs = remember(adventure, stageIndex) {
+        if (genreTag == GameGenreTag.PLATFORMER) {
+            listOf(stage.worldWidth * 0.28f, stage.worldWidth * 0.56f, stage.worldWidth * 0.78f)
+        } else emptyList()
+    }
+    val metroidRelicX = remember(adventure, stageIndex) { stage.worldWidth * 0.52f }
+    val sanctumGateX = remember(adventure, stageIndex) { stage.worldWidth - 210f }
 
     var playerX by remember(adventure, stageIndex) { mutableFloatStateOf(90f) }
     var playerY by remember(adventure, stageIndex) { mutableFloatStateOf(groundY) }
@@ -544,8 +587,22 @@ fun Hd2dSideScrollerGamePlay(
     var dashCooldown by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
     var jumpsRemaining by remember(adventure, stageIndex) { mutableIntStateOf(2) }
     var facingRight by remember(adventure, stageIndex) { mutableStateOf(true) }
-    var movingLeft by remember(adventure, stageIndex) { mutableStateOf(false) }
-    var movingRight by remember(adventure, stageIndex) { mutableStateOf(false) }
+
+    // CRITICAL FIX: key movement holds on `adventure` (NOT stageIndex) and reset cleanly on stage change!
+    var movingLeft by remember(adventure) { mutableStateOf(false) }
+    var movingRight by remember(adventure) { mutableStateOf(false) }
+    LaunchedEffect(stageIndex) {
+        movingLeft = false
+        movingRight = false
+    }
+
+    // Metroidvania Relic Key / Triple-Jump Unlock + Roguelite Stacking Run Boons
+    var metroidRelicFound by remember(adventure, stageIndex) { mutableStateOf(genreTag != GameGenreTag.METROIDVANIA) }
+    var rogueSpeedTier by remember(adventure) { mutableIntStateOf(0) }
+    var rogueMagnetTier by remember(adventure) { mutableIntStateOf(0) }
+    var rogueBonusMult by remember(adventure) { mutableIntStateOf(1) }
+    var pendingBoonChoice by remember(adventure, stageIndex) { mutableStateOf(false) }
+
     var collectibles by remember(adventure, stageIndex) { mutableStateOf(levelData.second) }
     var hearts by remember(adventure) { mutableIntStateOf(4) }
     var shieldTimer by remember(adventure, stageIndex) { mutableFloatStateOf(0f) }
@@ -634,7 +691,7 @@ fun Hd2dSideScrollerGamePlay(
                 }
 
                 // Responsive horizontal physics with smooth acceleration, friction & Grace Dash!
-                val maxSpeed = 270f + stageIndex * 8f
+                val maxSpeed = (275f + stageIndex * 8f) * (1f + rogueSpeedTier * 0.18f)
                 val targetVelX = when {
                     dashTimer > 0f -> (if (facingRight) 1f else -1f) * (maxSpeed * 1.95f)
                     movingLeft && !movingRight -> {
@@ -649,7 +706,12 @@ fun Hd2dSideScrollerGamePlay(
                 }
                 val accelRate = if (targetVelX != 0f) 15f else 13f
                 velX += (targetVelX - velX) * (accelRate * dt).coerceAtMost(1f)
-                playerX = (playerX + velX * dt).coerceIn(36f, stage.worldWidth - 40f)
+                val maxWorldRight = if (genreTag == GameGenreTag.METROIDVANIA && !metroidRelicFound) {
+                    sanctumGateX - 18f
+                } else {
+                    stage.worldWidth - 40f
+                }
+                playerX = (playerX + velX * dt).coerceIn(36f, maxWorldRight)
 
                 var floorY = groundY
                 var ridingDx = 0f
@@ -665,11 +727,12 @@ fun Hd2dSideScrollerGamePlay(
                     }
                 }
 
+                val maxJumpsAllowed = if (genreTag == GameGenreTag.METROIDVANIA && metroidRelicFound) 3 else 2
                 val grounded = abs(playerY - floorY) < 0.026f && velY >= 0f
                 if (grounded) {
-                    jumpsRemaining = 2
+                    jumpsRemaining = maxJumpsAllowed
                     coyoteTimer = 0.12f
-                    playerX = (playerX + ridingDx).coerceIn(36f, stage.worldWidth - 40f)
+                    playerX = (playerX + ridingDx).coerceIn(36f, maxWorldRight)
                     if (abs(velX) > 45f) {
                         footstepTimer -= dt
                         if (footstepTimer <= 0f) {
@@ -681,11 +744,29 @@ fun Hd2dSideScrollerGamePlay(
                     coyoteTimer = (coyoteTimer - dt).coerceAtLeast(0f)
                 }
 
-                // Forgiving jump buffer + coyote time + crisp double-jump!
+                // Precision Platformer Golden Spring Geysers launch hero sky-high!
+                if (springPadXs.isNotEmpty() && velY >= -0.05f && abs(playerY - groundY) < 0.045f) {
+                    if (springPadXs.any { abs(playerX - it) < 34f }) {
+                        velY = -1.85f
+                        jumpsRemaining = maxJumpsAllowed
+                        runScore += 75
+                        playSfx(GameSfxType.BLESSING_CHIME)
+                    }
+                }
+
+                // Metroidvania Relic Pedestal unlocks Triple-Jump & unseals Sanctum Gate!
+                if (genreTag == GameGenreTag.METROIDVANIA && !metroidRelicFound && abs(playerX - metroidRelicX) < 42f && abs(playerY - 0.56f) < 0.22f) {
+                    metroidRelicFound = true
+                    jumpsRemaining = 3
+                    runScore += 450
+                    playSfx(GameSfxType.VICTORY_FANFARE)
+                }
+
+                // Forgiving jump buffer + coyote time + double/triple jump!
                 if (jumpBufferTimer > 0f && (jumpsRemaining > 0 || coyoteTimer > 0f)) {
-                    val isFirstJump = grounded || coyoteTimer > 0f || jumpsRemaining == 2
+                    val isFirstJump = grounded || coyoteTimer > 0f || jumpsRemaining == maxJumpsAllowed
                     velY = if (isFirstJump) -1.32f else -1.18f
-                    jumpsRemaining = if (isFirstJump) 1 else 0
+                    jumpsRemaining = (jumpsRemaining - 1).coerceAtLeast(0)
                     coyoteTimer = 0f
                     jumpBufferTimer = 0f
                     playSfx(GameSfxType.JUMP)
@@ -703,24 +784,26 @@ fun Hd2dSideScrollerGamePlay(
                 if (!npcTalked && abs(playerX - npcWorldX) < 58f && abs(playerY - groundY) < 0.16f) {
                     npcTalked = true
                     activeNpcBanner = true
-                    runScore += 300
+                    runScore += 300 * rogueBonusMult
                     playSfx(GameSfxType.NPC_TALK)
                 }
 
-                // Collect items with combo points, shield stars & chime SFX
+                // Collect items with combo points, Roguelite magnet reach, shield stars & chime SFX
+                val reachX = 38f + rogueMagnetTier * 36f
+                val reachY = 0.12f + rogueMagnetTier * 0.07f
                 var changed = false
                 val updated = collectibles.map { item ->
-                    if (!item.collected && abs(playerX - item.x) < 36f && abs(playerY - item.y) < 0.115f) {
+                    if (!item.collected && abs(playerX - item.x) < reachX && abs(playerY - item.y) < reachY) {
                         changed = true
                         comboCount = (comboCount + 1).coerceAtMost(5)
                         comboTimer = 3.8f
                         val pts = if (item.isShieldStar) {
                             shieldTimer = 6.8f
                             playSfx(GameSfxType.BLESSING_CHIME)
-                            250 * comboCount
+                            250 * comboCount * rogueBonusMult
                         } else {
                             playSfx(GameSfxType.COLLECT_ROSE)
-                            100 * comboCount
+                            100 * comboCount * rogueBonusMult
                         }
                         runScore += pts
                         item.copy(collected = true)
@@ -736,7 +819,7 @@ fun Hd2dSideScrollerGamePlay(
                             if (shieldTimer > 0f || dashTimer > 0f) {
                                 if (shieldTimer > 0f) shieldTimer = 0f
                                 invulnTimer = 0.9f
-                                runScore += 200
+                                runScore += 200 * rogueBonusMult
                                 playSfx(GameSfxType.BLESSING_CHIME)
                             } else {
                                 invulnTimer = 1.4f
@@ -753,10 +836,13 @@ fun Hd2dSideScrollerGamePlay(
 
                 // Reach golden finish shrine at right end
                 if (playerX >= stage.worldWidth - 115f) {
-                    val stageBonus = 500 + (stage.stageNumber * 250) + (hearts * 120)
+                    val stageBonus = (500 + (stage.stageNumber * 250) + (hearts * 120)) * rogueBonusMult
                     lastStageBonus = stageBonus
                     runScore += stageBonus
                     stageWon = true
+                    if (genreTag == GameGenreTag.ROGUELITE && stageIndex < adventure.stages.lastIndex) {
+                        pendingBoonChoice = true
+                    }
                     playSfx(GameSfxType.VICTORY_FANFARE)
                     onStageClearedPoints(adventure.id, stageBonus + 300, runScore, stage.stageNumber)
                     if (stageIndex == adventure.stages.lastIndex) {
@@ -781,42 +867,20 @@ fun Hd2dSideScrollerGamePlay(
     val progressPct = ((playerX / (stage.worldWidth - 115f)) * 100f).toInt().coerceIn(0, 100)
     val nearNpc = abs(playerX - npcWorldX) < 115f
 
-    val viewportContent: @Composable (Modifier) -> Unit = { boxMod ->
+    val viewportContent: @Composable (Modifier, Boolean) -> Unit = { boxMod, isEdgeToEdge ->
         Box(
             modifier = boxMod
-                .clip(RoundedCornerShape(20.dp))
+                .then(if (isEdgeToEdge) Modifier else Modifier.clip(RoundedCornerShape(20.dp)))
                 .background(Color(0xFF102038))
         ) {
-            val parallaxNorm = (playerX / stage.worldWidth).coerceIn(0f, 1f)
-            Image(
-                painter = painterResource(id = stage.bgArtworkRes),
-                contentDescription = stage.nameEn,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = 1.38f
-                        scaleY = 1.18f
-                        translationX = (0.5f - parallaxNorm) * 165f
-                    }
-            )
-            Box(modifier = Modifier.fillMaxSize().background(stage.skyOverlayColor))
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color(0x3C0D1B2E), Color.Transparent, Color.Transparent, Color(0x5C0D1B2E))
-                        )
-                    )
-            )
-
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
                 val camX = (playerX - w * 0.34f).coerceIn(0f, (stage.worldWidth - w).coerceAtLeast(0f))
 
-                drawAnimatedGameEnvironment(
+                // 5-Layer Multi-Depth Scrolling Scenic Parallax Biome (NO awkward portrait backdrops!)
+                drawMultiLayerParallaxBiome(
+                    biome = stageBiome,
                     elapsedSec = elapsedSec,
                     camX = camX,
                     groundYNorm = groundY,
@@ -824,10 +888,50 @@ fun Hd2dSideScrollerGamePlay(
                     particleColor = stage.particleColor
                 )
 
-                // Ground Layer
+                // Textured Ground Layer with Grass Blades / Pebbles
                 val gY = h * groundY
                 drawRect(color = stage.groundDeepColor, topLeft = Offset(0f, gY), size = Size(w, h - gY))
-                drawRect(color = stage.groundTopColor, topLeft = Offset(0f, gY), size = Size(w, 12.dp.toPx()))
+                drawRect(color = stage.groundTopColor, topLeft = Offset(0f, gY), size = Size(w, 13.dp.toPx()))
+                val tuftStep = 72f
+                val firstTuft = ((camX / tuftStep).toInt() - 1) * tuftStep
+                var gx = firstTuft
+                while (gx < camX + w + tuftStep) {
+                    val sx = gx - camX
+                    drawOval(color = stage.groundTopColor.copy(alpha = 0.85f), topLeft = Offset(sx, gY - 5f), size = Size(24f, 10f))
+                    drawCircle(color = Color(0x33FFFFFF), radius = 4f, center = Offset(sx + 26f, gY + 26f))
+                    gx += tuftStep
+                }
+
+                // Precision Platformer Spring Geysers
+                springPadXs.forEach { spx ->
+                    val screenSpX = spx - camX
+                    if (screenSpX > -40f && screenSpX < w + 40f) {
+                        val bounceGlow = 0.7f + 0.3f * sin(elapsedSec * 7f)
+                        drawCircle(Color(0x667EE8FF).copy(alpha = bounceGlow), radius = 24f, center = Offset(screenSpX, gY - 12f))
+                        drawRoundRect(Color(0xFFFFD54F), Offset(screenSpX - 18f, gY - 12f), Size(36f, 12f), CornerRadius(6f, 6f))
+                        drawRoundRect(Color(0xFF00ACC1), Offset(screenSpX - 12f, gY - 20f), Size(24f, 8f), CornerRadius(4f, 4f))
+                    }
+                }
+
+                // Metroidvania Relic Pedestal & Sanctum Gate Barrier
+                if (genreTag == GameGenreTag.METROIDVANIA) {
+                    val rx = metroidRelicX - camX
+                    if (!metroidRelicFound && rx > -50f && rx < w + 50f) {
+                        val ry = h * 0.56f + sin(elapsedSec * 4f) * 6f
+                        drawCircle(Color(0x88CE93D8), radius = 30f, center = Offset(rx, ry))
+                        drawCircle(Color(0xFFFFE066), radius = 14f, center = Offset(rx, ry))
+                        drawCircle(Color.White, radius = 6f, center = Offset(rx, ry))
+                    }
+                    val gxGate = sanctumGateX - camX
+                    if (!metroidRelicFound && gxGate > -30f && gxGate < w + 30f) {
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(listOf(Color(0xCCAB47BC), Color(0xEEFFD54F))),
+                            topLeft = Offset(gxGate - 8f, gY - 150f),
+                            size = Size(16f, 150f),
+                            cornerRadius = CornerRadius(8f, 8f)
+                        )
+                    }
+                }
 
                 // Platforms
                 platforms.forEach { p ->
@@ -927,7 +1031,7 @@ fun Hd2dSideScrollerGamePlay(
                     drawRect(color = Color(0xFFFFF4BD), topLeft = Offset(goalX - 8f, gY - 96f), size = Size(16f, 4.5f))
                 }
 
-                // Stylized Selected Playable Hero Sprite (Anime / Cartoony / Realistic!)
+                // Larger, Richly Textured Story-Matched Playable Hero Sprite!
                 val sx = playerX - camX
                 val sy = h * playerY
                 val blink = invulnTimer > 0f && ((elapsedSec * 16f).toInt() % 2 == 0)
@@ -938,10 +1042,29 @@ fun Hd2dSideScrollerGamePlay(
                         facingRight = facingRight,
                         isMoving = abs(velX) > 20f,
                         elapsedSec = elapsedSec,
-                        avatar = controlPrefs.avatar,
+                        avatar = activeAvatar,
                         style = adventure.visualStyle,
                         shieldActive = shieldTimer > 0f,
                         dashActive = dashTimer > 0f
+                    )
+                }
+            }
+
+            // Metroidvania Relic Hint Pill when gate is still sealed
+            if (genreTag == GameGenreTag.METROIDVANIA && !metroidRelicFound && !stageWon) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xCC5E248C),
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = if (isEdgeToEdge) 52.dp else 8.dp, end = 10.dp)
+                ) {
+                    Text(
+                        text = if (isEs) "Busca la Reliquia (Triple Salto + Llave)" else "Find Relic Orb (Triple-Jump + Gate Key)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFFFF2B2),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }
@@ -959,27 +1082,29 @@ fun Hd2dSideScrollerGamePlay(
                 )
             }
 
-            // Stage Clear / Grand Victory Overlay
+            // Stage Clear / Roguelite Grace Boon Draft / Grand Victory Overlay
             if (stageWon) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xDD102138)),
+                        .background(Color(0xE0102138)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
+                        modifier = Modifier.padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD863), modifier = Modifier.size(44.dp))
+                        Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD863), modifier = Modifier.size(40.dp))
                         Text(
                             text = if (allCleared) {
                                 if (isEs) adventure.victoryTitleEs else adventure.victoryTitleEn
+                            } else if (pendingBoonChoice) {
+                                if (isEs) "¡Elige 1 de 3 Bendiciones Roguelite!" else "Roguelite Boon • Pick 1 of 3 Upgrades!"
                             } else {
                                 if (isEs) "¡Nivel ${stage.stageNumber}/$totalStages Completado!" else "Stage ${stage.stageNumber}/$totalStages Cleared!"
                             },
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -992,35 +1117,74 @@ fun Hd2dSideScrollerGamePlay(
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFF6E7C8)
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (!allCleared) {
+                        if (pendingBoonChoice && !allCleared) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(
                                     onClick = {
+                                        rogueSpeedTier++
+                                        pendingBoonChoice = false
                                         stageIndex += 1
                                         stageWon = false
-                                    },
-                                    modifier = Modifier.testTag("game_next_stage_button")
-                                ) {
-                                    Text(if (isEs) "Siguiente (${stageIndex + 2}/$totalStages)" else "Next Level (${stageIndex + 2}/$totalStages)")
-                                    Spacer(Modifier.width(4.dp))
-                                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
-                                }
-                            } else {
-                                Button(
-                                    onClick = {
-                                        stageIndex = 0
-                                        runScore = 0
-                                        hearts = 4
-                                        allCleared = false
-                                        stageWon = false
-                                        restartKey++
                                     }
                                 ) {
-                                    Text(if (isEs) "Jugar Otra Vez" else "Play All $totalStages Again")
+                                    Text(if (isEs) "Botas +Velocidad" else "Zephyr Speed+")
+                                }
+                                Button(
+                                    onClick = {
+                                        rogueMagnetTier++
+                                        pendingBoonChoice = false
+                                        stageIndex += 1
+                                        stageWon = false
+                                    }
+                                ) {
+                                    Text(if (isEs) "Imán de Luz" else "Magnet Halo+")
+                                }
+                                Button(
+                                    onClick = {
+                                        rogueBonusMult = (rogueBonusMult + 1).coerceAtMost(4)
+                                        hearts = (hearts + 1).coerceAtMost(4)
+                                        pendingBoonChoice = false
+                                        stageIndex += 1
+                                        stageWon = false
+                                    }
+                                ) {
+                                    Text(if (isEs) "2x Puntos +Vida" else "2x Pts +Heart")
                                 }
                             }
-                            OutlinedButton(onClick = onClose) {
-                                Text(if (isEs) "Salir" else "Arcade", color = Color.White)
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (!allCleared) {
+                                    Button(
+                                        onClick = {
+                                            stageIndex += 1
+                                            stageWon = false
+                                        },
+                                        modifier = Modifier.testTag("game_next_stage_button")
+                                    ) {
+                                        Text(if (isEs) "Siguiente (${stageIndex + 2}/$totalStages)" else "Next Level (${stageIndex + 2}/$totalStages)")
+                                        Spacer(Modifier.width(4.dp))
+                                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = {
+                                            stageIndex = 0
+                                            runScore = 0
+                                            hearts = 4
+                                            rogueSpeedTier = 0
+                                            rogueMagnetTier = 0
+                                            rogueBonusMult = 1
+                                            allCleared = false
+                                            stageWon = false
+                                            restartKey++
+                                        }
+                                    ) {
+                                        Text(if (isEs) "Jugar Otra Vez" else "Play All $totalStages Again")
+                                    }
+                                }
+                                OutlinedButton(onClick = onClose) {
+                                    Text(if (isEs) "Salir" else "Arcade", color = Color.White)
+                                }
                             }
                         }
                     }
@@ -1090,61 +1254,82 @@ fun Hd2dSideScrollerGamePlay(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
         if (isLandscape) {
-            // Widescreen Landscape Mode: Compact Top HUD + Full-Height Viewport with Ergonomic Side Controls
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                SideScrollerCompactHud(
-                    stage = stage,
-                    totalStages = totalStages,
-                    adventure = adventure,
-                    isEs = isEs,
-                    collectedCount = collectedCount,
-                    totalCollectibles = collectibles.size,
-                    progressPct = progressPct,
-                    runScore = runScore,
-                    comboCount = comboCount,
-                    shieldTimer = shieldTimer,
-                    hearts = hearts,
-                    playingGameMusic = playingGameMusic,
-                    onClose = onClose,
-                    onToggleMusic = { SacredMusicEngine.toggleTrack(stage.musicTrack) },
-                    onOpenCustomizer = { showCustomizer = true },
-                    onRestart = {
-                        playerX = 90f; playerY = groundY; velX = 0f; velY = 0f
-                        hearts = 4; shieldTimer = 0f; comboCount = 0
-                        collectibles = levelData.second; stageWon = false; npcTalked = false
-                        activeNpcBanner = false; restartKey++
-                    }
-                )
-                Box(
+            // TRUE Full-Screen Unclipped Landscape Mode: Edge-to-Edge Viewport + Sleek Translucent Floating Top HUD Pill!
+            Box(modifier = Modifier.fillMaxSize()) {
+                viewportContent(Modifier.fillMaxSize(), true)
+
+                // Compact translucent single-row floating HUD overlaid cleanly at top (ZERO cut-off!)
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xB80E1C33),
+                    border = BorderStroke(1.dp, Color(0x55FFE082)),
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    viewportContent(Modifier.fillMaxSize())
                     Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = (6f + controlPrefs.bottomLiftDp * 0.5f).dp),
-                        horizontalArrangement = if (controlPrefs.handedness == ControlHandedness.COMPACT_CENTER) {
-                            Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
-                        } else {
-                            Arrangement.SpaceBetween
-                        },
-                        verticalAlignment = Alignment.Bottom
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (controlPrefs.handedness == ControlHandedness.LEFT_HANDED) {
-                            actionButtons()
-                            moveButtons()
-                        } else {
-                            moveButtons()
-                            actionButtons()
+                        IconButton(onClick = onClose, modifier = Modifier.testTag("game_close_button")) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (isEs) "Volver" else "Back", tint = Color.White)
                         }
+                        Text(
+                            text = if (isEs) "Nv ${stage.stageNumber}/$totalStages • $runScore pts • $progressPct%" else "Lv ${stage.stageNumber}/$totalStages • $runScore pts • $progressPct%",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFFFF3C4)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            repeat(4) { i ->
+                                Icon(
+                                    imageVector = Icons.Rounded.Favorite,
+                                    contentDescription = null,
+                                    tint = if (i < hearts) Color(0xFFFF4D6D) else Color(0x44FFFFFF),
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                        IconButton(onClick = { showCustomizer = true }, modifier = Modifier.testTag("game_open_customizer_button")) {
+                            Icon(Icons.Rounded.Tune, contentDescription = if (isEs) "Ajustes" else "Customize", tint = Color(0xFFFFE082))
+                        }
+                        IconButton(onClick = { SacredMusicEngine.toggleTrack(stage.musicTrack) }) {
+                            Icon(
+                                imageVector = if (playingGameMusic) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
+                                contentDescription = if (isEs) "Música" else "Music",
+                                tint = Color.White
+                            )
+                        }
+                        IconButton(onClick = {
+                            playerX = 90f; playerY = groundY; velX = 0f; velY = 0f
+                            hearts = 4; shieldTimer = 0f; comboCount = 0
+                            collectibles = levelData.second; stageWon = false; npcTalked = false
+                            activeNpcBanner = false; restartKey++
+                        }) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = if (isEs) "Reiniciar" else "Restart", tint = Color.White)
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = (6f + controlPrefs.bottomLiftDp * 0.4f).dp),
+                    horizontalArrangement = if (controlPrefs.handedness == ControlHandedness.COMPACT_CENTER) {
+                        Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally)
+                    } else {
+                        Arrangement.SpaceBetween
+                    },
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    if (controlPrefs.handedness == ControlHandedness.LEFT_HANDED) {
+                        actionButtons()
+                        moveButtons()
+                    } else {
+                        moveButtons()
+                        actionButtons()
                     }
                 }
             }
@@ -1184,7 +1369,8 @@ fun Hd2dSideScrollerGamePlay(
                 viewportContent(
                     Modifier
                         .fillMaxWidth()
-                        .height(320.dp)
+                        .height(340.dp),
+                    false
                 )
 
                 Spacer(Modifier.height(controlPrefs.bottomLiftDp.dp))

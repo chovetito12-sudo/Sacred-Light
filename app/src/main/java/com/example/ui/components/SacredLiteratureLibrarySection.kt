@@ -69,6 +69,7 @@ import com.example.data.model.CompanionMode
 import com.example.data.offline.OfflineSacredLiteratureData
 import com.example.data.offline.SacredClassicBook
 import com.example.data.offline.SacredLiteratureCategory
+import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.VoiceProfile
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -223,8 +224,15 @@ fun SacredLiteratureLibrarySection(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.Top
                     ) {
+                        val coverThumb = remember(book.id, book.freeEbookUrl) {
+                            UniqueSacredArtworkResolver.bookCoverThumbnailUrl(
+                                bookUrl = book.freeEbookUrl,
+                                context = context,
+                                fallbackId = book.id
+                            )
+                        }
                         BundledOfflineAssetImage(
-                            imageUriOrPath = null,
+                            imageUriOrPath = coverThumb,
                             fallbackDrawableRes = bookThumbRes,
                             contentDescription = title,
                             contentScale = ContentScale.Crop,
@@ -232,7 +240,7 @@ fun SacredLiteratureLibrarySection(
                             fullscreenTitle = title,
                             fullscreenSubtitle = "$author • ${book.year}",
                             modifier = Modifier
-                                .size(68.dp)
+                                .size(72.dp)
                                 .clip(RoundedCornerShape(12.dp))
                         )
                         Column(modifier = Modifier.weight(1f)) {

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Poll
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,6 +59,7 @@ import com.example.data.community.CommunitySuggestion
 import com.example.data.community.PollVoteChoice
 import com.example.data.community.SuggestionCategory
 import com.example.data.community.SuggestionPollVote
+import com.example.util.AppUpdateAndSupportHelper
 import kotlinx.coroutines.launch
 
 /**
@@ -74,11 +78,13 @@ fun PermanentFeedbackAndPollsView(
     onNotice: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var titleDraft by remember { mutableStateOf("") }
     var bodyDraft by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(SuggestionCategory.NEW_FEATURE) }
     var filterCategory by remember { mutableStateOf<SuggestionCategory?>(null) }
+    var notifyCreatorEmail by remember { mutableStateOf(true) }
 
     val visibleSuggestions = remember(suggestions, filterCategory) {
         if (filterCategory == null) suggestions
@@ -219,10 +225,43 @@ fun PermanentFeedbackAndPollsView(
                         .testTag("suggestion_body_input")
                 )
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Email,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = if (isEs) "Notificar al creador por correo (${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL})"
+                            else "Email creator alert (${AppUpdateAndSupportHelper.DEVELOPER_CONTACT_EMAIL}) on submit",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = notifyCreatorEmail,
+                        onCheckedChange = { notifyCreatorEmail = it },
+                        modifier = Modifier.testTag("suggestion_notify_creator_email_switch")
+                    )
+                }
+
                 Button(
                     onClick = {
+                        val submittedTitle = titleDraft
+                        val submittedBody = bodyDraft
+                        val catLabel = if (isEs) selectedCategory.labelEs else selectedCategory.labelEn
                         scope.launch {
-                            repo.createSuggestion(titleDraft, bodyDraft, selectedCategory, isEs)
+                            repo.createSuggestion(submittedTitle, submittedBody, selectedCategory, isEs)
                                 .onSuccess {
                                     titleDraft = ""
                                     bodyDraft = ""
@@ -231,6 +270,15 @@ fun PermanentFeedbackAndPollsView(
                                         else "✓ Petition verified & published with a live community poll!",
                                         false
                                     )
+                                    if (notifyCreatorEmail) {
+                                        AppUpdateAndSupportHelper.notifyDeveloperOfSuggestion(
+                                            context = context,
+                                            title = submittedTitle,
+                                            body = submittedBody,
+                                            categoryLabel = catLabel,
+                                            isEs = isEs
+                                        )
+                                    }
                                 }
                                 .onFailure { e ->
                                     onNotice(e.message ?: "Blocked by moderation.", true)
@@ -244,8 +292,8 @@ fun PermanentFeedbackAndPollsView(
                     Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        if (isEs) "Verificar y Publicar Petición con Encuesta"
-                        else "Auto-Check & Post Petition with Poll"
+                        if (isEs) "Verificar, Publicar y Notificar"
+                        else "Auto-Check, Post Poll & Notify Creator"
                     )
                 }
             }
@@ -545,6 +593,7 @@ private fun SuggestionPollCard(
                 }
             }
 
+            val cardContext = LocalContext.current
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -553,13 +602,32 @@ private fun SuggestionPollCard(
                 Text(
                     text = "${if (isEs) "Propuesto por" else "Petitioned by"} ${suggestion.authorName}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
                 )
-                if (suggestion.authorId != myUid) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(
-                        onClick = { onStartDirectChat(suggestion.authorId, suggestion.authorName) }
+                        onClick = {
+                            AppUpdateAndSupportHelper.notifyDeveloperOfSuggestion(
+                                context = cardContext,
+                                title = suggestion.title,
+                                body = suggestion.body,
+                                categoryLabel = if (isEs) cat.labelEs else cat.labelEn,
+                                isEs = isEs
+                            )
+                        },
+                        modifier = Modifier.testTag("email_creator_suggestion_${suggestion.id}")
                     ) {
-                        Text(if (isEs) "Mensaje" else "Chat 1-on-1")
+                        Icon(Icons.Rounded.Email, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (isEs) "Enviar Correo" else "Email Alert")
+                    }
+                    if (suggestion.authorId != myUid) {
+                        OutlinedButton(
+                            onClick = { onStartDirectChat(suggestion.authorId, suggestion.authorName) }
+                        ) {
+                            Text(if (isEs) "Mensaje" else "Chat 1-on-1")
+                        }
                     }
                 }
             }

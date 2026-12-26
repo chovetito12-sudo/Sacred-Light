@@ -445,7 +445,8 @@ class AudioCompanionManager(context: Context) {
                         (!v.isNetworkConnectionRequired || online)
                 }
                 ?.sortedWith(
-                    compareBy<Voice> { it.isNetworkConnectionRequired }
+                    // Prefer highest naturalness/neural quality first so voices sound fluid, warm & human
+                    compareByDescending<Voice> { voiceNaturalnessScore(it, online) }
                         .thenByDescending { it.quality }
                         .thenBy { it.latency }
                         .thenBy { it.name }
@@ -495,14 +496,16 @@ class AudioCompanionManager(context: Context) {
                         .replace("-local", "")
                         .replace("-network", "")
                 }
-                val preferredCountry = when {
-                    wantsGentleSpanishAccent && language == AppLanguage.SPANISH -> "MX"
-                    language == AppLanguage.ENGLISH -> "US"
-                    else -> null
+                val preferredCountries = when {
+                    wantsGentleSpanishAccent && language == AppLanguage.SPANISH -> listOf("MX", "US", "ES")
+                    language == AppLanguage.SPANISH -> listOf("US", "MX", "ES")
+                    language == AppLanguage.ENGLISH -> listOf("US", "GB", "AU")
+                    else -> emptyList()
                 }
-                val regionalPool = if (preferredCountry != null) {
-                    distinctSpeakers.filter { it.locale?.country.equals(preferredCountry, ignoreCase = true) }
-                        .ifEmpty { distinctSpeakers }
+                val regionalPool = if (preferredCountries.isNotEmpty()) {
+                    distinctSpeakers.filter { v ->
+                        preferredCountries.any { c -> v.locale?.country.equals(c, ignoreCase = true) }
+                    }.ifEmpty { distinctSpeakers }
                 } else {
                     distinctSpeakers
                 }
@@ -524,7 +527,6 @@ class AudioCompanionManager(context: Context) {
         // so engine.setLanguage() never overwrites the gender-matched voice back to system default!
         if (chosen != null) {
             try {
-                // Ensure engine locale matches the chosen voice's own locale first, then lock the exact Voice
                 engine.language = chosen.locale
                 engine.voice = chosen
             } catch (_: Exception) {
@@ -542,25 +544,66 @@ class AudioCompanionManager(context: Context) {
             }
         }
 
-        // Preserve clearly audible pitch & pace differences across all character presets while
-        // enforcing unmistakable male/female vocal timbre if the device lacks a matching gender pack.
+        // Natural, fluid vocal timbre: keep pitch close to 1.0 when native gender voice is matched
+        // so Mary, Jesus, and St. Juan Diego sound warm, expressive, and never robotic or choppy.
         val effectivePitch = when {
-            profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.75f).coerceIn(0.66f, 0.80f)
-            profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.15f).coerceIn(1.10f, 1.24f)
-            else -> profile.pitch.coerceIn(0.72f, 1.22f)
+            profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.78f).coerceIn(0.68f, 0.80f)
+            profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.12f).coerceIn(1.06f, 1.16f)
+            profile.preferFemale == true -> profile.pitch.coerceIn(0.96f, 1.08f)
+            profile.preferFemale == false -> profile.pitch.coerceIn(0.82f, 0.96f)
+            else -> profile.pitch.coerceIn(0.85f, 1.08f)
         }
-        val effectiveRate = profile.rate.coerceIn(0.76f, 1.14f)
+        val effectiveRate = when (profile) {
+            is VoiceProfile.Mary -> profile.rate.coerceIn(0.90f, 1.03f)
+            is VoiceProfile.Jesus -> profile.rate.coerceIn(0.89f, 1.03f)
+            else -> profile.rate.coerceIn(0.88f, 1.06f)
+        }
         engine.setPitch(effectivePitch)
         engine.setSpeechRate(effectiveRate)
     }
 
+    private fun voiceNaturalnessScore(voice: Voice, isOnline: Boolean): Int {
+        val name = voice.name.lowercase(Locale.ROOT)
+        var score = 0
+        // High-definition Neural / WaveNet / Studio / Chirp voices sound dramatically warmer & smoother
+        if (name.contains("neural") || name.contains("wavenet") || name.contains("studio") || name.contains("chirp")) {
+            score += 40
+        }
+        if (voice.quality >= Voice.QUALITY_VERY_HIGH) {
+            score += 30
+        } else if (voice.quality >= Voice.QUALITY_HIGH) {
+            score += 20
+        } else if (voice.quality >= Voice.QUALITY_NORMAL) {
+            score += 10
+        }
+        // When online, Google's -network voices are noticeably smoother & more human than compact local voices;
+        // when offline, only local voices pass the filter above.
+        if (isOnline && voice.isNetworkConnectionRequired) {
+            score += 12
+        } else if (!voice.isNetworkConnectionRequired && voice.quality >= Voice.QUALITY_HIGH) {
+            score += 8
+        }
+        // Known warm conversational Google EN/ES voices get a gentle smoothness boost
+        if (name.contains("tpf") || name.contains("iog") || name.contains("sfg") || name.contains("esf") ||
+            name.contains("sfb") || name.contains("eea") || name.contains("tpd") || name.contains("iom") ||
+            name.contains("iol") || name.contains("esd") || name.contains("eed") || name.contains("eef")
+        ) {
+            score += 6
+        }
+        return score
+    }
+
     private fun prepareNaturalSpeechText(raw: String): String {
-        // Gentle phrasing cleanup so TTS reads warmly and fluidly without reading stray markdown symbols
+        // Gentle phrasing cleanup so TTS reads warmly, smoothly, and fluidly without choppy pauses or symbols
         return raw
             .replace("*", "")
             .replace("#", "")
+            .replace("•", ", ")
             .replace("—", ", ")
             .replace("–", ", ")
+            .replace("...", ", ")
+            .replace("…", ", ")
+            .replace(Regex("\\s{2,}"), " ")
             .trim()
     }
 
@@ -1013,33 +1056,45 @@ internal object VoiceGenderClassifier {
     private val TOKEN_SPLIT_REGEX = Regex("[^a-z0-9]+")
 
     private val FEMALE_TOKENS = setOf(
-        // Google TTS English female voice codes
-        "sfg", "sfb", "tpf", "tpc", "iob", "iog",
-        "gba", "gbc", "aua", "auc", "ena", "end", "usf", "ief", "ing", "inc", "ine",
-        // Google TTS Spanish female voice codes
-        "esf", "eea", "eec", "eed", "esg", "mxc", "mxd", "esb", "esa",
+        // Google TTS English female voice codes (US, GB, AU, IN)
+        "sfg", "sfb", "tpf", "tpc", "iob", "iog", "iog",
+        "gba", "gbc", "gbg", "fis",
+        "aua", "auc", "afh",
+        "ena", "enc", "end", "ahp", "cxx", "usf", "ief", "ing", "inc", "ine",
+        // Google TTS Spanish female voice codes (es-US, es-ES, es-MX)
+        // NOTE: eed & eef & esd are MALE in Google Speech Services! eea, eec, eee, esf, esc, sfb are FEMALE!
+        "esf", "esc", "esg", "esb", "esa",
+        "eea", "eec", "eee",
+        "mxc", "mxd", "mxf",
+        // Google Cloud / Neural2 / Wavenet female suffixes
+        "studioo",
         // Samsung / OEM / generic female codes
         "female", "mujer", "femenina", "femenino", "f", "sf", "f00", "f01", "f02", "f03", "f04", "f1", "f2",
-        // Named voices
+        // Named voices (EN & ES)
         "elena", "monica", "paulina", "lucia", "sofia", "marisol", "conchita",
         "penelope", "lupe", "dalia", "paloma", "samantha", "victoria", "karen",
         "joanna", "salli", "kendra", "jenny", "carmen", "valeria", "isabella",
-        "maria", "clara", "hannah", "aria", "emma", "olivia", "ava", "sophia", "mia"
+        "maria", "clara", "hannah", "aria", "emma", "olivia", "ava", "sophia", "mia",
+        "laura", "camila", "gabriela", "natalia", "veronica", "angelica", "jimena", "rosa", "grace"
     )
 
     private val MALE_TOKENS = setOf(
-        // Google TTS English male voice codes
-        "iol", "iom", "tpd", "gbb", "gbd", "rjs", "fis",
-        "aub", "aud", "enc", "ene", "usm", "iem", "ind", "inf",
-        // Google TTS Spanish male voice codes
-        "esd", "eef", "eee", "mxa", "mxb", "esc", "ese",
+        // Google TTS English male voice codes (US, GB, AU, IN)
+        "iol", "iom", "tpd", "tpe",
+        "gbb", "gbd", "rjs",
+        "aub", "aud",
+        "ene", "usm", "iem", "ind", "inf", "cid",
+        // Google TTS Spanish male voice codes (es-US, es-ES, es-MX)
+        "esd", "ese", "eed", "eef", "mxa", "mxb", "mxe",
+        // Google Cloud / Neural2 / Wavenet male suffixes
+        "studioq",
         // Samsung / OEM / generic male codes
         "male", "hombre", "masculino", "masculina", "m", "sm", "m00", "m01", "m02", "m03", "m04", "m1", "m2",
-        // Named voices
+        // Named voices (EN & ES)
         "jorge", "carlos", "diego", "enrique", "miguel", "andres", "alvaro",
         "sergio", "tomas", "matthew", "joey", "justin", "daniel", "arthur", "alex",
         "david", "gabriel", "mateo", "rafael", "jose", "antonio", "pedro", "lucas",
-        "noah", "liam", "ethan", "james", "william"
+        "noah", "liam", "ethan", "james", "william", "rodrigo", "pablo", "hector", "raul", "luis", "juan"
     )
 
     fun classify(voiceName: String, featuresRaw: String = ""): AudioCompanionManager.VoiceGender {
@@ -1061,11 +1116,29 @@ internal object VoiceGenderClassifier {
             return AudioCompanionManager.VoiceGender.MALE
         }
 
+        // Exact token match against verified Google/Samsung/Android EN & ES voice IDs
         if (combinedTokens.any { it in FEMALE_TOKENS }) {
             return AudioCompanionManager.VoiceGender.FEMALE
         }
         if (combinedTokens.any { it in MALE_TOKENS }) {
             return AudioCompanionManager.VoiceGender.MALE
+        }
+
+        // Standard Google Neural2 / Wavenet EN/ES letter convention (e.g. en-us-wavenet-d = male, -f = female)
+        if (lowerName.contains("wavenet") || lowerName.contains("neural2") || lowerName.contains("standard")) {
+            val lastSeg = lowerName.substringAfterLast('-')
+            when (lastSeg) {
+                "a", "b", "d", "i", "j" -> if (lowerName.startsWith("en-us") && lastSeg != "c" && lastSeg != "e" && lastSeg != "f" && lastSeg != "g" && lastSeg != "h") {
+                    return AudioCompanionManager.VoiceGender.MALE
+                }
+                "c", "e", "f", "g", "h" -> return AudioCompanionManager.VoiceGender.FEMALE
+            }
+            if (lowerName.startsWith("es-")) {
+                when (lastSeg) {
+                    "b", "c" -> return AudioCompanionManager.VoiceGender.MALE
+                    "a", "d", "f" -> return AudioCompanionManager.VoiceGender.FEMALE
+                }
+            }
         }
 
         // Substring check for compound names without delimiters (e.g. "SamsungFemale01", "en-US-SMTm00", "en-US-SMTf00")

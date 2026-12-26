@@ -539,8 +539,8 @@ fun TodayScreen(
                                 add(
                                     HomeFeatureTileSpec(
                                         tag = "today_tile_world_bibles",
-                                        title = if (strings.isEs) "115+ Biblias e Historia" else "115+ World Bibles",
-                                        subtitle = if (strings.isEs) "EN, ES, Arameo, Griego, Latín, Etíope y SUD" else "EN, ES, Aramaic, Greek, Latin, Ethiopian & LDS",
+                                        title = if (strings.isEs) "${com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias 100% Offline" else "${com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Offline Bibles",
+                                        subtitle = if (strings.isEs) "Todas listas sin descarga • EN, ES, Griego, Latín, Arameo, Etíope y SUD" else "All ready offline • EN, ES, Greek, Latin, Aramaic, Ethiopian & LDS",
                                         icon = Icons.AutoMirrored.Rounded.MenuBook,
                                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.88f),
                                         onClick = { onOpenTreasuryTab(3) }

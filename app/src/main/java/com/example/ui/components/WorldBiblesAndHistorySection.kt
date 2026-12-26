@@ -140,21 +140,23 @@ fun WorldBiblesAndHistorySection(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
+                        val totalEditions = OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
                         Text(
                             text = if (isEs) {
-                                "Biblias del Mundo e Historia (${OfflineWorldBiblesAndHistoryData.allWorldEditions.size} Ediciones Offline)"
+                                "Biblias del Mundo e Historia ($totalEditions Ediciones 100% Offline)"
                             } else {
-                                "World Bibles & Translation History (${OfflineWorldBiblesAndHistoryData.allWorldEditions.size} Offline Editions)"
+                                "World Bibles & Translation History ($totalEditions Editions • 100% Offline)"
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
+                    val totalEditionsSummary = OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
                     Text(
                         text = if (isEs) {
-                            "12 Biblias Completas 100% offline (todos los libros, capítulos y versículos en Inglés Católico y Protestante, Español Católico y Reina-Valera, Latín Vulgata, Griego Koiné, Arameo Peshitta y Libro de Mormón) + comparador de 120 ediciones, Biblia Etíope e Historia Bíblica."
+                            "Las $totalEditionsSummary ediciones están sincronizadas y listas 100% sin internet desde el primer momento (sin descargas): lector completo libro por libro y versículo por versículo, comparador de $totalEditionsSummary traducciones, Biblia Etíope (81 libros), Libro de Mormón e Historia Bíblica."
                         } else {
-                            "12 Complete 100% Offline Bibles (every single book, chapter & verse in English Catholic & Protestant, Spanish Catholic & Reina-Valera, Latin Vulgate, Koine Greek, Aramaic Peshitta & Complete Book of Mormon) + 120-edition comparator, Ethiopian Canon & Bible History."
+                            "All $totalEditionsSummary Bible editions are synced and ready 100% offline from the start (zero downloads needed): complete book-by-book & verse-by-verse reader, all $totalEditionsSummary translations comparator, Ethiopian 81-Book Canon, Book of Mormon & Bible History."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -163,10 +165,11 @@ fun WorldBiblesAndHistorySection(
             }
         }
 
-        // Sub-tab switcher
+        // Sub-tab switcher — all counts dynamically synced to OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
+        val syncedBibleCount = OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
         val subTabs = listOf(
-            if (isEs) "Biblias Completas (12)" else "Complete Bibles (12)",
-            if (isEs) "120 Traducciones" else "120 Translations",
+            if (isEs) "Lector Completo ($syncedBibleCount Offline)" else "Full Offline Reader ($syncedBibleCount)",
+            if (isEs) "$syncedBibleCount Traducciones" else "$syncedBibleCount Translations",
             if (isEs) "Etíope (81)" else "Ethiopian (81)",
             if (isEs) "Libro de Mormón" else "Book of Mormon",
             if (isEs) "Historia Bíblica" else "Bible History"

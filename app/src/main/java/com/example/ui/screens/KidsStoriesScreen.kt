@@ -94,6 +94,8 @@ import com.example.media.VoiceProfile
 import com.example.ui.components.ActiveHd2dGame
 import com.example.ui.components.AnimatedArtStage
 import com.example.ui.components.BundledOfflineAssetImage
+import com.example.ui.components.CartoonyBiblePuzzleSuiteScreen
+import com.example.ui.components.CartoonyBibleQuizAdventureScreen
 import com.example.ui.components.CompactMoodMusicBar
 import com.example.ui.components.EncyclopediaFactItem
 import com.example.ui.components.FullEncyclopediaHistoryPanel
@@ -169,40 +171,39 @@ fun KidsStoriesScreen(
                     .then(if (fullScreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier)
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        FilledTonalButton(
-                            onClick = { isFullScreenMode = !fullScreen },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier.testTag("game_fullscreen_toggle_button")
+                    // Only show an external top bar when NOT in fullScreen mode; in fullScreen mode
+                    // each game renders edge-to-edge with its own sleek floating HUD & Back button so
+                    // rotating to landscape NEVER cuts off the top of the screen!
+                    if (!fullScreen) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                imageVector = if (fullScreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                if (fullScreen) {
-                                    if (isEs) "Salir Pantalla Completa" else "Exit Full Screen"
-                                } else {
-                                    if (isEs) "Pantalla Completa" else "Full Screen"
-                                }
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { activeHd2dGame = null },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier.testTag("game_exit_to_garden_button")
-                        ) {
-                            Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(if (isEs) "Cerrar Juego" else "Close Game")
+                            FilledTonalButton(
+                                onClick = { isFullScreenMode = true },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                modifier = Modifier.testTag("game_fullscreen_toggle_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Fullscreen,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isEs) "Pantalla Completa" else "Full Screen")
+                            }
+                            OutlinedButton(
+                                onClick = { activeHd2dGame = null },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                modifier = Modifier.testTag("game_exit_to_garden_button")
+                            ) {
+                                Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (isEs) "Cerrar Juego" else "Close Game")
+                            }
                         }
                     }
                     Box(
@@ -222,6 +223,18 @@ fun KidsStoriesScreen(
                                 )
                                 is ActiveHd2dGame.TopDownRpg -> Hd2dTopDownRpgPlay(
                                     adventure = currentGame.game,
+                                    isEs = isEs,
+                                    onStageClearedPoints = onRecordArcadeProgress,
+                                    onWinVirtue = onEarnVirtue,
+                                    onClose = { activeHd2dGame = null }
+                                )
+                                is ActiveHd2dGame.CartoonyBiblePuzzleSuite -> CartoonyBiblePuzzleSuiteScreen(
+                                    isEs = isEs,
+                                    onStageClearedPoints = onRecordArcadeProgress,
+                                    onWinVirtue = onEarnVirtue,
+                                    onClose = { activeHd2dGame = null }
+                                )
+                                is ActiveHd2dGame.CartoonyBibleQuizAdventure -> CartoonyBibleQuizAdventureScreen(
                                     isEs = isEs,
                                     onStageClearedPoints = onRecordArcadeProgress,
                                     onWinVirtue = onEarnVirtue,

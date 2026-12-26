@@ -79,6 +79,7 @@ import com.example.data.offline.OfflineBundledArtResolver
 import com.example.data.offline.OfflineCatechismAndStoriesData
 import com.example.data.offline.OfflineClassicalMegaStories
 import com.example.data.offline.PublicDomainArtEntry
+import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 
@@ -376,10 +377,17 @@ fun ClassicalAnimatedStoriesContent(
                     .testTag("classical_story_card_${story.id}")
             ) {
                 Column {
-                    Image(
-                        painter = painterResource(id = story.artworkRes),
+                    val uniqueStoryArt = remember(story.id) {
+                        UniqueSacredArtworkResolver.uniqueArtForStory(context, story.id)
+                    }
+                    BundledOfflineAssetImage(
+                        imageUriOrPath = uniqueStoryArt,
+                        fallbackDrawableRes = story.artworkRes,
                         contentDescription = title,
                         contentScale = ContentScale.Crop,
+                        enableFullscreenOnClick = true,
+                        fullscreenTitle = title,
+                        fullscreenSubtitle = subtitle,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(164.dp)

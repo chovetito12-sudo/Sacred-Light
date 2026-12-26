@@ -54,12 +54,16 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.ui.platform.LocalContext
 import com.example.R
 import com.example.data.model.PrayerCategory
 import com.example.data.model.RosaryMysterySet
 import com.example.data.model.UserPreferencesState
 import com.example.data.offline.OfflineConsecrationsAndFullRosariesData
 import com.example.data.offline.OfflinePrayersAndRosaryData
+import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.SacredMusicTrack
 import com.example.media.VoiceProfile
 import com.example.ui.theme.CandleGold
@@ -180,6 +184,12 @@ private fun InteractiveRosaryCompanion(
         else -> if (isEs) gloryBe.bodyEs else gloryBe.bodyEn
     }
 
+    val context = LocalContext.current
+    var showFullscreenRosary by remember { mutableStateOf(false) }
+    val mysteryArtUri = remember(selectedSet, decadeIndex) {
+        UniqueSacredArtworkResolver.uniqueArtForRosaryMystery(context, selectedSet, decadeIndex)
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(RosaryMysterySet.entries) { set ->
@@ -202,6 +212,19 @@ private fun InteractiveRosaryCompanion(
                 modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                BundledOfflineAssetImage(
+                    imageUriOrPath = mysteryArtUri,
+                    fallbackDrawableRes = R.drawable.img_classical_guadalupe_roses_1798052163654,
+                    contentDescription = mysteryTitle,
+                    contentScale = ContentScale.Crop,
+                    enableFullscreenOnClick = true,
+                    fullscreenTitle = "${decadeIndex + 1}. $mysteryTitle",
+                    fullscreenSubtitle = "${if (isEs) selectedSet.titleEs else selectedSet.titleEn} • ${currentMystery.scriptureRef}",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(148.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -369,7 +392,35 @@ private fun InteractiveRosaryCompanion(
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 }
+                OutlinedButton(
+                    onClick = { showFullscreenRosary = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("rosary_fullscreen_reader_button")
+                ) {
+                    Icon(Icons.Rounded.Fullscreen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (isEs) "Pantalla Completa / Letra Grande" else "Full Screen / Large Font")
+                }
             }
+        }
+
+        if (showFullscreenRosary) {
+            val audioId = "rosary_${selectedSet.name}_$decadeIndex"
+            FullscreenPrayerReaderDialog(
+                title = "${decadeIndex + 1}. $mysteryTitle",
+                subtitle = "${if (isEs) selectedSet.titleEs else selectedSet.titleEn} • ${currentMystery.scriptureRef} • $activeBeadTitle",
+                bodyText = "$reflection\n\n$activeBeadTitle:\n$activePrayerBody",
+                artworkUri = mysteryArtUri,
+                fallbackArtworkRes = R.drawable.img_classical_guadalupe_roses_1798052163654,
+                isEs = isEs,
+                isSpeaking = speakingId == audioId,
+                onToggleSpeak = {
+                    onSpeak(audioId, "$mysteryTitle. $reflection $activePrayerBody", VoiceProfile.Mary(prefs.maryVoice))
+                },
+                onDismiss = { showFullscreenRosary = false },
+                extraNote = if (isEs) "Fruto del Misterio: $fruitLabel" else "Fruit of the Mystery: $fruitLabel"
+            )
         }
 
         FullRosaryGuideAndChapletsPanel(
@@ -479,14 +530,19 @@ private fun InteractiveNovenasList(
             color = MaterialTheme.colorScheme.secondary
         )
 
+        val novenaContext = LocalContext.current
         filteredNovenas.forEach { novena ->
             var selectedDay by remember(novena.id) { mutableIntStateOf(0) } // 0..8
+            var showFullscreenNovena by remember(novena.id) { mutableStateOf(false) }
             val title = if (isEs) novena.titleEs else novena.titleEn
             val patron = if (isEs) novena.patronEs else novena.patronEn
             val overview = if (isEs) novena.overviewEs else novena.overviewEn
             val intentions = if (isEs) novena.dailyIntentionsEs else novena.dailyIntentionsEn
             val closing = if (isEs) novena.closingPrayerEs else novena.closingPrayerEn
             val feastDay = if (isEs) novena.feastDayEs else novena.feastDayEn
+            val uniqueNovenaUri = remember(novena.id) {
+                UniqueSacredArtworkResolver.uniqueArtForNovena(novenaContext, novena.id)
+            }
             val thumbRes = if (novena.artworkRes != 0) novena.artworkRes else when {
                 novena.id.contains("guadalupe") || novena.id.contains("mary") || novena.id.contains("lady") || novena.id.contains("fatima") || novena.id.contains("lourdes") || novena.id.contains("carmel") || novena.id.contains("knot") -> R.drawable.img_classical_guadalupe_roses_1798052163654
                 novena.id.contains("francis") || novena.id.contains("earth") || novena.id.contains("isidore") || novena.id.contains("fiacre") -> R.drawable.img_saint_francis_assisi
@@ -517,7 +573,7 @@ private fun InteractiveNovenasList(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BundledOfflineAssetImage(
-                            imageUriOrPath = null,
+                            imageUriOrPath = uniqueNovenaUri,
                             fallbackDrawableRes = thumbRes,
                             contentDescription = title,
                             contentScale = ContentScale.Crop,
@@ -647,7 +703,42 @@ private fun InteractiveNovenasList(
                         speakingId = speakingId,
                         onSpeak = onSpeak
                     )
+
+                    OutlinedButton(
+                        onClick = { showFullscreenNovena = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("novena_fullscreen_reader_${novena.id}")
+                    ) {
+                        Icon(Icons.Rounded.Fullscreen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isEs) "Pantalla Completa / Letra Grande (Día ${selectedDay + 1})" else "Full Screen / Large Font (Day ${selectedDay + 1})")
+                    }
                 }
+            }
+
+            if (showFullscreenNovena) {
+                val vocal = if (isEs) OfflineConsecrationsAndFullRosariesData.coreVocalPrayersFullEs else OfflineConsecrationsAndFullRosariesData.coreVocalPrayersFullEn
+                val fullText = "${intentions[selectedDay]}\n\n$closing\n\n$vocal"
+                FullscreenPrayerReaderDialog(
+                    title = "$title — ${if (isEs) "Día ${selectedDay + 1}" else "Day ${selectedDay + 1}"}",
+                    subtitle = "$patron${if (feastDay.isNotBlank()) " • $feastDay" else ""}",
+                    bodyText = fullText,
+                    artworkUri = uniqueNovenaUri,
+                    fallbackArtworkRes = thumbRes,
+                    isEs = isEs,
+                    isSpeaking = isSpeaking,
+                    onToggleSpeak = {
+                        val profile = if (novena.id == "nov_guadalupe") {
+                            VoiceProfile.Mary(prefs.maryVoice)
+                        } else {
+                            VoiceProfile.Narrator
+                        }
+                        onSpeak(audioId, "$title. ${intentions[selectedDay]} $closing", profile)
+                    },
+                    onDismiss = { showFullscreenNovena = false },
+                    extraNote = overview
+                )
             }
         }
     }
@@ -726,12 +817,17 @@ private fun PrayersLibraryList(
             color = MaterialTheme.colorScheme.secondary
         )
 
+        val prayerContext = LocalContext.current
         filtered.forEach { prayer ->
+            var showFullscreenPrayer by remember(prayer.id) { mutableStateOf(false) }
             val title = if (isEs) prayer.titleEs else prayer.titleEn
             val origin = if (isEs) prayer.originEs else prayer.originEn
             val body = if (isEs) prayer.bodyEs else prayer.bodyEn
             val audioId = "prayer_${prayer.id}"
             val isSpeaking = speakingId == audioId
+            val uniquePrayerArt = remember(prayer.id) {
+                UniqueSacredArtworkResolver.uniqueArtForPrayer(prayerContext, prayer.id, prayer.category)
+            }
 
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -746,8 +842,20 @@ private fun PrayersLibraryList(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        BundledOfflineAssetImage(
+                            imageUriOrPath = uniquePrayerArt,
+                            fallbackDrawableRes = R.drawable.img_hero_sanctuary_1798035482719,
+                            contentDescription = title,
+                            contentScale = ContentScale.Crop,
+                            enableFullscreenOnClick = true,
+                            fullscreenTitle = title,
+                            fullscreenSubtitle = origin,
+                            modifier = Modifier
+                                .size(62.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                        )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = title,
@@ -776,7 +884,31 @@ private fun PrayersLibraryList(
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    OutlinedButton(
+                        onClick = { showFullscreenPrayer = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("prayer_fullscreen_reader_${prayer.id}")
+                    ) {
+                        Icon(Icons.Rounded.Fullscreen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isEs) "Pantalla Completa / Letra Grande" else "Full Screen / Large Font")
+                    }
                 }
+            }
+
+            if (showFullscreenPrayer) {
+                FullscreenPrayerReaderDialog(
+                    title = title,
+                    subtitle = origin,
+                    bodyText = body,
+                    artworkUri = uniquePrayerArt,
+                    fallbackArtworkRes = R.drawable.img_hero_sanctuary_1798035482719,
+                    isEs = isEs,
+                    isSpeaking = isSpeaking,
+                    onToggleSpeak = { onSpeak(audioId, "$title. $body", VoiceProfile.Narrator) },
+                    onDismiss = { showFullscreenPrayer = false }
+                )
             }
         }
     }

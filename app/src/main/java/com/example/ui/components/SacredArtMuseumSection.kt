@@ -125,22 +125,19 @@ fun SacredArtMuseumSection(
 
     var zoomedArtwork by remember { mutableStateOf<LiveMuseumArtwork?>(null) }
 
-    val curatedOffline = remember(selectedCategory, activeSearchQuery, isEs) {
-        val q = activeSearchQuery.trim()
-        OfflineSacredMuseumAndManuscriptsData.curatedArtworks
-            .filter { art ->
-                val catOk = selectedCategory == MuseumArtCategory.ALL || art.category == selectedCategory
-                val searchOk = q.isEmpty() ||
-                    art.titleEn.contains(q, ignoreCase = true) ||
-                    art.titleEs.contains(q, ignoreCase = true) ||
-                    art.artistAndYear.contains(q, ignoreCase = true) ||
-                    art.descriptionEn.contains(q, ignoreCase = true) ||
-                    art.descriptionEs.contains(q, ignoreCase = true) ||
-                    art.locationEn.contains(q, ignoreCase = true)
-                catOk && searchOk
-            }
-            .map { it.toLiveArtwork(isEs, context) }
+    val allOfflineMasterworks = remember(isEs) {
+        com.example.data.offline.OfflineGrandMuseumCatalog.buildAllOfflineArtworks(context, isEs)
     }
+
+    val curatedOffline = remember(allOfflineMasterworks, selectedCategory, activeSearchQuery) {
+        com.example.data.offline.OfflineGrandMuseumCatalog.filterArtworks(
+            allOffline = allOfflineMasterworks,
+            category = selectedCategory,
+            query = activeSearchQuery
+        )
+    }
+
+    var visibleOfflineLimit by remember(selectedCategory, activeSearchQuery) { mutableIntStateOf(40) }
 
     fun loadMuseumBatch(reset: Boolean) {
         scope.launch {
@@ -177,21 +174,23 @@ fun SacredArtMuseumSection(
         }
     }
 
-    // Reset optional online results when switching category/search; always display the
-    // 100% real bundled offline museum masterworks first with zero network failures!
+    // Automatically load thousands of live Wikimedia Commons & Art Institute of Chicago artworks
+    // whenever online while keeping all 800+ bundled offline artworks instantly visible!
     LaunchedEffect(selectedCategory, activeSearchQuery) {
         liveItems = emptyList()
         nextPageIndex = 1
         nextCommonsToken = null
         hasMoreLive = true
         liveError = null
+        loadMuseumBatch(reset = true)
     }
 
-    val allDisplayedArtworks = remember(curatedOffline, liveItems) {
-        (curatedOffline + liveItems).distinctBy { it.imageUrl.ifBlank { it.id } }
+    val visibleOfflineSlice = remember(curatedOffline, visibleOfflineLimit) {
+        curatedOffline.take(visibleOfflineLimit)
     }
-
-    var artViewMode by remember { mutableIntStateOf(0) } // 0 = Devotional Galleries (Mary, Jesus, Father, Spirit, Earth, Saints), 1 = Full Museum, Relics & Live Archives
+    val allDisplayedArtworks = remember(visibleOfflineSlice, liveItems) {
+        (visibleOfflineSlice + liveItems).distinctBy { it.imageUrl.ifBlank { it.id } }
+    }
 
     Column(
         modifier = Modifier
@@ -199,45 +198,7 @@ fun SacredArtMuseumSection(
             .testTag("sacred_art_museum_section"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                FilterChip(
-                    selected = artViewMode == 0,
-                    onClick = { artViewMode = 0 },
-                    label = {
-                        Text(
-                            if (isEs) "Galerías: María, Jesús, Padre, Espíritu, Tierra y Santos"
-                            else "Galleries: Mary, Jesus, Father, Spirit, Earth & Saints"
-                        )
-                    },
-                    modifier = Modifier.testTag("art_mode_devotional_galleries")
-                )
-            }
-            item {
-                FilterChip(
-                    selected = artViewMode == 1,
-                    onClick = { artViewMode = 1 },
-                    label = {
-                        Text(
-                            if (isEs) "Museo Completo, Reliquias y Archivos en Vivo"
-                            else "Full Museum, Relics & Live Archives"
-                        )
-                    },
-                    modifier = Modifier.testTag("art_mode_full_museum")
-                )
-            }
-        }
-
-        if (artViewMode == 0) {
-            SacredDevotionalArtGallerySection(
-                isEs = isEs,
-                speakingId = speakingId,
-                onSpeak = onSpeak
-            )
-            return
-        }
-
-        // Grand Museum Hero Banner
+        // Grand Museum & Devotional Galleries Hero Banner
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
@@ -269,18 +230,18 @@ fun SacredArtMuseumSection(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isEs) "Gran Museo de Arte Sagrado y Reliquias" else "Grand Sacred Art Museum & Relics",
+                            text = if (isEs) "Gran Museo de Arte Sagrado, Galerías y Reliquias" else "Grand Sacred Art Museum, Galleries & Relics",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
                             text = if (isEs) {
-                                val countLabel = if (totalEstimate > 100) "${totalEstimate}+ obras públicas disponibles" else "Miles de obras públicas y reliquias"
-                                "${curatedOffline.size} joyas offline + $countLabel"
+                                val countLabel = if (totalEstimate > 100) "${totalEstimate}+ obras públicas en vivo" else "Miles de obras y reliquias públicas"
+                                "${allOfflineMasterworks.size} obras 100% offline + $countLabel"
                             } else {
-                                val countLabel = if (totalEstimate > 100) "${totalEstimate}+ open-access works available" else "Thousands of open-access works & relics"
-                                "${curatedOffline.size} curated offline + $countLabel"
+                                val countLabel = if (totalEstimate > 100) "${totalEstimate}+ live open-access works" else "Thousands of open-access works & relics"
+                                "${allOfflineMasterworks.size} instant offline works + $countLabel"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
@@ -289,9 +250,9 @@ fun SacredArtMuseumSection(
                 }
                 Text(
                     text = if (isEs) {
-                        "Explora reliquias sagradas, estatuas de mármol, pinturas maestras, íconos y vitrales de museos abiertos del mundo (Wikimedia Commons y Art Institute of Chicago). Toca cualquier obra para acercar en HD."
+                        "Desliza las pestañas de izquierda a derecha: Santa Madre María, Jesucristo, Dios Nuestro Padre, El Espíritu Santo, Los Santos, Tierra y Creación, Reliquias, Estatuas, Pinturas, Íconos y Catedrales. Toca cualquier obra para verla en pantalla completa HD con lupa, historia completa y enlaces."
                     } else {
-                        "Explore sacred relics, marble statues, Renaissance paintings, Byzantine icons, and cathedral stained glass from world open-access archives (Wikimedia Commons & Art Institute of Chicago). Tap any piece for HD pinch-to-zoom."
+                        "Swipe tabs left & right: Holy Mother Mary, Jesus Christ, Our Father, The Holy Spirit, The Saints, Earth & Creation, Relics, Statues, Paintings, Icons & Cathedrals. Tap any artwork for fullscreen HD pinch-to-zoom, full history & museum links."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -299,7 +260,7 @@ fun SacredArtMuseumSection(
             }
         }
 
-        // Museum Search Bar (searches thousands of artworks live!)
+        // Museum Search Bar (searches 800+ offline + thousands of live archive artworks!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -310,8 +271,8 @@ fun SacredArtMuseumSection(
                 onValueChange = { searchInput = it },
                 placeholder = {
                     Text(
-                        if (isEs) "Buscar reliquias, estatuas, María, San Miguel..."
-                        else "Search relics, statues, Pietà, Guadalupe, Angels..."
+                        if (isEs) "Buscar María, Jesús, reliquias, estatuas, San Miguel..."
+                        else "Search Mary, Jesus, relics, statues, Pietà, Angels..."
                     )
                 },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
@@ -346,10 +307,11 @@ fun SacredArtMuseumSection(
             }
         }
 
-        // Gallery Category Chips
+        // Unified Horizontally Scrollable Gallery & Museum Tabs (Mary, Jesus, Father, Spirit, Saints, Earth, Relics, Statues, Paintings, Icons, Cathedrals)
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 2.dp)
+            contentPadding = PaddingValues(vertical = 2.dp),
+            modifier = Modifier.testTag("museum_category_tabs_row")
         ) {
             items(MuseumArtCategory.entries) { cat ->
                 FilterChip(
@@ -361,12 +323,12 @@ fun SacredArtMuseumSection(
             }
         }
 
-        // Quick Popular Search Chips (Relics, Statues, Angels, Guadalupe, Pietà, St. Francis)
+        // Quick Popular Search Chips
         val quickQueries = remember(isEs) {
             if (isEs) {
-                listOf("Reliquary", "Statue Virgin Mary", "Archangel Michael", "Guadalupe", "Saint Francis", "Crucifixion", "Nativity", "Stained Glass")
+                listOf("Guadalupe", "Reliquary", "Statue Virgin Mary", "Jesus", "Holy Spirit", "Archangel Michael", "Saint Francis", "Pieta", "Stained Glass", "Shroud")
             } else {
-                listOf("Reliquary", "Statue Virgin Mary", "Archangel Michael", "Guadalupe", "Saint Francis", "Pieta", "Nativity", "Stained Glass")
+                listOf("Guadalupe", "Reliquary", "Statue Virgin Mary", "Jesus", "Holy Spirit", "Archangel Michael", "Saint Francis", "Pieta", "Stained Glass", "Shroud")
             }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -401,9 +363,9 @@ fun SacredArtMuseumSection(
         ) {
             Text(
                 text = if (isEs) {
-                    "Mostrando ${allDisplayedArtworks.size} obras (${curatedOffline.size} offline + ${liveItems.size} archivo vivo)"
+                    "Mostrando ${allDisplayedArtworks.size} de ${curatedOffline.size} offline + ${liveItems.size} archivo vivo"
                 } else {
-                    "Showing ${allDisplayedArtworks.size} works (${curatedOffline.size} offline + ${liveItems.size} live archive)"
+                    "Showing ${allDisplayedArtworks.size} (${curatedOffline.size} offline ready + ${liveItems.size} live archive)"
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -442,9 +404,9 @@ fun SacredArtMuseumSection(
                     )
                     Text(
                         text = if (isEs) {
-                            "Modo sin conexión: mostrando la galería curada offline. Conéctate a internet para explorar miles de obras y reliquias adicionales."
+                            "Modo sin conexión: las ${curatedOffline.size} obras de esta categoría están listas offline. Conéctate para explorar miles de piezas adicionales."
                         } else {
-                            "Offline mode: showing curated offline gallery. Connect online anytime to browse thousands of live museum artworks, relics & statues."
+                            "Offline mode: all ${curatedOffline.size} artworks in this gallery are ready offline. Connect online anytime to browse thousands more."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -489,7 +451,25 @@ fun SacredArtMuseumSection(
             }
         }
 
-        // Load More Button to explore hundreds / thousands of real museum items!
+        // Show More Offline Artworks button (fast progressive rendering through all 800+ bundled offline works)
+        if (visibleOfflineLimit < curatedOffline.size) {
+            FilledTonalButton(
+                onClick = { visibleOfflineLimit += 60 },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("museum_show_more_offline_button")
+            ) {
+                Icon(Icons.Rounded.Museum, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                val remaining = curatedOffline.size - visibleOfflineLimit
+                Text(
+                    if (isEs) "Ver Más Obras Offline (+${remaining.coerceAtMost(60)} de $remaining restantes)"
+                    else "Show More Offline Artworks (+${remaining.coerceAtMost(60)} of $remaining remaining)"
+                )
+            }
+        }
+
+        // Load More Live Archive Artworks (thousands of real Wikimedia Commons & Chicago IIIF pieces!)
         if (hasMoreLive || liveItems.isEmpty()) {
             Button(
                 onClick = { loadMuseumBatch(reset = false) },
@@ -514,8 +494,8 @@ fun SacredArtMuseumSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (isEs) "Cargar Más Obras, Reliquias y Estatuas (+40)"
-                        else "Load More Artworks, Relics & Statues (+40)"
+                        if (isEs) "Cargar Más Obras, Reliquias y Estatuas en Vivo (+40)"
+                        else "Load More Live Museum Artworks, Relics & Statues (+40)"
                     )
                 }
             }

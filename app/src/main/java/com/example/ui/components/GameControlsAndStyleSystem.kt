@@ -39,8 +39,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -51,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -71,6 +74,32 @@ enum class GameVisualStyle(
     ANIME("Anime Cel-Shaded", "Estilo Anime", Color(0xFF7B3FE4)),
     CARTOONY("Cartoony Storybook", "Estilo Caricatura", Color(0xFFE67E22)),
     REALISTIC("Realistic Painterly", "Estilo Realista", Color(0xFF1F6F5B))
+}
+
+enum class GameGenreTag(
+    val labelEn: String,
+    val labelEs: String,
+    val accentColor: Color
+) {
+    SIDE_SCROLLER("Side-Scroller Action", "Acción Lateral 2D", Color(0xFFD94F6D)),
+    PLATFORMER("Precision Platformer", "Plataformas de Salto", Color(0xFF1E88E5)),
+    METROIDVANIA("Metroidvania Quest", "Metroidvania de Reliquias", Color(0xFF8E24AA)),
+    ROGUELITE("Roguelite Grace Trials", "Roguelite de Bendiciones", Color(0xFF2E7D32)),
+    TOP_DOWN_RPG("Top-Down Action RPG", "RPG de Exploración", Color(0xFF00897B)),
+    STRATEGY("Sanctuary Strategy", "Estrategia Ecológica", Color(0xFFEF6C00)),
+    CARTOONY_PUZZLE("Cartoony Bible Puzzles", "Rompecabezas Bíblicos", Color(0xFFE53935)),
+    CARTOONY_QUIZ("Cartoony Story Quiz", "Quiz Bíblico Ilustrado", Color(0xFFF9A825))
+}
+
+enum class ParallaxBiomeTheme {
+    TEPEYAC_SUNRISE,
+    OCEAN_ARK_HARBOR,
+    GALILEE_VALLEY,
+    STARLIGHT_NIGHT,
+    REDWOOD_FOREST,
+    SOLAR_MEADOW,
+    CELESTIAL_CLOUDS,
+    DESERT_CANYON
 }
 
 enum class GameDifficultyTier(
@@ -172,8 +201,22 @@ enum class PlayableHeroAvatar(
     );
 
     companion object {
+        const val AUTO_STORY_MATCH_ID = "auto_story_hero"
+
         fun fromId(id: String?): PlayableHeroAvatar =
             entries.firstOrNull { it.id == id } ?: JUAN_DIEGO
+
+        fun defaultForGame(gameId: String): PlayableHeroAvatar = when (gameId) {
+            "game_tepeyac_roses", "tepeyac_rose_quest" -> JUAN_DIEGO
+            "game_noah_jonah_voyage", "noah_jonah_voyage" -> YOUNG_DAVID
+            "game_prophets_heroes", "prophets_heroes_light" -> ST_JOAN
+            "game_earth_rangers", "earth_rangers_rescue" -> ST_FRANCIS
+            "rpg_galilee_assisi", "galilee_assisi_rpg" -> ST_FRANCIS
+            "rpg_lourdes_daniel", "lourdes_daniel_rpg" -> GUARDIAN_ANGEL
+            "rpg_guardians_earth", "guardians_earth_rpg" -> ST_FRANCIS
+            "rpg_parables_kingdom", "parables_kingdom_rpg" -> QUEEN_ESTHER
+            else -> JUAN_DIEGO
+        }
     }
 }
 
@@ -191,9 +234,21 @@ data class GameControlPrefs(
     val bottomLiftDp: Float = 8f,
     val sfxEnabled: Boolean = true,
     val ambientEnabled: Boolean = true,
-    val selectedAvatarId: String = PlayableHeroAvatar.JUAN_DIEGO.id
+    val selectedAvatarId: String = PlayableHeroAvatar.AUTO_STORY_MATCH_ID
 ) {
-    val avatar: PlayableHeroAvatar get() = PlayableHeroAvatar.fromId(selectedAvatarId)
+    val avatar: PlayableHeroAvatar
+        get() = if (selectedAvatarId.isBlank() || selectedAvatarId == PlayableHeroAvatar.AUTO_STORY_MATCH_ID) {
+            PlayableHeroAvatar.JUAN_DIEGO
+        } else {
+            PlayableHeroAvatar.fromId(selectedAvatarId)
+        }
+
+    fun resolveAvatarForGame(gameId: String): PlayableHeroAvatar =
+        if (selectedAvatarId.isBlank() || selectedAvatarId == PlayableHeroAvatar.AUTO_STORY_MATCH_ID) {
+            PlayableHeroAvatar.defaultForGame(gameId)
+        } else {
+            PlayableHeroAvatar.fromId(selectedAvatarId)
+        }
 }
 
 object GameControlPrefsStore {
@@ -218,8 +273,8 @@ object GameControlPrefsStore {
             bottomLiftDp = sp.getFloat(KEY_LIFT, 8f).coerceIn(0f, 36f),
             sfxEnabled = sp.getBoolean(KEY_SFX, true),
             ambientEnabled = sp.getBoolean(KEY_AMBIENT, true),
-            selectedAvatarId = sp.getString(KEY_AVATAR, PlayableHeroAvatar.JUAN_DIEGO.id)
-                ?: PlayableHeroAvatar.JUAN_DIEGO.id
+            selectedAvatarId = sp.getString(KEY_AVATAR, PlayableHeroAvatar.AUTO_STORY_MATCH_ID)
+                ?: PlayableHeroAvatar.AUTO_STORY_MATCH_ID
         )
     }
 
@@ -301,6 +356,12 @@ fun GameControlCustomizerDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    FilterChip(
+                        selected = prefs.selectedAvatarId == PlayableHeroAvatar.AUTO_STORY_MATCH_ID || prefs.selectedAvatarId.isBlank(),
+                        onClick = { persist(prefs.copy(selectedAvatarId = PlayableHeroAvatar.AUTO_STORY_MATCH_ID)) },
+                        label = { Text(if (isEs) "Auto • Héroe de Cada Historia" else "Auto • Story-Matched Hero") },
+                        modifier = Modifier.testTag("hero_avatar_chip_auto")
+                    )
                     PlayableHeroAvatar.entries.forEach { avatar ->
                         FilterChip(
                             selected = prefs.selectedAvatarId == avatar.id,
@@ -418,6 +479,8 @@ internal fun ErgonomicHoldButton(
     opacity: Float = 0.90f
 ) {
     val safeSize = if (buttonSize < 48.dp) 48.dp else buttonSize
+    // CRITICAL FIX: always invoke the latest callback across stage/level transitions so movement NEVER locks!
+    val latestOnPressChanged by rememberUpdatedState(onPressChanged)
     Surface(
         shape = CircleShape,
         color = (if (isPressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
@@ -433,9 +496,9 @@ internal fun ErgonomicHoldButton(
                 while (true) {
                     awaitPointerEventScope {
                         awaitFirstDown(requireUnconsumed = false)
-                        onPressChanged(true)
+                        latestOnPressChanged(true)
                         waitForUpOrCancellation()
-                        onPressChanged(false)
+                        latestOnPressChanged(false)
                     }
                 }
             }
@@ -516,10 +579,12 @@ fun GameNpcDialogueCard(
 }
 
 /**
- * Draws living environmental layers (drifting clouds, soaring birds, twinkling stars, swaying
- * flora/trees, animated water/sunbeams) visibly tailored to the game's Visual Style.
+ * Draws a full 5-layer scrolling parallax scenic biome (sky gradient + celestial body, distant
+ * mountain peaks 0.14x, mid rolling hills & arches/trees 0.34x, near swaying foliage/waves 0.64x,
+ * and drifting atmospheric clouds, birds & sparkles) — replacing character-portrait backgrounds!
  */
-fun DrawScope.drawAnimatedGameEnvironment(
+fun DrawScope.drawMultiLayerParallaxBiome(
+    biome: ParallaxBiomeTheme,
     elapsedSec: Float,
     camX: Float,
     groundYNorm: Float,
@@ -530,30 +595,370 @@ fun DrawScope.drawAnimatedGameEnvironment(
     val h = size.height
     val gY = h * groundYNorm
 
+    val (skyTop, skyMid, skyHorizon) = when (biome) {
+        ParallaxBiomeTheme.TEPEYAC_SUNRISE -> Triple(Color(0xFF283C78), Color(0xFFC2647A), Color(0xFFFFCA86))
+        ParallaxBiomeTheme.OCEAN_ARK_HARBOR -> Triple(Color(0xFF14528A), Color(0xFF3E9BD4), Color(0xFFB5E8F7))
+        ParallaxBiomeTheme.GALILEE_VALLEY -> Triple(Color(0xFF2B6CA3), Color(0xFF6BB5D6), Color(0xFFEAF6D4))
+        ParallaxBiomeTheme.STARLIGHT_NIGHT -> Triple(Color(0xFF0A122E), Color(0xFF1A2959), Color(0xFF384D82))
+        ParallaxBiomeTheme.REDWOOD_FOREST -> Triple(Color(0xFF1A4F48), Color(0xFF478E7B), Color(0xFFC7E6B8))
+        ParallaxBiomeTheme.SOLAR_MEADOW -> Triple(Color(0xFF247BA0), Color(0xFF70C1B3), Color(0xFFFFF3B0))
+        ParallaxBiomeTheme.CELESTIAL_CLOUDS -> Triple(Color(0xFF3C5AA6), Color(0xFF8AA8E6), Color(0xFFFFE5B8))
+        ParallaxBiomeTheme.DESERT_CANYON -> Triple(Color(0xFF4E3D7A), Color(0xFFD67856), Color(0xFFFFCE85))
+    }
+
+    // Layer 0: Multi-stop Sky Gradient
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(skyTop, skyMid, skyHorizon),
+            startY = 0f,
+            endY = gY + 18f
+        ),
+        topLeft = Offset.Zero,
+        size = Size(w, gY + 24f)
+    )
+
+    // Radiant Sun / Crescent Moon & Starfield
+    val sunX = w * 0.78f - (camX * 0.03f) % (w * 0.35f)
+    val sunY = h * 0.21f
+    if (biome == ParallaxBiomeTheme.STARLIGHT_NIGHT) {
+        for (s in 0 until 28) {
+            val sx = ((s * 67f + 23f) % w)
+            val sy = ((s * 39f + 17f) % (gY * 0.65f))
+            val alpha = 0.45f + 0.50f * sin(elapsedSec * 3.1f + s)
+            drawCircle(Color(0xFFFFF7C2).copy(alpha = alpha.coerceIn(0.2f, 0.95f)), radius = if (s % 4 == 0) 2.6f else 1.5f, center = Offset(sx, sy))
+        }
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0x88FFF3C4), Color.Transparent),
+                center = Offset(sunX, sunY),
+                radius = 56f
+            ),
+            radius = 56f,
+            center = Offset(sunX, sunY)
+        )
+        drawCircle(Color(0xFFFFF7D6), radius = 22f, center = Offset(sunX, sunY))
+    } else {
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xBBFFF1A8), Color(0x44FFD470), Color.Transparent),
+                center = Offset(sunX, sunY),
+                radius = 78f
+            ),
+            radius = 78f,
+            center = Offset(sunX, sunY)
+        )
+        drawCircle(Color(0xFFFFF3B8), radius = 25f, center = Offset(sunX, sunY))
+    }
+
+    // Layer 1 (0.14x Parallax): Distant Mountain Peaks / Canyon Mesas / Ocean Horizon
+    val farColor = when (biome) {
+        ParallaxBiomeTheme.TEPEYAC_SUNRISE -> Color(0xFF5D4B7A)
+        ParallaxBiomeTheme.OCEAN_ARK_HARBOR -> Color(0xFF2B6A99)
+        ParallaxBiomeTheme.GALILEE_VALLEY -> Color(0xFF53869C)
+        ParallaxBiomeTheme.STARLIGHT_NIGHT -> Color(0xFF1F2F5C)
+        ParallaxBiomeTheme.REDWOOD_FOREST -> Color(0xFF28594B)
+        ParallaxBiomeTheme.SOLAR_MEADOW -> Color(0xFF478B84)
+        ParallaxBiomeTheme.CELESTIAL_CLOUDS -> Color(0xFF7B94CC)
+        ParallaxBiomeTheme.DESERT_CANYON -> Color(0xFF9C5249)
+    }
+    val farSpan = 240f
+    val farOffset = -(camX * 0.14f) % farSpan
+    val farPath = Path().apply {
+        moveTo(farOffset - farSpan, gY)
+        var x = farOffset - farSpan
+        var idx = 0
+        while (x < w + farSpan * 2) {
+            val peakH = h * (0.24f + ((idx * 37) % 13) * 0.012f)
+            if (biome == ParallaxBiomeTheme.DESERT_CANYON) {
+                lineTo(x + farSpan * 0.25f, gY - peakH)
+                lineTo(x + farSpan * 0.72f, gY - peakH)
+                lineTo(x + farSpan, gY - peakH * 0.35f)
+            } else {
+                lineTo(x + farSpan * 0.5f, gY - peakH)
+                lineTo(x + farSpan, gY - peakH * 0.22f)
+            }
+            x += farSpan
+            idx++
+        }
+        lineTo(w + farSpan, gY + 12f)
+        lineTo(-farSpan, gY + 12f)
+        close()
+    }
+    drawPath(farPath, color = farColor.copy(alpha = 0.82f))
+
+    // Layer 2 (0.34x Parallax): Midground Rolling Hills + Landmarks (Chapels, Pines, Sails, Solar Towers)
+    val midColor = when (biome) {
+        ParallaxBiomeTheme.TEPEYAC_SUNRISE -> Color(0xFF4C6B4E)
+        ParallaxBiomeTheme.OCEAN_ARK_HARBOR -> Color(0xFF1D7CA8)
+        ParallaxBiomeTheme.GALILEE_VALLEY -> Color(0xFF4B8F5E)
+        ParallaxBiomeTheme.STARLIGHT_NIGHT -> Color(0xFF253C63)
+        ParallaxBiomeTheme.REDWOOD_FOREST -> Color(0xFF236647)
+        ParallaxBiomeTheme.SOLAR_MEADOW -> Color(0xFF4FA361)
+        ParallaxBiomeTheme.CELESTIAL_CLOUDS -> Color(0xFFD6E4FA)
+        ParallaxBiomeTheme.DESERT_CANYON -> Color(0xFFC47A4E)
+    }
+    val midSpan = 210f
+    val midOffset = -(camX * 0.34f) % midSpan
+    var mx = midOffset - midSpan
+    var mIdx = 0
+    while (mx < w + midSpan) {
+        val hillH = if (biome == ParallaxBiomeTheme.OCEAN_ARK_HARBOR) 44f else 66f + (mIdx % 3) * 18f
+        drawOval(
+            color = midColor.copy(alpha = 0.90f),
+            topLeft = Offset(mx - 20f, gY - hillH),
+            size = Size(midSpan + 52f, hillH * 2f)
+        )
+        // Biome-specific mid landmark
+        if (biome == ParallaxBiomeTheme.OCEAN_ARK_HARBOR && mIdx % 2 == 0) {
+            val waveBob = sin(elapsedSec * 2.5f + mIdx) * 3f
+            drawArc(
+                color = Color(0xFF6E4427),
+                startAngle = 0f,
+                sweepAngle = 180f,
+                useCenter = true,
+                topLeft = Offset(mx + 60f, gY - 56f + waveBob),
+                size = Size(44f, 22f)
+            )
+            drawLine(Color(0xFFFFF5DC), Offset(mx + 82f, gY - 45f + waveBob), Offset(mx + 82f, gY - 76f + waveBob), strokeWidth = 2.5f)
+        } else if ((biome == ParallaxBiomeTheme.SOLAR_MEADOW || biome == ParallaxBiomeTheme.REDWOOD_FOREST) && mIdx % 2 == 1) {
+            // Eco Wind Turbine gently spinning in midground!
+            val tx = mx + 92f
+            val ty = gY - hillH - 36f
+            drawLine(Color(0xFFEAF4F8), Offset(tx, gY - hillH + 8f), Offset(tx, ty), strokeWidth = 3f)
+            for (blade in 0 until 3) {
+                val angle = elapsedSec * 1.9f + blade * 2.094f
+                drawLine(
+                    color = Color(0xFFF8FCFF),
+                    start = Offset(tx, ty),
+                    end = Offset(tx + cos(angle) * 18f, ty + sin(angle) * 18f),
+                    strokeWidth = 2.4f
+                )
+            }
+        }
+        mx += midSpan
+        mIdx++
+    }
+
+    // Layer 3 (0.64x Parallax): Near Swaying Cypresses/Pines/Palms + Wildflowers/Ripples
+    val nearSpan = 165f
+    val firstNear = ((camX * 0.64f / nearSpan).toInt() - 1) * nearSpan
+    var nx = firstNear
+    while (nx < camX * 0.64f + w + nearSpan) {
+        val sx = nx - camX * 0.64f
+        val sway = sin(elapsedSec * 2.2f + nx * 0.012f) * 4.5f
+        when (biome) {
+            ParallaxBiomeTheme.OCEAN_ARK_HARBOR -> {
+                // Shimmering animated sea foam wave crests
+                val waveY = gY - 10f + sin(elapsedSec * 3.8f + nx * 0.04f) * 4f
+                drawArc(
+                    color = Color(0x99E0F7FF),
+                    startAngle = 190f,
+                    sweepAngle = 160f,
+                    useCenter = false,
+                    topLeft = Offset(sx - 28f, waveY),
+                    size = Size(56f, 18f),
+                    style = Stroke(width = 3f)
+                )
+            }
+            ParallaxBiomeTheme.DESERT_CANYON -> {
+                // Desert palms / sandstone arches
+                drawRoundRect(Color(0xFF7B4D2B), topLeft = Offset(sx - 4f, gY - 46f), size = Size(8f, 46f), cornerRadius = CornerRadius(3f, 3f))
+                drawOval(Color(0xFF3E8A47), topLeft = Offset(sx - 22f + sway, gY - 56f), size = Size(44f, 16f))
+            }
+            else -> {
+                // Lush layered storybook trees with textured crowns
+                val trunkColor = Color(0xFF5D3A22)
+                val crownBase = when (biome) {
+                    ParallaxBiomeTheme.STARLIGHT_NIGHT -> Color(0xFF1E4C4A)
+                    ParallaxBiomeTheme.CELESTIAL_CLOUDS -> Color(0xFF6AA889)
+                    else -> Color(0xFF2D7A47)
+                }
+                val crownHighlight = crownBase.copy(
+                    red = (crownBase.red + 0.14f).coerceAtMost(1f),
+                    green = (crownBase.green + 0.16f).coerceAtMost(1f)
+                )
+                drawRect(trunkColor, topLeft = Offset(sx - 5f, gY - 42f), size = Size(10f, 42f))
+                drawCircle(crownBase, radius = 26f, center = Offset(sx + sway, gY - 52f))
+                drawCircle(crownHighlight, radius = 17f, center = Offset(sx - 8f + sway, gY - 60f))
+                if (style == GameVisualStyle.CARTOONY) {
+                    drawCircle(Color(0x5518291E), radius = 26f, center = Offset(sx + sway, gY - 52f), style = Stroke(width = 2.2f))
+                }
+                // Blooming wildflowers near tree roots
+                drawCircle(Color(0xFFFFE066), radius = 3.2f, center = Offset(sx + 18f, gY - 5f))
+                drawCircle(Color(0xFFFF7A9A), radius = 3.0f, center = Offset(sx - 19f, gY - 4f))
+            }
+        }
+        nx += nearSpan
+    }
+
+    // Layer 4: Drifting clouds, soaring birds & atmospheric sparkles
+    drawAnimatedGameEnvironment(
+        elapsedSec = elapsedSec,
+        camX = camX,
+        groundYNorm = groundYNorm,
+        style = style,
+        particleColor = particleColor
+    )
+}
+
+/**
+ * Draws a rich, textured, sunlit top-down scenic world (lush meadows, meandering cobblestone paths,
+ * shimmering springs, canopy trees with shadows, flowers & glowing fireflies) — zero portrait images!
+ */
+fun DrawScope.drawLivingTopDownBiomeTerrain(
+    biome: ParallaxBiomeTheme,
+    elapsedSec: Float,
+    heroX: Float,
+    heroY: Float,
+    style: GameVisualStyle
+) {
+    val w = size.width
+    val h = size.height
+    val (grassA, grassB, pathCol, waterCol) = when (biome) {
+        ParallaxBiomeTheme.GALILEE_VALLEY -> listOf(Color(0xFF4B9456), Color(0xFF3C7C49), Color(0xFFDDC599), Color(0xFF399FD4))
+        ParallaxBiomeTheme.STARLIGHT_NIGHT -> listOf(Color(0xFF1D3557), Color(0xFF162845), Color(0xFF8396B5), Color(0xFF2B6CB0))
+        ParallaxBiomeTheme.SOLAR_MEADOW -> listOf(Color(0xFF5CA858), Color(0xFF448E48), Color(0xFFE7D3A4), Color(0xFF34B3D8))
+        ParallaxBiomeTheme.DESERT_CANYON -> listOf(Color(0xFFD19A66), Color(0xFFB87F4C), Color(0xFFEED3A7), Color(0xFF3C98B8))
+        else -> listOf(Color(0xFF478F58), Color(0xFF347346), Color(0xFFD9C091), Color(0xFF3698C8))
+    }
+
+    // Base textured meadow/sand gradient
+    drawRect(
+        brush = Brush.verticalGradient(colors = listOf(grassA, grassB)),
+        topLeft = Offset.Zero,
+        size = Size(w, h)
+    )
+
+    // Subtle parallax camera offset tied to hero position
+    val shiftX = (0.5f - heroX) * 28f
+    val shiftY = (0.5f - heroY) * 20f
+
+    // Sunlit grassy patches for natural depth
+    for (p in 0 until 8) {
+        val px = ((p * 0.17f + 0.08f) * w + shiftX * 0.4f) % (w + 60f)
+        val py = ((p * 0.23f + 0.11f) * h + shiftY * 0.4f) % (h + 40f)
+        drawOval(
+            color = Color.White.copy(alpha = 0.07f),
+            topLeft = Offset(px - 45f, py - 24f),
+            size = Size(90f, 48f)
+        )
+    }
+
+    // Shimmering stream / sacred spring along top-right corner
+    val waterPath = Path().apply {
+        moveTo(w * 0.72f + shiftX, -10f)
+        quadraticTo(w * 0.86f + shiftX, h * 0.30f + shiftY, w + 15f, h * 0.42f + shiftY)
+        lineTo(w + 15f, -10f)
+        close()
+    }
+    drawPath(waterPath, color = waterCol.copy(alpha = 0.85f))
+    val ripple = sin(elapsedSec * 3.5f) * 6f
+    drawLine(
+        color = Color(0x99E0F7FF),
+        start = Offset(w * 0.81f + shiftX + ripple, h * 0.14f + shiftY),
+        end = Offset(w * 0.92f + shiftX + ripple, h * 0.17f + shiftY),
+        strokeWidth = 3f
+    )
+
+    // Warm Cobblestone Village Crossroads
+    drawRoundRect(
+        color = pathCol.copy(alpha = 0.78f),
+        topLeft = Offset(0f, h * 0.46f + shiftY),
+        size = Size(w, h * 0.11f),
+        cornerRadius = CornerRadius(12f, 12f)
+    )
+    drawRoundRect(
+        color = pathCol.copy(alpha = 0.78f),
+        topLeft = Offset(w * 0.45f + shiftX, 0f),
+        size = Size(w * 0.10f, h),
+        cornerRadius = CornerRadius(12f, 12f)
+    )
+    // Center plaza fountain/medallion
+    drawCircle(
+        color = pathCol,
+        radius = 34f,
+        center = Offset(w * 0.50f + shiftX, h * 0.515f + shiftY)
+    )
+    drawCircle(
+        color = Color(0x55FFFFFF),
+        radius = 24f,
+        center = Offset(w * 0.50f + shiftX, h * 0.515f + shiftY),
+        style = Stroke(width = 2.5f)
+    )
+
+    // Border canopy trees & wildflowers around the clearing edges
+    val treeSpots = listOf(
+        Offset(0.08f, 0.12f), Offset(0.24f, 0.08f), Offset(0.92f, 0.84f),
+        Offset(0.10f, 0.86f), Offset(0.27f, 0.90f), Offset(0.88f, 0.62f)
+    )
+    treeSpots.forEachIndexed { idx, pt ->
+        val tx = w * pt.x + shiftX * 0.85f
+        val ty = h * pt.y + shiftY * 0.85f
+        val sway = sin(elapsedSec * 2.3f + idx) * 2.5f
+        drawCircle(Color(0x44000000), radius = 24f, center = Offset(tx + 5f, ty + 7f))
+        drawCircle(Color(0xFF24613B), radius = 24f, center = Offset(tx + sway, ty))
+        drawCircle(Color(0xFF3E9457), radius = 16f, center = Offset(tx - 5f + sway, ty - 5f))
+        if (style == GameVisualStyle.CARTOONY) {
+            drawCircle(Color(0x55102619), radius = 24f, center = Offset(tx + sway, ty), style = Stroke(width = 2.2f))
+        }
+    }
+
+    // Scattered blooming wildflowers & animated fireflies
+    for (f in 0 until 14) {
+        val fx = ((f * 97f + 35f) % (w - 24f)) + 12f
+        val fy = ((f * 61f + 22f) % (h - 24f)) + 12f
+        val petalCol = when (f % 3) {
+            0 -> Color(0xFFFFE57F)
+            1 -> Color(0xFFFF8BA7)
+            else -> Color(0xFFFFFFFF)
+        }
+        drawCircle(petalCol.copy(alpha = 0.82f), radius = 3.2f, center = Offset(fx, fy))
+    }
+    for (i in 0 until 12) {
+        val fx = ((i * 83f + elapsedSec * (14f + (i % 3) * 4f)) % w)
+        val fy = ((i * 57f + sin(elapsedSec * 2.0f + i) * 18f) % h).coerceIn(10f, h - 10f)
+        drawCircle(color = Color(0x88FFF2A6), radius = 3.0f, center = Offset(fx, fy))
+    }
+}
+
+/**
+ * Draws living environmental overlays (drifting clouds, soaring birds, atmospheric sparkles)
+ * visibly tailored to the game's Visual Style.
+ */
+fun DrawScope.drawAnimatedGameEnvironment(
+    elapsedSec: Float,
+    camX: Float,
+    groundYNorm: Float,
+    style: GameVisualStyle,
+    particleColor: Color
+) {
+    val w = size.width
+    val h = size.height
+
     // Drifting clouds across upper sky
     val cloudAlpha = when (style) {
-        GameVisualStyle.CARTOONY -> 0.55f
-        GameVisualStyle.ANIME -> 0.42f
-        GameVisualStyle.REALISTIC -> 0.28f
+        GameVisualStyle.CARTOONY -> 0.72f
+        GameVisualStyle.ANIME -> 0.56f
+        GameVisualStyle.REALISTIC -> 0.38f
     }
     for (c in 0 until 4) {
         val cx = ((c * (w * 0.32f) + elapsedSec * (11f + c * 3f) - camX * 0.12f) % (w + 140f)) - 70f
-        val cy = h * (0.11f + (c % 2) * 0.08f)
+        val cy = h * (0.10f + (c % 2) * 0.08f)
         drawOval(
             color = Color.White.copy(alpha = cloudAlpha),
             topLeft = Offset(cx, cy),
-            size = Size(82f, 24f)
+            size = Size(86f, 26f)
         )
         drawOval(
-            color = Color.White.copy(alpha = cloudAlpha * 0.9f),
-            topLeft = Offset(cx + 18f, cy - 10f),
-            size = Size(50f, 22f)
+            color = Color.White.copy(alpha = cloudAlpha * 0.92f),
+            topLeft = Offset(cx + 18f, cy - 11f),
+            size = Size(54f, 24f)
         )
         if (style == GameVisualStyle.CARTOONY) {
             drawOval(
                 color = Color(0x441B2D45),
                 topLeft = Offset(cx, cy),
-                size = Size(82f, 24f),
+                size = Size(86f, 26f),
                 style = Stroke(width = 2f)
             )
         }
@@ -571,34 +976,9 @@ fun DrawScope.drawAnimatedGameEnvironment(
         }
         drawPath(
             path = birdPath,
-            color = if (style == GameVisualStyle.ANIME) Color(0xDDFFF4CC) else Color(0xCC1E2C40),
+            color = if (style == GameVisualStyle.ANIME) Color(0xEEFFF4CC) else Color(0xCC1E2C40),
             style = Stroke(width = if (style == GameVisualStyle.CARTOONY) 3.2f else 2.2f)
         )
-    }
-
-    // Gentle swaying background trees / reeds near horizon
-    val treeStep = 190f
-    val firstTree = ((camX * 0.45f / treeStep).toInt() - 1) * treeStep
-    var tx = firstTree
-    while (tx < camX * 0.45f + w + treeStep) {
-        val sx = tx - camX * 0.45f
-        val sway = sin(elapsedSec * 2.1f + tx * 0.01f) * 4.5f
-        val treeColor = when (style) {
-            GameVisualStyle.ANIME -> Color(0x44297B56)
-            GameVisualStyle.CARTOONY -> Color(0x66349952)
-            GameVisualStyle.REALISTIC -> Color(0x441E4C37)
-        }
-        drawRect(
-            color = Color(0x555E3C23),
-            topLeft = Offset(sx - 4f, gY - 34f),
-            size = Size(8f, 34f)
-        )
-        drawCircle(
-            color = treeColor,
-            radius = 22f,
-            center = Offset(sx + sway, gY - 42f)
-        )
-        tx += treeStep
     }
 
     // Style-specific atmospheric sparkles / sunbeams / fireflies
@@ -620,8 +1000,9 @@ fun DrawScope.drawAnimatedGameEnvironment(
 }
 
 /**
- * Multi-layered hero sprite renderer that adapts visibly to ANIME, CARTOONY, and REALISTIC styles
- * and renders the player's chosen PlayableHeroAvatar with animated stride, props, wings, and aura!
+ * Large, rich, textured hero sprite renderer (~1.36x larger!) that adapts visibly to ANIME,
+ * CARTOONY, and REALISTIC styles and renders the story-matched or chosen PlayableHeroAvatar
+ * with layered robe folds, collar trim, specular highlights, animated stride, props, and wings!
  */
 fun DrawScope.drawStylizedHeroSprite(
     cx: Float,
@@ -632,251 +1013,263 @@ fun DrawScope.drawStylizedHeroSprite(
     avatar: PlayableHeroAvatar,
     style: GameVisualStyle,
     shieldActive: Boolean,
-    dashActive: Boolean = false
+    dashActive: Boolean = false,
+    scaleFactor: Float = 1.36f
 ) {
-    val dir = if (facingRight) 1f else -1f
-    val stride = if (isMoving) sin(elapsedSec * 16f) * 6.5f else 0f
-    val bounce = if (isMoving) abs(sin(elapsedSec * 16f)) * (if (style == GameVisualStyle.CARTOONY) 4.5f else 2.2f) else 0f
-    val sy = footY - bounce
-    val outlineStroke = when (style) {
-        GameVisualStyle.CARTOONY -> 3.0f
-        GameVisualStyle.ANIME -> 1.6f
-        GameVisualStyle.REALISTIC -> 0f
-    }
+    scale(scaleX = scaleFactor, scaleY = scaleFactor, pivot = Offset(cx, footY)) {
+        val dir = if (facingRight) 1f else -1f
+        val stride = if (isMoving) sin(elapsedSec * 16f) * 6.5f else 0f
+        val bounce = if (isMoving) abs(sin(elapsedSec * 16f)) * (if (style == GameVisualStyle.CARTOONY) 4.5f else 2.2f) else 0f
+        val sy = footY - bounce
+        val outlineStroke = when (style) {
+            GameVisualStyle.CARTOONY -> 2.8f
+            GameVisualStyle.ANIME -> 1.5f
+            GameVisualStyle.REALISTIC -> 0.8f
+        }
 
-    // Ground shadow
-    drawOval(
-        color = Color(0x55000000),
-        topLeft = Offset(cx - 19f, footY - 4f),
-        size = Size(38f, 10f)
-    )
+        // Ground shadow
+        drawOval(
+            color = Color(0x55000000),
+            topLeft = Offset(cx - 20f, footY - 4f),
+            size = Size(40f, 10f)
+        )
 
-    // Dash speedlines (especially vivid in Anime style!)
-    if (dashActive) {
-        for (l in 0 until 4) {
-            val ly = sy - 14f - l * 9f
-            drawLine(
-                color = Color(0xCCFFF2A6),
-                start = Offset(cx - dir * 16f, ly),
-                end = Offset(cx - dir * (38f + l * 6f), ly),
-                strokeWidth = 3f
+        // Dash speedlines
+        if (dashActive) {
+            for (l in 0 until 4) {
+                val ly = sy - 14f - l * 9f
+                drawLine(
+                    color = Color(0xCCFFF2A6),
+                    start = Offset(cx - dir * 16f, ly),
+                    end = Offset(cx - dir * (38f + l * 6f), ly),
+                    strokeWidth = 3f
+                )
+            }
+        }
+
+        // Protective Shield Bubble
+        if (shieldActive) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x187EE8FF), Color(0x667EE8FF)),
+                    center = Offset(cx, sy - 28f),
+                    radius = 37f
+                ),
+                radius = 37f + sin(elapsedSec * 8f) * 2.5f,
+                center = Offset(cx, sy - 28f)
             )
         }
-    }
 
-    // Protective Shield Bubble
-    if (shieldActive) {
+        // Guardian Angel animated layered feathered wings!
+        if (avatar.hasWings) {
+            val wingFlap = sin(elapsedSec * 8f) * 4f
+            drawOval(color = Color(0xEEFFFFFF), topLeft = Offset(cx - 30f, sy - 45f + wingFlap), size = Size(22f, 28f))
+            drawOval(color = Color(0xCCBCE6FF), topLeft = Offset(cx - 26f, sy - 41f + wingFlap), size = Size(14f, 18f))
+            drawOval(color = Color(0xEEFFFFFF), topLeft = Offset(cx + 8f, sy - 45f + wingFlap), size = Size(22f, 28f))
+            drawOval(color = Color(0xCCBCE6FF), topLeft = Offset(cx + 12f, sy - 41f + wingFlap), size = Size(14f, 18f))
+        }
+
+        // Radiant Halo behind head
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0x187EE8FF), Color(0x667EE8FF)),
-                center = Offset(cx, sy - 28f),
-                radius = 36f
+                colors = listOf(Color(0xBBFFE98A), Color.Transparent),
+                center = Offset(cx, sy - 49f),
+                radius = if (style == GameVisualStyle.ANIME) 23f else 18f
             ),
-            radius = 36f + sin(elapsedSec * 8f) * 2.5f,
-            center = Offset(cx, sy - 28f)
+            radius = if (style == GameVisualStyle.ANIME) 23f else 18f,
+            center = Offset(cx, sy - 49f)
         )
-    }
 
-    // Guardian Angel animated feathered wings!
-    if (avatar.hasWings) {
-        val wingFlap = sin(elapsedSec * 8f) * 4f
-        drawOval(
-            color = Color(0xEEFFFFFF),
-            topLeft = Offset(cx - 28f, sy - 44f + wingFlap),
-            size = Size(20f, 26f)
-        )
-        drawOval(
-            color = Color(0xEEFFFFFF),
-            topLeft = Offset(cx + 8f, sy - 44f + wingFlap),
-            size = Size(20f, 26f)
-        )
-    }
-
-    // Radiant Halo behind head
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(Color(0xAAFFE98A), Color.Transparent),
-            center = Offset(cx, sy - 48f),
-            radius = if (style == GameVisualStyle.ANIME) 22f else 17f
-        ),
-        radius = if (style == GameVisualStyle.ANIME) 22f else 17f,
-        center = Offset(cx, sy - 48f)
-    )
-
-    // Flowing Mantle / Cape behind hero
-    val capeFlutter = if (isMoving) sin(elapsedSec * 14f) * 5f else sin(elapsedSec * 3f) * 1.5f
-    drawRoundRect(
-        color = avatar.mantleColor,
-        topLeft = Offset(cx - 14f - dir * 8f, sy - 39f + capeFlutter * 0.25f),
-        size = Size(16f, 27f),
-        cornerRadius = CornerRadius(5f, 5f)
-    )
-
-    // Animated Boots / Legs
-    drawRoundRect(
-        color = Color(0xFF4A2E1B),
-        topLeft = Offset(cx - 9f + stride, sy - 11f),
-        size = Size(7.5f, 11f),
-        cornerRadius = CornerRadius(2.5f, 2.5f)
-    )
-    drawRoundRect(
-        color = Color(0xFF4A2E1B),
-        topLeft = Offset(cx + 2f - stride, sy - 11f),
-        size = Size(7.5f, 11f),
-        cornerRadius = CornerRadius(2.5f, 2.5f)
-    )
-
-    // Tunic / Robe with Painterly Gradient (Realistic) or Crisp Cel-Shading (Anime/Cartoony)
-    val robeTopLeft = Offset(cx - 12.5f, sy - 38f)
-    val robeSize = Size(25f, 29f)
-    if (style == GameVisualStyle.REALISTIC) {
+        // Flowing Textured Mantle / Cape behind hero
+        val capeFlutter = if (isMoving) sin(elapsedSec * 14f) * 5.5f else sin(elapsedSec * 3f) * 1.5f
         drawRoundRect(
-            brush = Brush.horizontalGradient(
-                colors = listOf(avatar.robeColor.copy(alpha = 0.85f), avatar.robeColor, avatar.mantleColor)
+            brush = Brush.verticalGradient(
+                colors = listOf(avatar.mantleColor, avatar.mantleColor.copy(alpha = 0.85f))
             ),
-            topLeft = robeTopLeft,
-            size = robeSize,
+            topLeft = Offset(cx - 15f - dir * 8f, sy - 40f + capeFlutter * 0.25f),
+            size = Size(17f, 29f),
             cornerRadius = CornerRadius(6f, 6f)
         )
-    } else {
+
+        // Animated Boots / Legs with Highlight
         drawRoundRect(
-            color = avatar.robeColor,
+            color = Color(0xFF4A2E1B),
+            topLeft = Offset(cx - 9.5f + stride, sy - 11.5f),
+            size = Size(8f, 11.5f),
+            cornerRadius = CornerRadius(3f, 3f)
+        )
+        drawRoundRect(
+            color = Color(0xFF4A2E1B),
+            topLeft = Offset(cx + 2f - stride, sy - 11.5f),
+            size = Size(8f, 11.5f),
+            cornerRadius = CornerRadius(3f, 3f)
+        )
+
+        // Richly Textured Tunic / Robe with Layered Gradient Shading & Drapery Folds
+        val robeTopLeft = Offset(cx - 13.5f, sy - 39f)
+        val robeSize = Size(27f, 30f)
+        drawRoundRect(
+            brush = Brush.horizontalGradient(
+                colors = listOf(
+                    avatar.robeColor.copy(alpha = 0.88f),
+                    avatar.robeColor,
+                    avatar.mantleColor.copy(alpha = 0.92f)
+                )
+            ),
             topLeft = robeTopLeft,
             size = robeSize,
             cornerRadius = CornerRadius(if (style == GameVisualStyle.CARTOONY) 9f else 6f, 6f)
         )
-    }
-    if (outlineStroke > 0f) {
-        drawRoundRect(
-            color = Color(0xFF1F1612),
-            topLeft = robeTopLeft,
-            size = robeSize,
-            cornerRadius = CornerRadius(6f, 6f),
-            style = Stroke(width = outlineStroke)
+        // Fabric drapery folds & sunlit shoulder highlight
+        drawLine(
+            color = Color(0x33FFFFFF),
+            start = Offset(cx - 5f, sy - 36f),
+            end = Offset(cx - 6.5f, sy - 12f),
+            strokeWidth = 2.0f
         )
-    }
-    // Sash / Belt
-    drawRect(
-        color = avatar.accentColor,
-        topLeft = Offset(cx - 12.5f, sy - 23f),
-        size = Size(25f, 5.5f)
-    )
-
-    // Signature Avatar Prop (Harp, Songbird, Banner, or Pilgrim Rose Staff!)
-    when {
-        avatar.hasHarp -> {
-            drawOval(
-                color = Color(0xFFFFD863),
-                topLeft = Offset(cx + dir * 10f, sy - 37f),
-                size = Size(12f, 18f),
-                style = Stroke(width = 3f)
-            )
-        }
-        avatar.hasBird -> {
-            val birdBob = sin(elapsedSec * 7f) * 2.5f
-            drawCircle(
-                color = Color(0xFF3FA9F5),
-                radius = 5f,
-                center = Offset(cx + dir * 15f, sy - 42f + birdBob)
-            )
-            drawCircle(
-                color = Color(0xFFFFC107),
-                radius = 2f,
-                center = Offset(cx + dir * 19f, sy - 42f + birdBob)
-            )
-        }
-        avatar.hasBanner -> {
-            drawRect(color = Color(0xFFE2E8F0), topLeft = Offset(cx + dir * 13f, sy - 54f), size = Size(3f, 44f))
+        drawLine(
+            color = Color(0x28000000),
+            start = Offset(cx + 4f, sy - 35f),
+            end = Offset(cx + 5.5f, sy - 11f),
+            strokeWidth = 1.8f
+        )
+        // Embroidered Collar Trim
+        drawRoundRect(
+            color = avatar.accentColor.copy(alpha = 0.9f),
+            topLeft = Offset(cx - 9f, sy - 39f),
+            size = Size(18f, 4f),
+            cornerRadius = CornerRadius(2f, 2f)
+        )
+        if (outlineStroke > 0f) {
             drawRoundRect(
-                color = Color(0xFF2B59A2),
-                topLeft = Offset(cx + dir * 15f, sy - 53f),
-                size = Size(16f, 12f),
+                color = Color(0xFF1F1612),
+                topLeft = robeTopLeft,
+                size = robeSize,
+                cornerRadius = CornerRadius(6f, 6f),
+                style = Stroke(width = outlineStroke)
+            )
+        }
+        // Sash / Belt with Golden Clasp
+        drawRect(
+            color = avatar.accentColor,
+            topLeft = Offset(cx - 13.5f, sy - 23f),
+            size = Size(27f, 5.5f)
+        )
+        drawCircle(
+            color = Color(0xFFFFE57F),
+            radius = 3.0f,
+            center = Offset(cx + dir * 2f, sy - 20.2f)
+        )
+
+        // Signature Avatar Prop (Harp, Songbird, Banner, or Pilgrim Rose Staff!)
+        when {
+            avatar.hasHarp -> {
+                drawOval(
+                    color = Color(0xFFFFD863),
+                    topLeft = Offset(cx + dir * 11f, sy - 38f),
+                    size = Size(12f, 19f),
+                    style = Stroke(width = 3f)
+                )
+            }
+            avatar.hasBird -> {
+                val birdBob = sin(elapsedSec * 7f) * 2.5f
+                drawCircle(color = Color(0xFF3FA9F5), radius = 5.4f, center = Offset(cx + dir * 16f, sy - 43f + birdBob))
+                drawCircle(color = Color(0xFFFFC107), radius = 2.2f, center = Offset(cx + dir * 20.5f, sy - 43f + birdBob))
+            }
+            avatar.hasBanner -> {
+                drawRect(color = Color(0xFFE2E8F0), topLeft = Offset(cx + dir * 14f, sy - 56f), size = Size(3f, 46f))
+                drawRoundRect(
+                    color = Color(0xFF2B59A2),
+                    topLeft = Offset(cx + dir * 16f, sy - 55f),
+                    size = Size(17f, 13f),
+                    cornerRadius = CornerRadius(2f, 2f)
+                )
+                drawLine(Color(0xFFFFD863), Offset(cx + dir * 24f, sy - 53f), Offset(cx + dir * 24f, sy - 44f), strokeWidth = 2f)
+            }
+            else -> {
+                drawRect(color = Color(0xFF6B4226), topLeft = Offset(cx + dir * 14f, sy - 46f), size = Size(3.6f, 38f))
+                drawCircle(color = avatar.accentColor, radius = 5.5f, center = Offset(cx + dir * 15.5f, sy - 47f))
+                drawCircle(color = Color(0xFFFFE588), radius = 2.2f, center = Offset(cx + dir * 15.5f, sy - 47f))
+            }
+        }
+
+        // Head with Soft Shading
+        val headRadius = when (style) {
+            GameVisualStyle.CARTOONY -> 13.8f
+            GameVisualStyle.ANIME -> 12.2f
+            GameVisualStyle.REALISTIC -> 11.2f
+        }
+        val headCenterY = sy - 39f - headRadius + 1f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(avatar.skinColor, avatar.skinColor.copy(alpha = 0.88f)),
+                center = Offset(cx - 2f, headCenterY - 2f),
+                radius = headRadius
+            ),
+            radius = headRadius,
+            center = Offset(cx, headCenterY)
+        )
+        if (outlineStroke > 0f) {
+            drawCircle(
+                color = Color(0xFF1F1612),
+                radius = headRadius,
+                center = Offset(cx, headCenterY),
+                style = Stroke(width = outlineStroke)
+            )
+        }
+
+        // Hair / Crown
+        drawArc(
+            color = avatar.hairColor,
+            startAngle = 185f,
+            sweepAngle = 170f,
+            useCenter = true,
+            topLeft = Offset(cx - headRadius - 0.5f, headCenterY - headRadius - 0.5f),
+            size = Size(headRadius * 2f + 1f, headRadius * 1.55f)
+        )
+        if (avatar.hasCrown) {
+            drawRoundRect(
+                color = Color(0xFFFFD863),
+                topLeft = Offset(cx - 9.5f, headCenterY - headRadius - 5.5f),
+                size = Size(19f, 6.5f),
                 cornerRadius = CornerRadius(2f, 2f)
             )
         }
-        else -> {
-            drawRect(
-                color = Color(0xFF6B4226),
-                topLeft = Offset(cx + dir * 13f, sy - 45f),
-                size = Size(3.5f, 37f)
-            )
-            drawCircle(
-                color = avatar.accentColor,
-                radius = 5f,
-                center = Offset(cx + dir * 14.5f, sy - 46f)
-            )
-        }
-    }
 
-    // Head (Cartoony slightly larger head, Anime sleek, Realistic proportional)
-    val headRadius = when (style) {
-        GameVisualStyle.CARTOONY -> 13.5f
-        GameVisualStyle.ANIME -> 11.8f
-        GameVisualStyle.REALISTIC -> 10.5f
-    }
-    val headCenterY = sy - 38f - headRadius + 1f
-    drawCircle(color = avatar.skinColor, radius = headRadius, center = Offset(cx, headCenterY))
-    if (outlineStroke > 0f) {
-        drawCircle(
-            color = Color(0xFF1F1612),
-            radius = headRadius,
-            center = Offset(cx, headCenterY),
-            style = Stroke(width = outlineStroke)
+        // Style-Distinctive Expressive Eyes & Warm Smile
+        when (style) {
+            GameVisualStyle.ANIME -> {
+                drawOval(color = Color(0xFF1E1B3A), topLeft = Offset(cx + dir * 2.2f - 2.2f, headCenterY - 2.5f), size = Size(4.4f, 6.2f))
+                drawOval(color = Color(0xFF1E1B3A), topLeft = Offset(cx + dir * 7.8f - 2.2f, headCenterY - 2.5f), size = Size(4.4f, 6.2f))
+                drawCircle(color = Color.White, radius = 1.5f, center = Offset(cx + dir * 2.8f, headCenterY - 1.2f))
+                drawCircle(color = Color.White, radius = 1.5f, center = Offset(cx + dir * 8.4f, headCenterY - 1.2f))
+            }
+            GameVisualStyle.CARTOONY -> {
+                drawCircle(color = Color.White, radius = 3.7f, center = Offset(cx + dir * 3.2f, headCenterY - 1f))
+                drawCircle(color = Color.White, radius = 3.7f, center = Offset(cx + dir * 8.6f, headCenterY - 1f))
+                drawCircle(color = Color(0xFF181414), radius = 2.0f, center = Offset(cx + dir * 4.0f, headCenterY - 1f))
+                drawCircle(color = Color(0xFF181414), radius = 2.0f, center = Offset(cx + dir * 9.4f, headCenterY - 1f))
+                drawCircle(color = Color(0x77FF7690), radius = 2.7f, center = Offset(cx + dir * 1.2f, headCenterY + 3.2f))
+            }
+            GameVisualStyle.REALISTIC -> {
+                drawCircle(color = Color(0xFF2B1C14), radius = 1.9f, center = Offset(cx + dir * 3.0f, headCenterY - 0.8f))
+                drawCircle(color = Color(0xFF2B1C14), radius = 1.9f, center = Offset(cx + dir * 7.2f, headCenterY - 0.8f))
+            }
+        }
+        drawArc(
+            color = Color(0xFF6B3A2A),
+            startAngle = 20f,
+            sweepAngle = 140f,
+            useCenter = false,
+            topLeft = Offset(cx + dir * 2f - 2f, headCenterY + 2.5f),
+            size = Size(6.5f, 4.2f),
+            style = Stroke(width = 1.5f)
         )
-    }
-
-    // Hair / Crown
-    drawArc(
-        color = avatar.hairColor,
-        startAngle = 185f,
-        sweepAngle = 170f,
-        useCenter = true,
-        topLeft = Offset(cx - headRadius - 0.5f, headCenterY - headRadius - 0.5f),
-        size = Size(headRadius * 2f + 1f, headRadius * 1.55f)
-    )
-    if (avatar.hasCrown) {
-        drawRoundRect(
-            color = Color(0xFFFFD863),
-            topLeft = Offset(cx - 9f, headCenterY - headRadius - 5f),
-            size = Size(18f, 6f),
-            cornerRadius = CornerRadius(2f, 2f)
-        )
-    }
-
-    // Style-Distinctive Expressive Eyes!
-    when (style) {
-        GameVisualStyle.ANIME -> {
-            // Large expressive anime eyes with sparkling specular highlights
-            drawOval(
-                color = Color(0xFF1E1B3A),
-                topLeft = Offset(cx + dir * 2.2f - 2.2f, headCenterY - 2.5f),
-                size = Size(4.4f, 6.2f)
-            )
-            drawOval(
-                color = Color(0xFF1E1B3A),
-                topLeft = Offset(cx + dir * 7.8f - 2.2f, headCenterY - 2.5f),
-                size = Size(4.4f, 6.2f)
-            )
-            drawCircle(color = Color.White, radius = 1.4f, center = Offset(cx + dir * 2.8f, headCenterY - 1.2f))
-            drawCircle(color = Color.White, radius = 1.4f, center = Offset(cx + dir * 8.4f, headCenterY - 1.2f))
-        }
-        GameVisualStyle.CARTOONY -> {
-            // Big friendly cartoon eyes + rosy cheeks
-            drawCircle(color = Color.White, radius = 3.6f, center = Offset(cx + dir * 3.2f, headCenterY - 1f))
-            drawCircle(color = Color.White, radius = 3.6f, center = Offset(cx + dir * 8.6f, headCenterY - 1f))
-            drawCircle(color = Color(0xFF181414), radius = 1.9f, center = Offset(cx + dir * 4.0f, headCenterY - 1f))
-            drawCircle(color = Color(0xFF181414), radius = 1.9f, center = Offset(cx + dir * 9.4f, headCenterY - 1f))
-            drawCircle(color = Color(0x77FF7690), radius = 2.6f, center = Offset(cx + dir * 1.2f, headCenterY + 3.2f))
-        }
-        GameVisualStyle.REALISTIC -> {
-            drawCircle(color = Color(0xFF2B1C14), radius = 1.8f, center = Offset(cx + dir * 3.0f, headCenterY - 0.8f))
-            drawCircle(color = Color(0xFF2B1C14), radius = 1.8f, center = Offset(cx + dir * 7.2f, headCenterY - 0.8f))
-        }
     }
 }
 
 /**
- * Draws an interactive friendly NPC with a gently bobbing speech beacon [!].
+ * Draws a larger, textured interactive friendly NPC with a gently bobbing speech beacon.
  */
 fun DrawScope.drawStylizedNpcSprite(
     cx: Float,
@@ -887,38 +1280,43 @@ fun DrawScope.drawStylizedNpcSprite(
     elapsedSec: Float,
     style: GameVisualStyle
 ) {
-    val bob = sin(elapsedSec * 3.4f + cx * 0.02f) * 2.5f
-    drawOval(color = Color(0x44000000), topLeft = Offset(cx - 15f, footY - 4f), size = Size(30f, 8f))
-    drawRoundRect(
-        color = robeColor,
-        topLeft = Offset(cx - 11f, footY - 33f + bob * 0.3f),
-        size = Size(22f, 30f),
-        cornerRadius = CornerRadius(6f, 6f)
-    )
-    drawRect(
-        color = accentColor,
-        topLeft = Offset(cx - 11f, footY - 20f + bob * 0.3f),
-        size = Size(22f, 4.5f)
-    )
-    drawCircle(color = Color(0xFFE2B48C), radius = 9.5f, center = Offset(cx, footY - 41f + bob * 0.3f))
-    if (style == GameVisualStyle.CARTOONY) {
+    scale(scaleX = 1.24f, scaleY = 1.24f, pivot = Offset(cx, footY)) {
+        val bob = sin(elapsedSec * 3.4f + cx * 0.02f) * 2.5f
+        drawOval(color = Color(0x44000000), topLeft = Offset(cx - 15f, footY - 4f), size = Size(30f, 8f))
+        drawRoundRect(
+            brush = Brush.horizontalGradient(listOf(robeColor.copy(alpha = 0.88f), robeColor, robeColor.copy(alpha = 0.78f))),
+            topLeft = Offset(cx - 11.5f, footY - 34f + bob * 0.3f),
+            size = Size(23f, 31f),
+            cornerRadius = CornerRadius(6f, 6f)
+        )
+        drawRect(
+            color = accentColor,
+            topLeft = Offset(cx - 11.5f, footY - 20f + bob * 0.3f),
+            size = Size(23f, 4.8f)
+        )
+        drawCircle(color = Color(0xFFE2B48C), radius = 10f, center = Offset(cx, footY - 42f + bob * 0.3f))
+        if (style == GameVisualStyle.CARTOONY) {
+            drawCircle(
+                color = Color(0xFF1E1612),
+                radius = 10f,
+                center = Offset(cx, footY - 42f + bob * 0.3f),
+                style = Stroke(width = 2.4f)
+            )
+        }
+        drawCircle(color = Color(0xFF2B1C14), radius = 1.7f, center = Offset(cx - 3.2f, footY - 43f + bob * 0.3f))
+        drawCircle(color = Color(0xFF2B1C14), radius = 1.7f, center = Offset(cx + 3.2f, footY - 43f + bob * 0.3f))
+
+        // Floating Golden Speech Beacon above NPC if not talked to yet
+        val beaconY = footY - 62f + bob
         drawCircle(
-            color = Color(0xFF1E1612),
-            radius = 9.5f,
-            center = Offset(cx, footY - 41f + bob * 0.3f),
-            style = Stroke(width = 2.4f)
+            color = if (talked) Color(0xAA62E39E) else Color(0xEEFFE066),
+            radius = 8.5f,
+            center = Offset(cx, beaconY)
+        )
+        drawCircle(
+            color = Color(0xFF1A2538),
+            radius = 2.5f,
+            center = Offset(cx, beaconY)
         )
     }
-    // Floating Golden Speech Beacon above NPC if not talked to yet
-    val beaconY = footY - 60f + bob
-    drawCircle(
-        color = if (talked) Color(0xAA62E39E) else Color(0xEEFFE066),
-        radius = 8.5f,
-        center = Offset(cx, beaconY)
-    )
-    drawCircle(
-        color = Color(0xFF1A2538),
-        radius = 2.5f,
-        center = Offset(cx, beaconY)
-    )
 }

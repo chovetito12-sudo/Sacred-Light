@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.news.NewsArticle
 import com.example.data.news.NewsDesk
 import com.example.data.news.SacredNewsRepository
+import com.example.data.offline.UniqueSacredArtworkResolver
 import kotlinx.coroutines.launch
 
 /**
@@ -169,8 +170,11 @@ fun FrontPageDailyNewsPreviewCard(
                         .clickable(onClick = onOpenFullNews),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val leadThumb = remember(lead.id, lead.imageUrl) {
+                        lead.imageUrl ?: UniqueSacredArtworkResolver.uniqueArtForNewsFallback(context, lead.id, lead.perspective)
+                    }
                     BundledOfflineAssetImage(
-                        imageUriOrPath = lead.imageUrl,
+                        imageUriOrPath = leadThumb,
                         fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(lead.perspective),
                         contentDescription = lead.title,
                         contentScale = ContentScale.Crop,
@@ -226,8 +230,11 @@ fun FrontPageDailyNewsPreviewCard(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val storyThumb = remember(story.id, story.imageUrl) {
+                            story.imageUrl ?: UniqueSacredArtworkResolver.uniqueArtForNewsFallback(context, story.id, story.perspective)
+                        }
                         BundledOfflineAssetImage(
-                            imageUriOrPath = story.imageUrl,
+                            imageUriOrPath = storyThumb,
                             fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(story.perspective),
                             contentDescription = story.title,
                             contentScale = ContentScale.Crop,

@@ -10,6 +10,7 @@ enum class SacredMusicCategory(
     CATHOLIC_MASS_CHANT("Catholic Chant & Mass", "Canto Católico y Misa"),
     CLASSIC_HYMNS("Christian Hymns", "Himnos Cristianos"),
     MARIAN_DEVOTION("Marian Devotion", "Devoción Mariana"),
+    SPANISH_SACRED_CANTICLES("Spanish Hymns & Canticles", "Cantos e Himnos en Español"),
     FREE_RADIO_STREAMS("Free Catholic & Christian Radio", "Radio Católica y Cristiana Gratis"),
     KIDS_FAMILY_PRAISE("Kids & Family Praise", "Alabanza Infantil y Familiar")
 }
@@ -618,5 +619,5 @@ object OfflineSacredMusicLibraryData {
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22This+Little+Light+of+Mine%22&and%5B%5D=mediatype%3A%22audio%22"
         )
-    )
+    ) + OfflineSpanishSacredMusicExpansion.spanishCatholicAndChristianHymns
 }

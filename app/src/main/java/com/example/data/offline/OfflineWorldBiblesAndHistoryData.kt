@@ -450,6 +450,12 @@ object OfflineWorldBiblesAndHistoryData {
             OfflineBibleChaptersAndExpansionData.extraWorldEditions)
             .distinctBy { it.id }
 
+    val totalOfflineEditionsCount: Int
+        get() = allWorldEditions.size
+
+    fun editionById(id: String): WorldBibleEdition? =
+        allWorldEditions.firstOrNull { it.id == id }
+
     val offlineFullBibleChapters: List<OfflineFullBibleChapter> =
         OfflineBibleChaptersAndExpansionData.offlineFullBibleChapters
 

@@ -393,7 +393,7 @@ object OfflineMidiAndTablatureData {
             "e|--0--3--5--5--5--7--5--3--5--3--0--3--5--3--0--|",
             "E4 G4 A4 A4 A4 B4 A4 G4 A4 G4 E4 G4 A4 G4 E4"
         )
-    )
+    ) + OfflineMidiAndTablatureExpansion.extraSacredMidis
 
     /**
      * Generates accurate, ready-to-play Guitar Tablature, Chord Progressions, and Piano Notes
@@ -575,7 +575,7 @@ object OfflineMidiAndTablatureData {
             "G4 F#4 G4 A4 G4 C5 B4 | A4 G4 F#4 G4 A4 B4 G4",
             "G4 F#4 G4 A4 G4 C5 B4 A4 G4 F#4 G4 A4 B4 G4"
         )
-    )
+    ) + OfflineMidiAndTablatureExpansion.extraStandaloneTabs
 
     private val sharpScale = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
     private val flatToSharp = mapOf("DB" to "C#", "EB" to "D#", "GB" to "F#", "AB" to "G#", "BB" to "A#")

@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -276,6 +277,20 @@ private fun buildRpgHazards(chapter: RpgChapterConfig): List<RpgShadowOrb> =
         )
     }
 
+internal fun TopDownRpgAdventure.genreTag(): GameGenreTag = when (this) {
+    TopDownRpgAdventure.GALILEE_ASSISI_RPG -> GameGenreTag.TOP_DOWN_RPG
+    TopDownRpgAdventure.LOURDES_DANIEL_RPG -> GameGenreTag.ROGUELITE
+    TopDownRpgAdventure.GUARDIANS_OF_EARTH_RPG -> GameGenreTag.STRATEGY
+    TopDownRpgAdventure.PARABLES_KINGDOM_RPG -> GameGenreTag.TOP_DOWN_RPG
+}
+
+internal fun TopDownRpgAdventure.biomeForChapter(chapterIndex: Int): ParallaxBiomeTheme = when (this) {
+    TopDownRpgAdventure.GALILEE_ASSISI_RPG -> if (chapterIndex % 2 == 0) ParallaxBiomeTheme.GALILEE_VALLEY else ParallaxBiomeTheme.SOLAR_MEADOW
+    TopDownRpgAdventure.LOURDES_DANIEL_RPG -> if (chapterIndex % 2 == 0) ParallaxBiomeTheme.STARLIGHT_NIGHT else ParallaxBiomeTheme.GALILEE_VALLEY
+    TopDownRpgAdventure.GUARDIANS_OF_EARTH_RPG -> if (chapterIndex % 2 == 0) ParallaxBiomeTheme.SOLAR_MEADOW else ParallaxBiomeTheme.REDWOOD_FOREST
+    TopDownRpgAdventure.PARABLES_KINGDOM_RPG -> if (chapterIndex % 2 == 0) ParallaxBiomeTheme.DESERT_CANYON else ParallaxBiomeTheme.GALILEE_VALLEY
+}
+
 @Composable
 fun Hd2dTopDownRpgPlay(
     adventure: TopDownRpgAdventure,
@@ -289,19 +304,37 @@ fun Hd2dTopDownRpgPlay(
     val totalChapters = adventure.chapters.size
     val controlPrefsState = rememberGameControlPrefs()
     val controlPrefs = controlPrefsState.value
+    val activeAvatar = controlPrefs.resolveAvatarForGame(adventure.id)
+    val genreTag = remember(adventure) { adventure.genreTag() }
     var showCustomizer by remember { mutableStateOf(false) }
 
     var chapterIndex by remember(adventure) { mutableIntStateOf(initialChapterIndex.coerceIn(0, adventure.chapters.lastIndex)) }
     val chapter = adventure.chapters[chapterIndex]
+    val chapterBiome = remember(adventure, chapterIndex) { adventure.biomeForChapter(chapterIndex) }
 
     var heroX by remember(adventure, chapterIndex) { mutableFloatStateOf(0.50f) }
     var heroY by remember(adventure, chapterIndex) { mutableFloatStateOf(0.52f) }
     var facingX by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
     var facingY by remember(adventure, chapterIndex) { mutableFloatStateOf(1f) }
-    var upHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
-    var downHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
-    var leftHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
-    var rightHeld by remember(adventure, chapterIndex) { mutableStateOf(false) }
+
+    // CRITICAL FIX: key D-pad holds on `adventure` (NOT chapterIndex) and reset cleanly on chapter transition!
+    var upHeld by remember(adventure) { mutableStateOf(false) }
+    var downHeld by remember(adventure) { mutableStateOf(false) }
+    var leftHeld by remember(adventure) { mutableStateOf(false) }
+    var rightHeld by remember(adventure) { mutableStateOf(false) }
+    LaunchedEffect(chapterIndex) {
+        upHeld = false; downHeld = false; leftHeld = false; rightHeld = false
+    }
+
+    // Distinct Genre Upgrades: Roguelite Light Boons + Strategy Eco-Sanctuary Plots!
+    var rogueSpeedTier by remember(adventure) { mutableIntStateOf(0) }
+    var rogueAuraTier by remember(adventure) { mutableIntStateOf(0) }
+    var rogueScoreMult by remember(adventure) { mutableIntStateOf(1) }
+    var pendingRpgBoon by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var sanctuarySolarBuilt by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var sanctuaryGroveBuilt by remember(adventure, chapterIndex) { mutableStateOf(false) }
+    var sanctuaryHavenBuilt by remember(adventure, chapterIndex) { mutableStateOf(false) }
+
     var auraPulse by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
     var elapsedSec by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
     var footstepTimer by remember(adventure, chapterIndex) { mutableFloatStateOf(0f) }
@@ -368,7 +401,7 @@ fun Hd2dTopDownRpgPlay(
                     }
                 }
 
-                val speed = 0.32f
+                val speed = 0.34f * (1f + rogueSpeedTier * 0.18f)
                 var dx = 0f
                 var dy = 0f
                 if (leftHeld) dx -= 1f
@@ -456,41 +489,39 @@ fun Hd2dTopDownRpgPlay(
     val doneCount = nodes.count { it.completed }
     val btnDp = controlPrefs.buttonSizeDp.dp
 
-    val viewportBox: @Composable (Modifier) -> Unit = { mod ->
+    val viewportBox: @Composable (Modifier, Boolean) -> Unit = { mod, isEdgeToEdge ->
         Box(
             modifier = mod
-                .clip(RoundedCornerShape(20.dp))
+                .then(if (isEdgeToEdge) Modifier else Modifier.clip(RoundedCornerShape(20.dp)))
                 .background(Color(0xFF14243B))
         ) {
-            Image(
-                painter = painterResource(id = chapter.mapArtworkRes),
-                contentDescription = chapter.titleEn,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = 1.30f
-                        scaleY = 1.30f
-                        translationX = (0.5f - heroX) * 115f
-                        translationY = (0.5f - heroY) * 85f
-                    }
-            )
-            Box(modifier = Modifier.fillMaxSize().background(chapter.tintColor))
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Brush.radialGradient(colors = listOf(Color.Transparent, Color(0x5C0B1526))))
-            )
-
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
 
-                // Ambient fireflies & floating golden petals across top-down map
-                for (i in 0 until 12) {
-                    val fx = ((i * 83f + elapsedSec * (14f + (i % 3) * 4f)) % w)
-                    val fy = ((i * 57f + sin(elapsedSec * 2.0f + i) * 18f) % h).coerceIn(10f, h - 10f)
-                    drawCircle(color = Color(0x66FFF2A6), radius = 2.8f, center = Offset(fx, fy))
+                // Living Top-Down Scenic World Terrain (meadows, trails, streams, canopy trees — ZERO character portraits!)
+                drawLivingTopDownBiomeTerrain(
+                    biome = chapterBiome,
+                    elapsedSec = elapsedSec,
+                    heroX = heroX,
+                    heroY = heroY,
+                    style = adventure.visualStyle
+                )
+
+                // Eco-Sanctuary Strategy Built Landmarks on Map!
+                if (genreTag == GameGenreTag.STRATEGY) {
+                    if (sanctuarySolarBuilt) {
+                        drawCircle(Color(0x88FFE066), radius = 26f, center = Offset(w * 0.24f, h * 0.28f))
+                        drawRoundRect(Color(0xFF1E88E5), Offset(w * 0.24f - 14f, h * 0.28f - 10f), Size(28f, 20f), CornerRadius(4f, 4f))
+                    }
+                    if (sanctuaryGroveBuilt) {
+                        drawCircle(Color(0xFF2E7D32), radius = 24f, center = Offset(w * 0.76f, h * 0.74f))
+                        drawCircle(Color(0xFF66BB6A), radius = 15f, center = Offset(w * 0.76f - 5f, h * 0.74f - 5f))
+                    }
+                    if (sanctuaryHavenBuilt) {
+                        drawCircle(Color(0x8881D4FA), radius = 26f, center = Offset(w * 0.24f, h * 0.76f))
+                        drawRoundRect(Color(0xFFA1887F), Offset(w * 0.24f - 13f, h * 0.76f - 10f), Size(26f, 20f), CornerRadius(5f, 5f))
+                    }
                 }
 
                 // Quest NPCs & Relics
@@ -535,7 +566,7 @@ fun Hd2dTopDownRpgPlay(
                 val hx = w * heroX
                 val hy = h * heroY
                 if (auraPulse > 0f) {
-                    val r = (1f - auraPulse) * 98f + 20f
+                    val r = (1f - auraPulse) * (98f + rogueAuraTier * 45f) + 20f
                     drawCircle(
                         color = Color(0xFFFFE57F).copy(alpha = auraPulse * 0.72f),
                         radius = r,
@@ -543,39 +574,76 @@ fun Hd2dTopDownRpgPlay(
                     )
                 }
 
-                // Stylized Selected Playable Hero Sprite!
+                // Larger, Richly Textured Story-Matched Playable Hero Sprite!
                 drawStylizedHeroSprite(
                     cx = hx,
                     footY = hy + 18f,
                     facingRight = facingX >= -0.05f,
                     isMoving = upHeld || downHeld || leftHeld || rightHeld,
                     elapsedSec = elapsedSec,
-                    avatar = controlPrefs.avatar,
+                    avatar = activeAvatar,
                     style = adventure.visualStyle,
                     shieldActive = auraPulse > 0.2f
                 )
+            }
+
+            // Eco-Sanctuary Strategy Quick-Build Pill Row
+            if (genreTag == GameGenreTag.STRATEGY && !chapterCleared) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = if (isEdgeToEdge) 52.dp else 8.dp, end = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (!sanctuarySolarBuilt && doneCount >= 1) {
+                        FilledTonalButton(onClick = {
+                            sanctuarySolarBuilt = true
+                            runScore += 350
+                            auraPulse = 1f
+                            playSfx(GameSfxType.BLESSING_CHIME)
+                        }) { Text(if (isEs) "+Solar" else "+Solar Well", style = MaterialTheme.typography.labelSmall) }
+                    }
+                    if (!sanctuaryGroveBuilt && doneCount >= 2) {
+                        FilledTonalButton(onClick = {
+                            sanctuaryGroveBuilt = true
+                            runScore += 400
+                            auraPulse = 1f
+                            playSfx(GameSfxType.BLESSING_CHIME)
+                        }) { Text(if (isEs) "+Bosque" else "+Tree Grove", style = MaterialTheme.typography.labelSmall) }
+                    }
+                    if (!sanctuaryHavenBuilt && doneCount >= 3) {
+                        FilledTonalButton(onClick = {
+                            sanctuaryHavenBuilt = true
+                            runScore += 450
+                            auraPulse = 1f
+                            playSfx(GameSfxType.VICTORY_FANFARE)
+                        }) { Text(if (isEs) "+Refugio" else "+Wildlife Haven", style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
             }
 
             if (chapterCleared) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xDD102138)),
+                        .background(Color(0xE0102138)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
+                        modifier = Modifier.padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD863), modifier = Modifier.size(44.dp))
+                        Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD863), modifier = Modifier.size(40.dp))
                         Text(
                             text = if (allCleared) {
                                 if (isEs) "¡Todos los $totalChapters Capítulos Completados!" else "All $totalChapters RPG Chapters Completed!"
+                            } else if (genreTag == GameGenreTag.ROGUELITE && !pendingRpgBoon && chapterIndex < adventure.chapters.lastIndex) {
+                                if (isEs) "Elige 1 de 3 Bendiciones de Luz" else "Lantern Trial • Pick 1 of 3 Light Boons!"
                             } else {
                                 if (isEs) "¡Capítulo ${chapter.stageNumber}/$totalChapters Completado!" else "Chapter ${chapter.stageNumber}/$totalChapters Cleared!"
                             },
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -584,31 +652,54 @@ fun Hd2dTopDownRpgPlay(
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFF6E7C8)
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (!allCleared) {
-                                Button(
-                                    onClick = {
-                                        chapterIndex += 1
-                                        chapterCleared = false
-                                    },
-                                    modifier = Modifier.testTag("rpg_next_chapter_button")
-                                ) {
-                                    Text(if (isEs) "Siguiente (${chapterIndex + 2}/$totalChapters)" else "Next Chapter (${chapterIndex + 2}/$totalChapters)")
-                                }
-                            } else {
-                                Button(
-                                    onClick = {
-                                        chapterIndex = 0
-                                        runScore = 0
-                                        allCleared = false
-                                        chapterCleared = false
-                                    }
-                                ) {
-                                    Text(if (isEs) "Jugar Otra Vez" else "Play All $totalChapters Again")
-                                }
+                        if (genreTag == GameGenreTag.ROGUELITE && !allCleared && chapterIndex < adventure.chapters.lastIndex) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = {
+                                    rogueSpeedTier++
+                                    chapterIndex += 1
+                                    chapterCleared = false
+                                }) { Text(if (isEs) "Paso Veloz+" else "Swift Step+") }
+                                Button(onClick = {
+                                    rogueAuraTier++
+                                    chapterIndex += 1
+                                    chapterCleared = false
+                                }) { Text(if (isEs) "Aura Amplia+" else "Wide Aura+") }
+                                Button(onClick = {
+                                    rogueScoreMult++
+                                    chapterIndex += 1
+                                    chapterCleared = false
+                                }) { Text(if (isEs) "2x Virtud+" else "2x Grace+") }
                             }
-                            OutlinedButton(onClick = onClose) {
-                                Text(if (isEs) "Salir" else "Arcade", color = Color.White)
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (!allCleared) {
+                                    Button(
+                                        onClick = {
+                                            chapterIndex += 1
+                                            chapterCleared = false
+                                        },
+                                        modifier = Modifier.testTag("rpg_next_chapter_button")
+                                    ) {
+                                        Text(if (isEs) "Siguiente (${chapterIndex + 2}/$totalChapters)" else "Next Chapter (${chapterIndex + 2}/$totalChapters)")
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = {
+                                            chapterIndex = 0
+                                            runScore = 0
+                                            rogueSpeedTier = 0
+                                            rogueAuraTier = 0
+                                            rogueScoreMult = 1
+                                            allCleared = false
+                                            chapterCleared = false
+                                        }
+                                    ) {
+                                        Text(if (isEs) "Jugar Otra Vez" else "Play All $totalChapters Again")
+                                    }
+                                }
+                                OutlinedButton(onClick = onClose) {
+                                    Text(if (isEs) "Salir" else "Arcade", color = Color.White)
+                                }
                             }
                         }
                     }
@@ -651,57 +742,68 @@ fun Hd2dTopDownRpgPlay(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
         if (isLandscape) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                RpgCompactHeader(
-                    chapter = chapter,
-                    totalChapters = totalChapters,
-                    adventure = adventure,
-                    isEs = isEs,
-                    doneCount = doneCount,
-                    totalNodes = nodes.size,
-                    runScore = runScore,
-                    playingMusic = playingMusic,
-                    onClose = onClose,
-                    onOpenCustomizer = { showCustomizer = true },
-                    onToggleMusic = { SacredMusicEngine.toggleTrack(chapter.musicTrack) },
-                    onRestart = {
-                        heroX = 0.50f; heroY = 0.52f
-                        nodes = buildRpgChapterNodes(adventure, chapter.stageNumber)
-                        hazards = buildRpgHazards(chapter)
-                        chapterCleared = false
+            // TRUE Full-Screen Unclipped Landscape Mode: Edge-to-Edge Map + Compact Translucent Floating HUD!
+            Box(modifier = Modifier.fillMaxSize()) {
+                viewportBox(Modifier.fillMaxSize(), true)
+
+                // Sleek Translucent Floating Top HUD Pill
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xB80E1C33),
+                    border = BorderStroke(1.dp, Color(0x55FFE082)),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        IconButton(onClick = onClose, modifier = Modifier.testTag("rpg_close_button")) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = if (isEs) "Volver" else "Back", tint = Color.White)
+                        }
+                        Text(
+                            text = if (isEs) "Cap ${chapter.stageNumber}/$totalChapters • $doneCount/${nodes.size} • $runScore pts" else "Ch ${chapter.stageNumber}/$totalChapters • $doneCount/${nodes.size} • $runScore pts",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFFFF3C4)
+                        )
+                        IconButton(onClick = { showCustomizer = true }, modifier = Modifier.testTag("rpg_open_customizer_button")) {
+                            Icon(Icons.Rounded.Tune, contentDescription = if (isEs) "Ajustes" else "Customize", tint = Color(0xFFFFE082))
+                        }
+                        IconButton(onClick = { SacredMusicEngine.toggleTrack(chapter.musicTrack) }) {
+                            Icon(
+                                imageVector = if (playingMusic) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
+                                contentDescription = if (isEs) "Música" else "Music",
+                                tint = Color.White
+                            )
+                        }
+                        IconButton(onClick = {
+                            heroX = 0.50f; heroY = 0.52f
+                            nodes = buildRpgChapterNodes(adventure, chapter.stageNumber)
+                            hazards = buildRpgHazards(chapter)
+                            chapterCleared = false
+                        }) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = if (isEs) "Reiniciar" else "Restart", tint = Color.White)
+                        }
                     }
-                )
+                }
+
+                // Bottom Controls Overlaid Cleanly on Left & Right
                 Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Bottom
                 ) {
                     if (controlPrefs.handedness == ControlHandedness.LEFT_HANDED) {
                         peaceWaveButton()
-                    } else {
-                        dpadControls()
-                    }
-                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                        viewportBox(Modifier.fillMaxSize())
-                        GameNpcDialogueCard(
-                            speakerName = speakerTitle,
-                            dialogueText = dialogueBox,
-                            isEs = isEs,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(6.dp)
-                        )
-                    }
-                    if (controlPrefs.handedness == ControlHandedness.LEFT_HANDED) {
                         dpadControls()
                     } else {
+                        dpadControls()
                         peaceWaveButton()
                     }
                 }
@@ -737,7 +839,8 @@ fun Hd2dTopDownRpgPlay(
                 viewportBox(
                     Modifier
                         .fillMaxWidth()
-                        .height(310.dp)
+                        .height(330.dp),
+                    false
                 )
 
                 GameNpcDialogueCard(
@@ -840,11 +943,13 @@ private fun RpgCompactHeader(
 sealed interface ActiveHd2dGame {
     data class SideScroller(val game: SideScrollerAdventure) : ActiveHd2dGame
     data class TopDownRpg(val game: TopDownRpgAdventure) : ActiveHd2dGame
+    data object CartoonyBiblePuzzleSuite : ActiveHd2dGame
+    data object CartoonyBibleQuizAdventure : ActiveHd2dGame
 }
 
 /**
- * Full 100% Offline Multi-Style 8-Game Faith & Earth-Care Arcade Hub (Anime, Cartoony & Realistic)
- * with Hero Avatar Selector, Ergonomic Control Customizer, Difficulty Badges, and 7-Tier Rank Crest.
+ * Full 100% Offline Multi-Genre 10-Game Faith, Bible & Earth-Care Arcade Hub
+ * (Side-Scroller, Platformer, Metroidvania, Roguelite, Action RPG, Strategy, Cartoony Puzzles & Cartoony Quiz!)
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -978,7 +1083,11 @@ fun KidsHd2dArcadeHub(
                         Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            text = if (isEs) "Héroe: ${controlPrefsState.value.avatar.nameEs}" else "Hero: ${controlPrefsState.value.avatar.nameEn}",
+                            text = if (controlPrefsState.value.selectedAvatarId == PlayableHeroAvatar.AUTO_STORY_MATCH_ID) {
+                                if (isEs) "Héroe: Auto Historia" else "Hero: Story Match"
+                            } else {
+                                if (isEs) "Héroe: ${controlPrefsState.value.avatar.nameEs}" else "Hero: ${controlPrefsState.value.avatar.nameEn}"
+                            },
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -994,18 +1103,18 @@ fun KidsHd2dArcadeHub(
             Column {
                 Text(
                     text = if (isEs) {
-                        "8 Aventuras de Fe, Biblia y Cuidado de la Tierra (64 Niveles Offline)"
+                        "10 Juegos de Fe, Biblia y Tierra (Múltiples Géneros • 100% Offline)"
                     } else {
-                        "8 Faith, Bible & Earth-Care Adventures (64 Levels Offline)"
+                        "10 Multi-Genre Faith, Bible & Earth Games (100% Offline)"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = if (isEs) {
-                        "Estilos Anime, Caricatura y Realista • Rotación horizontal/vertical, NPCs con historia, controles personalizables y SFX."
+                        "Metroidvania, Roguelite, Plataformas, RPG, Estrategia, Rompecabezas y Quiz de Caricatura con paisajes en capas y pantalla completa sin cortes."
                     } else {
-                        "Anime, Cartoony & Realistic styles • Rotate portrait/landscape, story NPCs, custom hand controls, music & SFX!"
+                        "Metroidvania, Roguelite, Platformer, Action RPG, Strategy, Cartoony Puzzles & Illustrated Quiz — scrolling parallax worlds & true full-screen rotation!"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1013,7 +1122,7 @@ fun KidsHd2dArcadeHub(
             }
         }
 
-        // Visual Style Filter Chips (All / Anime / Cartoony / Realistic)
+        // Visual Style Filter Chips
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1021,7 +1130,7 @@ fun KidsHd2dArcadeHub(
             FilterChip(
                 selected = selectedStyleFilter == null,
                 onClick = { selectedStyleFilter = null },
-                label = { Text(if (isEs) "Todos (8)" else "All Styles (8)") },
+                label = { Text(if (isEs) "Todos (10)" else "All Games (10)") },
                 modifier = Modifier.testTag("arcade_style_filter_all")
             )
             GameVisualStyle.entries.forEach { style ->
@@ -1034,15 +1143,42 @@ fun KidsHd2dArcadeHub(
             }
         }
 
-        // 2D Side-Scroller Cards (4 Games × 8 Levels)
+        // NEW Colorful Cartoony Bible Story Puzzle Suite & Illustrated Quiz Cards!
+        if (selectedStyleFilter == null || selectedStyleFilter == GameVisualStyle.CARTOONY) {
+            CartoonyShowcaseArcadeCard(
+                scene = CartoonyBibleSceneId.NOAHS_RAINBOW_ARK,
+                title = if (isEs) "Rompecabezas Bíblicos de Caricatura (3 Juegos)" else "Cartoony Bible Story Puzzle Suite (3 Modes)",
+                subtitle = if (isEs) "Mosaico del Arca, Parejas de Milagros y Camino de Luz — arte colorido único sin repeticiones." else "Noah's Rainbow Mosaic, Miracle Art Memory Match & Parable Light-Path Builder — original colorful cartoon art!",
+                genreBadge = if (isEs) GameGenreTag.CARTOONY_PUZZLE.labelEs else GameGenreTag.CARTOONY_PUZZLE.labelEn,
+                badgeColor = GameGenreTag.CARTOONY_PUZZLE.accentColor,
+                bestScore = bestScores["cartoony_bible_puzzles"] ?: 0,
+                isEs = isEs,
+                tag = "launch_cartoony_bible_puzzles",
+                onPlay = { onLaunchGame(ActiveHd2dGame.CartoonyBiblePuzzleSuite) }
+            )
+            CartoonyShowcaseArcadeCard(
+                scene = CartoonyBibleSceneId.DAVID_HARP_MEADOW,
+                title = if (isEs) "Aventura Quiz Bíblico Ilustrado (12 Historias)" else "Cartoony Bible Story Quiz Adventure (12 Stories)",
+                subtitle = if (isEs) "12 escenas bíblicas únicas dibujadas a color, rachas de estrellas y datos divertidos de la Biblia." else "12 completely distinct colorful cartoon Bible & Saint scenes, streak multipliers, and joyful scripture facts!",
+                genreBadge = if (isEs) GameGenreTag.CARTOONY_QUIZ.labelEs else GameGenreTag.CARTOONY_QUIZ.labelEn,
+                badgeColor = GameGenreTag.CARTOONY_QUIZ.accentColor,
+                bestScore = bestScores["cartoony_bible_quiz"] ?: 0,
+                isEs = isEs,
+                tag = "launch_cartoony_bible_quiz",
+                onPlay = { onLaunchGame(ActiveHd2dGame.CartoonyBibleQuizAdventure) }
+            )
+        }
+
+        // 2D Side-Scroller, Platformer, Metroidvania & Roguelite Cards (4 Games × 8 Levels)
         filteredSideScrollers.forEach { adv ->
+            val genre = adv.genreTag()
             ArcadeGameLaunchCard(
                 title = if (isEs) adv.titleEs else adv.titleEn,
                 subtitle = if (isEs) adv.subtitleEs else adv.subtitleEn,
                 styleBadge = if (isEs) adv.visualStyle.labelEs else adv.visualStyle.labelEn,
                 styleColor = adv.visualStyle.badgeColor,
                 difficultyBadge = if (isEs) adv.difficulty.labelEs else adv.difficulty.labelEn,
-                genreBadge = if (isEs) "2D Plataformas • ${adv.stages.size} Niveles" else "Side-Scroller • ${adv.stages.size} Levels",
+                genreBadge = if (isEs) "${genre.labelEs} • ${adv.stages.size} Niveles" else "${genre.labelEn} • ${adv.stages.size} Levels",
                 bestScore = bestScores[adv.id] ?: 0,
                 highestStage = highestStages[adv.id] ?: 0,
                 maxStages = adv.stages.size,
@@ -1053,15 +1189,16 @@ fun KidsHd2dArcadeHub(
             )
         }
 
-        // Top-Down HD-2D RPG Cards (4 Games × 8 Chapters)
+        // Top-Down Action RPG, Roguelite Lantern Trials & Eco-Sanctuary Strategy Cards (4 Games × 8 Chapters)
         filteredRpgs.forEach { rpg ->
+            val genre = rpg.genreTag()
             ArcadeGameLaunchCard(
                 title = if (isEs) rpg.titleEs else rpg.titleEn,
                 subtitle = if (isEs) rpg.subtitleEs else rpg.subtitleEn,
                 styleBadge = if (isEs) rpg.visualStyle.labelEs else rpg.visualStyle.labelEn,
                 styleColor = rpg.visualStyle.badgeColor,
                 difficultyBadge = if (isEs) rpg.difficulty.labelEs else rpg.difficulty.labelEn,
-                genreBadge = if (isEs) "RPG Top-Down • ${rpg.chapters.size} Capítulos" else "Top-Down RPG • ${rpg.chapters.size} Chapters",
+                genreBadge = if (isEs) "${genre.labelEs} • ${rpg.chapters.size} Capítulos" else "${genre.labelEn} • ${rpg.chapters.size} Chapters",
                 bestScore = bestScores[rpg.id] ?: 0,
                 highestStage = highestStages[rpg.id] ?: 0,
                 maxStages = rpg.chapters.size,
@@ -1070,6 +1207,95 @@ fun KidsHd2dArcadeHub(
                 tag = "launch_${rpg.id}",
                 onPlay = { onLaunchGame(ActiveHd2dGame.TopDownRpg(rpg)) }
             )
+        }
+    }
+}
+
+@Composable
+private fun CartoonyShowcaseArcadeCard(
+    scene: CartoonyBibleSceneId,
+    title: String,
+    subtitle: String,
+    genreBadge: String,
+    badgeColor: Color,
+    bestScore: Int,
+    isEs: Boolean,
+    tag: String,
+    onPlay: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, badgeColor.copy(alpha = 0.55f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onPlay)
+            .testTag(tag)
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(136.dp)
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCartoonyBibleScene(scene)
+                }
+                Row(
+                    modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(shape = RoundedCornerShape(50), color = badgeColor) {
+                        Text(
+                            text = genreBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(shape = RoundedCornerShape(50), color = Color(0xCC13263E)) {
+                        Text(
+                            text = if (isEs) "Nuevo • Caricatura" else "New • Cartoony",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFFFE592),
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                if (bestScore > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color(0xCC1F5C3E),
+                        modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                    ) {
+                        Text(
+                            text = if (isEs) "Mejor: $bestScore pts" else "Best: $bestScore pts",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                FilledTonalButton(onClick = onPlay) {
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (isEs) "Jugar" else "Play")
+                }
+            }
         }
     }
 }

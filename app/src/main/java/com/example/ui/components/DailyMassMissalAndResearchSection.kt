@@ -64,6 +64,7 @@ import com.example.data.model.ResearchSource
 import com.example.data.network.PublicDomainDownloader
 import com.example.data.network.PublicDomainResearchService
 import com.example.data.offline.OfflineExtendedPrayersAndMissalData
+import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.VoiceProfile
 import kotlinx.coroutines.launch
 
@@ -203,11 +204,17 @@ fun DailyMassMissalAndResearchSection(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
+                                val uniqueLinkArt = remember(link.id) {
+                                    UniqueSacredArtworkResolver.uniqueArtFromCombinedPool(context, "missal_link_${link.id}")
+                                }
                                 BundledOfflineAssetImage(
-                                    imageUriOrPath = null,
+                                    imageUriOrPath = uniqueLinkArt,
                                     fallbackDrawableRes = linkThumb,
                                     contentDescription = if (isEs) link.titleEs else link.titleEn,
                                     contentScale = ContentScale.Crop,
+                                    enableFullscreenOnClick = true,
+                                    fullscreenTitle = if (isEs) link.titleEs else link.titleEn,
+                                    fullscreenSubtitle = if (isEs) link.subtitleEs else link.subtitleEn,
                                     modifier = Modifier
                                         .size(50.dp)
                                         .clip(RoundedCornerShape(10.dp))
@@ -528,8 +535,16 @@ fun DailyMassMissalAndResearchSection(
                                     ResearchSource.PROJECT_GUTENBERG -> R.drawable.img_ancient_bibles_codex
                                     ResearchSource.WIKIPEDIA -> R.drawable.img_classical_saints_communion_1798052165971
                                 }
+                                val resolvedCover = remember(item.id, item.thumbnailUrl, item.pageUrl) {
+                                    item.thumbnailUrl?.takeIf { it.isNotBlank() }
+                                        ?: UniqueSacredArtworkResolver.bookCoverThumbnailUrl(
+                                            bookUrl = item.pageUrl,
+                                            context = context,
+                                            fallbackId = item.id
+                                        )
+                                }
                                 BundledOfflineAssetImage(
-                                    imageUriOrPath = item.thumbnailUrl,
+                                    imageUriOrPath = resolvedCover,
                                     fallbackDrawableRes = fallbackArtRes,
                                     contentDescription = item.title,
                                     contentScale = ContentScale.Crop,

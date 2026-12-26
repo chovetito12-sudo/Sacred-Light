@@ -20,11 +20,53 @@ enum class MuseumArtCategory(
     val metQuery: String
 ) {
     ALL(
-        labelEn = "All Masterworks",
-        labelEs = "Todas las Obras",
+        labelEn = "All Galleries",
+        labelEs = "Todas las Galerías",
         commonsCategory = "Category:Christian_paintings",
         articQuery = "virgin mary christ saint angel sacred bible",
         metQuery = "virgin mary saint reliquary"
+    ),
+    HOLY_MOTHER_MARY(
+        labelEn = "Holy Mother Mary",
+        labelEs = "Santa Madre María",
+        commonsCategory = "Category:Paintings_of_the_Virgin_Mary",
+        articQuery = "virgin mary madonna annunciation immaculate conception",
+        metQuery = "virgin mary madonna"
+    ),
+    JESUS_CHRIST(
+        labelEn = "Jesus Christ",
+        labelEs = "Jesucristo",
+        commonsCategory = "Category:Paintings_of_Jesus",
+        articQuery = "jesus christ nativity crucifixion resurrection good shepherd",
+        metQuery = "jesus christ savior"
+    ),
+    GOD_THE_FATHER(
+        labelEn = "Our Father",
+        labelEs = "Dios Nuestro Padre",
+        commonsCategory = "Category:God_the_Father_in_art",
+        articQuery = "god the father holy trinity creation heaven",
+        metQuery = "trinity creation god"
+    ),
+    THE_HOLY_SPIRIT(
+        labelEn = "The Holy Spirit",
+        labelEs = "El Espíritu Santo",
+        commonsCategory = "Category:Holy_Spirit_in_art",
+        articQuery = "pentecost dove holy spirit baptism christ stained glass",
+        metQuery = "pentecost dove spirit"
+    ),
+    THE_SAINTS(
+        labelEn = "The Saints",
+        labelEs = "Los Santos",
+        commonsCategory = "Category:Paintings_of_saints",
+        articQuery = "saint francis therese peter paul michael angel martyr",
+        metQuery = "saint martyr apostle"
+    ),
+    EARTH_CREATION(
+        labelEn = "Earth & Creation",
+        labelEs = "Tierra y Creación",
+        commonsCategory = "Category:Creation_of_the_world_in_art",
+        articQuery = "creation garden eden noah ark landscape nature birds",
+        metQuery = "creation nature garden"
     ),
     RELICS(
         labelEn = "Relics & Reliquaries",
@@ -488,6 +530,12 @@ object SacredMuseumApiService {
 
     private fun categoryKeywordHint(category: MuseumArtCategory): String = when (category) {
         MuseumArtCategory.ALL -> "christian sacred art"
+        MuseumArtCategory.HOLY_MOTHER_MARY -> "virgin mary madonna annunciation"
+        MuseumArtCategory.JESUS_CHRIST -> "jesus christ savior gospel nativity"
+        MuseumArtCategory.GOD_THE_FATHER -> "god the father creation trinity"
+        MuseumArtCategory.THE_HOLY_SPIRIT -> "holy spirit pentecost dove"
+        MuseumArtCategory.THE_SAINTS -> "christian saint martyr apostle"
+        MuseumArtCategory.EARTH_CREATION -> "creation garden nature eden francis"
         MuseumArtCategory.RELICS -> "reliquary relic"
         MuseumArtCategory.STATUES -> "statue sculpture saint virgin"
         MuseumArtCategory.PAINTINGS -> "painting bible saint"

@@ -306,7 +306,21 @@ object SacredNewsRepository {
 
         val finalArticles = if (fetched.isNotEmpty()) {
             // Interleave by desk/perspective so revolving stories show diverse sources at the top
-            fetched.distinctBy { it.id }
+            val distinct = fetched.distinctBy { it.id }.toMutableList()
+            // Fast OpenGraph og:image enrichment for up to 10 live items that omitted RSS images
+            var ogLookups = 0
+            for (i in distinct.indices) {
+                if (ogLookups >= 10) break
+                val item = distinct[i]
+                if (item.imageUrl.isNullOrBlank() && item.sourceUrl.startsWith("http")) {
+                    ogLookups++
+                    val ogImg = fetchOpenGraphImageUrl(item.sourceUrl)
+                    if (!ogImg.isNullOrBlank()) {
+                        distinct[i] = item.copy(imageUrl = ogImg)
+                    }
+                }
+            }
+            distinct
         } else {
             curatedOfflineFallbackArticles()
         }
@@ -595,13 +609,62 @@ object SacredNewsRepository {
         return results
     }
 
+    private fun fetchOpenGraphImageUrl(articleUrl: String): String? {
+        return runCatching {
+            val conn = (URL(articleUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 2400
+                readTimeout = 2800
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "SacredLightAndroid/21.0 (PublicRSSReader)")
+                setRequestProperty("Accept", "text/html")
+            }
+            try {
+                if (conn.responseCode in 200..299) {
+                    conn.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                        val sb = StringBuilder()
+                        var count = 0
+                        val buf = CharArray(4096)
+                        while (count < 36_000) {
+                            val n = reader.read(buf)
+                            if (n <= 0) break
+                            sb.append(buf, 0, n)
+                            count += n
+                            if (sb.contains("</head>", ignoreCase = true)) break
+                        }
+                        extractMetaImageUrl(sb.toString())
+                    }
+                } else null
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+    }
+
+    /**
+     * Extracts OpenGraph (`og:image`) or Twitter Card (`twitter:image`) preview photo URLs from article HTML.
+     */
+    fun extractMetaImageUrl(htmlHead: String): String? {
+        val patterns = listOf(
+            Regex("<meta[^>]+(?:property|name)=[\"'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)[\"'][^>]+content=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
+            Regex("<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+(?:property|name)=[\"'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)[\"'][^>]*>", RegexOption.IGNORE_CASE)
+        )
+        for (p in patterns) {
+            val url = p.find(htmlHead)?.groupValues?.getOrNull(1)?.trim()?.replace("&amp;", "&")
+            if (!url.isNullOrBlank() && (url.startsWith("https://") || url.startsWith("http://"))) {
+                return url
+            }
+        }
+        return null
+    }
+
     private fun extractImageUrl(block: String, rawDesc: String): String? {
         val candidates = listOf(
             Regex("<media:thumbnail[^>]*url=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
             Regex("<media:content[^>]*url=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
             Regex("<enclosure[^>]*type=[\"']image/[^\"']*[\"'][^>]*url=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
             Regex("<enclosure[^>]*url=[\"']([^\"']+)[\"'][^>]*type=[\"']image/[^\"']*[\"'][^>]*>", RegexOption.IGNORE_CASE),
-            Regex("<img[^>]*src=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE)
+            Regex("<link[^>]*rel=[\"']enclosure[\"'][^>]*href=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE),
+            Regex("<img[^>]*(?:src|data-src|data-lazy-src)=[\"']([^\"']+)[\"'][^>]*>", RegexOption.IGNORE_CASE)
         )
         val combined = "$block\n$rawDesc"
         for (pattern in candidates) {

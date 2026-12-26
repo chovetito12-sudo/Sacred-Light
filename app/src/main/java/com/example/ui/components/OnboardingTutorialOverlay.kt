@@ -569,9 +569,9 @@ private fun AgeAndModeStepContent(
         EditionChoiceCard(
             title = if (isEs) "Versión Completa" else "Full-Featured",
             subtitle = if (isEs) {
-                "Todo incluido offline: 12 Biblias completas, Cronología de 4,000+ Santos/Mártires, Museo y Manuscritos reales, Glosario, Medidas y 22 Mapas, Música, Homeschool K–6 y Diario"
+                "Todo 100% offline: ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias offline, 4,000+ Santos/Mártires, Museo de Arte y 18 Manuscritos completos, Música/MIDI/Tablaturas, 10 Juegos, Noticias, Comunidad y Diario"
             } else {
-                "Everything offline: 12 Complete Bibles, 4,000+ Chronological Saints Timeline, real Art Museum & Manuscripts, Glossary, Weights & 22 Maps, Music, K–6 Homeschool & Journal"
+                "Everything 100% offline: ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Offline Bibles, 4,000+ Saints Timeline, Full Art Museum & 18 Complete Manuscripts, Music/MIDI/Tabs, 10 Games, Daily News, Community & Journal"
             },
             icon = Icons.Rounded.AutoAwesome,
             selected = !kidsOnlyMode,
@@ -630,12 +630,8 @@ private fun EditionChoiceCard(
 
 @Composable
 private fun FeaturesTourStepContent(isEs: Boolean) {
-    val saintsCount = OfflineSaintsCompendium.allSaints.size
     val apparitionsCount = OfflineApparitionsCompendiumData.allApparitions.size
-    val prayersCount = OfflinePrayersAndRosaryData.prayers.size
-    val momentsCount = OfflineLifeMomentsScriptureData.entries.size
-    val completeBiblesCount = CompleteOfflineBibleRepository.editions.size
-    val worldBiblesCount = OfflineWorldBiblesAndHistoryData.allWorldEditions.size
+    val syncedBiblesCount = OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
     val glossaryCount = OfflineReligiousGlossaryData.allTerms.size
     val mapsCount = OfflineBiblicalMapsData.allMaps.size
     val kidsBooksCount = OfflineKidsFaithBooksData.allBooks.size
@@ -643,108 +639,104 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     val hymnsCount = OfflineSacredMusicLibraryData.publicAccessHymns.size
 
     Text(
-        text = if (isEs) "Descubre Todo tu Santuario" else "Tour Every Sanctuary & Feature",
+        text = if (isEs) "Dónde Encontrar Cada Función (Guía Rápida)" else "Where to Find Every Feature & Quick Tour",
         style = MaterialTheme.typography.headlineSmall,
         color = MaterialTheme.colorScheme.onSurface
     )
 
-    FeatureHighlightCard(
-        icon = Icons.Rounded.Forum,
-        title = if (isEs) "Chat IA Buscador Bíblico, Santos y Visiones + 32 Avatares" else "AI Chat: Bible Verse Finder, Saints & Visions + 32 Avatars",
-        body = if (isEs) {
-            "Conversa con Jesús, Madre María y San Juan Diego online o al instante sin internet. Pregunta «¿Dónde dice la Biblia...?» para localizar citas exactas, consulta sobre cualquier Santo, Beato, Mártir o Venerable, o pregunta sobre Apariciones, Visiones y Profecías. Incluye 32 avatares y Manos Libres Bluetooth."
-        } else {
-            "Speak or type with Jesus, Holy Mother Mary & St. Juan Diego online or instantly offline. Ask “Where in the Bible does it say...?” to pinpoint exact verses, ask about any Saint, Blessed, Martyr, or Venerable, or explore Apparitions, Visions & Prophecies. Includes 32 avatars & Bluetooth Hands-Free."
+    // Prominent Navigation & Horizontal Swipe Tip Card!
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+        modifier = Modifier.fillMaxWidth().testTag("onboarding_navigation_map_card")
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = if (isEs) "◀ ▶ ¡Desliza a la Izquierda y Derecha en los Menús y Pestañas!" else "◀ ▶ Tip: Swipe Left & Right Across Menus & Tab Bars!",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Text(
+                text = if (isEs) {
+                    "Muchas pestañas superiores (en Tesoro, Jardín Infantil, Museo de Arte y Música) se deslizan horizontalmente para mostrar más secciones:\n• HOY: Guía de Amor de Jesús y Dulía/Hiperdulía, Vista Previa de Noticias Diarias, Lectura Diaria y Plan Bíblico.\n• CHAT: Conversa por voz o texto con Jesús, Madre María (voces femeninas suaves y naturales) y San Juan Diego.\n• JARDÍN INFANTIL (Desliza pestañas ◀ ▶): Cuentos, Oraciones Infantiles, Cantos con Bolita Saltarina, 10 Juegos (Metroidvania, Roguelite, RPG, Estrategia, Rompecabezas y Quiz de Caricatura), Libros y Homeschool K–6.\n• TESORO (Desliza pestañas ◀ ▶): $syncedBiblesCount Biblias Offline, Oraciones/Rosarios/Novenas/Consagraciones (con Lector Pantalla Completa y Letra Grande A-/A+), 4,000+ Santos, Apariciones y Estigmas, Museo de Arte y Reliquias (María, Jesús, Padre, Espíritu, Santos y Tierra), 18 Manuscritos completos, Música/MIDI/Tablaturas, Tierra y Ciencia, Noticias Diarias, Gutenberg/Archive.org, Glosario, Mapas y Tablón Comunitario.\n• ESTUDIO (Ícono superior derecho): Voces, Idioma, Temas, Auto-Actualización, Privacidad y Tutorial."
+                } else {
+                    "Many top tab bars and filter strips (inside Treasury, Kids Garden, Art Museum & Music) scroll sideways—swipe left and right ◀ ▶ to discover every tool!\n• TODAY: Front-page Jesus' Love & Dulia/Hyperdulia Guide, Daily News Preview, Daily Mass Readings & Bible Plan.\n• CHAT: Voice/text companion with Jesus, Holy Mother Mary (warm, natural feminine voices) & St. Juan Diego.\n• KIDS GARDEN (Swipe tabs ◀ ▶): Stories, Kids Prayers, Bouncing-Ball Sing-Along Songs, 10 Multi-Genre Games (Metroidvania, Roguelite, Platformer, RPG, Strategy, Cartoony Bible Puzzles & Illustrated Quiz), Faith Books & K–6 Homeschool.\n• TREASURY (Swipe tabs ◀ ▶): $syncedBiblesCount Offline Bibles, Prayers/Rosaries/Novenas/Consecrations (with Fullscreen Large-Font Reader A-/A+), 4,000+ Saints Timeline, Apparitions & Stigmata, Grand Art Museum & Relics (Mary, Jesus, Father, Holy Spirit, Saints & Earth), 18 Complete Offline Manuscripts, Music/Spanish Hymns/68+ MIDIs/Tablature Studio, Earth & Science, Daily News, Gutenberg/Archive.org, Glossary, Maps & Community Board.\n• STUDIO (Top-right icon): Voices, Language, Themes, Auto-Update, Privacy Policy & Replay Tutorial."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
-    )
+    }
 
     FeatureHighlightCard(
         icon = Icons.Rounded.MenuBook,
-        title = if (isEs) "$completeBiblesCount Biblias Completas Offline (300k+ Versículos) y $worldBiblesCount Ediciones" else "$completeBiblesCount Complete Offline Bibles (300k+ Verses) & $worldBiblesCount Editions",
+        title = if (isEs) "$syncedBiblesCount Biblias 100% Offline (Sin Descarga Necesaria)" else "$syncedBiblesCount Bibles — 100% Offline Right From Install",
         body = if (isEs) {
-            "Lee y busca todos los capítulos y versículos sin internet en BSB, Católica CPDV (73 libros), KJV, Douay-Rheims, Platense Católica (73 libros), Reina-Valera, Vulgata Latina, Griego Koiné, Arameo Peshitta y Libro de Mormón, más historia bíblica, Plan Diario con Pausa y Continuar, y 30 clásicos espirituales offline."
+            "Todas las $syncedBiblesCount ediciones bíblicas están sincronizadas y listas sin internet desde el primer momento (en Biblias, Traducciones y Plan Diario) — no necesitas descargar nada. Incluye lectura de 300k+ versículos, búsqueda instantánea y 30 clásicos espirituales offline."
         } else {
-            "Read & search every book, chapter & verse completely offline across BSB, Catholic CPDV (73 books), KJV, Douay-Rheims, ASV, BBE, Spanish Platense (73 books), Reina-Valera, Latin Vulgate, Koine Greek NT, Aramaic Peshitta NT & Book of Mormon, plus Daily Bible Plan with Pause/Continue & 30 offline classics."
+            "All $syncedBiblesCount Bible editions are synced across the Bibles tab, Translations tab & Tutorial and available 100% offline right from install—zero download required! Search 300,000+ verses offline plus 30 classic spiritual works."
         }
     )
 
     FeatureHighlightCard(
-        icon = Icons.Rounded.Favorite,
-        title = if (isEs) "Guía Inicial: Amor de Jesús, Dulía/Hiperdulía, «Cristiano» y «Católico»" else "Front-Page Faith Guide: Jesus' Love, Dulia/Hyperdulia, Christian & Catholic",
+        icon = Icons.Rounded.Forum,
+        title = if (isEs) "Chat IA con Voces Naturales (EN/ES), Buscador Bíblico y Santos" else "AI Chat: Natural EN/ES Voices, Bible Verse Finder & Saints",
         body = if (isEs) {
-            "Al frente de Hoy encontrarás en orden claro: (1) el mensaje de amor y respeto de Jesús hacia todos y toda la creación, (2) Adoración (solo a Dios), Dulía (santos) e Hiperdulía (María), (3) qué significa ser Cristiano y (4) el significado universal de «Católico»."
+            "Jesús y San Juan Diego hablan con voces masculinas verificadas en Español e Inglés, y Madre María cuenta con 8 voces femeninas cálidas, fluidas y naturales. Pregunta «¿Dónde dice la Biblia...?», sobre Santos, Apariciones o Visiones online u offline."
         } else {
-            "Right at the front of Today in clear order: (1) Jesus' message of love and respect for everyone and all creation, (2) Adoration (Latria—God alone), Dulia (saints) & Hyperdulia (Mary), (3) What It Means to Be Christian, and (4) the universal meaning of “Catholic”."
+            "Jesus & St. Juan Diego use verified masculine voices in English & Spanish, and Holy Mother Mary offers 8 warm, fluid, soothing feminine voices. Ask “Where in the Bible does it say...?” or explore Saints, Apparitions & Prophecies online or offline."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.HistoryEdu,
-        title = if (isEs) "Novenas Completas, Rosarios, 12 Consagraciones y 4,000+ Santos" else "Full Novenas, Complete Rosaries, 12 Consecrations & 4,000+ Saints",
+        title = if (isEs) "Lector Pantalla Completa (A-/A+) en Oraciones, Rosarios, Novenas y Consagraciones" else "Fullscreen Large-Font Reader (A-/A+) for Prayers, Rosaries, Novenas & Consecrations",
         body = if (isEs) {
-            "Reza 46+ Novenas con instrucciones paso a paso y oraciones completas, Rosarios y Coronillas completas, y una nueva sección de 12 Consagraciones detalladas (María, Sagrado Corazón, San José, Familia y más), junto a 4,000+ santos cronológicos, $apparitionsCount apariciones y 17 estigmas."
+            "Toca «Pantalla Completa / Letra Grande» en cualquier Oración, Misterio del Rosario, Coronilla, Novena (46+) o Consagración (12) para leer cómodamente con texto grande ajustable (16–34 sp), arte sagrado único y narración en audio."
         } else {
-            "Pray 46+ complete 9-day Novenas with full daily instructions & prayers, complete Rosaries & 8 additional Chaplets, and 12 step-by-step Consecrations (Mary, Sacred Heart, St. Joseph, Family & more)—plus 4,000+ chronological saints, $apparitionsCount apparitions & 17 stigmata."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.MusicNote,
-        title = if (isEs) "Santuario MIDI (30 Obras), Tablaturas en Himnos y Estudio de Tablatura" else "Offline MIDI Sanctuary (30 Works), Hymn Tabs & Universal Tablature Studio",
-        body = if (isEs) {
-            "Disfruta $musicTracksCount pistas sagradas, $hymnsCount himnos con tablatura de guitarra/piano integrada, 30 obras católicas/cristianas en sintetizador MIDI (órgano, arpa, guitarra, piano, cuerdas y campanas) y un Estudio de Tablatura con transpositor para canciones fuera de la app—100% offline."
-        } else {
-            "Enjoy $musicTracksCount soundtracks, $hymnsCount hymns with built-in guitar/piano tablature, 30 known & hidden-gem Catholic/Christian MIDI works on 6 offline synth instruments, and a Universal Tablature Studio with chord transposer & custom song composer—100% offline."
+            "Tap “Full Screen / Large Font” on any Prayer, Rosary Mystery, Chaplet, 9-day Novena (46+) or Consecration (12) for distraction-free reading with adjustable A-/A+ text sizing (16–34sp), unique sacred artwork & audio playback."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.Museum,
-        title = if (isEs) "Galerías Devocionales (María, Jesús, Padre, Espíritu, Tierra y Santos)" else "Devotional Art Galleries (Mary, Jesus, Father, Holy Spirit, Earth & Saints)",
+        title = if (isEs) "Gran Museo de Arte y Reliquias (800+ Offline + Miles en Vivo) y 18 Manuscritos" else "Grand Art & Relics Museum (800+ Offline + Thousands Live) & 18 Complete Manuscripts",
         body = if (isEs) {
-            "Explora 54+ pinturas, iconos y dibujos conocidos y menos conocidos organizados por Madre María, Jesús, Dios Padre, Espíritu Santo, Tierra/Creación y Santos con miniaturas y pantalla completa sin recortes (zoom 1x–5x), además del Museo de Arte y 18 códices antiguos offline."
+            "Explora pestañas dedicadas a Madre María, Jesús, Dios Padre, Espíritu Santo, Santos, Tierra, Reliquias, Estatuas, Pinturas, Iconos y Catedrales con miniaturas reales, zoom 1x–5x, historia y enlaces—más los 18 manuscritos y códices con todas sus páginas 100% offline."
         } else {
-            "Browse 54+ known & lesser-known paintings, icons & drawings organized by Holy Mother Mary, Jesus, Our Father, Holy Spirit, Earth & Creation, and the Saints with thumbnails & uncropped fullscreen zoom (1x–5x), plus the Art Museum & 18 ancient codices offline."
+            "Browse dedicated tabs for Holy Mother Mary, Jesus Christ, Our Father, Holy Spirit, The Saints, Earth & Creation, Relics, Statues, Paintings, Icons & Cathedrals with real previews, 1x–5x fullscreen zoom, full history & links—plus all 18 ancient manuscripts complete multi-page offline."
         }
     )
 
     FeatureHighlightCard(
-        icon = Icons.Rounded.Forum,
-        title = if (isEs) "Tablón, Encuestas de Sugerencias y Chat Comunitario (Auto-Moderado)" else "Auto-Moderated Community Board, Feature Petition Polls & Chat",
+        icon = Icons.Rounded.MusicNote,
+        title = if (isEs) "Himnos en Español, 68+ Obras MIDI y 46+ Tablaturas Offline" else "Expanded Spanish Hymns, 68+ Offline MIDIs & 46+ Tablature Sheets",
         body = if (isEs) {
-            "En Tesoro → Comunidad publica peticiones de oración, testimonios o preguntas bíblicas, entra al tema permanente de Sugerencias y Peticiones (donde cada idea de función tiene su propia encuesta en vivo para votar), únete a salas de fe o chatea 1 a 1 (con Google Sign-In). Un filtro automático previo bloquea contenido sexual, grosero o inapropiado antes de subir."
+            "Disfruta $musicTracksCount pistas sagradas, $hymnsCount+ himnos (incluyendo 32+ cantos católicos/cristianos en Español como Pescador de Hombres, La Guadalupana y Entre Tus Manos), 68+ obras en el Santuario MIDI y 46+ tablaturas de guitarra/piano en el Estudio—100% offline."
         } else {
-            "In Treasury → Community share prayer intentions & faith topics, visit the permanent pinned Feedback & Feature Petitions topic (where every user suggestion gets its own live community poll!), join fellowship rooms, or send 1-on-1 direct messages (Google Sign-In required). Pre-upload auto-moderation blocks explicit, profane, or inappropriate content."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.Eco,
-        title = if (isEs) "Tierra, Ciencia, Energía, Fauna, Espacio y Noticias Diarias" else "Earth Care, Science, Clean Energy, Wildlife, Space & Daily News",
-        body = if (isEs) {
-            "Explora organizaciones ambientales, medicina natural, energías limpias, especies en peligro y el espacio con sentido espiritual, más Noticias Diarias de Tierra y Fe (con vista previa en Hoy, caché offline, favoritos guardados e historial)."
-        } else {
-            "Explore conservation groups, natural medicine, clean energy, endangered species & spiritual space stewardship, plus Daily Earth & Multi-Faith News (with front-page Today preview, offline cache, saved favorites & History)."
-        }
-    )
-
-    FeatureHighlightCard(
-        icon = Icons.Rounded.Map,
-        title = if (isEs) "Glosario ($glossaryCount+), Medidas Bíblicas, $mapsCount Mapas y Recursos" else "Glossary ($glossaryCount+), Biblical Measures, $mapsCount Maps & Archives",
-        body = if (isEs) {
-            "Consulta más de $glossaryCount términos A–Z, convierte Pesos y Medidas Bíblicas, explora $mapsCount mapas históricos offline y accede a enlaces verificados con miniaturas de Gutenberg.org y Archive.org."
-        } else {
-            "Explore $glossaryCount+ A–Z religious terms, convert Biblical Weights & Measures, zoom into $mapsCount historical maps offline, and browse curated religious resources with thumbnails from Gutenberg.org & Archive.org."
+            "Enjoy $musicTracksCount soundtracks, $hymnsCount+ hymns (including 32+ beloved Spanish Catholic & Christian hymns/canticles), 68+ playable compositions in the Offline MIDI Sanctuary, and 46+ guitar/piano tablature sheets—all 100% offline."
         }
     )
 
     FeatureHighlightCard(
         icon = Icons.Rounded.VideogameAsset,
-        title = if (isEs) "Jardín Infantil: Oraciones, Cantos con Pelota Saltarina y 8 Juegos Multi-Estilo" else "Kids Garden: Kids Prayers, Bouncing-Ball Sing-Along & 8 Multi-Style Games",
+        title = if (isEs) "10 Juegos Multi-Género, Paisajes en Capas, Rompecabezas y Quiz de Caricatura" else "10 Multi-Genre Games, Scrolling Parallax Worlds, Cartoony Puzzles & Quiz",
         body = if (isEs) {
-            "Incluye 15 oraciones infantiles guiadas, 22 cantos e himnos con pelota saltarina y tablatura, 50+ cuentos bíblicos, $kidsBooksCount libros de fe, Homeschool K–6 y 8 aventuras de 8 niveles (64 niveles) en estilos Anime, Caricatura y Realista con rotación de pantalla, NPCs, 6 héroes, controles ajustables y SFX."
+            "Incluye Metroidvania, Roguelite, Plataformas, RPG, Estrategia Ecológica, Rompecabezas Bíblicos de Caricatura (3 modos) y Quiz Bíblico Ilustrado (12 escenas únicas)—con pantalla completa real en horizontal/vertical, héroes más grandes acordes a cada historia y controles mejorados."
         } else {
-            "Features 15 step-by-step Kids Prayers, 22 Kids Sing-Along Songs with animated bouncing ball & tabs, 50+ Bible stories, $kidsBooksCount Faith Books, K–6 Homeschool & 8 epic 8-level games (64 levels!) in Anime, Cartoony & Realistic styles with screen rotation, story NPCs, 6 playable heroes, custom hand controls & SFX."
+            "Play Metroidvania, Roguelite, Precision Platformer, Action RPG, Eco-Sanctuary Strategy, Cartoony Bible Puzzle Suite (3 modes) & 12-story Illustrated Cartoony Quiz—with true unclipped landscape full-screen, multi-layer parallax worlds & larger story-matched heroes!"
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.Eco,
+        title = if (isEs) "Noticias con Fotos Reales, Gutenberg/Archive.org, Tierra, $glossaryCount+ Glosario y $mapsCount Mapas" else "Real-Photo Daily News, Book Cover Previews, Earth Care, $glossaryCount+ Glossary & $mapsCount Maps",
+        body = if (isEs) {
+            "Noticias diarias con fotos reales de artículos, portadas reales de libros en Gutenberg.org y Archive.org, $apparitionsCount apariciones, $kidsBooksCount libros infantiles, Homeschool K–6 y Tablón Comunitario con Encuestas de Sugerencias y aviso por correo al creador."
+        } else {
+            "Daily Faith & Earth News with real article photos, real book/PDF cover thumbnails for Gutenberg.org & Archive.org, $apparitionsCount apparitions, $kidsBooksCount Kids Faith Books, K–6 Homeschool & Community Petition Polls with creator email notification."
         }
     )
 }
@@ -912,9 +904,9 @@ private fun AccessibilityAndRemindersStepContent(
                 )
                 Text(
                     text = if (isEs) {
-                        "Desde que instalas la app tienes 100% offline: ${CompleteOfflineBibleRepository.editions.size} Biblias completas (300,000+ versículos), 4,000+ Santos/Mártires/Beatos/Venerables, 46+ Novenas completas, Rosarios y 12 Consagraciones, 15 Oraciones y 22 Cantos Infantiles con pelota saltarina y tablatura, 30 obras MIDI y Estudio de Tablatura, Galerías Devocionales (María, Jesús, Padre, Espíritu, Tierra y Santos), 18 códices, Glosario, Pesos/Medidas, ${OfflineBiblicalMapsData.allMaps.size} mapas, 30 libros clásicos, 50+ cuentos, ${OfflineKidsFaithBooksData.allBooks.size} libros infantiles, 8 juegos multi-estilo (64 niveles Anime/Caricatura/Realista), Homeschool K–6, Chat IA Offline, Subtítulos y Lengua de Señas."
+                        "Desde que instalas la app tienes 100% offline (sin descargas): ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} Biblias sincronizadas (300,000+ versículos), 4,000+ Santos/Mártires/Beatos/Venerables, 46+ Novenas completas, Rosarios y 12 Consagraciones con Lector Pantalla Completa (A-/A+), 15 Oraciones y 22 Cantos Infantiles, 32+ Himnos en Español, 68+ obras MIDI y 46+ Tablaturas, 800+ obras de Arte y Reliquias (María, Jesús, Padre, Espíritu, Tierra y Santos), 18 códices completos con todas sus páginas, Glosario, Pesos/Medidas, ${OfflineBiblicalMapsData.allMaps.size} mapas, 30 libros clásicos, 50+ cuentos, ${OfflineKidsFaithBooksData.allBooks.size} libros infantiles, 10 juegos multi-género con Rompecabezas y Quiz de Caricatura, Homeschool K–6, Chat IA Offline, Subtítulos y Lengua de Señas."
                     } else {
-                        "Ready 100% offline right from install: ${CompleteOfflineBibleRepository.editions.size} complete Bibles (300,000+ verses), 4,000+ Chronological Saints/Martyrs/Blessed/Venerables, 46+ full Novenas, Complete Rosaries & 12 Consecrations, 15 Kids Prayers & 22 Bouncing-Ball Sing-Along Songs with tabs, 30 MIDI works & Universal Tablature Studio, Devotional Art Galleries (Mary, Jesus, Father, Holy Spirit, Earth & Saints), 18 codices, A–Z Glossary, Biblical Weights & Measures, ${OfflineBiblicalMapsData.allMaps.size} historical maps, 30 classic books, 50+ kids stories, ${OfflineKidsFaithBooksData.allBooks.size} Kids Faith Books, 8 multi-style games (64 Anime/Cartoony/Realistic levels), K–6 Homeschool, Offline AI Chat, Subtitles & Sign Avatar."
+                        "Ready 100% offline right from install (no downloads needed): ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount} synced Bibles (300,000+ verses), 4,000+ Chronological Saints/Martyrs/Blessed/Venerables, 46+ full Novenas, Complete Rosaries & 12 Consecrations with Fullscreen Large-Font Reader (A-/A+), 15 Kids Prayers & 22 Sing-Along Songs, 32+ Spanish Hymns, 68+ MIDI works & 46+ Tablatures, 800+ offline Art & Relics (Mary, Jesus, Father, Holy Spirit, Earth & Saints), all 18 multi-page manuscripts, A–Z Glossary, Biblical Weights & Measures, ${OfflineBiblicalMapsData.allMaps.size} maps, 30 classic books, 50+ kids stories, ${OfflineKidsFaithBooksData.allBooks.size} Kids Faith Books, 10 multi-genre games + Cartoony Puzzles & Illustrated Quiz, K–6 Homeschool, Offline AI Chat, Subtitles & Sign Avatar."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer

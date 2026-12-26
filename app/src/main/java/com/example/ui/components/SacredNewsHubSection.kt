@@ -66,6 +66,7 @@ import com.example.data.news.NewsHistoryEntry
 import com.example.data.news.NewsPerspective
 import com.example.data.news.SacredNewsRepository
 import com.example.data.news.SacredNewsState
+import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.VoiceProfile
 import kotlinx.coroutines.launch
 
@@ -486,8 +487,10 @@ fun SacredNewsHubSection(
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                val activeThumb = activeArticle.imageUrl
+                    ?: UniqueSacredArtworkResolver.uniqueArtForNewsFallback(context, activeArticle.id, activeArticle.perspective)
                 BundledOfflineAssetImage(
-                    imageUriOrPath = activeArticle.imageUrl,
+                    imageUriOrPath = activeThumb,
                     fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(activeArticle.perspective),
                     contentDescription = activeArticle.title,
                     contentScale = ContentScale.Crop,
@@ -609,8 +612,12 @@ private fun FeaturedNewsHeroCard(
             .testTag("news_featured_hero_card")
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            val context = LocalContext.current
+            val heroThumb = remember(article.id, article.imageUrl) {
+                article.imageUrl ?: UniqueSacredArtworkResolver.uniqueArtForNewsFallback(context, article.id, article.perspective)
+            }
             BundledOfflineAssetImage(
-                imageUriOrPath = article.imageUrl,
+                imageUriOrPath = heroThumb,
                 fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(article.perspective),
                 contentDescription = article.title,
                 contentScale = ContentScale.Crop,
@@ -754,8 +761,12 @@ private fun NewsArticleCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top
             ) {
+                val cardContext = LocalContext.current
+                val cardThumb = remember(article.id, article.imageUrl) {
+                    article.imageUrl ?: UniqueSacredArtworkResolver.uniqueArtForNewsFallback(cardContext, article.id, article.perspective)
+                }
                 BundledOfflineAssetImage(
-                    imageUriOrPath = article.imageUrl,
+                    imageUriOrPath = cardThumb,
                     fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(article.perspective),
                     contentDescription = article.title,
                     contentScale = ContentScale.Crop,
@@ -819,8 +830,12 @@ private fun HistoryEntryCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Top
             ) {
+                val histContext = LocalContext.current
+                val histThumb = remember(entry.id, entry.imageUrl) {
+                    entry.imageUrl ?: UniqueSacredArtworkResolver.uniqueArtForNewsFallback(histContext, entry.id, entry.perspective)
+                }
                 BundledOfflineAssetImage(
-                    imageUriOrPath = entry.imageUrl,
+                    imageUriOrPath = histThumb,
                     fallbackDrawableRes = SacredNewsRepository.fallbackArtworkResFor(entry.perspective),
                     contentDescription = entry.title,
                     contentScale = ContentScale.Crop,

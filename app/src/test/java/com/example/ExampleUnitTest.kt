@@ -737,14 +737,20 @@ class ExampleUnitTest {
             }
         )
 
-        // 3. Offline MIDI Sanctuary (30 Works), Inline Hymn Tabs & Universal Tablature Studio
-        assertEquals(30, com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.size)
+        // 3. Offline MIDI Sanctuary (65+ Works), Inline Hymn Tabs & Universal Tablature Studio (45+ Sheets)
+        assertTrue(
+            "Expected 65+ MIDI works, got ${com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.size}",
+            com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.size >= 65
+        )
         assertTrue(
             "Expected both known and lesser-known MIDI works with playable MIDI notes",
-            com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.count { it.isLesserKnown } >= 10 &&
+            com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.count { it.isLesserKnown } >= 15 &&
                 com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.all { it.midiNotes.size >= 8 }
         )
-        assertEquals(16, com.example.data.offline.OfflineMidiAndTablatureData.standaloneTablatureLibrary.size)
+        assertTrue(
+            "Expected 45+ standalone tablature sheets, got ${com.example.data.offline.OfflineMidiAndTablatureData.standaloneTablatureLibrary.size}",
+            com.example.data.offline.OfflineMidiAndTablatureData.standaloneTablatureLibrary.size >= 45
+        )
         val transposed = com.example.data.offline.OfflineMidiAndTablatureData.transposeChords("C G Am F", 2)
         assertTrue("Expected C transposed +2 semitones to D, got $transposed", transposed.startsWith("D "))
 
@@ -825,22 +831,24 @@ class ExampleUnitTest {
 
         // 2. Automatic "What's New" Showcase & Update Detection Logic
         val changelog = com.example.ui.components.SacredLightReleaseChangelog.releases
-        assertTrue("Expected at least 3 version releases in changelog", changelog.size >= 3)
+        assertTrue("Expected at least 4 version releases in changelog", changelog.size >= 4)
         assertTrue(
-            "Latest release must document permanent feedback polls and auto-update",
-            changelog.first().highlights.any { it.titleEn.contains("Poll", ignoreCase = true) } &&
-                changelog.first().highlights.any { it.titleEn.contains("Auto-Update", ignoreCase = true) }
+            "Changelog must document permanent feedback polls and auto-update",
+            changelog.any { rel ->
+                rel.highlights.any { it.titleEn.contains("Poll", ignoreCase = true) } &&
+                    rel.highlights.any { it.titleEn.contains("Auto-Update", ignoreCase = true) }
+            }
         )
 
         val returningUserPrefs = com.example.data.model.UserPreferencesState(
             onboardingCompleted = true,
             tutorialVersionSeen = com.example.data.model.UserPreferencesState.CURRENT_TUTORIAL_VERSION,
-            lastSeenAppVersionCode = 19,
+            lastSeenAppVersionCode = 20,
             autoUpdateEnabled = true
         )
-        assertTrue("Returning user upgrading to v20 must automatically see What's New", returningUserPrefs.shouldShowWhatsNew(20))
-        val upToDateUserPrefs = returningUserPrefs.copy(lastSeenAppVersionCode = 20)
-        assertTrue("User who already saw v20 What's New should not see it repeatedly", !upToDateUserPrefs.shouldShowWhatsNew(20))
+        assertTrue("Returning user upgrading to v21 must automatically see What's New", returningUserPrefs.shouldShowWhatsNew(21))
+        val upToDateUserPrefs = returningUserPrefs.copy(lastSeenAppVersionCode = 21)
+        assertTrue("User who already saw v21 What's New should not see it repeatedly", !upToDateUserPrefs.shouldShowWhatsNew(21))
 
         // 3. Play-Compliant Auto-Update Guidance & Updated Privacy Policy
         assertTrue(
@@ -856,5 +864,94 @@ class ExampleUnitTest {
         val htmlText = htmlFile.readText(Charsets.UTF_8)
         assertTrue("HTML privacy policy must mention Petition Polls", htmlText.contains("Petition Polls", ignoreCase = true))
         assertTrue("HTML privacy policy must mention Auto-Update", htmlText.contains("Auto-Update", ignoreCase = true))
+    }
+
+    @Test
+    fun v21_voices_120_bibles_spanish_music_midi_thumbnails_games_quiz_and_email_alerts() {
+        // 1. Strict EN/ES Voice Genders + 8 Warm Natural Feminine Voices for Holy Mother Mary
+        assertEquals(8, com.example.data.model.MaryVoicePreset.entries.size)
+        assertEquals(4, com.example.data.model.JesusVoicePreset.entries.size)
+        com.example.data.model.JesusVoicePreset.entries.forEach { preset ->
+            assertTrue("Jesus preset ${preset.name} must have masculine pitch <= 0.95", preset.pitch <= 0.95f)
+        }
+        com.example.data.model.MaryVoicePreset.entries.forEach { preset ->
+            assertTrue("Mary preset ${preset.name} must have natural warm pitch", preset.pitch in 0.96f..1.14f)
+            assertTrue("Mary preset ${preset.name} must have fluid natural rate", preset.rate in 0.85f..1.02f)
+        }
+        val juanDiegoVoice = com.example.data.model.SaintVoiceCatalog.forSaint("saint_juan_diego")
+        assertTrue("Saint Juan Diego must be strictly masculine", !juanDiegoVoice.isFemaleVoice && juanDiegoVoice.pitch <= 0.96f)
+        // Strict Spanish & English male/female Google TTS voice ID checks
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-es-x-eed-local"))
+        assertEquals(AudioCompanionManager.VoiceGender.MALE, VoiceGenderClassifier.classify("es-us-x-esd-network"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-es-x-eec-local"))
+        assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-us-x-esf-network"))
+
+        // 2. Synced 120 Offline World Bibles Everywhere (Zero Downloads Needed)
+        assertEquals(120, OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount)
+        assertEquals(120, OfflineWorldBiblesAndHistoryData.allWorldEditions.size)
+
+        // 3. Expanded 12-Category Unified Museum (Holy Mother Mary, Jesus, Father, Holy Spirit, Saints, Earth, Relics, Statues, Paintings, Icons, Cathedrals, All)
+        assertEquals(12, MuseumArtCategory.entries.size)
+        assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.HOLY_MOTHER_MARY))
+        assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.JESUS_CHRIST))
+        assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.GOD_THE_FATHER))
+        assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.THE_HOLY_SPIRIT))
+        assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.THE_SAINTS))
+        assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.RELICS))
+
+        // 4. Massive Spanish Hymns, MIDI & Tablature Library
+        assertTrue(
+            "Expected 32+ Spanish hymns in OfflineSpanishSacredMusicExpansion",
+            com.example.data.offline.OfflineSpanishSacredMusicExpansion.spanishCatholicAndChristianHymns.size >= 32
+        )
+        assertTrue(
+            "Expected 70+ total offline hymns/canticles",
+            OfflineSacredMusicLibraryData.publicAccessHymns.size >= 70
+        )
+        assertTrue(
+            "Expected 65+ playable MIDI works",
+            com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary.size >= 65
+        )
+        assertTrue(
+            "Expected 45+ standalone tablature sheets",
+            com.example.data.offline.OfflineMidiAndTablatureData.standaloneTablatureLibrary.size >= 45
+        )
+
+        // 5. Real Remote Cover Thumbnail & og:image Extraction
+        assertEquals(
+            "https://www.gutenberg.org/cache/epub/1653/pg1653.cover.medium.jpg",
+            com.example.data.offline.UniqueSacredArtworkResolver.resolveRemoteBookCoverUrl("https://www.gutenberg.org/ebooks/1653")
+        )
+        assertEquals(
+            "https://archive.org/services/img/imitationofchris00thom",
+            com.example.data.offline.UniqueSacredArtworkResolver.resolveRemoteBookCoverUrl("https://archive.org/details/imitationofchris00thom")
+        )
+        val sampleHtml = """<html><head><meta property="og:image" content="https://cdn.example.org/photo.jpg" /></head></html>"""
+        assertEquals(
+            "https://cdn.example.org/photo.jpg",
+            com.example.data.news.SacredNewsRepository.extractMetaImageUrl(sampleHtml)
+        )
+
+        // 6. Distinct Per-Game Default Avatars & 12 Unique Cartoony Quiz Scenes (Zero Repeated Artwork!)
+        val sideDefaults = SideScrollerAdventure.entries.map {
+            com.example.ui.components.PlayableHeroAvatar.defaultForGame(it.id)
+        }.toSet()
+        assertTrue("Expected distinct default heroes across side-scrollers", sideDefaults.size >= 3)
+        val quizQuestions = com.example.ui.components.CartoonyBibleQuizCatalog.allQuestions
+        assertEquals(12, quizQuestions.size)
+        assertEquals(
+            "Every Cartoony Bible Quiz question must have a unique scene",
+            12,
+            quizQuestions.map { it.scene }.toSet().size
+        )
+
+        // 7. Suggestion Email Notification Policy & Release Notes v21
+        assertEquals(21, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(
+            com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(false)
+                .contains("chovetito12@gmail.com")
+        )
+        val htmlText = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue("HTML privacy policy must mention v21 email alerts", htmlText.contains("chovetito12@gmail.com"))
     }
 }

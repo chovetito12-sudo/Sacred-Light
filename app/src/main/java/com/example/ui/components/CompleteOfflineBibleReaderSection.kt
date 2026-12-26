@@ -146,20 +146,21 @@ fun CompleteOfflineBibleReaderSection(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Column {
+                        val syncedTotal = com.example.data.offline.OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount
                         Text(
                             text = if (isEs) {
-                                "Biblias Completas 100% Offline (12 Volúmenes)"
+                                "$syncedTotal Ediciones Bíblicas 100% Offline (Sin Descarga)"
                             } else {
-                                "100% Complete Offline Bibles (12 Full Volumes)"
+                                "$syncedTotal Bible Editions • 100% Offline (No Download Needed)"
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = if (isEs) {
-                                "Todos los libros, todos los capítulos y todos los versículos integrados sin internet."
+                                "Todos los libros, capítulos y versículos integrados desde el inicio en ${CompleteOfflineBibleRepository.editions.size} textos completos de estudio y $syncedTotal traducciones."
                             } else {
-                                "Every single book, chapter, and verse built directly into the app — zero internet needed."
+                                "Every single book, chapter, and verse built directly into the app from the start across ${CompleteOfflineBibleRepository.editions.size} full-text volumes & all $syncedTotal editions."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

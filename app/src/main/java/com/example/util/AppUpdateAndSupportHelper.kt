@@ -204,6 +204,65 @@ object AppUpdateAndSupportHelper {
     }
 
     /**
+     * Builds a standards-compliant mailto: URI notifying the creator (chovetito12@gmail.com)
+     * whenever a community member posts a new app suggestion or feature petition.
+     */
+    fun buildSuggestionNotificationUri(
+        title: String,
+        body: String,
+        categoryLabel: String,
+        isEs: Boolean = false
+    ): String {
+        val subject = if (isEs) {
+            "[Luz Sagrada] Nueva Sugerencia: ${title.trim()}"
+        } else {
+            "[Sacred Light] New Suggestion Posted: ${title.trim()}"
+        }
+        val emailBody = buildString {
+            appendLine(if (isEs) "Nueva sugerencia publicada en el Tablón de Luz Sagrada:" else "A new suggestion was posted on the Sacred Light Message Board:")
+            appendLine()
+            appendLine("${if (isEs) "Categoría" else "Category"}: $categoryLabel")
+            appendLine("${if (isEs) "Título" else "Title"}: ${title.trim()}")
+            appendLine()
+            appendLine(if (isEs) "Detalles:" else "Details:")
+            appendLine(body.trim())
+            appendLine()
+            appendLine("App Version: v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        }
+        return "mailto:$DEVELOPER_CONTACT_EMAIL?subject=${Uri.encode(subject)}&body=${Uri.encode(emailBody)}"
+    }
+
+    /**
+     * Opens the device's email app pre-filled to chovetito12@gmail.com with the posted suggestion.
+     */
+    fun notifyDeveloperOfSuggestion(
+        context: Context,
+        title: String,
+        body: String,
+        categoryLabel: String,
+        isEs: Boolean = false
+    ) {
+        val uri = Uri.parse(buildSuggestionNotificationUri(title, body, categoryLabel, isEs))
+        val intent = Intent(Intent.ACTION_SENDTO, uri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Throwable) {
+            copyDeveloperEmail(context, isEs)
+            Toast.makeText(
+                context,
+                if (isEs) {
+                    "Sugerencia publicada. Correo del creador copiado: $DEVELOPER_CONTACT_EMAIL"
+                } else {
+                    "Suggestion posted! Creator email copied: $DEVELOPER_CONTACT_EMAIL"
+                },
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    /**
      * Opens the creator's official Facebook profile in the Facebook app or web browser.
      */
     fun openDeveloperFacebook(context: Context, isEs: Boolean = false) {

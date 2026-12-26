@@ -71,6 +71,44 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Natural Voices, 120 Synced Offline Bibles, Restored Museum & Relics, Huge Spanish/MIDI Library & Overhauled Multi-Genre Games!",
+            headlineEs = "¡Voces Naturales, 120 Biblias Offline, Museo y Reliquias Restaurados, Gran Biblioteca en Español/MIDI y Juegos Renovados!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Strict EN/ES Voices & 8 Warm, Fluid, Soothing Holy Mother Mary Voices",
+                    titleEs = "Voces Verificadas (EN/ES) y 8 Voces Cálidas y Fluidas para Madre María",
+                    detailEn = "Fixed EN & ES voice gender selection so Jesus & St. Juan Diego always speak in warm masculine voices, while Holy Mother Mary offers 8 fluid, natural, soothing feminine voices (preferring Neural2/WaveNet natural voices with smoother cadence).",
+                    detailEs = "Jesús y San Juan Diego hablan siempre con voces masculinas verificadas en Español e Inglés, y Madre María ofrece 8 voces femeninas cálidas, suaves y fluidas sin sonido robótico."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "120 Synced Offline Bibles & Complete Multi-Page Manuscripts",
+                    titleEs = "120 Biblias Sincronizadas Offline y 18 Manuscritos Completos",
+                    detailEn = "Every screen (Tutorial, Bibles Tab & Translations Tab) now stays in sync with all 120 offline Bible editions ready right from install—plus all 18 ancient manuscripts & codices with complete multi-page folios offline.",
+                    detailEs = "Todas las 120 ediciones bíblicas están sincronizadas y disponibles 100% offline sin descargas, junto con los 18 manuscritos antiguos completos página por página."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Restored Grand Art Museum & Relics + Real News & Book Thumbnails + Large-Font Prayer Reader",
+                    titleEs = "Museo y Reliquias Restaurados + Fotos Reales en Noticias/Libros + Lector Letra Grande",
+                    detailEn = "Restored 800+ offline artworks & live museum pagination across Holy Mother Mary, Jesus, Our Father, Holy Spirit, The Saints, Earth, Relics, Statues, Paintings, Icons & Cathedrals; added real article photos, real Gutenberg/Archive cover thumbnails, unique non-repeating story art, and a Fullscreen Large-Font Prayer/Rosary/Novena Reader (A-/A+).",
+                    detailEs = "Restauramos 800+ obras offline y miles en vivo en pestañas dedicadas (María, Jesús, Padre, Espíritu, Santos, Tierra y Reliquias), fotos reales en noticias, portadas de libros, arte único sin repeticiones y Lector de Oraciones en Pantalla Completa con letra grande (A-/A+)."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "32+ Spanish Hymns, 68+ Offline MIDIs, 46+ Tablatures & Creator Suggestion Email Alerts",
+                    titleEs = "32+ Himnos en Español, 68+ MIDIs, 46+ Tablaturas y Aviso de Sugerencias por Correo",
+                    detailEn = "Massive offline expansion of beloved Spanish Catholic/Christian hymns, 68+ MIDI compositions & 46+ guitar/piano tabs—plus automatic email alerts to chovetito12@gmail.com when users post suggestions in the Message Board.",
+                    detailEs = "Gran expansión offline de himnos en Español, 68+ obras MIDI y 46+ tablaturas, además de notificación por correo a chovetito12@gmail.com cuando alguien publique una sugerencia."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Overhauled Fullscreen Multi-Genre Games + Colorful Cartoony Bible Puzzles & Illustrated Quiz",
+                    titleEs = "Juegos Pantalla Completa sin Cortes + Rompecabezas y Quiz Bíblico de Caricatura",
+                    detailEn = "Fixed landscape top cut-off and next-level stuck directional buttons; replaced portrait backdrops with 5-layer scrolling parallax worlds & living top-down biomes; enlarged story-matched textured heroes; added Metroidvania, Roguelite, Platformer & Strategy mechanics PLUS Cartoony Bible Story Puzzles & 12-story Illustrated Cartoony Quiz!",
+                    detailEs = "Corregimos el corte en horizontal y el botón trabado al cambiar de nivel; añadimos paisajes en 5 capas con paralaje, héroes más grandes acordes a cada historia, mecánicas Metroidvania/Roguelite/Estrategia, y los nuevos Rompecabezas y Quiz Bíblico de Caricatura."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 20,
+            versionName = "20.0",
             headlineEn = "Community Petition Polls, Automatic What's New & Auto-Update Options",
             headlineEs = "Encuestas de Sugerencias, Novedades Automáticas y Actualización Automática",
             highlights = listOf(
@@ -81,22 +119,10 @@ object SacredLightReleaseChangelog {
                     detailEs = "¡Fijado permanentemente al inicio del Tablón Comunitario! Propón nuevas funciones o mejoras para Luz Sagrada; cada petición crea automáticamente su propia encuesta en vivo con resultados al instante y un voto por usuario."
                 ),
                 ReleaseHighlightItem(
-                    titleEn = "Automatic 'What's New' Update Showcase",
-                    titleEs = "Resumen Automático de Novedades en Cada Actualización",
-                    detailEn = "Whenever Sacred Light is updated, you automatically see a clear summary of all new features, improvements, and release history—and you can revisit it anytime in Studio Settings.",
-                    detailEs = "Cada vez que Luz Sagrada se actualice, verás automáticamente un resumen claro de todas las novedades y mejoras, y podrás consultarlo cuando quieras desde el Estudio."
-                ),
-                ReleaseHighlightItem(
-                    titleEn = "Google Play Auto-Update Option",
-                    titleEs = "Opción de Actualización Automática vía Google Play",
-                    detailEn = "Toggle automatic Google Play update alerts & quick Play Store auto-update setup right inside Studio Settings—100% Google Play safe with zero extra permissions.",
-                    detailEs = "Activa el aviso y configuración rápida de actualización automática de Google Play desde el Estudio, 100% seguro y conforme a las políticas de Google Play."
-                ),
-                ReleaseHighlightItem(
-                    titleEn = "Updated Privacy Policy & Interactive Tutorial",
-                    titleEs = "Política de Privacidad y Tutorial Actualizados",
-                    detailEn = "Both the in-app & web Privacy Policy and the onboarding walkthrough now cover every feature, including Community Petition Polls, What's New tracking, and Play Auto-Update preferences.",
-                    detailEs = "La Política de Privacidad y el tutorial guiado ahora explican todas las funciones, incluyendo las Encuestas de Sugerencias, el historial de novedades y la actualización automática."
+                    titleEn = "Automatic 'What's New' Update Showcase & Google Play Auto-Update Option",
+                    titleEs = "Novedades Automáticas y Actualización Automática vía Google Play",
+                    detailEn = "Whenever Sacred Light is updated, you automatically see a clear summary of all new features, plus a safe Google Play Auto-Update option inside Studio Settings.",
+                    detailEs = "Cada vez que Luz Sagrada se actualice verás un resumen de novedades y podrás activar la actualización automática segura desde Google Play."
                 )
             )
         ),

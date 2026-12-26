@@ -178,10 +178,10 @@ enum class JesusVoicePreset(
     val rate: Float,
     val preferDeepVoice: Boolean
 ) {
-    WARM_SHEPHERD("Warm Deep Shepherd", "Pastor Cálido y Profundo", 0.88f, 0.93f, true),
-    GENTLE_TEACHER("Bright Charismatic Teacher", "Maestro Carismático", 1.02f, 1.03f, false),
-    PEACEFUL_CONTEMPLATIVE("Slow Contemplative Baritone", "Barítono Contemplativo Pausado", 0.78f, 0.82f, true),
-    JOYFUL_STORYTELLER("Lively Joyful Storyteller", "Narrador Alegre y Vivo", 1.10f, 1.10f, false);
+    WARM_SHEPHERD("Warm Shepherd Baritone", "Pastor Cálido (Barítono)", 0.89f, 0.95f, true),
+    GENTLE_TEACHER("Charismatic Galilean Teacher", "Maestro Carismático (Masculino)", 0.94f, 0.98f, false),
+    PEACEFUL_CONTEMPLATIVE("Deep Contemplative Baritone", "Barítono Sereno y Profundo", 0.84f, 0.91f, true),
+    JOYFUL_STORYTELLER("Warm Expressive Storyteller", "Narrador Masculino Cálido", 0.95f, 1.01f, false);
 
     companion object {
         fun fromName(name: String?): JesusVoicePreset =
@@ -196,10 +196,14 @@ enum class MaryVoicePreset(
     val rate: Float,
     val preferBrightVoice: Boolean
 ) {
-    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna y Cálida", 1.02f, 0.95f, true),
-    NAZARETH_HEARTH("Deep Soothing Alto", "Contralto Serena de Nazaret", 0.88f, 0.89f, false),
-    LUMINOUS_GRACE("Bright Radiant Soprano", "Soprano Luminosa y Alegre", 1.16f, 1.05f, true),
-    GENTLE_LULLABY("Slow Gentle Lullaby", "Arrullo Suave y Pausado", 0.95f, 0.80f, true);
+    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna y Cálida", 1.02f, 0.96f, true),
+    GUADALUPE_GRACE("Soothing Lady of Guadalupe", "Dulce Voz de Guadalupe", 1.00f, 0.94f, false),
+    CHARISMATIC_COMPANION("Warm Charismatic Friend", "Compañera Cálida y Carismática", 1.04f, 0.99f, true),
+    NAZARETH_HEARTH("Velvet Soothing Mezzo", "Mezzosoprano Serena de Nazaret", 0.98f, 0.94f, false),
+    LUMINOUS_GRACE("Radiant Joyful Soprano", "Soprano Luminosa y Alegre", 1.06f, 1.00f, true),
+    GENTLE_LULLABY("Soft Flowing Lullaby", "Arrullo Fluido y Dulce", 1.01f, 0.92f, true),
+    CONSOLING_HEART("Consoling Compassionate Heart", "Corazón Compasivo y Sereno", 0.99f, 0.95f, false),
+    STAR_OF_THE_SEA("Graceful Star of the Sea", "Estrella del Mar Armoniosa", 1.05f, 0.97f, true);
 
     companion object {
         fun fromName(name: String?): MaryVoicePreset =
@@ -220,42 +224,42 @@ data class SaintVoiceSignature(
 object SaintVoiceCatalog {
     val signatures: Map<String, SaintVoiceSignature> = mapOf(
         "saint_francis" to SaintVoiceSignature(
-            "saint_francis", "Joyful Troubadour (Warm Male Baritone)", "Trovador Alegre (Barítono Cálido)",
-            0.95f, 0.98f, false
+            "saint_francis", "Joyful Troubadour (Warm Male Baritone)", "Trovador Alegre (Barítono Masculino)",
+            0.91f, 0.97f, false
         ),
         "saint_therese" to SaintVoiceSignature(
             "saint_therese", "Little Flower (Warm Soft Female)", "Florecita (Voz Femenina Dulce)",
-            1.05f, 0.96f, true
+            1.04f, 0.97f, true
         ),
         "saint_hildegard" to SaintVoiceSignature(
-            "saint_hildegard", "Mystic Abbess (Resonant Female Alto)", "Abadesa Mística (Contralto Serena)",
-            0.97f, 0.93f, true
+            "saint_hildegard", "Mystic Abbess (Resonant Female Mezzo)", "Abadesa Mística (Mezzosoprano Serena)",
+            0.99f, 0.95f, true
         ),
         "saint_bakhita" to SaintVoiceSignature(
             "saint_bakhita", "Gentle Witness (Calm Warm Female)", "Testigo Serena (Femenina Cálida)",
-            1.00f, 0.93f, true
+            1.01f, 0.95f, true
         ),
         "saint_juan_diego" to SaintVoiceSignature(
-            "saint_juan_diego", "Warm Tepeyac Messenger (Gentle Male Tenor)", "Mensajero de Tepeyac (Tenor Masculino Cálido)",
-            0.94f, 0.94f, false, spanishAccentWarmth = true
+            "saint_juan_diego", "Warm Tepeyac Messenger (Natural Male Tenor)", "Mensajero de Tepeyac (Tenor Masculino Cálido)",
+            0.90f, 0.95f, false, spanishAccentWarmth = true
         ),
         "saint_martin_de_porres" to SaintVoiceSignature(
             "saint_martin_de_porres", "Kind Healer (Deep Reassuring Male)", "Sanador Bondadoso (Voz Masculina Grave)",
-            0.89f, 0.93f, false
+            0.87f, 0.94f, false
         ),
         "saint_faustina" to SaintVoiceSignature(
             "saint_faustina", "Merciful Heart (Clear Gentle Female)", "Corazón Misericordioso (Femenina Clara)",
-            1.03f, 0.94f, true
+            1.03f, 0.96f, true
         ),
         "saint_teresa_avila" to SaintVoiceSignature(
             "saint_teresa_avila", "Wise Companion (Lively Warm Female)", "Compañera Sabia (Femenina Viva y Cálida)",
-            0.99f, 0.97f, true
+            1.01f, 0.98f, true
         )
     )
 
     fun forSaint(saintId: String): SaintVoiceSignature =
         signatures[saintId] ?: SaintVoiceSignature(
-            saintId, "Peaceful Narrator", "Narrador Sereno", 0.98f, 0.95f, false
+            saintId, "Peaceful Narrator", "Narrador Sereno", 0.95f, 0.95f, false
         )
 }
 

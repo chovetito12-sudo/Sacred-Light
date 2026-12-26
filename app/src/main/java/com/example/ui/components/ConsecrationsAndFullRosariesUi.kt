@@ -42,7 +42,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.ui.platform.LocalContext
 import com.example.data.offline.OfflineConsecrationsAndFullRosariesData
+import com.example.data.offline.UniqueSacredArtworkResolver
 import com.example.media.VoiceProfile
 import com.example.ui.theme.CandleGoldLight
 import com.example.ui.theme.RoseMary
@@ -379,8 +382,10 @@ fun FullRosaryGuideAndChapletsPanel(
             color = MaterialTheme.colorScheme.primary
         )
 
+        val chapletContext = LocalContext.current
         chaplets.forEach { guide ->
             var expanded by remember(guide.id) { mutableStateOf(false) }
+            var showFullscreenChaplet by remember(guide.id) { mutableStateOf(false) }
             val title = if (isEs) guide.titleEs else guide.titleEn
             val origin = if (isEs) guide.originEs else guide.originEn
             val beads = if (isEs) guide.beadStructureEs else guide.beadStructureEn
@@ -389,6 +394,9 @@ fun FullRosaryGuideAndChapletsPanel(
             val fullPrayers = if (isEs) guide.completePrayersTextEs else guide.completePrayersTextEn
             val audioId = "chaplet_${guide.id}"
             val isSpeaking = speakingId == audioId
+            val uniqueChapletArt = remember(guide.id) {
+                UniqueSacredArtworkResolver.uniqueArtForDevotion(chapletContext, guide.id)
+            }
 
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -408,7 +416,7 @@ fun FullRosaryGuideAndChapletsPanel(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BundledOfflineAssetImage(
-                            imageUriOrPath = null,
+                            imageUriOrPath = uniqueChapletArt,
                             fallbackDrawableRes = guide.artworkRes,
                             contentDescription = title,
                             contentScale = ContentScale.Crop,
@@ -506,9 +514,32 @@ fun FullRosaryGuideAndChapletsPanel(
                                     )
                                 }
                             }
+                            OutlinedButton(
+                                onClick = { showFullscreenChaplet = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Rounded.Fullscreen, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isEs) "Pantalla Completa / Letra Grande" else "Full Screen / Large Font")
+                            }
                         }
                     }
                 }
+            }
+
+            if (showFullscreenChaplet) {
+                FullscreenPrayerReaderDialog(
+                    title = title,
+                    subtitle = "$origin • $beads",
+                    bodyText = "${guideSteps.joinToString("\n")}\n\n$fullPrayers",
+                    artworkUri = uniqueChapletArt,
+                    fallbackArtworkRes = guide.artworkRes,
+                    isEs = isEs,
+                    isSpeaking = isSpeaking,
+                    onToggleSpeak = { onSpeak(audioId, "$title. $fullPrayers", VoiceProfile.Narrator) },
+                    onDismiss = { showFullscreenChaplet = false },
+                    extraNote = desc
+                )
             }
         }
     }
@@ -590,8 +621,10 @@ fun ConsecrationsLibrarySection(
                 .testTag("consecrations_search_input")
         )
 
+        val consContext = LocalContext.current
         filtered.forEach { item ->
             var expanded by remember(item.id) { mutableStateOf(false) }
+            var showFullscreenCons by remember(item.id) { mutableStateOf(false) }
             val title = if (isEs) item.titleEs else item.titleEn
             val tradition = if (isEs) item.traditionEs else item.traditionEn
             val prep = if (isEs) item.prepDurationEs else item.prepDurationEn
@@ -601,6 +634,9 @@ fun ConsecrationsLibrarySection(
             val dailyRenewal = if (isEs) item.dailyRenewalEs else item.dailyRenewalEn
             val audioId = "consecration_${item.id}"
             val isSpeaking = speakingId == audioId
+            val uniqueConsArt = remember(item.id) {
+                UniqueSacredArtworkResolver.uniqueArtForDevotion(consContext, item.id)
+            }
 
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -620,7 +656,7 @@ fun ConsecrationsLibrarySection(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         BundledOfflineAssetImage(
-                            imageUriOrPath = null,
+                            imageUriOrPath = uniqueConsArt,
                             fallbackDrawableRes = item.artworkRes,
                             contentDescription = title,
                             contentScale = ContentScale.Crop,
@@ -752,6 +788,14 @@ fun ConsecrationsLibrarySection(
                                     )
                                 }
                             }
+                            OutlinedButton(
+                                onClick = { showFullscreenCons = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Rounded.Fullscreen, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isEs) "Pantalla Completa / Letra Grande" else "Full Screen / Large Font")
+                            }
                         }
                     } else {
                         OutlinedButton(
@@ -764,6 +808,21 @@ fun ConsecrationsLibrarySection(
                         }
                     }
                 }
+            }
+
+            if (showFullscreenCons) {
+                FullscreenPrayerReaderDialog(
+                    title = title,
+                    subtitle = "$tradition • $prep",
+                    bodyText = "$fullPrayer\n\n— ${if (isEs) "Renovación Diaria" else "Daily Renewal"} —\n$dailyRenewal",
+                    artworkUri = uniqueConsArt,
+                    fallbackArtworkRes = item.artworkRes,
+                    isEs = isEs,
+                    isSpeaking = isSpeaking,
+                    onToggleSpeak = { onSpeak(audioId, "$title. $fullPrayer", VoiceProfile.Narrator) },
+                    onDismiss = { showFullscreenCons = false },
+                    extraNote = steps.joinToString("\n• ", prefix = "• ")
+                )
             }
         }
     }
