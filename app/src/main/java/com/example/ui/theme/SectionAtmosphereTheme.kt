@@ -21,6 +21,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocalLibrary
+import androidx.compose.material.icons.rounded.Museum
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -90,6 +95,55 @@ enum class SectionAtmosphere(
         badgeEs = "La Majestuosa Creación de Dios • Nuestra Casa Común",
         mottoEn = "“The heavens declare the glory of God; the earth is full of His loving handiwork.” — Psalm 19:1",
         mottoEs = "«Los cielos proclaman la gloria de Dios; toda la tierra refleja su amor.» — Salmo 19:1"
+    ),
+    GUADALUPE_CATECHISM(
+        tagKey = "guadalupe_catechism",
+        badgeEn = "Tepeyac Sanctuary • Our Lady of Guadalupe Catechism",
+        badgeEs = "Santuario del Tepeyac • Catecismo con la Virgen de Guadalupe",
+        mottoEn = "“Am I not here, who am your Mother?” — Tepeyac Starlight, Roses & Living Faith",
+        mottoEs = "«¿No estoy yo aquí, que soy tu Madre?» — Estrellas del Tepeyac, Rosas y Fe Viva"
+    ),
+    THERESE_HOMESCHOOL(
+        tagKey = "therese_homeschool",
+        badgeEn = "Little Flower Academy • Saint Thérèse Homeschool",
+        badgeEs = "Academia Florecita • Escuela en Casa con Santa Teresita",
+        mottoEn = "“Do small lessons with great love — a shower of roses for curious young minds!”",
+        mottoEs = "«Haz pequeñas lecciones con gran amor — ¡una lluvia de rosas para aprender con alegría!»"
+    ),
+    BRIDGET_NORDIC_HOME(
+        tagKey = "bridget_nordic_home",
+        badgeEn = "Nordic Hearth & Home • Saint Bridget of Sweden",
+        badgeEs = "Hogar y Fogón Nórdico • Santa Brígida de Suecia",
+        mottoEn = "Warmth, hospitality, wholesome skills & self-sufficient peace for every family roof",
+        mottoEs = "Calidez, hospitalidad, oficios sanos y paz autosuficiente bajo el techo familiar"
+    ),
+    ODILIA_CLARE_CATHEDRAL_LIBRARY(
+        tagKey = "odilia_clare_cathedral_library",
+        badgeEn = "Cathedral Illuminated Library • St. Odilia & St. Clare",
+        badgeEs = "Biblioteca Catedralicia Iluminada • Santa Odilia y Santa Clara",
+        mottoEn = "Cathedral timber arches, radiant manuscripts & timeless books preserved for quiet study",
+        mottoEs = "Arcos de catedral, manuscritos iluminados y libros eternos para lectura serena"
+    ),
+    LABRE_PILGRIM_EARTH(
+        tagKey = "labre_pilgrim_earth",
+        badgeEn = "Creation & Pilgrim Earth • Saint Benedict Joseph Labre",
+        badgeEs = "Creación y Tierra Peregrina • San José Benito Labre",
+        mottoEn = "God's majestic forests, clean waters & living Earth tended with humble pilgrim love",
+        mottoEs = "Bosques majestuosos, aguas limpias y Tierra viva cuidados con humilde amor peregrino"
+    ),
+    MAGDALENE_CATHEDRAL_MUSEUM(
+        tagKey = "magdalene_cathedral_museum",
+        badgeEn = "Cathedral Art & Relics Gallery • Saint Mary Magdalene",
+        badgeEs = "Galería Catedralicia de Arte y Reliquias • Santa María Magdalena",
+        mottoEn = "Gilded museum vaults, sacred paintings, statues & relics honoring Resurrection beauty",
+        mottoEs = "Bóvedas doradas de museo, pinturas, esculturas y reliquias que honran la belleza sagrada"
+    ),
+    HEAVENLY_ANGELS_SANCTUARY(
+        tagKey = "heavenly_angels_sanctuary",
+        badgeEn = "Heavenly Angels Sanctuary • Nine Choirs & Messengers",
+        badgeEs = "Santuario Celestial de los Ángeles • Nueve Coros y Mensajeros",
+        mottoEn = "“For He will command His angels concerning you to guard you in all your ways.” — Psalm 91:11",
+        mottoEs = "«Pues Él ordenará a sus ángeles que te guarden en todos tus caminos.» — Salmo 91:11"
     )
 }
 
@@ -321,6 +375,253 @@ private val MajesticEarthDarkScheme = darkColorScheme(
     onErrorContainer = ErrorContainerLight
 )
 
+// ============================================================================
+// 5. BESPOKE V27 LIAISON PALETTES (Tepeyac, Little Flower, Nordic Hearth, Cathedral Library/Museum, Pilgrim Earth)
+// ============================================================================
+private val GuadalupeCatechismLightScheme = lightColorScheme(
+    primary = Color(0xFF0E6466),           // Tepeyac Tilma jade-teal
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD6F1EE),
+    onPrimaryContainer = Color(0xFF063436),
+    secondary = Color(0xFFB43B5C),         // Castilian rose crimson
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFFFDCE5),
+    onSecondaryContainer = Color(0xFF4A0E22),
+    tertiary = Color(0xFFB8861A),          // Starlight sunburst gold
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFDF0CA),
+    onTertiaryContainer = Color(0xFF3E2B00),
+    background = Color(0xFFF6F9F7),
+    onBackground = Color(0xFF142424),
+    surface = Color(0xFFFFFDF9),
+    onSurface = Color(0xFF142424),
+    surfaceVariant = Color(0xFFE4EFEA),
+    onSurfaceVariant = Color(0xFF3B5352),
+    outline = Color(0xFF8AB5B0),
+    outlineVariant = Color(0xFFC9DFDB),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val GuadalupeCatechismDarkScheme = darkColorScheme(
+    primary = Color(0xFF72D4CF),
+    onPrimary = Color(0xFF053334),
+    primaryContainer = Color(0xFF0D4E50),
+    onPrimaryContainer = Color(0xFFD4F4F1),
+    secondary = Color(0xFFFFA9BF),
+    onSecondary = Color(0xFF561028),
+    secondaryContainer = Color(0xFF7E223F),
+    onSecondaryContainer = Color(0xFFFFDCE5),
+    tertiary = Color(0xFFF1CA6E),
+    onTertiary = Color(0xFF402C00),
+    tertiaryContainer = Color(0xFF5C4200),
+    onTertiaryContainer = Color(0xFFFDF0CA),
+    background = Color(0xFF0B191A),
+    onBackground = Color(0xFFE7F3F1),
+    surface = Color(0xFF122324),
+    onSurface = Color(0xFFE7F3F1),
+    surfaceVariant = Color(0xFF1E3334),
+    onSurfaceVariant = Color(0xFFB3CCC9),
+    outline = Color(0xFF4C7270),
+    outlineVariant = Color(0xFF284344),
+    error = ErrorWarmDark,
+    onError = Color(0xFF5A1616),
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = ErrorContainerLight
+)
+
+private val ThereseHomeschoolLightScheme = lightColorScheme(
+    primary = Color(0xFFB8436A),           // Little Flower rose
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFFDFE8),
+    onPrimaryContainer = Color(0xFF480E23),
+    secondary = Color(0xFFC98B1C),         // Sunlit petal gold
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFFFF0C7),
+    onSecondaryContainer = Color(0xFF412B00),
+    tertiary = Color(0xFF2D7D6E),          // Garden leaf sage
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFD6F3EA),
+    onTertiaryContainer = Color(0xFF0B3A32),
+    background = Color(0xFFFFF7F8),
+    onBackground = Color(0xFF2B181E),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF2B181E),
+    surfaceVariant = Color(0xFFFCE9EE),
+    onSurfaceVariant = Color(0xFF674750),
+    outline = Color(0xFFD8A4B3),
+    outlineVariant = Color(0xFFF2CED8),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val ThereseHomeschoolDarkScheme = darkColorScheme(
+    primary = Color(0xFFFFA9C2),
+    onPrimary = Color(0xFF561229),
+    primaryContainer = Color(0xFF7D2545),
+    onPrimaryContainer = Color(0xFFFFDFE8),
+    secondary = Color(0xFFF6CB6D),
+    onSecondary = Color(0xFF432C00),
+    secondaryContainer = Color(0xFF614200),
+    onSecondaryContainer = Color(0xFFFFF0C7),
+    tertiary = Color(0xFF83DBC8),
+    onTertiary = Color(0xFF07382F),
+    tertiaryContainer = Color(0xFF17554A),
+    onTertiaryContainer = Color(0xFFD6F3EA),
+    background = Color(0xFF1D1115),
+    onBackground = Color(0xFFF8E8EC),
+    surface = Color(0xFF28181D),
+    onSurface = Color(0xFFF8E8EC),
+    surfaceVariant = Color(0xFF39232A),
+    onSurfaceVariant = Color(0xFFD8B8C1),
+    outline = Color(0xFF7D5561),
+    outlineVariant = Color(0xFF4A2E37),
+    error = ErrorWarmDark,
+    onError = Color(0xFF5A1616),
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = ErrorContainerLight
+)
+
+private val BridgetNordicHomeLightScheme = lightColorScheme(
+    primary = Color(0xFF8C3B2B),           // Swedish hearth timber & clay
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFBE1D6),
+    onPrimaryContainer = Color(0xFF3E1208),
+    secondary = Color(0xFF2E5A7B),         // Nordic flax-blue linen
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD8EBFA),
+    onSecondaryContainer = Color(0xFF0E2C42),
+    tertiary = Color(0xFFB37D1E),          // Beeswax candle amber
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFAECC7),
+    onTertiaryContainer = Color(0xFF3E2800),
+    background = Color(0xFFFAF5EC),        // Warm Nordic birch linen
+    onBackground = Color(0xFF271C15),
+    surface = Color(0xFFFFFDF8),
+    onSurface = Color(0xFF271C15),
+    surfaceVariant = Color(0xFFF0E5D4),
+    onSurfaceVariant = Color(0xFF5E4A3C),
+    outline = Color(0xFFC8AE92),
+    outlineVariant = Color(0xFFE5D7C3),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val BridgetNordicHomeDarkScheme = darkColorScheme(
+    primary = Color(0xFFF2A490),
+    onPrimary = Color(0xFF4A160B),
+    primaryContainer = Color(0xFF6B281B),
+    onPrimaryContainer = Color(0xFFFBE1D6),
+    secondary = Color(0xFF9AC9EE),
+    onSecondary = Color(0xFF0C2E47),
+    secondaryContainer = Color(0xFF1C4666),
+    onSecondaryContainer = Color(0xFFD8EBFA),
+    tertiary = Color(0xFFEEC570),
+    onTertiary = Color(0xFF3D2700),
+    tertiaryContainer = Color(0xFF5A3D00),
+    onTertiaryContainer = Color(0xFFFAECC7),
+    background = Color(0xFF1B1410),
+    onBackground = Color(0xFFF3E9DE),
+    surface = Color(0xFF261C17),
+    onSurface = Color(0xFFF3E9DE),
+    surfaceVariant = Color(0xFF362922),
+    onSurfaceVariant = Color(0xFFD1BFAE),
+    outline = Color(0xFF7B6352),
+    outlineVariant = Color(0xFF47362D),
+    error = ErrorWarmDark,
+    onError = Color(0xFF5A1616),
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = ErrorContainerLight
+)
+
+private val OdiliaClareLibraryLightScheme = CathedralMuseumLightScheme.copy(
+    primary = Color(0xFF294670),           // Illuminated cathedral sapphire
+    primaryContainer = Color(0xFFDCE7F9),
+    onPrimaryContainer = Color(0xFF102444),
+    secondary = Color(0xFF9C6D18),         // Illuminated gold leaf
+    background = Color(0xFFF5EFE2)         // Warm cathedral parchment
+)
+
+private val OdiliaClareLibraryDarkScheme = CathedralMuseumDarkScheme.copy(
+    primary = Color(0xFFA8C7F6),
+    primaryContainer = Color(0xFF1C3559),
+    onPrimaryContainer = Color(0xFFDCE7F9)
+)
+
+private val MagdaleneMuseumLightScheme = CathedralMuseumLightScheme.copy(
+    primary = Color(0xFF7B2435),           // Venetian museum crimson
+    primaryContainer = Color(0xFFF8DCE1),
+    onPrimaryContainer = Color(0xFF3B0914),
+    secondary = Color(0xFFA27219),         // Gilded reliquary gold
+    background = Color(0xFFF7EFE3)         // Alabaster cathedral gallery
+)
+
+private val MagdaleneMuseumDarkScheme = CathedralMuseumDarkScheme.copy(
+    primary = Color(0xFFF2A4B4),
+    primaryContainer = Color(0xFF5C1726),
+    onPrimaryContainer = Color(0xFFF8DCE1)
+)
+
+private val HeavenlyAngelsLightScheme = lightColorScheme(
+    primary = Color(0xFF2B5B9E),           // Celestial sky sapphire
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDFEEFF),  // Luminous heaven cloud blue
+    onPrimaryContainer = Color(0xFF0C274E),
+    secondary = Color(0xFFC19225),         // Halo spun gold
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFFFF2CE),
+    onSecondaryContainer = Color(0xFF422D00),
+    tertiary = Color(0xFF6B5B95),          // Seraphic twilight amethyst
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFECE6FA),
+    onTertiaryContainer = Color(0xFF281C46),
+    background = Color(0xFFF6F9FF),        // Pearlescent cloud alabaster
+    onBackground = Color(0xFF162033),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF162033),
+    surfaceVariant = Color(0xFFE7EFFA),
+    onSurfaceVariant = Color(0xFF43536B),
+    outline = Color(0xFFA2BADB),
+    outlineVariant = Color(0xFFD2E1F5),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val HeavenlyAngelsDarkScheme = darkColorScheme(
+    primary = Color(0xFF9AC5FF),
+    onPrimary = Color(0xFF0B2954),
+    primaryContainer = Color(0xFF1A4278),
+    onPrimaryContainer = Color(0xFFDFEEFF),
+    secondary = Color(0xFFF6D277),
+    onSecondary = Color(0xFF442F00),
+    secondaryContainer = Color(0xFF624600),
+    onSecondaryContainer = Color(0xFFFFF2CE),
+    tertiary = Color(0xFFCDC0F5),
+    onTertiary = Color(0xFF2B1F4A),
+    tertiaryContainer = Color(0xFF44366B),
+    onTertiaryContainer = Color(0xFFECE6FA),
+    background = Color(0xFF0C1424),
+    onBackground = Color(0xFFEBF2FF),
+    surface = Color(0xFF131E33),
+    onSurface = Color(0xFFEBF2FF),
+    surfaceVariant = Color(0xFF1D2B45),
+    onSurfaceVariant = Color(0xFFB7C7E3),
+    outline = Color(0xFF566F99),
+    outlineVariant = Color(0xFF2B3D5E),
+    error = ErrorWarmDark,
+    onError = Color(0xFF5A1616),
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = ErrorContainerLight
+)
+
 fun colorSchemeForAtmosphere(atmosphere: SectionAtmosphere, darkTheme: Boolean): ColorScheme =
     when (atmosphere) {
         SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY ->
@@ -329,27 +630,47 @@ fun colorSchemeForAtmosphere(atmosphere: SectionAtmosphere, darkTheme: Boolean):
             if (darkTheme) CartoonyKidsDarkScheme else CartoonyKidsLightScheme
         SectionAtmosphere.COZY_LIBRARY_JOURNAL ->
             if (darkTheme) CozyLibraryDarkScheme else CozyLibraryLightScheme
-        SectionAtmosphere.MAJESTIC_CREATION_EARTH ->
+        SectionAtmosphere.MAJESTIC_CREATION_EARTH,
+        SectionAtmosphere.LABRE_PILGRIM_EARTH ->
             if (darkTheme) MajesticEarthDarkScheme else MajesticEarthLightScheme
+        SectionAtmosphere.GUADALUPE_CATECHISM ->
+            if (darkTheme) GuadalupeCatechismDarkScheme else GuadalupeCatechismLightScheme
+        SectionAtmosphere.THERESE_HOMESCHOOL ->
+            if (darkTheme) ThereseHomeschoolDarkScheme else ThereseHomeschoolLightScheme
+        SectionAtmosphere.BRIDGET_NORDIC_HOME ->
+            if (darkTheme) BridgetNordicHomeDarkScheme else BridgetNordicHomeLightScheme
+        SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY ->
+            if (darkTheme) OdiliaClareLibraryDarkScheme else OdiliaClareLibraryLightScheme
+        SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM ->
+            if (darkTheme) MagdaleneMuseumDarkScheme else MagdaleneMuseumLightScheme
+        SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY ->
+            if (darkTheme) HeavenlyAngelsDarkScheme else HeavenlyAngelsLightScheme
     }
 
 private fun shapesForAtmosphere(atmosphere: SectionAtmosphere): Shapes = when (atmosphere) {
-    SectionAtmosphere.CARTOONY_KIDS_GARDEN -> Shapes(
+    SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+    SectionAtmosphere.THERESE_HOMESCHOOL -> Shapes(
         small = RoundedCornerShape(18.dp),
         medium = RoundedCornerShape(26.dp),
         large = RoundedCornerShape(34.dp)
     )
-    SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY -> Shapes(
+    SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY,
+    SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY,
+    SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM -> Shapes(
         small = RoundedCornerShape(10.dp),
         medium = RoundedCornerShape(18.dp),
         large = RoundedCornerShape(24.dp)
     )
-    SectionAtmosphere.COZY_LIBRARY_JOURNAL -> Shapes(
-        small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(22.dp)
+    SectionAtmosphere.COZY_LIBRARY_JOURNAL,
+    SectionAtmosphere.BRIDGET_NORDIC_HOME -> Shapes(
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(24.dp)
     )
-    SectionAtmosphere.MAJESTIC_CREATION_EARTH -> Shapes(
+    SectionAtmosphere.MAJESTIC_CREATION_EARTH,
+    SectionAtmosphere.LABRE_PILGRIM_EARTH,
+    SectionAtmosphere.GUADALUPE_CATECHISM,
+    SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY -> Shapes(
         small = RoundedCornerShape(14.dp),
         medium = RoundedCornerShape(22.dp),
         large = RoundedCornerShape(30.dp)
@@ -411,22 +732,37 @@ fun SectionAtmosphereCrestBanner(
         SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY -> Icons.Rounded.Church
         SectionAtmosphere.CARTOONY_KIDS_GARDEN -> Icons.Rounded.WbSunny
         SectionAtmosphere.COZY_LIBRARY_JOURNAL -> Icons.Rounded.AutoStories
-        SectionAtmosphere.MAJESTIC_CREATION_EARTH -> Icons.Rounded.Eco
+        SectionAtmosphere.MAJESTIC_CREATION_EARTH,
+        SectionAtmosphere.LABRE_PILGRIM_EARTH -> Icons.Rounded.Eco
+        SectionAtmosphere.GUADALUPE_CATECHISM -> Icons.Rounded.Star
+        SectionAtmosphere.THERESE_HOMESCHOOL -> Icons.Rounded.School
+        SectionAtmosphere.BRIDGET_NORDIC_HOME -> Icons.Rounded.Home
+        SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY -> Icons.Rounded.LocalLibrary
+        SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM -> Icons.Rounded.Museum
+        SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY -> Icons.Rounded.Star
     }
     val containerColor = when (atmosphere) {
-        SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
-        SectionAtmosphere.CARTOONY_KIDS_GARDEN -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
+        SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+        SectionAtmosphere.THERESE_HOMESCHOOL -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
         SectionAtmosphere.COZY_LIBRARY_JOURNAL -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
-        SectionAtmosphere.MAJESTIC_CREATION_EARTH -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+        else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
     }
     val borderColor = when (atmosphere) {
-        SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)
-        SectionAtmosphere.CARTOONY_KIDS_GARDEN -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f)
-        SectionAtmosphere.COZY_LIBRARY_JOURNAL -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-        SectionAtmosphere.MAJESTIC_CREATION_EARTH -> MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
+        SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+        SectionAtmosphere.THERESE_HOMESCHOOL -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f)
+        SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY,
+        SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY,
+        SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM,
+        SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.58f)
+        else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
     }
     val useSerif = atmosphere == SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY ||
-        atmosphere == SectionAtmosphere.COZY_LIBRARY_JOURNAL
+        atmosphere == SectionAtmosphere.COZY_LIBRARY_JOURNAL ||
+        atmosphere == SectionAtmosphere.GUADALUPE_CATECHISM ||
+        atmosphere == SectionAtmosphere.BRIDGET_NORDIC_HOME ||
+        atmosphere == SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY ||
+        atmosphere == SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM ||
+        atmosphere == SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY
 
     Surface(
         shape = RoundedCornerShape(
@@ -662,7 +998,8 @@ private fun SectionAtmosphereCanvasBackdrop(
                 drawPath(ribbonPath, color = ribbonColor)
             }
 
-            SectionAtmosphere.MAJESTIC_CREATION_EARTH -> {
+            SectionAtmosphere.MAJESTIC_CREATION_EARTH,
+            SectionAtmosphere.LABRE_PILGRIM_EARTH -> {
                 // Dawn/aurora sky -> glowing sun -> layered misty alpine mountain ridges + pine silhouettes + living water shimmer
                 val skyBrush = if (isDark) {
                     Brush.verticalGradient(
@@ -675,7 +1012,6 @@ private fun SectionAtmosphereCanvasBackdrop(
                 }
                 drawRect(brush = skyBrush)
 
-                // Sunburst / Aurora glow over the horizon
                 val dawnGlow = if (isDark) Color(0x286EDCF2) else Color(0x45FBD38D)
                 drawRect(
                     brush = Brush.radialGradient(
@@ -685,7 +1021,6 @@ private fun SectionAtmosphereCanvasBackdrop(
                     )
                 )
 
-                // Twinkling creation stars in upper sky
                 val starColor = if (isDark) Color(0x66FFF4CC) else Color(0x380D718C)
                 val stars = listOf(
                     0.12f to 0.05f, 0.28f to 0.09f, 0.44f to 0.04f,
@@ -695,7 +1030,6 @@ private fun SectionAtmosphereCanvasBackdrop(
                     drawCircle(starColor, radius = 3.2f, center = Offset(w * sx, h * sy))
                 }
 
-                // Distant majestic mountain ridge silhouettes
                 val farRidge = if (isDark) Color(0x381B4D46) else Color(0x26136348)
                 val nearRidge = if (isDark) Color(0x46113B33) else Color(0x300D718C)
                 val mountainPath1 = Path().apply {
@@ -721,13 +1055,147 @@ private fun SectionAtmosphereCanvasBackdrop(
                 drawPath(mountainPath1, color = farRidge)
                 drawPath(mountainPath2, color = nearRidge)
 
-                // Subtle living river / ocean shimmer band along bottom
                 val waterColor = if (isDark) Color(0x246EDCF2) else Color(0x280D718C)
                 drawRect(
                     color = waterColor,
                     topLeft = Offset(0f, h * 0.93f),
                     size = Size(w, h * 0.07f)
                 )
+            }
+
+            SectionAtmosphere.GUADALUPE_CATECHISM -> {
+                // Tepeyac Tilma jade-teal glow, golden sunburst rays & subtle Castilian rose starlight
+                val bgBrush = if (isDark) {
+                    Brush.verticalGradient(listOf(Color(0xFF0A2224), Color(0xFF111C1D), Color(0xFF0A1415)))
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFFE3F5F2), Color(0xFFF6F9F7), Color(0xFFFDF6F8)))
+                }
+                drawRect(brush = bgBrush)
+                val sunColor = if (isDark) Color(0x28F1CA6E) else Color(0x38D4A22C)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(sunColor, Color.Transparent),
+                        center = Offset(w * 0.5f, h * 0.14f),
+                        radius = w * 0.72f
+                    )
+                )
+                val starGold = if (isDark) Color(0x66F1CA6E) else Color(0x45B8861A)
+                listOf(0.14f to 0.08f, 0.30f to 0.05f, 0.70f to 0.06f, 0.86f to 0.10f, 0.22f to 0.19f, 0.79f to 0.18f).forEach { (sx, sy) ->
+                    drawCircle(starGold, radius = 4f, center = Offset(w * sx, h * sy))
+                }
+                val roseTint = if (isDark) Color(0x24FF9BB5) else Color(0x22B43B5C)
+                drawCircle(roseTint, radius = w * 0.32f, center = Offset(w * 0.92f, h * 0.88f))
+            }
+
+            SectionAtmosphere.THERESE_HOMESCHOOL -> {
+                // Little Flower soft sunlit rose petals, warm cream sky & gentle rainbow notebook dots
+                val bgBrush = if (isDark) {
+                    Brush.verticalGradient(listOf(Color(0xFF231319), Color(0xFF1B1115)))
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFFFFEDF2), Color(0xFFFFF7F8), Color(0xFFFFFBF0)))
+                }
+                drawRect(brush = bgBrush)
+                val petalPink = if (isDark) Color(0x28FFA9C2) else Color(0x30D8668A)
+                val petalGold = if (isDark) Color(0x24F6CB6D) else Color(0x30E4AF39)
+                listOf(0.12f to 0.10f, 0.84f to 0.08f, 0.90f to 0.42f, 0.10f to 0.65f, 0.78f to 0.82f).forEachIndexed { i, (px, py) ->
+                    drawCircle(
+                        color = if (i % 2 == 0) petalPink else petalGold,
+                        radius = if (i % 2 == 0) 24f else 18f,
+                        center = Offset(w * px, h * py)
+                    )
+                }
+            }
+
+            SectionAtmosphere.BRIDGET_NORDIC_HOME -> {
+                // Cozy Scandinavian birch & hearth candlelight glow with woven flax border accents
+                val bgBrush = if (isDark) {
+                    Brush.verticalGradient(listOf(Color(0xFF241A14), Color(0xFF18110D)))
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFFF9EFE1), Color(0xFFFAF5EC), Color(0xFFF3EBDE)))
+                }
+                drawRect(brush = bgBrush)
+                val hearthGlow = if (isDark) Color(0x2AEEC570) else Color(0x38D99838)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(hearthGlow, Color.Transparent),
+                        center = Offset(w * 0.82f, h * 0.12f),
+                        radius = w * 0.65f
+                    )
+                )
+                val flaxLine = if (isDark) Color(0x249AC9EE) else Color(0x242E5A7B)
+                drawLine(flaxLine, Offset(24f, 0f), Offset(24f, h), strokeWidth = 3f)
+                drawLine(flaxLine, Offset(w - 24f, 0f), Offset(w - 24f, h), strokeWidth = 3f)
+            }
+
+            SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY,
+            SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM -> {
+                // Illuminated Cathedral Library / Museum vaulted gothic arch & burnished gold candlelight
+                val isMuseum = atmosphere == SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM
+                val archColor = if (isDark) {
+                    if (isMuseum) Color(0x2AF2A4B4) else Color(0x2AA8C7F6)
+                } else {
+                    if (isMuseum) Color(0x227B2435) else Color(0x22294670)
+                }
+                val goldHalo = if (isDark) Color(0x26E7BE6A) else Color(0x30C7922E)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(goldHalo, Color.Transparent),
+                        center = Offset(w * 0.5f, h * 0.08f),
+                        radius = w * 0.85f
+                    )
+                )
+                drawRoundRect(
+                    color = archColor,
+                    topLeft = Offset(w * 0.08f, -w * 0.15f),
+                    size = Size(w * 0.84f, h * 0.48f),
+                    cornerRadius = CornerRadius(w * 0.42f, w * 0.42f),
+                    style = Stroke(width = 3.5f)
+                )
+                drawCircle(
+                    color = archColor,
+                    radius = w * 0.16f,
+                    center = Offset(w * 0.5f, h * 0.11f),
+                    style = Stroke(width = 2.5f)
+                )
+            }
+
+            SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY -> {
+                // Radiant celestial sky, golden halo light, soft pearlescent clouds & graceful arched wing contours
+                val skyBrush = if (isDark) {
+                    Brush.verticalGradient(listOf(Color(0xFF0A1429), Color(0xFF112140), Color(0xFF0D1628)))
+                } else {
+                    Brush.verticalGradient(listOf(Color(0xFFE1EEFF), Color(0xFFF6F9FF), Color(0xFFFFFBF0)))
+                }
+                drawRect(brush = skyBrush)
+                val haloColor = if (isDark) Color(0x34F6D277) else Color(0x45E5BA4B)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(haloColor, Color.Transparent),
+                        center = Offset(w * 0.5f, h * 0.10f),
+                        radius = w * 0.80f
+                    )
+                )
+                val wingLine = if (isDark) Color(0x289AC5FF) else Color(0x242B5B9E)
+                val goldStar = if (isDark) Color(0x70F6D277) else Color(0x45C19225)
+                // Concentric halo rings
+                drawCircle(goldStar, radius = w * 0.22f, center = Offset(w * 0.5f, h * 0.10f), style = Stroke(width = 2.2f))
+                drawCircle(wingLine, radius = w * 0.34f, center = Offset(w * 0.5f, h * 0.10f), style = Stroke(width = 1.6f))
+                // Graceful wing curves sweeping left and right
+                val leftWing = Path().apply {
+                    moveTo(w * 0.36f, h * 0.16f)
+                    quadraticTo(w * 0.08f, h * 0.06f, 0f, h * 0.26f)
+                    quadraticTo(w * 0.14f, h * 0.28f, w * 0.32f, h * 0.22f)
+                }
+                val rightWing = Path().apply {
+                    moveTo(w * 0.64f, h * 0.16f)
+                    quadraticTo(w * 0.92f, h * 0.06f, w, h * 0.26f)
+                    quadraticTo(w * 0.86f, h * 0.28f, w * 0.68f, h * 0.22f)
+                }
+                drawPath(leftWing, color = wingLine, style = Stroke(width = 3f))
+                drawPath(rightWing, color = wingLine, style = Stroke(width = 3f))
+                listOf(0.10f to 0.06f, 0.24f to 0.12f, 0.76f to 0.12f, 0.90f to 0.06f, 0.15f to 0.42f, 0.85f to 0.48f, 0.50f to 0.86f).forEach { (sx, sy) ->
+                    drawCircle(goldStar, radius = 3.5f, center = Offset(w * sx, h * sy))
+                }
             }
         }
     }

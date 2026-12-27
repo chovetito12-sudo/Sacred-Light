@@ -272,6 +272,19 @@ fun TodayScreen(
                     )
                 }
 
+                // Daily Gospel Reading & Reflection Card (Matthew, Mark, Luke & John — rotates daily)
+                item {
+                    com.example.ui.components.FrontPageDailyGospelCard(
+                        isEs = strings.isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak,
+                        onReflectInJournal = { title, body, ref ->
+                            onReflectInJournal(title, "$body\n\n— $ref")
+                        },
+                        onOpenConverse = onOpenConverse
+                    )
+                }
+
                 // Front-Page Daily News Preview (Earth, Science, Space & Multi-Perspective Faith News)
                 item {
                     FrontPageDailyNewsPreviewCard(
@@ -664,6 +677,16 @@ fun TodayScreen(
                                     icon = Icons.Rounded.Favorite,
                                     color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.78f),
                                     onClick = { onOpenTreasuryTab(23) }
+                                )
+                            )
+                            add(
+                                HomeFeatureTileSpec(
+                                    tag = "today_tile_angels_sanctuary",
+                                    title = if (strings.isEs) "Santuario de Ángeles" else "Angels Sanctuary",
+                                    subtitle = if (strings.isEs) "9 coros • 14 conocidos • 12 bíblicos + arte" else "9 choirs • 14 named • 12 unnamed + art",
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.84f),
+                                    onClick = { onOpenTreasuryTab(24) }
                                 )
                             )
                             add(

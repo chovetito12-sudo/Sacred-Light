@@ -1,0 +1,42 @@
+{
+  "appName": "Sacred Light",
+  "packageId": "com.aistudio.sacredlight.vkpqrm",
+  "versionCode": 27,
+  "versionName": "27.0",
+  "updatedAt": "2026-12-27",
+  "developerEmail": "chovetito12@gmail.com",
+  "privacyPolicyPath": "docs/privacy-policy.html",
+  "disclaimer": "Sacred Light does not substitute your personal communication with your local church or congregation, nor your personal living experience with God, Jesus Christ, or the Holy Spirit—rather, it was lovingly inspired by them.",
+  "catalogMetrics": {
+    "offlineBiblesCount": 190,
+    "dailyGospelReadingsCount": 31,
+    "revolvingDailyDevotionsCount": 31,
+    "angelChoirsCount": 9,
+    "namedAngelsCount": 14,
+    "unnamedAngelsCount": 12,
+    "angelArtworksCount": 14,
+    "sectionLiaisonsCount": 9,
+    "fullCatechismPartsCount": 4,
+    "sacramentTracksCount": 4,
+    "sacramentEssentialPrayersCount": 15,
+    "familyHowToHandbooksCount": 42,
+    "intercessorPetitionsCount": 36,
+    "signLanguageAvatarsCount": 42,
+    "companionAvatarsCount": 32,
+    "treasuryTabsCount": 25,
+    "kidsGardenTabsCount": 7
+  },
+  "latestReleaseHeadlineEn": "Daily Gospel & Reflection, Word-Synced 0.8x Switchable Sign Language Avatars (42 Avatars & Liaisons), Angels Sanctuary, 9 Optional Section Liaisons, Complete 4-Part Catholic Catechism & 4 Sacraments Prep, 42 Home Handbooks + Step Diagrams, Authentic Hymn Melodies + Offline MP3/OGG Audio, 190 Offline World Bibles, Bible Verse Chapter/Verse Speech Fix & Fluid Natural AI Voices.",
+  "latestReleaseHeadlineEs": "Evangelio y Reflexión Diaria, Avatar de Señas Sincronizado (0.8x) Intercambiable con 42 Avatares y Guías, Santuario de Ángeles, 9 Guías de Sección Removibles, Catecismo Católico Completo y 4 Sacramentos, 42 Manuales del Hogar con Diagramas, Melodías Reales + MP3/OGG Offline, 190 Biblias Mundiales, Pronunciación Bíblica Corregida y Voces IA Fluidas.",
+  "sectionLiaisons": [
+    { "id": "liaison_guadalupe", "name": "Our Lady of Guadalupe", "section": "Catechism & Faith Formation", "voice": "Warm Feminine EN/ES" },
+    { "id": "liaison_therese_homeschool", "name": "Saint Thérèse of Lisieux", "section": "K-6 Family Homeschool", "voice": "Gentle Feminine EN/ES" },
+    { "id": "liaison_bridget_home", "name": "Saint Bridget of Sweden", "section": "Family & Home Workshop", "voice": "Warm Feminine EN/ES" },
+    { "id": "liaison_odilia_library", "name": "Saint Odilia", "section": "Cathedral Library & Books", "voice": "Clear Feminine EN/ES" },
+    { "id": "liaison_clare_library", "name": "Saint Clare of Assisi", "section": "Cathedral Library & Books", "voice": "Radiant Feminine EN/ES" },
+    { "id": "liaison_benedict_labre_earth", "name": "Saint Benedict Joseph Labre", "section": "Earth Stewardship & Creation", "voice": "Masculine French-Accented EN/ES" },
+    { "id": "liaison_mary_magdalene_art", "name": "Saint Mary Magdalene", "section": "Sacred Art Museum & Relics", "voice": "Graceful Feminine EN/ES" },
+    { "id": "liaison_infant_jesus_kids", "name": "Infant Jesus (Divino Niño)", "section": "Kids Garden & Stories", "voice": "Joyful Boy Voice EN/ES" },
+    { "id": "liaison_archangel_gabriel_angels", "name": "Archangel Gabriel", "section": "Angels Sanctuary", "voice": "Luminous Angelic Voice EN/ES" }
+  ]
+}

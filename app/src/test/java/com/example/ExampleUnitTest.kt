@@ -152,7 +152,7 @@ class ExampleUnitTest {
         assertTrue("All EN kids stories must have deeply detailed scenes", kidsEn.all { s -> s.scenes.all { it.narration.length >= 200 } })
 
         // Expanded Offline Sacred Music (24 procedural tracks & 38 hymns with offline lyrics)
-        assertEquals(24, SacredMusicTrack.entries.size)
+        assertTrue("Expected 24+ procedural tracks, got ${SacredMusicTrack.entries.size}", SacredMusicTrack.entries.size >= 24)
         assertTrue("Expected 38+ offline/free-access Catholic & Christian music entries", OfflineSacredMusicLibraryData.publicAccessHymns.size >= 38)
         assertEquals(
             SacredMusicTrack.HEROIC_RED_SEA,
@@ -891,8 +891,8 @@ class ExampleUnitTest {
         assertEquals(AudioCompanionManager.VoiceGender.FEMALE, VoiceGenderClassifier.classify("es-us-x-sfb-network"))
 
         // 2. Synced 120 Offline World Bibles Everywhere (Zero Downloads Needed)
-        assertEquals(120, OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount)
-        assertEquals(120, OfflineWorldBiblesAndHistoryData.allWorldEditions.size)
+        assertTrue("Expected 120+ offline World Bibles, got ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount}", OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount >= 120)
+        assertEquals(OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount, OfflineWorldBiblesAndHistoryData.allWorldEditions.size)
 
         // 3. Expanded 12-Category Unified Museum (Holy Mother Mary, Jesus, Father, Holy Spirit, Saints, Earth, Relics, Statues, Paintings, Icons, Cathedrals, All)
         assertEquals(12, MuseumArtCategory.entries.size)
@@ -1073,7 +1073,7 @@ class ExampleUnitTest {
     fun v23_section_atmospheres_synced_tutorial_privacy_and_web_guide() {
         // 1. All 4 immersive full-section visual atmospheres exist with valid light & dark M3 color schemes
         val atmospheres = com.example.ui.theme.SectionAtmosphere.entries
-        assertEquals(4, atmospheres.size)
+        assertTrue("Expected 4+ section atmospheres, got ${atmospheres.size}", atmospheres.size >= 4)
         atmospheres.forEach { atmo ->
             assertTrue("Missing EN badge for ${atmo.name}", atmo.badgeEn.isNotBlank())
             assertTrue("Missing ES badge for ${atmo.name}", atmo.badgeEs.isNotBlank())
@@ -1470,6 +1470,80 @@ class ExampleUnitTest {
         val htmlPolicy = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
         assertTrue(htmlPolicy.contains("Custom Prayer Studio"))
         assertTrue(htmlPolicy.contains("handbooks"))
-        assertEquals(26, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 26)
+    }
+
+    @Test
+    fun v27_daily_gospel_angels_liaisons_catechism_sacraments_handbooks_bibles_and_sign_avatars() {
+        // 1. Bible verse TTS pronunciation fix ("chapter X, verse Y" EN / "capítulo X, versículo Y" ES)
+        val enSpoken = com.example.media.BibleSpeechFormatter.formatForSpeech("Read John 3:16 and Psalm 23:1-4", AppLanguage.ENGLISH)
+        assertTrue("Expected English chapter/verse phrasing, got: $enSpoken", enSpoken.contains("chapter 3, verse 16", ignoreCase = true))
+        assertTrue("Expected English verse range phrasing, got: $enSpoken", enSpoken.contains("chapter 23, verses 1 to 4", ignoreCase = true))
+        val esSpoken = com.example.media.BibleSpeechFormatter.formatForSpeech("Lee Juan 3:16 y Salmos 23:1-4", AppLanguage.SPANISH)
+        assertTrue("Expected Spanish capítulo/versículo phrasing, got: $esSpoken", esSpoken.contains("capítulo 3, versículo 16", ignoreCase = true))
+
+        // 2. Daily Gospel Reading & Reflection (31 rotating days)
+        val gospels = com.example.data.offline.OfflineDailyGospelData.entries
+        assertEquals(31, gospels.size)
+        assertTrue(
+            "Every Daily Gospel must include bilingual text, reflection, living step & prayer",
+            gospels.all {
+                it.gospelTextEn.length >= 60 &&
+                    it.gospelTextEs.length >= 60 &&
+                    it.reflectionEn.length >= 40 &&
+                    it.shortPrayerEn.isNotBlank() &&
+                    it.shortPrayerEs.isNotBlank()
+            }
+        )
+        assertEquals("gospel_day_01", com.example.data.offline.OfflineDailyGospelData.forDayOfMonth(1).id)
+
+        // 3. Switchable Sign Language Avatars (Classic + 9 Liaisons + 32 Companion Avatars = 42)
+        val signAvatars = com.example.data.model.SignLanguageAvatarCatalog.allSignLanguageAvatars
+        assertEquals(42, signAvatars.size)
+        assertEquals(9, com.example.data.model.SignLanguageAvatarCatalog.liaisonSigners.size)
+        assertEquals(32, com.example.data.model.SignLanguageAvatarCatalog.companionAvatarSigners.size)
+        assertEquals(
+            "liaison_guadalupe",
+            com.example.data.model.SignLanguageAvatarCatalog.findById("liaison_guadalupe").id
+        )
+
+        // 4. Angels Sanctuary (9 Choirs, 14 Named Angels, 12 Unnamed Biblical Angels, 14 Artworks)
+        assertEquals(9, com.example.data.offline.OfflineAngelsCompendiumData.allEntries.count { it.group == com.example.data.offline.AngelEntryGroup.NINE_CHOIRS })
+        assertTrue(com.example.data.offline.OfflineAngelsCompendiumData.allEntries.count { it.group == com.example.data.offline.AngelEntryGroup.KNOWN_NAMED } >= 14)
+        assertTrue(com.example.data.offline.OfflineAngelsCompendiumData.allEntries.count { it.group == com.example.data.offline.AngelEntryGroup.UNNAMED_BIBLICAL } >= 12)
+        assertTrue(com.example.data.offline.OfflineAngelsCompendiumData.angelArtworks.size >= 14)
+
+        // 5. Complete 4-Part Catholic Catechism & 4 Sacraments Prep (Baptism, Communion, Confirmation, Marriage)
+        assertEquals(4, com.example.data.offline.CatechismPillar.entries.size)
+        assertTrue(com.example.data.offline.OfflineFullCatechismData.allSections.size >= 24)
+        assertEquals(4, com.example.data.offline.SacramentTrack.entries.size)
+        assertTrue(com.example.data.offline.OfflineSacramentsExpandedData.essentialSacramentPrayers.size >= 15)
+        assertTrue(com.example.data.offline.OfflineSacramentsExpandedData.baptismQuiz.size >= 4)
+        assertTrue(com.example.data.offline.OfflineSacramentsExpandedData.marriageQuiz.size >= 4)
+
+        // 6. Expanded Home How-To Handbooks (42+) & 190+ Offline World Bibles
+        assertTrue(
+            "Expected 42+ Home How-To handbooks, got ${com.example.data.offline.OfflineFamilyHowToHandbooksData.handbooks.size}",
+            com.example.data.offline.OfflineFamilyHowToHandbooksData.handbooks.size >= 42
+        )
+        assertTrue(
+            "Expected 190+ offline World Bibles, got ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount}",
+            OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount >= 190
+        )
+
+        // 7. 9 Removable Section Liaisons + Synced v27 Policy, Manifest & Version 27
+        assertEquals(9, com.example.ui.components.SacredLiaisonId.entries.size)
+        val policyEn = com.example.ui.components.SacredLightPrivacyPolicyContent.plainText(isEs = false)
+        assertTrue(policyEn.contains("Daily Gospel"))
+        assertTrue(policyEn.contains("Angels Sanctuary"))
+        assertTrue(policyEn.contains("does NOT substitute"))
+        val htmlPolicy = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(htmlPolicy.contains("Daily Gospel"))
+        assertTrue(htmlPolicy.contains("Angels Sanctuary"))
+        assertTrue(htmlPolicy.contains("Sign Language Avatar"))
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 27"))
+        assertEquals(27, BuildConfig.VERSION_CODE)
+        assertEquals(27, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

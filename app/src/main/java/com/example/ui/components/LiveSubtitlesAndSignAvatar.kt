@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -14,18 +15,27 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -33,6 +43,7 @@ import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.SignLanguage
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SwitchAccount
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,12 +52,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -58,16 +71,21 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.data.model.AppLanguage
 import com.example.data.model.SignConcept
+import com.example.data.model.SignLanguageAvatarCatalog
+import com.example.data.model.SignLanguageAvatarOption
 import com.example.media.LiveSubtitleState
 import com.example.ui.theme.CandleGold
 import com.example.ui.theme.CandleGoldGlow
@@ -84,16 +102,22 @@ fun LiveSubtitlesAndSignOverlay(
     signLanguageEnabled: Boolean,
     language: AppLanguage,
     onStopAudio: () -> Unit,
+    selectedAvatarId: String = SignLanguageAvatarCatalog.DEFAULT_SIGNER_ID,
+    onSelectSignAvatar: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val visible = subtitleState != null && (subtitlesEnabled || signLanguageEnabled)
     var expandedAvatarDialog by remember { mutableStateOf(false) }
+    val activeSigner = remember(selectedAvatarId) {
+        SignLanguageAvatarCatalog.findById(selectedAvatarId)
+    }
 
     if (expandedAvatarDialog && subtitleState != null && signLanguageEnabled) {
         val isEs = language == AppLanguage.SPANISH
         val glossLabel = if (isEs) subtitleState.signConcept.glossEs else subtitleState.signConcept.glossEn
         val cueLabel = if (isEs) subtitleState.signConcept.cueEs else subtitleState.signConcept.cueEn
         var focusHandsZoom by remember { mutableStateOf(false) }
+        var showAvatarSwitcher by remember { mutableStateOf(true) }
 
         Dialog(
             onDismissRequest = { expandedAvatarDialog = false },
@@ -126,9 +150,11 @@ fun LiveSubtitlesAndSignOverlay(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "$glossLabel • ${subtitleState.speakerName}",
+                                text = "$glossLabel • ${if (isEs) activeSigner.nameEs else activeSigner.nameEn} • 0.8× Sync",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MarianSkySoft
+                                color = MarianSkySoft,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         IconButton(onClick = { expandedAvatarDialog = false }) {
@@ -156,6 +182,19 @@ fun LiveSubtitlesAndSignOverlay(
                             label = { Text(if (isEs) "Zoom a Manos" else "Hands Close-Up") },
                             modifier = Modifier.weight(1f)
                         )
+                        androidx.compose.material3.FilterChip(
+                            selected = showAvatarSwitcher,
+                            onClick = { showAvatarSwitcher = !showAvatarSwitcher },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.SwitchAccount,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = { Text(if (isEs) "Avatares" else "Avatars") },
+                            modifier = Modifier.testTag("sign_dialog_toggle_avatars")
+                        )
                     }
 
                     Surface(
@@ -164,11 +203,13 @@ fun LiveSubtitlesAndSignOverlay(
                         border = BorderStroke(1.2.dp, CandleGoldGlow.copy(alpha = 0.55f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(340.dp)
+                            .height(290.dp)
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             SignLanguageCompanionCanvas(
                                 concept = subtitleState.signConcept,
+                                spokenWord = subtitleState.spokenWord,
+                                signer = activeSigner,
                                 handsFocusZoom = focusHandsZoom,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -195,6 +236,15 @@ fun LiveSubtitlesAndSignOverlay(
                                 }
                             }
                         }
+                    }
+
+                    if (showAvatarSwitcher) {
+                        SignLanguageAvatarPickerStrip(
+                            selectedAvatarId = selectedAvatarId,
+                            isEs = isEs,
+                            onSelect = onSelectSignAvatar,
+                            darkSurface = true
+                        )
                     }
 
                     Surface(
@@ -278,6 +328,8 @@ fun LiveSubtitlesAndSignOverlay(
                             ) {
                                 SignLanguageCompanionCanvas(
                                     concept = state.signConcept,
+                                    spokenWord = state.spokenWord,
+                                    signer = activeSigner,
                                     handsFocusZoom = false,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -405,17 +457,22 @@ fun LiveSubtitlesAndSignOverlay(
 
                     if (signLanguageEnabled) {
                         Text(
-                            text = "$signSystemTag: $cueLabel",
+                            text = "$signSystemTag (0.8×): $cueLabel",
                             style = MaterialTheme.typography.labelSmall,
                             color = MarianSkySoft.copy(alpha = 0.95f),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (isEs) "Toca el avatar para Zoom a Manos" else "Tap avatar for Hands Close-Up",
+                            text = if (isEs) {
+                                "Intérprete: ${activeSigner.nameEs} • Toca para cambiar avatar"
+                            } else {
+                                "Signer: ${activeSigner.nameEn} • Tap avatar to switch or zoom"
+                            },
                             style = MaterialTheme.typography.labelSmall,
-                            color = CandleGoldLight.copy(alpha = 0.85f),
-                            maxLines = 1
+                            color = CandleGoldLight.copy(alpha = 0.9f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -470,32 +527,151 @@ private data class SignPoseSpec(
     val motionArrowTo: Offset? = null
 )
 
+@Composable
+fun SignLanguageAvatarPickerStrip(
+    selectedAvatarId: String,
+    isEs: Boolean,
+    onSelect: (String) -> Unit,
+    darkSurface: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val options = remember { SignLanguageAvatarCatalog.allSignLanguageAvatars }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = if (isEs) {
+                "Elegir Avatar Intérprete (${options.size} Avatares y Guías)"
+            } else {
+                "Choose Sign Language Avatar (${options.size} Avatars & Liaisons)"
+            },
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (darkSurface) CandleGoldLight else MaterialTheme.colorScheme.primary
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("sign_language_avatar_picker_row")
+        ) {
+            items(options, key = { it.id }) { option ->
+                val isSelected = option.id == selectedAvatarId ||
+                    (selectedAvatarId.isBlank() && option.id == SignLanguageAvatarCatalog.DEFAULT_SIGNER_ID)
+                val borderColor = if (isSelected) {
+                    CandleGoldGlow
+                } else if (darkSurface) {
+                    Color.White.copy(alpha = 0.25f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                }
+                Surface(
+                    onClick = { onSelect(option.id) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isSelected) {
+                        if (darkSurface) CandleGold.copy(alpha = 0.28f) else MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        if (darkSurface) Color(0xFF172D4F) else MaterialTheme.colorScheme.surfaceContainerLow
+                    },
+                    border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
+                    modifier = Modifier
+                        .width(84.dp)
+                        .testTag("sign_avatar_option_${option.id}")
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)
+                    ) {
+                        if (option.portraitRes != null) {
+                            Image(
+                                painter = painterResource(id = option.portraitRes),
+                                contentDescription = if (isEs) option.nameEs else option.nameEn,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .border(1.5.dp, Color(option.haloColorHex), CircleShape)
+                            )
+                        } else {
+                            Surface(
+                                color = Color(0xFF10223C),
+                                shape = CircleShape,
+                                border = BorderStroke(1.5.dp, CandleGoldGlow),
+                                modifier = Modifier.size(44.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.SignLanguage,
+                                        contentDescription = if (isEs) option.nameEs else option.nameEn,
+                                        tint = CandleGoldLight,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            text = if (isEs) option.nameEs else option.nameEn,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (darkSurface) Color(0xFFF4F7FB) else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            textAlign = TextAlign.Center,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
- * Lag-free 60fps ASL / LSM Sign Language Companion Avatar with large, high-contrast
- * 2-segment articulated hands, clear folded-vs-extended fingers, directional motion arrows,
- * 39 distinct word-matched signs + live fingerspelling, and an optional Hands Close-Up mode.
+ * Lag-free 60fps ASL / LSM Sign Language Companion Avatar with word-locked stroke sync,
+ * smooth pose interpolation, large high-contrast 2-segment articulated hands,
+ * switchable in-app Companion Avatars & Section Liaisons, and Hands Close-Up mode.
  */
 @Composable
 fun SignLanguageCompanionCanvas(
     concept: SignConcept,
+    spokenWord: String = "",
+    signer: SignLanguageAvatarOption = SignLanguageAvatarCatalog.defaultSigner,
     handsFocusZoom: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    // Word-synchronized gesture stroke: immediately restarts a clean 0->1->0.45 signing stroke
+    // on every spoken word transition so hands stay locked to what is being spoken right now!
+    val wordStroke = remember { Animatable(0f) }
+    LaunchedEffect(concept, spokenWord) {
+        wordStroke.snapTo(0.05f)
+        wordStroke.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
+        )
+        wordStroke.animateTo(
+            targetValue = 0.25f,
+            animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+        )
+    }
+
     val infinite = rememberInfiniteTransition(label = "sign_hd_motion")
-    val wave by infinite.animateFloat(
+    val gentleWave by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1050, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1250, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "sign_wave"
     )
+    val wave = (wordStroke.value * 0.72f + gentleWave * 0.28f).coerceIn(0f, 1f)
     val orbitAngle by infinite.animateFloat(
         initialValue = 0f,
         targetValue = (Math.PI * 2.0).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2000, easing = androidx.compose.animation.core.LinearEasing),
+            animation = tween(durationMillis = 2200, easing = androidx.compose.animation.core.LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "sign_orbit"
@@ -705,204 +881,266 @@ fun SignLanguageCompanionCanvas(
         )
     }
 
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val unit = minOf(w, h)
-        val cx = w * 0.5f
+    // Smoothly interpolate wrists & rotations between signs so every word transition is fluid & immediate
+    val animLx by animateFloatAsState(
+        targetValue = pose.lx,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "sign_lx"
+    )
+    val animLy by animateFloatAsState(
+        targetValue = pose.ly,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "sign_ly"
+    )
+    val animRx by animateFloatAsState(
+        targetValue = pose.rx,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "sign_rx"
+    )
+    val animRy by animateFloatAsState(
+        targetValue = pose.ry,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "sign_ry"
+    )
+    val animLeftAngle by animateFloatAsState(
+        targetValue = pose.leftAngle,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "sign_l_angle"
+    )
+    val animRightAngle by animateFloatAsState(
+        targetValue = pose.rightAngle,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "sign_r_angle"
+    )
 
-        // 1. Clean high-contrast dark studio backdrop so warm skin hands & gold arrows pop clearly
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0xFF1F3B63), Color(0xFF10223C), Color(0xFF081222)),
-                center = Offset(cx, h * 0.36f),
-                radius = maxOf(w, h) * 0.9f
-            )
-        )
+    val robePrimary = remember(signer.robeColorHex) { Color(signer.robeColorHex) }
+    val haloGlow = remember(signer.haloColorHex) { Color(signer.haloColorHex) }
+    val hasPortrait = signer.portraitRes != null
 
-        if (!handsFocusZoom) {
-            drawCircle(
+    BoxWithConstraints(modifier = modifier) {
+        val portraitSize = (minOf(maxWidth, maxHeight) * 0.34f).coerceIn(42.dp, 98.dp)
+        val portraitTopOffset = (maxHeight * 0.08f).coerceAtLeast(6.dp)
+
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val unit = minOf(w, h)
+            val cx = w * 0.5f
+
+            // 1. Clean high-contrast dark studio backdrop so warm skin hands & gold arrows pop clearly
+            drawRect(
                 brush = Brush.radialGradient(
-                    colors = listOf(
-                        CandleGoldGlow.copy(alpha = 0.22f + wave * 0.06f),
-                        Color.Transparent
+                    colors = listOf(Color(0xFF1F3B63), Color(0xFF10223C), Color(0xFF081222)),
+                    center = Offset(cx, h * 0.36f),
+                    radius = maxOf(w, h) * 0.9f
+                )
+            )
+
+            if (!handsFocusZoom) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            haloGlow.copy(alpha = 0.25f + wave * 0.07f),
+                            Color.Transparent
+                        ),
+                        center = Offset(cx, h * 0.30f),
+                        radius = unit * 0.44f
                     ),
-                    center = Offset(cx, h * 0.34f),
-                    radius = unit * 0.42f
-                ),
-                radius = unit * 0.42f,
-                center = Offset(cx, h * 0.34f)
-            )
-
-            // 2. Sculpted Shoulders & Tunic Torso (slightly darker teal so skin hands pop with crisp contrast!)
-            val torsoPath = Path().apply {
-                moveTo(cx - unit * 0.34f, h * 0.99f)
-                quadraticTo(cx - unit * 0.30f, h * 0.54f, cx, h * 0.50f)
-                quadraticTo(cx + unit * 0.30f, h * 0.54f, cx + unit * 0.34f, h * 0.99f)
-                close()
-            }
-            drawPath(
-                path = torsoPath,
-                brush = Brush.linearGradient(
-                    colors = listOf(Color(0xFF314D5C), Color(0xFF1F3340), Color(0xFF13222B)),
-                    start = Offset(cx - unit * 0.24f, h * 0.52f),
-                    end = Offset(cx + unit * 0.26f, h * 0.96f)
+                    radius = unit * 0.44f,
+                    center = Offset(cx, h * 0.30f)
                 )
-            )
 
-            drawArc(
-                color = CandleGoldLight.copy(alpha = 0.8f),
-                startAngle = 20f,
-                sweepAngle = 140f,
-                useCenter = false,
-                topLeft = Offset(cx - unit * 0.12f, h * 0.46f),
-                size = Size(unit * 0.24f, unit * 0.12f),
-                style = Stroke(width = unit * 0.02f, cap = StrokeCap.Round)
-            )
-
-            // 3. Neck & Head (cleanly framed at top so lower 60% belongs to the large signing hands)
-            drawRoundRect(
-                color = Color(0xFFDDA983),
-                topLeft = Offset(cx - unit * 0.048f, h * 0.39f),
-                size = Size(unit * 0.096f, h * 0.13f),
-                cornerRadius = CornerRadius(unit * 0.035f, unit * 0.035f)
-            )
-
-            val headCenter = Offset(cx, h * 0.26f)
-            val headRadius = unit * 0.145f
-            drawCircle(
-                color = Color(0xFF281D19),
-                radius = headRadius * 1.16f,
-                center = Offset(cx, headCenter.y - headRadius * 0.10f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFF7D5B7), Color(0xFFE6B58E), Color(0xFFC68E68)),
-                    center = Offset(cx - headRadius * 0.22f, headCenter.y - headRadius * 0.22f),
-                    radius = headRadius * 1.25f
-                ),
-                radius = headRadius,
-                center = headCenter
-            )
-
-            val eyeY = headCenter.y - headRadius * 0.05f
-            val eyeW = headRadius * 0.23f
-            val eyeH = headRadius * 0.17f * eyeOpenFactor
-            listOf(cx - headRadius * 0.34f, cx + headRadius * 0.34f).forEach { ex ->
-                drawOval(
-                    color = Color(0xFFFDF8F4),
-                    topLeft = Offset(ex - eyeW * 0.55f, eyeY - eyeH * 0.55f),
-                    size = Size(eyeW * 1.1f, eyeH * 1.1f)
+                // 2. Sculpted Shoulders & Tunic Torso tinted to match the chosen Avatar / Liaison!
+                val torsoPath = Path().apply {
+                    moveTo(cx - unit * 0.34f, h * 0.99f)
+                    quadraticTo(cx - unit * 0.30f, h * 0.54f, cx, h * 0.50f)
+                    quadraticTo(cx + unit * 0.30f, h * 0.54f, cx + unit * 0.34f, h * 0.99f)
+                    close()
+                }
+                drawPath(
+                    path = torsoPath,
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            robePrimary.copy(alpha = 0.92f),
+                            Color(0xFF1D303F),
+                            Color(0xFF111E28)
+                        ),
+                        start = Offset(cx - unit * 0.24f, h * 0.52f),
+                        end = Offset(cx + unit * 0.26f, h * 0.96f)
+                    )
                 )
-                if (eyeOpenFactor > 0.3f) {
-                    drawCircle(color = Color(0xFF3E261A), radius = eyeH * 0.46f, center = Offset(ex, eyeY))
-                    drawCircle(color = Color.White, radius = eyeH * 0.15f, center = Offset(ex - eyeH * 0.14f, eyeY - eyeH * 0.14f))
+
+                drawArc(
+                    color = haloGlow.copy(alpha = 0.85f),
+                    startAngle = 20f,
+                    sweepAngle = 140f,
+                    useCenter = false,
+                    topLeft = Offset(cx - unit * 0.12f, h * 0.46f),
+                    size = Size(unit * 0.24f, unit * 0.12f),
+                    style = Stroke(width = unit * 0.02f, cap = StrokeCap.Round)
+                )
+
+                // 3. Classic Vector Head (drawn when using Classic HD Signer; otherwise bespoke Avatar portrait renders above!)
+                if (!hasPortrait) {
+                    drawRoundRect(
+                        color = Color(0xFFDDA983),
+                        topLeft = Offset(cx - unit * 0.048f, h * 0.39f),
+                        size = Size(unit * 0.096f, h * 0.13f),
+                        cornerRadius = CornerRadius(unit * 0.035f, unit * 0.035f)
+                    )
+
+                    val headCenter = Offset(cx, h * 0.26f)
+                    val headRadius = unit * 0.145f
+                    drawCircle(
+                        color = Color(0xFF281D19),
+                        radius = headRadius * 1.16f,
+                        center = Offset(cx, headCenter.y - headRadius * 0.10f)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0xFFF7D5B7), Color(0xFFE6B58E), Color(0xFFC68E68)),
+                            center = Offset(cx - headRadius * 0.22f, headCenter.y - headRadius * 0.22f),
+                            radius = headRadius * 1.25f
+                        ),
+                        radius = headRadius,
+                        center = headCenter
+                    )
+
+                    val eyeY = headCenter.y - headRadius * 0.05f
+                    val eyeW = headRadius * 0.23f
+                    val eyeH = headRadius * 0.17f * eyeOpenFactor
+                    listOf(cx - headRadius * 0.34f, cx + headRadius * 0.34f).forEach { ex ->
+                        drawOval(
+                            color = Color(0xFFFDF8F4),
+                            topLeft = Offset(ex - eyeW * 0.55f, eyeY - eyeH * 0.55f),
+                            size = Size(eyeW * 1.1f, eyeH * 1.1f)
+                        )
+                        if (eyeOpenFactor > 0.3f) {
+                            drawCircle(color = Color(0xFF3E261A), radius = eyeH * 0.46f, center = Offset(ex, eyeY))
+                            drawCircle(color = Color.White, radius = eyeH * 0.15f, center = Offset(ex - eyeH * 0.14f, eyeY - eyeH * 0.14f))
+                        }
+                    }
+
+                    val smilePath = Path().apply {
+                        moveTo(cx - headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+                        quadraticTo(cx, headCenter.y + headRadius * 0.55f, cx + headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+                    }
+                    drawPath(
+                        path = smilePath,
+                        color = Color(0xFF8C493E),
+                        style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
+                    )
+
+                    val hairBangPath = Path().apply {
+                        moveTo(cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
+                        quadraticTo(cx - headRadius * 0.25f, headCenter.y - headRadius * 1.10f, cx + headRadius * 0.95f, headCenter.y - headRadius * 0.26f)
+                        quadraticTo(cx + headRadius * 0.2f, headCenter.y - headRadius * 0.65f, cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
+                        close()
+                    }
+                    drawPath(path = hairBangPath, color = Color(0xFF281D19))
                 }
             }
 
-            val smilePath = Path().apply {
-                moveTo(cx - headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
-                quadraticTo(cx, headCenter.y + headRadius * 0.55f, cx + headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+            // Concept visuals (Earth globe / Light beam)
+            if (concept == SignConcept.EARTH) {
+                val globeCenter = Offset(cx, if (handsFocusZoom) h * 0.54f else h * 0.68f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF7AD0FF), Color(0xFF2F7EC0), Color(0xFF194B78)),
+                        center = globeCenter,
+                        radius = unit * 0.13f
+                    ),
+                    radius = unit * 0.11f,
+                    center = globeCenter
+                )
+                drawCircle(
+                    color = Color(0xFF63B978).copy(alpha = 0.85f),
+                    radius = unit * 0.042f,
+                    center = Offset(globeCenter.x - unit * 0.025f, globeCenter.y - unit * 0.01f)
+                )
+            } else if (concept == SignConcept.LIGHT) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(CandleGoldLight.copy(alpha = 0.65f), CandleGoldGlow.copy(alpha = 0.2f), Color.Transparent),
+                        center = Offset(cx, h * 0.22f),
+                        radius = unit * (0.16f + wave * 0.05f)
+                    ),
+                    radius = unit * (0.16f + wave * 0.05f),
+                    center = Offset(cx, h * 0.22f)
+                )
             }
-            drawPath(
-                path = smilePath,
-                color = Color(0xFF8C493E),
-                style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
-            )
 
-            val hairBangPath = Path().apply {
-                moveTo(cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
-                quadraticTo(cx - headRadius * 0.25f, headCenter.y - headRadius * 1.10f, cx + headRadius * 0.95f, headCenter.y - headRadius * 0.26f)
-                quadraticTo(cx + headRadius * 0.2f, headCenter.y - headRadius * 0.65f, cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
-                close()
+            // Compute wrist coordinates (zoomed & centered when Hands Close-Up mode is active!)
+            val leftWrist = if (handsFocusZoom) {
+                Offset(w * (0.14f + (animLx - 0.18f) * 1.1f).coerceIn(0.18f, 0.44f), h * (0.58f + (animLy - 0.62f) * 0.9f).coerceIn(0.38f, 0.84f))
+            } else {
+                Offset(w * animLx, h * animLy)
             }
-            drawPath(path = hairBangPath, color = Color(0xFF281D19))
-        }
+            val rightWrist = if (handsFocusZoom) {
+                Offset(w * (0.86f - (0.82f - animRx) * 1.1f).coerceIn(0.56f, 0.82f), h * (0.58f + (animRy - 0.62f) * 0.9f).coerceIn(0.38f, 0.84f))
+            } else {
+                Offset(w * animRx, h * animRy)
+            }
 
-        // Concept visuals (Earth globe / Light beam)
-        if (concept == SignConcept.EARTH) {
-            val globeCenter = Offset(cx, if (handsFocusZoom) h * 0.54f else h * 0.68f)
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF7AD0FF), Color(0xFF2F7EC0), Color(0xFF194B78)),
-                    center = globeCenter,
-                    radius = unit * 0.13f
-                ),
-                radius = unit * 0.11f,
-                center = globeCenter
-            )
-            drawCircle(
-                color = Color(0xFF63B978).copy(alpha = 0.85f),
-                radius = unit * 0.042f,
-                center = Offset(globeCenter.x - unit * 0.025f, globeCenter.y - unit * 0.01f)
-            )
-        } else if (concept == SignConcept.LIGHT) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(CandleGoldLight.copy(alpha = 0.65f), CandleGoldGlow.copy(alpha = 0.2f), Color.Transparent),
-                    center = Offset(cx, h * 0.22f),
-                    radius = unit * (0.16f + wave * 0.05f)
-                ),
-                radius = unit * (0.16f + wave * 0.05f),
-                center = Offset(cx, h * 0.22f)
-            )
-        }
+            if (!handsFocusZoom) {
+                val leftShoulder = Offset(cx - unit * 0.23f, h * 0.58f)
+                val rightShoulder = Offset(cx + unit * 0.23f, h * 0.58f)
+                val leftElbow = Offset(
+                    (leftShoulder.x + leftWrist.x) * 0.45f - unit * 0.06f,
+                    maxOf(leftShoulder.y, leftWrist.y) + h * 0.09f
+                )
+                val rightElbow = Offset(
+                    (rightShoulder.x + rightWrist.x) * 0.55f + unit * 0.06f,
+                    maxOf(rightShoulder.y, rightWrist.y) + h * 0.09f
+                )
+                drawShadedArm(leftShoulder, leftElbow, leftWrist, unit)
+                drawShadedArm(rightShoulder, rightElbow, rightWrist, unit)
+            }
 
-        // Compute wrist coordinates (zoomed & centered when Hands Close-Up mode is active!)
-        val leftWrist = if (handsFocusZoom) {
-            Offset(w * (0.14f + (pose.lx - 0.18f) * 1.1f).coerceIn(0.18f, 0.44f), h * (0.58f + (pose.ly - 0.62f) * 0.9f).coerceIn(0.38f, 0.84f))
-        } else {
-            Offset(w * pose.lx, h * pose.ly)
-        }
-        val rightWrist = if (handsFocusZoom) {
-            Offset(w * (0.86f - (0.82f - pose.rx) * 1.1f).coerceIn(0.56f, 0.82f), h * (0.58f + (pose.ry - 0.62f) * 0.9f).coerceIn(0.38f, 0.84f))
-        } else {
-            Offset(w * pose.rx, h * pose.ry)
-        }
+            // Directional golden motion cue arrow so users immediately see how the sign moves
+            val arrowFrom = pose.motionArrowFrom
+            val arrowTo = pose.motionArrowTo
+            if (arrowFrom != null && arrowTo != null) {
+                drawMotionGuideArrow(
+                    from = Offset(w * arrowFrom.x, h * arrowFrom.y),
+                    to = Offset(w * arrowTo.x, h * arrowTo.y),
+                    unit = unit,
+                    pulse = wave
+                )
+            }
 
-        if (!handsFocusZoom) {
-            val leftShoulder = Offset(cx - unit * 0.23f, h * 0.58f)
-            val rightShoulder = Offset(cx + unit * 0.23f, h * 0.58f)
-            val leftElbow = Offset(
-                (leftShoulder.x + leftWrist.x) * 0.45f - unit * 0.06f,
-                maxOf(leftShoulder.y, leftWrist.y) + h * 0.09f
+            // Large, crystal-clear 2-segment articulated hands!
+            val handScale = if (handsFocusZoom) unit * 0.34f else unit * 0.225f
+            drawArticulated3DHand(
+                wrist = leftWrist,
+                scale = handScale,
+                rotationDeg = animLeftAngle,
+                isLeftHand = true,
+                shape = pose.leftShape
             )
-            val rightElbow = Offset(
-                (rightShoulder.x + rightWrist.x) * 0.55f + unit * 0.06f,
-                maxOf(rightShoulder.y, rightWrist.y) + h * 0.09f
-            )
-            drawShadedArm(leftShoulder, leftElbow, leftWrist, unit)
-            drawShadedArm(rightShoulder, rightElbow, rightWrist, unit)
-        }
-
-        // Directional golden motion cue arrow so users immediately see how the sign moves
-        val arrowFrom = pose.motionArrowFrom
-        val arrowTo = pose.motionArrowTo
-        if (arrowFrom != null && arrowTo != null) {
-            drawMotionGuideArrow(
-                from = Offset(w * arrowFrom.x, h * arrowFrom.y),
-                to = Offset(w * arrowTo.x, h * arrowTo.y),
-                unit = unit,
-                pulse = wave
+            drawArticulated3DHand(
+                wrist = rightWrist,
+                scale = handScale,
+                rotationDeg = animRightAngle,
+                isLeftHand = false,
+                shape = pose.rightShape
             )
         }
 
-        // Large, crystal-clear 2-segment articulated hands!
-        val handScale = if (handsFocusZoom) unit * 0.34f else unit * 0.225f
-        drawArticulated3DHand(
-            wrist = leftWrist,
-            scale = handScale,
-            rotationDeg = pose.leftAngle,
-            isLeftHand = true,
-            shape = pose.leftShape
-        )
-        drawArticulated3DHand(
-            wrist = rightWrist,
-            scale = handScale,
-            rotationDeg = pose.rightAngle,
-            isLeftHand = false,
-            shape = pose.rightShape
-        )
+        // Framed Avatar / Section Liaison Portrait medallion when a custom in-app signer is selected!
+        if (!handsFocusZoom && signer.portraitRes != null) {
+            Image(
+                painter = painterResource(id = signer.portraitRes),
+                contentDescription = signer.nameEn,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = portraitTopOffset)
+                    .size(portraitSize)
+                    .clip(CircleShape)
+                    .border(2.2.dp, haloGlow, CircleShape)
+            )
+        }
     }
 }
 

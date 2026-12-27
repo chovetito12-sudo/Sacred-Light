@@ -20,7 +20,7 @@ object OfflineSpanishSacredMusicExpansion {
             reflectionEn = "One of the most beloved Hispanic Catholic hymns worldwide—remembering Jesus calling humble fishermen by the shore of Galilee.",
             reflectionEs = "Uno de los cantos católicos más queridos en todo el mundo hispano: Jesús nos llama por nuestro nombre en la orilla.",
             offlineLyricExcerpt = "Tú has venido a la orilla, no has buscado ni a sabios ni a ricos, tan sólo quieres que yo te siga. Señor, me has mirado a los ojos, sonriendo has dicho mi nombre; en la arena he dejado mi barca, junto a Ti buscaré otro mar.",
-            matchingOfflineTrack = SacredMusicTrack.SNES_GALILEE_RPG,
+            matchingOfflineTrack = SacredMusicTrack.PESCADOR_DE_HOMBRES_SPANISH,
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Pescador+de+Hombres%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
@@ -50,7 +50,7 @@ object OfflineSpanishSacredMusicExpansion {
             reflectionEn = "Sung across parishes and pilgrimages from Mexico to Spain, inviting Mother Mary to walk beside every traveler.",
             reflectionEs = "Cantado en parroquias y peregrinaciones de toda Hispanoamérica, invitando a la Virgen a caminar con nosotros.",
             offlineLyricExcerpt = "Mientras recorres la vida, tú nunca solo estás; contigo por el camino Santa María va. Ven con nosotros al caminar, Santa María, ven.",
-            matchingOfflineTrack = SacredMusicTrack.MARIAN_LULLABY,
+            matchingOfflineTrack = SacredMusicTrack.SANTA_MARIA_CAMINO_SPANISH,
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Santa+Maria+del+Camino%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
@@ -110,7 +110,7 @@ object OfflineSpanishSacredMusicExpansion {
             reflectionEn = "A joyful congregation chorus echoing Revelation 7:9—all peoples united in praising God together.",
             reflectionEs = "Un coro lleno de alegría inspirado en Apocalipsis 7, 9: todos los pueblos unidos alabando al Señor.",
             offlineLyricExcerpt = "Alabaré, alabaré, alabaré a mi Señor. Juan vio el número de los redimidos y todos alababan al Señor; unos oraban, otros cantaban, pero todos alababan al Señor.",
-            matchingOfflineTrack = SacredMusicTrack.SNES_TEPEYAC_QUEST,
+            matchingOfflineTrack = SacredMusicTrack.LA_GUADALUPANA_SERENADE,
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Alabare+a+mi+Senor%22&and%5B%5D=mediatype%3A%22audio%22"
         ),

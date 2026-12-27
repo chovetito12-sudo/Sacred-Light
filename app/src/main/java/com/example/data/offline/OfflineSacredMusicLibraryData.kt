@@ -51,7 +51,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Sung for nearly a thousand years at evening prayer, entrusting weary travelers to Holy Mother Mary's gentle mercy.",
             reflectionEs = "Cantado durante casi mil años al anochecer, confiando a los caminantes a la dulce misericordia de la Virgen María.",
             offlineLyricExcerpt = "Salve, Regina, Mater misericordiae, vita, dulcedo, et spes nostra, salve. / Hail, Holy Queen, Mother of mercy, our life, our sweetness, and our hope!",
-            matchingOfflineTrack = SacredMusicTrack.MARIAN_LULLABY,
+            matchingOfflineTrack = SacredMusicTrack.SALVE_REGINA_CHANT,
             publicAccessSource = "Wikimedia Audio",
             publicAccessUrl = "https://commons.wikimedia.org/wiki/Category:Salve_Regina_(audio)"
         ),
@@ -66,7 +66,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Gentle rolling harp chords lift one of history's most tender prayers of peace and maternal comfort.",
             reflectionEs = "Suaves arpegios de arpa elevan una de las oraciones más tiernas de paz y consuelo maternal.",
             offlineLyricExcerpt = "Ave Maria, gratia plena, Dominus tecum; benedicta tu in mulieribus, et benedictus fructus ventris tui, Jesus.",
-            matchingOfflineTrack = SacredMusicTrack.MARIAN_LULLABY,
+            matchingOfflineTrack = SacredMusicTrack.AVE_MARIA_SCHUBERT,
             publicAccessSource = "Wikimedia Audio",
             publicAccessUrl = "https://commons.wikimedia.org/wiki/Category:Ave_Maria_(Schubert)"
         ),
@@ -81,7 +81,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Sung nightly by thousands holding glowing candles in procession at the Grotto of Lourdes and Fatima.",
             reflectionEs = "Cantado cada noche con velas encendidas en las procesiones de Lourdes y Fátima alrededor del mundo.",
             offlineLyricExcerpt = "Immaculate Mary, your praises we sing; you reign now in splendor with Jesus our King. Ave, Ave, Ave Maria!",
-            matchingOfflineTrack = SacredMusicTrack.MARIAN_LULLABY,
+            matchingOfflineTrack = SacredMusicTrack.LOURDES_AVE_MARIA,
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Immaculate+Mary%22+hymn&and%5B%5D=mediatype%3A%22audio%22"
         ),
@@ -96,7 +96,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Beloved across Mexico and the Americas every December 12, celebrating Saint Juan Diego and the winter roses on Tepeyac Hill.",
             reflectionEs = "Amado en todo México y América cada 12 de diciembre, celebrando a San Juan Diego y las rosas del Tepeyac.",
             offlineLyricExcerpt = "Desde el cielo una hermosa mañana, la Guadalupana bajó al Tepeyac. / From heaven one beautiful morning, Our Lady of Guadalupe came down to Tepeyac!",
-            matchingOfflineTrack = SacredMusicTrack.SNES_TEPEYAC_QUEST,
+            matchingOfflineTrack = SacredMusicTrack.LA_GUADALUPANA_SERENADE,
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22La+Guadalupana%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
@@ -113,7 +113,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Written by Saint Thomas Aquinas for Corpus Christi—ideal for First Holy Communion and quiet Eucharistic adoration.",
             reflectionEs = "Escrito por Santo Tomás de Aquino para Corpus Christi—ideal para la Primera Comunión y la adoración silenciosa.",
             offlineLyricExcerpt = "Panis angelicus fit panis hominum; dat panis caelicus figuris terminum. / Thus Angels' Bread is made the Bread of humankind.",
-            matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_CHORALE,
+            matchingOfflineTrack = SacredMusicTrack.PANIS_ANGELICUS_FRANCK,
             publicAccessSource = "Wikimedia Audio",
             publicAccessUrl = "https://commons.wikimedia.org/wiki/Category:Panis_angelicus"
         ),
@@ -128,7 +128,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Chanted during Holy Thursday and Eucharistic Benediction around the world in joyful awe of Christ's Real Presence.",
             reflectionEs = "Cantado el Jueves Santo y en la Bendición con el Santísimo en reverente alegría por la Presencia de Cristo.",
             offlineLyricExcerpt = "Tantum ergo Sacramentum veneremur cernui... / Down in adoration falling, this great Sacrament we hail!",
-            matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_CHORALE,
+            matchingOfflineTrack = SacredMusicTrack.PANGE_LINGUA_TANTUM,
             publicAccessSource = "Wikimedia Audio",
             publicAccessUrl = "https://commons.wikimedia.org/wiki/Category:Pange_lingua"
         ),
@@ -143,7 +143,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Forty-six bars of serene heavenly beauty celebrating Christ's loving presence in the Eucharist.",
             reflectionEs = "Cuarenta y seis compases de belleza serena celebrando la presencia amorosa de Cristo en la Eucaristía.",
             offlineLyricExcerpt = "Ave, ave verum corpus, natum de Maria Virgine; vere passum, immolatum in cruce pro homine.",
-            matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_CHORALE,
+            matchingOfflineTrack = SacredMusicTrack.AVE_VERUM_MOZART,
             publicAccessSource = "Musopen Audio",
             publicAccessUrl = "https://musopen.org/music/312-ave-verum-corpus-k-618/"
         ),
@@ -158,7 +158,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "The ancient Catholic hymn sung at Pentecost and Confirmation, welcoming the seven gifts of the Holy Spirit.",
             reflectionEs = "Antiguo himno católico cantado en Pentecostés y Confirmación, acogiendo los siete dones del Espíritu Santo.",
             offlineLyricExcerpt = "Veni, Creator Spiritus, mentes tuorum visita, imple superna gratia quae tu creasti pectora. / Come, Holy Ghost, Creator blest!",
-            matchingOfflineTrack = SacredMusicTrack.HEROIC_RED_SEA,
+            matchingOfflineTrack = SacredMusicTrack.VENI_CREATOR_CHANT,
             publicAccessSource = "Wikimedia Audio",
             publicAccessUrl = "https://commons.wikimedia.org/wiki/Category:Veni_Creator_Spiritus"
         ),
@@ -250,7 +250,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "One of the grandest hymns of praise sung in both Catholic and Protestant parishes with joyful harmony.",
             reflectionEs = "Uno de los himnos de alabanza más queridos cantados en parroquias católicas y cristianas.",
             offlineLyricExcerpt = "Holy God, we praise Thy name; Lord of all, we bow before Thee! All on earth Thy scepter claim, all in heaven above adore Thee!",
-            matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_CHORALE,
+            matchingOfflineTrack = SacredMusicTrack.HOLY_GOD_TE_DEUM,
             publicAccessSource = "Archive.org",
             publicAccessUrl = "https://archive.org/search?query=%22Holy+God+We+Praise+Thy+Name%22&and%5B%5D=mediatype%3A%22audio%22"
         ),
@@ -265,7 +265,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Joyful flowing triplet strings weave gracefully around a calm chorale—beloved for First Communion and morning devotion.",
             reflectionEs = "Cuerdas alegres acompañan un coral sereno—muy querido en Primeras Comuniones y oración matutina.",
             offlineLyricExcerpt = "Jesu, joy of man's desiring, holy wisdom, love most bright; drawn by Thee, our souls aspiring soar to uncreated light.",
-            matchingOfflineTrack = SacredMusicTrack.DAWN_HARP,
+            matchingOfflineTrack = SacredMusicTrack.JESU_JOY_BACH,
             publicAccessSource = "Musopen Audio",
             publicAccessUrl = "https://musopen.org/music/152-herz-und-mund-und-tat-und-leben-bwv-147/"
         ),
@@ -280,7 +280,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Handel composed Messiah in 24 joyful days and donated performances to charity hospitals and orphanages.",
             reflectionEs = "Händel compuso El Mesías en 24 días de profunda inspiración y donó sus conciertos a hospitales y huérfanos.",
             offlineLyricExcerpt = "Hallelujah! For the Lord God omnipotent reigneth; and He shall reign forever and ever! Glory to God in the highest!",
-            matchingOfflineTrack = SacredMusicTrack.JOYFUL_ANGELS_CANTICLE,
+            matchingOfflineTrack = SacredMusicTrack.HALLELUJAH_HANDEL,
             publicAccessSource = "Musopen Audio",
             publicAccessUrl = "https://musopen.org/music/43705-messiah-hwv-56/"
         ),
@@ -480,7 +480,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Written amidst unimaginable grief crossing the Atlantic—offering deep strength for anyone walking through loss or sorrow.",
             reflectionEs = "Escrito en medio de un profundo duelo—ofrece fortaleza y paz a todo corazón herido por la pérdida.",
             offlineLyricExcerpt = "When peace like a river attendeth my way, when sorrows like sea billows roll; whatever my lot, Thou hast taught me to say: It is well, it is well with my soul.",
-            matchingOfflineTrack = SacredMusicTrack.DAVID_GOLDEN_HARP,
+            matchingOfflineTrack = SacredMusicTrack.IT_IS_WELL_HYMN,
             publicAccessSource = "Hymnary.org Free",
             publicAccessUrl = "https://hymnary.org/text/when_peace_like_a_river_attendeth_my_way"
         ),
@@ -495,7 +495,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Majestic sunrise praise echoing the Seraphim and Cherubim of Isaiah 6 and Revelation 4.",
             reflectionEs = "Majestuosa alabanza al amanecer haciendo eco del canto de los Serafines y Querubines.",
             offlineLyricExcerpt = "Holy, holy, holy! Lord God Almighty! Early in the morning our song shall rise to Thee; merciful and mighty, God in three Persons, blessed Trinity!",
-            matchingOfflineTrack = SacredMusicTrack.CATHEDRAL_ORGAN_TOCCATA,
+            matchingOfflineTrack = SacredMusicTrack.HOLY_HOLY_HOLY_NICAEA,
             publicAccessSource = "Hymnary.org Free",
             publicAccessUrl = "https://hymnary.org/text/holy_holy_holy_lord_god_almighty_early"
         ),
@@ -585,7 +585,7 @@ object OfflineSacredMusicLibraryData {
             reflectionEn = "Radiant candlelight carol inviting families, shepherds, and angels to welcome the newborn Prince of Peace.",
             reflectionEs = "Alegre villancico que invita a familias, pastores y ángeles a adorar al Niño Jesús en Belén.",
             offlineLyricExcerpt = "Adeste fideles, laeti triumphantes, venite in Bethlehem! / O come, all ye faithful, joyful and triumphant, O come ye to Bethlehem!",
-            matchingOfflineTrack = SacredMusicTrack.MIDNIGHT_MASS_BELLS,
+            matchingOfflineTrack = SacredMusicTrack.ADESTE_FIDELES_CAROL,
             publicAccessSource = "Wikimedia Audio",
             publicAccessUrl = "https://commons.wikimedia.org/wiki/Category:Adeste_Fideles"
         ),

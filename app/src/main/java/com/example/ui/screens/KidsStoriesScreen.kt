@@ -117,6 +117,8 @@ import com.example.ui.components.KidsHd2dArcadeHub
 import com.example.ui.components.KidsPrayersGardenSection
 import com.example.ui.components.KidsSingAlongSongsSection
 import com.example.ui.components.KnownArtworkGalleryPanel
+import com.example.ui.components.SacredLiaisonId
+import com.example.ui.components.SectionLiaisonCard
 import com.example.ui.components.VirtueMatchMemoryGame
 import com.example.ui.theme.SectionAtmosphere
 import com.example.ui.theme.SectionAtmosphereContainer
@@ -140,6 +142,7 @@ fun KidsStoriesScreen(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
     onAskCompanion: (String) -> Unit,
+    onOpenStudio: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -337,8 +340,15 @@ fun KidsStoriesScreen(
             }
         }
     } else {
+        val activeKidsAtmosphere = if (
+            selectedTab == 3 && prefs.isLiaisonEnabled(SacredLiaisonId.ST_THERESE_LISIEUX.id)
+        ) {
+            SectionAtmosphere.THERESE_HOMESCHOOL
+        } else {
+            SectionAtmosphere.CARTOONY_KIDS_GARDEN
+        }
         SectionAtmosphereContainer(
-            atmosphere = SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+            atmosphere = activeKidsAtmosphere,
             modifier = modifier
         ) {
         Box(
@@ -399,8 +409,25 @@ fun KidsStoriesScreen(
                 ) {
                     item {
                         SectionAtmosphereCrestBanner(
-                            atmosphere = SectionAtmosphere.CARTOONY_KIDS_GARDEN,
+                            atmosphere = activeKidsAtmosphere,
                             isEs = isEs
+                        )
+                    }
+
+                    // Sacred Liaison: St. Thérèse of Lisieux on K-6 Homeschool tab; Infant Jesus on Kids Garden tabs
+                    item(key = "kids_liaison_${if (selectedTab == 3) "therese" else "infant_jesus"}") {
+                        SectionLiaisonCard(
+                            liaison = if (selectedTab == 3) {
+                                SacredLiaisonId.ST_THERESE_LISIEUX
+                            } else {
+                                SacredLiaisonId.INFANT_JESUS
+                            },
+                            prefs = prefs,
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
                         )
                     }
 

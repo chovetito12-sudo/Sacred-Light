@@ -105,12 +105,16 @@ import com.example.ui.components.SacredMusicSanctuarySection
 import com.example.ui.components.SaintsCompendiumAndSantoralSection
 import com.example.data.offline.OfflineIntercessorGuideData
 import com.example.data.offline.OfflineReligiousGlossaryData
+import com.example.ui.components.AngelsSanctuarySection
 import com.example.ui.components.CommunityBoardAndChatSection
+import com.example.ui.components.DualLibraryLiaisonsCard
 import com.example.ui.components.EarthStewardshipSection
 import com.example.ui.components.FamilyHomeAndHowToSection
 import com.example.ui.components.IntercessorGuideSection
 import com.example.ui.components.ReligiousGlossarySection
+import com.example.ui.components.SacredLiaisonId
 import com.example.ui.components.SacredNewsHubSection
+import com.example.ui.components.SectionLiaisonCard
 import com.example.ui.components.WorldBiblesAndHistorySection
 
 private sealed interface TreasuryReaderItem {
@@ -162,9 +166,11 @@ fun TreasuryScreen(
     var selectedTheme by remember { mutableStateOf(ScriptureTheme.ALL) }
     var readerItem by remember { mutableStateOf<TreasuryReaderItem?>(null) }
 
+    var requestedCatechismSectionId by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 23)
+            selectedTab = requestedTab.coerceIn(0, 24)
             onConsumeRequestedTab()
         }
     }
@@ -220,10 +226,37 @@ fun TreasuryScreen(
         }
     }
 
-    val activeAtmosphere = if (selectedTab == 19) {
-        SectionAtmosphere.MAJESTIC_CREATION_EARTH
-    } else {
-        SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
+    val activeAtmosphere = when (selectedTab) {
+        1 -> if (prefs.isLiaisonEnabled(SacredLiaisonId.ST_MARY_MAGDALENE.id)) {
+            SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM
+        } else {
+            SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
+        }
+        5, 10, 14 -> if (
+            prefs.isLiaisonEnabled(SacredLiaisonId.ST_ODILIA.id) ||
+            prefs.isLiaisonEnabled(SacredLiaisonId.ST_CLARE_ASSISI.id)
+        ) {
+            SectionAtmosphere.ODILIA_CLARE_CATHEDRAL_LIBRARY
+        } else {
+            SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
+        }
+        12 -> if (prefs.isLiaisonEnabled(SacredLiaisonId.OUR_LADY_GUADALUPE.id)) {
+            SectionAtmosphere.GUADALUPE_CATECHISM
+        } else {
+            SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
+        }
+        19 -> if (prefs.isLiaisonEnabled(SacredLiaisonId.ST_BENEDICT_LABRE.id)) {
+            SectionAtmosphere.LABRE_PILGRIM_EARTH
+        } else {
+            SectionAtmosphere.MAJESTIC_CREATION_EARTH
+        }
+        22 -> if (prefs.isLiaisonEnabled(SacredLiaisonId.ST_BRIDGET_SWEDEN.id)) {
+            SectionAtmosphere.BRIDGET_NORDIC_HOME
+        } else {
+            SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
+        }
+        24 -> SectionAtmosphere.HEAVENLY_ANGELS_SANCTUARY
+        else -> SectionAtmosphere.CATHEDRAL_MUSEUM_LIBRARY
     }
 
     SectionAtmosphereContainer(
@@ -296,13 +329,14 @@ fun TreasuryScreen(
                     TreasuryTabSpec(7, if (strings.isEs) "Apariciones (${m.apparitionsCount}) y Estigmas (${m.stigmataCount})" else "Apparitions (${m.apparitionsCount}) & Stigmata (${m.stigmataCount})", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
                     TreasuryTabSpec(8, if (strings.isEs) "Oraciones (${m.prayersCount}) y Novenas (${m.novenasCount})" else "Prayers (${m.prayersCount}) & Novenas (${m.novenasCount})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
                     TreasuryTabSpec(23, if (strings.isEs) "Intercesores y Santos (${m.intercessorPetitionsCount})" else "Intercessors & Saints (${m.intercessorPetitionsCount})", "treasury_tab_intercessors", true),
+                    TreasuryTabSpec(24, if (strings.isEs) "✦ Ángeles y 9 Coros (${m.angelsCompendiumCount})" else "✦ Angels & 9 Choirs (${m.angelsCompendiumCount})", "treasury_tab_angels", true),
                     TreasuryTabSpec(9, if (strings.isEs) "Historias Clásicas (${m.classicalStoriesCount})" else "Classical Stories (${m.classicalStoriesCount})", "treasury_tab_classical_stories", true),
                     TreasuryTabSpec(10, if (strings.isEs) "Misal y Ebooks ($liveEbooksCount)" else "Missal & Ebooks ($liveEbooksCount)", "treasury_tab_missal_downloads", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(11, "${strings.tabScriptures} (${m.scripturesPassagesCount})", "treasury_tab_scriptures", true),
-                    TreasuryTabSpec(12, if (strings.isEs) "Catecismo y Quiz (${m.catechismChaptersCount})" else "Catechism & Quiz (${m.catechismChaptersCount})", "treasury_tab_catechism", true),
+                    TreasuryTabSpec(12, if (strings.isEs) "Catecismo Completo y Quiz" else "Full Catechism & Quiz", "treasury_tab_catechism", true),
                     TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(14, if (strings.isEs) "Gutenberg, Archive y Enlaces" else "Gutenberg, Archive & Links", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
-                    TreasuryTabSpec(15, if (strings.isEs) "Comunión y Confirmación (${m.sacramentLessonsCount})" else "Communion & Confirmation (${m.sacramentLessonsCount})", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
+                    TreasuryTabSpec(15, if (strings.isEs) "Bautismo, Comunión, Conf. y Matrimonio" else "Baptism, Communion, Conf. & Marriage", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada (${m.totalMusicWorksCount})" else "Sacred Music (${m.totalMusicWorksCount})", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
                     TreasuryTabSpec(17, if (strings.isEs) "Glosario (${m.glossaryTermsCount}) y Mapas (${m.biblicalMapsCount})" else "Glossary (${m.glossaryTermsCount}) & Maps (${m.biblicalMapsCount})", "treasury_tab_glossary", true),
                     TreasuryTabSpec(19, if (strings.isEs) "Tierra, Clima y Medicina (${m.earthStewardshipTopicsCount})" else "Earth, Climate & Medicine (${m.earthStewardshipTopicsCount})", "treasury_tab_earth_stewardship", true),
@@ -378,6 +412,75 @@ fun TreasuryScreen(
                         atmosphere = activeAtmosphere,
                         isEs = strings.isEs
                     )
+                }
+
+                // Sacred Section Liaisons (removable individually or globally in Settings)
+                when (selectedTab) {
+                    1 -> item(key = "liaison_art_museum") {
+                        SectionLiaisonCard(
+                            liaison = SacredLiaisonId.ST_MARY_MAGDALENE,
+                            prefs = prefs,
+                            isEs = strings.isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
+                        )
+                    }
+                    5, 10, 14 -> item(key = "liaison_library_dual_$selectedTab") {
+                        DualLibraryLiaisonsCard(
+                            prefs = prefs,
+                            isEs = strings.isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
+                        )
+                    }
+                    12 -> item(key = "liaison_catechism_guadalupe") {
+                        SectionLiaisonCard(
+                            liaison = SacredLiaisonId.OUR_LADY_GUADALUPE,
+                            prefs = prefs,
+                            isEs = strings.isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
+                        )
+                    }
+                    19 -> item(key = "liaison_earth_labre") {
+                        SectionLiaisonCard(
+                            liaison = SacredLiaisonId.ST_BENEDICT_LABRE,
+                            prefs = prefs,
+                            isEs = strings.isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
+                        )
+                    }
+                    22 -> item(key = "liaison_home_bridget") {
+                        SectionLiaisonCard(
+                            liaison = SacredLiaisonId.ST_BRIDGET_SWEDEN,
+                            prefs = prefs,
+                            isEs = strings.isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
+                        )
+                    }
+                    24 -> item(key = "liaison_angels_gabriel") {
+                        SectionLiaisonCard(
+                            liaison = SacredLiaisonId.ARCHANGEL_GABRIEL_ANGELS,
+                            prefs = prefs,
+                            isEs = strings.isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onAskCompanion = onAskCompanion,
+                            onOpenSettings = onOpenStudio
+                        )
+                    }
                 }
 
                 when (selectedTab) {
@@ -639,7 +742,9 @@ fun TreasuryScreen(
                             CatechismAndAdultQuizContent(
                                 isEs = strings.isEs,
                                 speakingId = speakingId,
-                                onSpeak = onSpeak
+                                onSpeak = onSpeak,
+                                requestedSectionId = requestedCatechismSectionId,
+                                onConsumeRequestedSection = { requestedCatechismSectionId = null }
                             )
                         }
                     }
@@ -663,7 +768,11 @@ fun TreasuryScreen(
                                 isEs = strings.isEs,
                                 speakingId = speakingId,
                                 onSpeak = onSpeak,
-                                onAskCharacterLive = onAskCharacterLive
+                                onAskCharacterLive = onAskCharacterLive,
+                                onOpenCatechismSection = { sectionId ->
+                                    requestedCatechismSectionId = sectionId
+                                    selectedTab = 12
+                                }
                             )
                         }
                     }
@@ -769,6 +878,19 @@ fun TreasuryScreen(
                                     communityInitialSubTab = 5
                                     selectedTab = 21
                                 }
+                            )
+                        }
+                    }
+
+                    24 -> {
+                        item {
+                            AngelsSanctuarySection(
+                                isEs = strings.isEs,
+                                savedKeys = savedKeys,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion
                             )
                         }
                     }

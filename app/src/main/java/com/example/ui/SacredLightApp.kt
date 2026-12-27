@@ -251,6 +251,7 @@ private fun AuthenticatedSacredLightShell(
     DisposableEffect(audioManager) {
         onDispose {
             SacredMusicEngine.stop()
+            com.example.data.network.OfflineRealMusicAudioRepository.stopRealAudio()
             audioManager.release()
         }
     }
@@ -287,6 +288,10 @@ private fun AuthenticatedSacredLightShell(
 
     LaunchedEffect(isOnline) {
         viewModel.updateOnlineStatus(isOnline)
+    }
+
+    LaunchedEffect(prefs.signLanguageEnabled) {
+        audioManager.setSignLanguageSyncMode(prefs.signLanguageEnabled)
     }
 
     var currentDestination by remember { mutableStateOf(SacredDestination.TODAY) }
@@ -477,6 +482,7 @@ private fun AuthenticatedSacredLightShell(
             onSelectMaryVoice = { viewModel.setMaryVoice(it) },
             onToggleSubtitles = { viewModel.toggleSubtitles(it) },
             onToggleSignLanguage = { viewModel.toggleSignLanguage(it) },
+            onSelectSignLanguageAvatar = { viewModel.setSignLanguageAvatar(it) },
             onToggleAutoSpeak = { viewModel.toggleAutoSpeak(it) },
             onToggleContinuousListening = { viewModel.toggleContinuousListening(it) },
             onToggleKidsMode = { viewModel.toggleKidsMode(it) },
@@ -505,6 +511,12 @@ private fun AuthenticatedSacredLightShell(
             },
             onApplyCustomizationPreset = { preset ->
                 viewModel.applyCustomizationPreset(preset)
+            },
+            onToggleShowSectionLiaisons = { enabled ->
+                viewModel.setShowSectionLiaisons(enabled)
+            },
+            onToggleLiaison = { liaisonId, enabled ->
+                viewModel.setLiaisonEnabled(liaisonId, enabled)
             },
             onReplayTutorial = { showOnboardingReplay = true },
             onPreviewVoice = { id, text, profile, lang ->
@@ -968,6 +980,7 @@ private fun AuthenticatedSacredLightShell(
                                     stageCleared = stageCleared
                                 )
                             },
+                            onOpenStudio = { showStudioSheet = true },
                             modifier = Modifier.fillMaxSize()
                         )
 
@@ -1028,6 +1041,8 @@ private fun AuthenticatedSacredLightShell(
                         signLanguageEnabled = prefs.signLanguageEnabled,
                         language = prefs.language,
                         onStopAudio = { audioManager.stopSpeaking() },
+                        selectedAvatarId = prefs.signLanguageAvatarId,
+                        onSelectSignAvatar = { viewModel.setSignLanguageAvatar(it) },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = if (currentDestination == SacredDestination.CONVERSE) 72.dp else 4.dp)

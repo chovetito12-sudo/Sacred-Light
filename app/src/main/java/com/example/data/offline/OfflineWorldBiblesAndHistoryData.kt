@@ -7,7 +7,8 @@ enum class WorldBibleGroup(val labelEn: String, val labelEs: String) {
     GREEK("Biblical Greek", "Griego Bíblico"),
     LATIN("Latin Vulgate", "Latín Vulgata"),
     ETHIOPIAN("Ethiopian (81 Books)", "Etíope (81 Libros)"),
-    BOOK_OF_MORMON("Book of Mormon (LDS)", "Libro de Mormón (SUD)")
+    BOOK_OF_MORMON("Book of Mormon (LDS)", "Libro de Mormón (SUD)"),
+    GLOBAL_LANGUAGES("Global Languages (70)", "Idiomas del Mundo (70)")
 }
 
 enum class TranslationStyleKind(val labelEn: String, val labelEs: String) {
@@ -452,7 +453,8 @@ object OfflineWorldBiblesAndHistoryData {
 
     val allWorldEditions: List<WorldBibleEdition> =
         (englishEditions + spanishEditions + ancientAndSpecialEditions +
-            OfflineBibleChaptersAndExpansionData.extraWorldEditions)
+            OfflineBibleChaptersAndExpansionData.extraWorldEditions +
+            OfflineGlobalWorldBiblesExpansion.globalLanguageEditions)
             .distinctBy { it.id }
 
     val totalOfflineEditionsCount: Int

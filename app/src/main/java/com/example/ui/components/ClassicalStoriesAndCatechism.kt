@@ -937,14 +937,24 @@ fun CatechismAndAdultQuizContent(
     isEs: Boolean,
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
+    requestedSectionId: String? = null,
+    onConsumeRequestedSection: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        FullCatechismExplorerSection(
+            isEs = isEs,
+            speakingId = speakingId,
+            onSpeak = onSpeak,
+            requestedSectionId = requestedSectionId,
+            onConsumeRequestedSection = onConsumeRequestedSection
+        )
+
         Text(
-            text = if (isEs) "Catecismo y Formación Cristiana Inclusiva" else "Catholic & Christian Catechism for Adults",
+            text = if (isEs) "Capítulos de Estudio y Puentes Ecuménicos" else "Foundational Study Chapters & Inclusive Bridges",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground
         )

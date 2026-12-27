@@ -54,6 +54,25 @@ object SacredLightCatalogMetrics {
     val intercessorPetitionsCount: Int
         get() = OfflineIntercessorGuideData.allPetitions.size
 
+    // Angels Sanctuary & Section Liaisons
+    val angelChoirsCount: Int
+        get() = OfflineAngelsCompendiumData.allEntries.count { it.group == AngelEntryGroup.NINE_CHOIRS }
+
+    val namedAngelsCount: Int
+        get() = OfflineAngelsCompendiumData.allEntries.count { it.group == AngelEntryGroup.KNOWN_NAMED }
+
+    val unnamedAngelsCount: Int
+        get() = OfflineAngelsCompendiumData.allEntries.count { it.group == AngelEntryGroup.UNNAMED_BIBLICAL }
+
+    val angelArtworksCount: Int
+        get() = OfflineAngelsCompendiumData.angelArtworks.size
+
+    val angelsCompendiumCount: Int
+        get() = OfflineAngelsCompendiumData.allEntries.size + OfflineAngelsCompendiumData.angelArtworks.size
+
+    val sectionLiaisonsCount: Int
+        get() = 9
+
     // Prayers, Novenas, Rosaries & Devotions
     val prayersCount: Int
         get() = OfflinePrayersAndRosaryData.prayers.size
@@ -83,8 +102,17 @@ object SacredLightCatalogMetrics {
     val catechismChaptersCount: Int
         get() = OfflineCatechismAndStoriesData.catechismChapters.size
 
+    val fullCatechismSectionsCount: Int
+        get() = OfflineFullCatechismData.allSections.size
+
     val sacramentLessonsCount: Int
         get() = OfflineSacramentsPrepData.lessons.size
+
+    val sacramentEssentialPrayersCount: Int
+        get() = OfflineSacramentsExpandedData.essentialSacramentPrayers.size
+
+    val dailyGospelReadingsCount: Int
+        get() = OfflineDailyGospelData.entries.size
 
     // Manuscripts, Glossary, Measures & Maps
     val manuscriptsCount: Int
@@ -106,6 +134,9 @@ object SacredLightCatalogMetrics {
     // Music, Hymns, MIDI, Tablature & Instruments
     val offlineMusicTracksCount: Int
         get() = SacredMusicTrack.entries.size
+
+    val realAudioRecordingsCatalogCount: Int
+        get() = com.example.data.network.OfflineRealMusicAudioRepository.curatedRealAudioSources.size
 
     val hymnsCount: Int
         get() = OfflineSacredMusicLibraryData.publicAccessHymns.size
@@ -153,6 +184,9 @@ object SacredLightCatalogMetrics {
 
     val companionAvatarsCount: Int
         get() = CompanionAvatarCatalog.allAvatars.size
+
+    val signLanguageAvatarsCount: Int
+        get() = com.example.data.model.SignLanguageAvatarCatalog.allSignLanguageAvatars.size
 
     // Context-aware dynamic totals (Chronological Saints JSON + Grand Offline Museum + Full-Expansion Saints)
     fun chronologicalSaintsCount(context: Context): Int =

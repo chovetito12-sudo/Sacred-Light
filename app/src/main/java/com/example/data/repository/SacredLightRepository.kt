@@ -61,6 +61,7 @@ class PreferencesRepository(private val context: Context) {
     private val maryVoiceKey = stringPreferencesKey("mary_voice_preset")
     private val subtitlesKey = booleanPreferencesKey("subtitles_enabled")
     private val signLanguageKey = booleanPreferencesKey("sign_language_enabled")
+    private val signLanguageAvatarKey = stringPreferencesKey("sign_language_avatar_id")
     private val continuousListeningKey = booleanPreferencesKey("continuous_listening_enabled")
     private val kidsOnlyModeKey = booleanPreferencesKey("kids_only_mode_enabled")
     private val userAgeGroupKey = stringPreferencesKey("user_age_group")
@@ -91,6 +92,8 @@ class PreferencesRepository(private val context: Context) {
     private val themeStyleKey = stringPreferencesKey("app_theme_style")
     private val guiLayoutKey = stringPreferencesKey("app_gui_layout")
     private val disabledFeaturesKey = stringPreferencesKey("disabled_features_csv")
+    private val showSectionLiaisonsKey = booleanPreferencesKey("show_section_liaisons")
+    private val disabledLiaisonsKey = stringPreferencesKey("disabled_liaisons_csv")
     private val arcadeGameIds = listOf(
         "game_tepeyac_roses",
         "game_noah_jonah_voyage",
@@ -175,6 +178,7 @@ class PreferencesRepository(private val context: Context) {
                     ?: emptySet(),
                 subtitlesEnabled = prefs[subtitlesKey] ?: true,
                 signLanguageEnabled = prefs[signLanguageKey] ?: false,
+                signLanguageAvatarId = prefs[signLanguageAvatarKey] ?: "default_signer",
                 continuousListeningEnabled = prefs[continuousListeningKey] ?: false,
                 dailyReminderEnabled = prefs[dailyReminderEnabledKey] ?: false,
                 dailyReminderHour = prefs[dailyReminderHourKey] ?: 8,
@@ -182,6 +186,13 @@ class PreferencesRepository(private val context: Context) {
                 themeStyle = AppThemeStyle.fromName(prefs[themeStyleKey]),
                 guiLayout = AppGuiLayout.fromName(prefs[guiLayoutKey]),
                 disabledFeatures = prefs[disabledFeaturesKey]
+                    ?.split(",")
+                    ?.map { it.trim() }
+                    ?.filter { it.isNotEmpty() }
+                    ?.toSet()
+                    ?: emptySet(),
+                showSectionLiaisons = prefs[showSectionLiaisonsKey] ?: true,
+                disabledLiaisons = prefs[disabledLiaisonsKey]
                     ?.split(",")
                     ?.map { it.trim() }
                     ?.filter { it.isNotEmpty() }
@@ -407,6 +418,31 @@ class PreferencesRepository(private val context: Context) {
         context.applicationContext.sacredPrefsDataStore.edit { prefs ->
             prefs[guiLayoutKey] = preset.recommendedLayout.name
             prefs[disabledFeaturesKey] = preset.disabledFeatureIds.sorted().joinToString(",")
+        }
+    }
+
+    suspend fun setShowSectionLiaisons(enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[showSectionLiaisonsKey] = enabled
+        }
+    }
+
+    suspend fun setLiaisonEnabled(liaisonId: String, enabled: Boolean) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            val current = prefs[disabledLiaisonsKey]
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            if (enabled) current.remove(liaisonId) else current.add(liaisonId)
+            prefs[disabledLiaisonsKey] = current.sorted().joinToString(",")
+        }
+    }
+
+    suspend fun setSignLanguageAvatar(avatarId: String) {
+        context.applicationContext.sacredPrefsDataStore.edit { prefs ->
+            prefs[signLanguageAvatarKey] = avatarId.ifBlank { "default_signer" }
         }
     }
 }

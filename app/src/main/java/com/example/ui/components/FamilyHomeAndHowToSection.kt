@@ -738,6 +738,12 @@ private fun FamilyHowToGuideCard(
                         }
                     }
 
+                    // Bespoke Instructional Visual Picture & Schematic Matching This Tutorial
+                    HowToStepVisualCard(
+                        guide = guide,
+                        isEs = isEs
+                    )
+
                     // Step-by-Step Interactive Checklist
                     Row(
                         modifier = Modifier.fillMaxWidth(),

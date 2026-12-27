@@ -71,6 +71,44 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Daily Gospel & Reflection, Synced 0.8× Switchable Sign Language Avatars (42 Avatars & Liaisons), Angels Sanctuary, 9 Removable Section Liaisons, Complete 4-Part Catholic Catechism & 4 Sacraments Prep, 42 Home Handbooks + Step Diagrams, Authentic Music + Offline MP3s, 190 World Bibles, Bible Verse Speech Fix & Natural Fluid AI Voices!",
+            headlineEs = "¡Evangelio y Reflexión Diaria, Avatar de Señas Sincronizado (0.8×) Intercambiable con 42 Avatares y Guías, Santuario de Ángeles, 9 Guías de Sección Removibles, Catecismo Católico Completo y 4 Sacramentos, 42 Manuales del Hogar con Diagramas, Música Auténtica + MP3 Offline, 190 Biblias, Pronunciación Bíblica Corregida y Voces IA Más Naturales!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Front-Page Daily Gospel Reading & Reflection (Matthew, Mark, Luke & John)",
+                    titleEs = "Lectura y Reflexión del Evangelio Diario en Portada (Mateo, Marcos, Lucas y Juan)",
+                    detailEn = "Every day now opens with a rotating Gospel reading, reflection, practical living step, and short prayer—with Previous/Today/Next browsing, Read Aloud (using proper 'chapter X, verse Y' speech), Save to Journal, and Ask Companion!",
+                    detailEs = "Cada día te recibe con una lectura rotativa del Evangelio, reflexión, paso práctico y oración breve, con botones Anterior/Hoy/Siguiente, Escuchar en voz alta («capítulo X, versículo Y»), Guardar en Diario y Conversar."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Word-Synced Sign Language Avatar (Gentle 0.8× Pace) + Switch Across All 42 Avatars & Liaisons!",
+                    titleEs = "Avatar de Lengua de Señas Sincronizado (0.8× Suave) + Cambia Entre los 42 Avatares y Guías",
+                    detailEn = "When Sign Language is ON, speech gently paces at 0.8× so every spoken word and its ASL/LSM hand gesture stay tightly synchronized without racing ahead—and you can switch your signing interpreter to ANY in-app Companion Avatar or Section Liaison directly in the overlay or Studio Settings!",
+                    detailEs = "Al activar Lengua de Señas, la voz ajusta su ritmo suavemente (0.8×) para que cada palabra y cada seña LSM/ASL avancen perfectamente sincronizadas, y puedes elegir como intérprete a cualquiera de los 42 Avatares y Guías de la app."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Angels Sanctuary (Tab 24) & 9 Optional Section Liaisons (With Voices, Avatars & Themes)",
+                    titleEs = "Santuario de Ángeles (Pestaña 24) y 9 Guías Sagrados de Sección (Opcionales en Ajustes)",
+                    detailEn = "Explore all 9 Choirs of Angels, 14 Known Named Angels, 12 Unnamed Biblical Angels & 14 Angel Artworks under a Heavenly Theme guided by Archangel Gabriel—plus 8 more Section Liaisons (Our Lady of Guadalupe, St. Thérèse, St. Bridget of Sweden, St. Odilia & St. Clare, St. Benedict Joseph Labre with French accent, St. Mary Magdalene & Infant Jesus boy voice). Toggle or remove any Liaison anytime in Studio Settings!",
+                    detailEs = "Explora los 9 Coros Angélicos, 14 Ángeles Conocidos, 12 Ángeles Bíblicos sin Nombre y 14 Obras bajo un tema celestial con el Arcángel Gabriel, más 8 Guías de Sección (Virgen de Guadalupe, Sta. Teresita, Sta. Brígida, Sta. Odilia y Sta. Clara, San Benito José Labre con acento francés, Sta. María Magdalena y el Divino Niño). Actívalos o quítalos en Ajustes."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Complete 4-Part Catholic Catechism (CCC §§ 1–2865) & 4 Sacraments Prep (Baptism, Communion, Confirmation & Marriage)",
+                    titleEs = "Catecismo Católico Completo en 4 Partes (CIC §§ 1–2865) y Preparación a 4 Sacramentos",
+                    detailEn = "Browse every part, section, and chapter of the Catechism of the Catholic Church 100% offline with search & audio, seamlessly deep-linked from Baptism, First Communion, Confirmation, and Marriage preparation—complete with 15 Essential Prayers & quizzes!",
+                    detailEs = "Explora cada parte, sección y capítulo del Catecismo de la Iglesia Católica 100% offline con buscador y audio, enlazado directamente con la preparación para Bautismo, Primera Comunión, Confirmación y Matrimonio, 15 Oraciones Esenciales y cuestionarios."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Authentic Hymn Melodies + Real Offline MP3/OGG Audio, 42 Home Handbooks + Step Diagrams, 190 Offline Bibles & Fluid AI Voices",
+                    titleEs = "Melodías Reales de Himnos + MP3/OGG Offline, 42 Manuales + Diagramas, 190 Biblias y Voces IA Fluidas",
+                    detailEn = "Fixed Bible verse reading so 'John 3:16' speaks 'chapter 3, verse 16' (EN) and 'capítulo 3, versículo 16' (ES) instead of clock time; synced on-screen reader captions; matched authentic hymn melodies + real downloadable offline MP3/OGG recordings; expanded Home How-To to 42 Gutenberg/Archive handbooks with bespoke instructional diagrams; expanded World Bibles to 190 offline editions; and upgraded AI Companion personalities for warmer, smoother, more natural dialogue!",
+                    detailEs = "Corregimos la lectura de citas bíblicas («capítulo 3, versículo 16»), sincronizamos subtítulos, añadimos melodías reales de himnos y grabaciones MP3/OGG offline, ampliamos el Taller del Hogar a 42 manuales con diagramas paso a paso, llegamos a 190 Biblias mundiales offline y suavizamos las voces y respuestas IA para un diálogo más humano y fluido."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 26,
+            versionName = "26.0",
             headlineEn = "Feminine Spanish Holy Mother Mary Voices Fix, Full-View Scriptures Layout, Enriched Home How-To & 22 Downloadable Offline Handbooks, Download/Post Community Prayers & Journal, AI One-of-a-Kind Prayer Studio, Save AI Chats to Journal & Exact Synced Counts App-Wide!",
             headlineEs = "¡Voces Femeninas Reparadas para Madre María en Español, Escrituras Sin Recortes, Taller del Hogar con 22 Manuales Descargables, Descarga/Publicación entre Comunidad y Diario, Estudio de Oración Única con IA, Guardar Chats IA en Diario y Contadores 100% Sincronizados!",
             highlights = listOf(

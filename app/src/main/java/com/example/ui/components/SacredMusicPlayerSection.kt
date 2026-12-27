@@ -25,13 +25,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.VideogameAsset
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -42,10 +48,12 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,10 +64,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.network.OfflineRealMusicAudioRepository
 import com.example.data.offline.OfflineSacredMusicLibraryData
 import com.example.data.offline.SacredMusicCategory
 import com.example.media.SacredMusicEngine
 import com.example.media.SacredMusicTrack
+import kotlinx.coroutines.launch
 import kotlin.math.sin
 
 /**
@@ -177,9 +187,19 @@ fun SacredMusicSanctuarySection(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val activeTrack by SacredMusicEngine.activeTrack.collectAsStateWithLifecycle()
     val isPlaying by SacredMusicEngine.isPlaying.collectAsStateWithLifecycle()
     val volume by SacredMusicEngine.volume.collectAsStateWithLifecycle()
+    val playingRealHymnId by OfflineRealMusicAudioRepository.playingHymnId.collectAsStateWithLifecycle()
+    val isPlayingRealAudio by OfflineRealMusicAudioRepository.isPlayingRealAudio.collectAsStateWithLifecycle()
+    val savedRealAudioIds by OfflineRealMusicAudioRepository.savedHymnIds.collectAsStateWithLifecycle()
+    var downloadingHymnId by remember { mutableStateOf<String?>(null) }
+    var downloadStatusMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        OfflineRealMusicAudioRepository.refreshSavedInventory(context)
+    }
 
     var musicSubTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab.coerceIn(0, 3)) } // 0 = Hymns + Tabs, 1 = MIDI Sanctuary, 2 = Tablature Studio, 3 = Create & Share Music
 
@@ -269,17 +289,20 @@ fun SacredMusicSanctuarySection(
                         )
                         Text(
                             text = if (isEs) {
-                                "${SacredMusicTrack.entries.size} melodías originales e himnos clásicos (Sublime Gracia, Noche de Paz, Himno de la Alegría y música 16-bit SNES)."
+                                "${SacredMusicTrack.entries.size} melodías auténticas sin conexión (Ave María de Schubert, Salve Regina, Panis Angelicus, La Guadalupana, Pescador de Hombres, Sublime Gracia, Noche de Paz) + ${savedRealAudioIds.size} grabaciones MP3/OGG guardadas offline."
                             } else {
-                                "${SacredMusicTrack.entries.size} offline melodies & classic hymns (Amazing Grace, Be Thou My Vision, Ode to Joy, Silent Night & 16-bit SNES)."
+                                "${SacredMusicTrack.entries.size} authentic offline hymn melodies (Schubert Ave Maria, Salve Regina, Panis Angelicus, La Guadalupana, Amazing Grace, Silent Night, Handel Messiah) + ${savedRealAudioIds.size} saved offline MP3/OGG recordings."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                         )
                     }
-                    if (isPlaying) {
+                    if (isPlaying || isPlayingRealAudio) {
                         IconButton(
-                            onClick = { SacredMusicEngine.stop() },
+                            onClick = {
+                                SacredMusicEngine.stop()
+                                OfflineRealMusicAudioRepository.stopRealAudio()
+                            },
                             modifier = Modifier.testTag("sacred_music_stop_all")
                         ) {
                             Icon(
@@ -288,6 +311,21 @@ fun SacredMusicSanctuarySection(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
+                    }
+                }
+
+                downloadStatusMessage?.let { msg ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
                     }
                 }
 
@@ -395,7 +433,11 @@ fun SacredMusicSanctuarySection(
             val title = if (isEs) entry.titleEs else entry.titleEn
             val cat = if (isEs) entry.categoryEs else entry.categoryEn
             val note = if (isEs) entry.reflectionEs else entry.reflectionEn
-            val playingPreview = isPlaying && activeTrack == entry.matchingOfflineTrack
+            val isSavedRealMp3 = savedRealAudioIds.contains(entry.id)
+            val playingRealMp3 = isPlayingRealAudio && playingRealHymnId == entry.id
+            val isDownloadingThis = downloadingHymnId == entry.id
+            val playingPreview = (isPlaying && activeTrack == entry.matchingOfflineTrack) || playingRealMp3
+            val realAudioMeta = remember(entry.id) { OfflineRealMusicAudioRepository.curatedRealAudioSources[entry.id] }
 
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -441,7 +483,13 @@ fun SacredMusicSanctuarySection(
                             },
                             modifier = Modifier
                                 .size(48.dp)
-                                .clickable { SacredMusicEngine.toggleTrack(entry.matchingOfflineTrack) }
+                                .clickable {
+                                    if (isSavedRealMp3) {
+                                        OfflineRealMusicAudioRepository.togglePlayOfflineFile(context, entry.id)
+                                    } else {
+                                        SacredMusicEngine.toggleTrack(entry.matchingOfflineTrack)
+                                    }
+                                }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -541,26 +589,142 @@ fun SacredMusicSanctuarySection(
                         isEs = isEs
                     )
 
+                    // Real Public-Domain MP3/OGG Offline Recording Row
+                    if (entry.category != SacredMusicCategory.FREE_RADIO_STREAMS) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (isSavedRealMp3) {
+                                Button(
+                                    onClick = {
+                                        OfflineRealMusicAudioRepository.togglePlayOfflineFile(context, entry.id)
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("music_play_saved_mp3_${entry.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = if (playingRealMp3) Icons.Rounded.Stop else Icons.Rounded.GraphicEq,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        if (playingRealMp3) {
+                                            if (isEs) "Detener MP3 Real" else "Stop Real MP3"
+                                        } else {
+                                            if (isEs) "Reproducir MP3 Guardado (Offline)" else "Play Saved Real MP3 (Offline)"
+                                        },
+                                        maxLines = 1
+                                    )
+                                }
+                                IconButton(
+                                    onClick = {
+                                        OfflineRealMusicAudioRepository.deleteOfflineRecording(context, entry.id)
+                                        downloadStatusMessage = if (isEs) {
+                                            "Grabación eliminada de la memoria local."
+                                        } else {
+                                            "Removed offline recording from device storage."
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("music_delete_mp3_${entry.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.DeleteOutline,
+                                        contentDescription = if (isEs) "Eliminar audio guardado" else "Delete saved audio",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            } else {
+                                OutlinedButton(
+                                    enabled = !isDownloadingThis,
+                                    onClick = {
+                                        downloadingHymnId = entry.id
+                                        downloadStatusMessage = if (isEs) {
+                                            "Descargando grabación real de dominio público para «$title»..."
+                                        } else {
+                                            "Downloading real public-domain recording for \"$title\"..."
+                                        }
+                                        scope.launch {
+                                            val result = OfflineRealMusicAudioRepository.downloadRealAudioOffline(
+                                                context = context,
+                                                hymnId = entry.id,
+                                                fallbackTitleQuery = entry.titleEn.substringBefore("(").trim()
+                                            )
+                                            downloadingHymnId = null
+                                            downloadStatusMessage = if (result.isSuccess) {
+                                                if (isEs) {
+                                                    "✓ «$title» guardado en la app para escuchar 100% sin conexión!"
+                                                } else {
+                                                    "✓ Saved real recording for \"$title\" offline inside Sacred Light!"
+                                                }
+                                            } else {
+                                                if (isEs) {
+                                                    "Grabación externa no disponible ahora; ¡la melodía auténtica sin conexión sigue lista!"
+                                                } else {
+                                                    "External audio archive busy right now; the authentic offline melody is ready immediately!"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("music_download_mp3_${entry.id}")
+                                ) {
+                                    if (isDownloadingThis) {
+                                        CircularProgressIndicator(
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(if (isEs) "Descargando MP3/OGG..." else "Downloading Real MP3/OGG...")
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Download,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            if (realAudioMeta != null) {
+                                                if (isEs) "Descargar MP3/OGG Real Offline • ${realAudioMeta.performerLabelEs}"
+                                                else "Download Real MP3/OGG Offline • ${realAudioMeta.performerLabelEn}"
+                                            } else {
+                                                if (isEs) "Descargar Audio Real (MP3/OGG) Sin Conexión"
+                                                else "Download Real Audio (MP3/OGG) for Offline"
+                                            },
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val playingSynth = isPlaying && activeTrack == entry.matchingOfflineTrack
                         FilledTonalButton(
                             onClick = { SacredMusicEngine.toggleTrack(entry.matchingOfflineTrack) },
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = if (playingPreview) Icons.Rounded.Stop else Icons.Rounded.MusicNote,
+                                imageVector = if (playingSynth) Icons.Rounded.Stop else Icons.Rounded.MusicNote,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                if (playingPreview) {
-                                    if (isEs) "Detener" else "Stop"
+                                if (playingSynth) {
+                                    if (isEs) "Detener Melodía" else "Stop Melody"
                                 } else {
-                                    if (isEs) "Sin Conexión" else "Play Offline"
-                                }
+                                    if (isEs) "Melodía Auténtica" else "Authentic Melody"
+                                },
+                                maxLines = 1
                             )
                         }
                         OutlinedButton(

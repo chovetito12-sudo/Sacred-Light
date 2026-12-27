@@ -161,7 +161,13 @@ class AudioCompanionManager(context: Context) {
     private var pendingRelistenRunnable: Runnable? = null
     private var wordFallbackRunnable: Runnable? = null
     private var realRangeSeenForId: String? = null
+    private var engineSupportsRealRange: Boolean = false
     private var activeRootSpeakingId: String? = null
+    private var signLanguageSyncEnabled: Boolean = false
+
+    fun setSignLanguageSyncMode(enabled: Boolean) {
+        signLanguageSyncEnabled = enabled
+    }
 
     private val _speakingId = MutableStateFlow<String?>(null)
     val speakingId: StateFlow<String?> = _speakingId.asStateFlow()
@@ -206,7 +212,10 @@ class AudioCompanionManager(context: Context) {
                                 rangeStart = 0,
                                 rangeEnd = firstWordEnd
                             )
-                            startWordProgressFallback(id, meta)
+                            // Only start conservative fallback if this TTS engine hasn't proven real onRangeStart support
+                            if (!engineSupportsRealRange) {
+                                startWordProgressFallback(id, meta)
+                            }
                         }
                     }
 
@@ -214,6 +223,7 @@ class AudioCompanionManager(context: Context) {
                         val id = utteranceId ?: return
                         val meta = utteranceMeta[id] ?: return
                         mainHandler.post {
+                            engineSupportsRealRange = true
                             realRangeSeenForId = id
                             stopWordProgressFallback()
                             _subtitleState.value = buildSubtitle(
@@ -432,9 +442,12 @@ class AudioCompanionManager(context: Context) {
         }
     }
 
-    private fun selectBestVoiceFor(profile: VoiceProfile, language: AppLanguage) {
-        val engine = tts ?: return
-        val wantsGentleSpanishAccent = (profile as? VoiceProfile.Saint)?.signature?.spanishAccentWarmth == true
+    private fun selectBestVoiceFor(profile: VoiceProfile, language: AppLanguage): Float {
+        val engine = tts ?: return profile.rate.coerceIn(0.68f, 1.06f)
+        val saintSig = (profile as? VoiceProfile.Saint)?.signature
+        val wantsGentleSpanishAccent = saintSig?.spanishAccentWarmth == true
+        val wantsFrenchAccent = saintSig?.frenchAccentWarmth == true
+        val wantsBoyVoice = saintSig?.isChildBoyVoice == true
 
         val langPrefix = language.code
         val online = isDeviceOnline()
@@ -456,13 +469,41 @@ class AudioCompanionManager(context: Context) {
             emptyList()
         }
 
+        // Optional French masculine voice lookup for St. Benedict Joseph Labre (reads EN/ES with authentic French accent when installed!)
+        val frenchMaleVoices = if (wantsFrenchAccent) {
+            try {
+                engine.voices
+                    ?.filter { v ->
+                        v.locale?.language.equals("fr", ignoreCase = true) &&
+                            (!v.isNetworkConnectionRequired || online) &&
+                            classifyVoiceGender(v) == VoiceGender.MALE
+                    }
+                    ?.sortedWith(
+                        compareByDescending<Voice> { voiceNaturalnessScore(it, online) }
+                            .thenByDescending { it.quality }
+                            .thenBy { it.latency }
+                    )
+                    .orEmpty()
+            } catch (_: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
+
         var matchedRequestedGender = false
         var chosen: Voice? = null
+
+        // 0. If French-accented masculine voice is requested and an installed French male voice exists, prefer it!
+        if (wantsFrenchAccent && frenchMaleVoices.isNotEmpty()) {
+            chosen = frenchMaleVoices.first()
+            matchedRequestedGender = true
+        }
 
         // 1. Honor explicit user-picked custom voice override for this character & language (EN or ES)
         val overrideKey = profile.characterOverrideKey?.let { "${it}_${language.code}" }
         val customVoiceId = overrideKey?.let { customVoiceOverrides[it] }
-        if (!customVoiceId.isNullOrBlank()) {
+        if (chosen == null && !customVoiceId.isNullOrBlank()) {
             chosen = allLangVoices.firstOrNull { it.name == customVoiceId }
             if (chosen != null) {
                 matchedRequestedGender = true
@@ -498,6 +539,8 @@ class AudioCompanionManager(context: Context) {
                 }
                 val preferredCountries = when {
                     wantsGentleSpanishAccent && language == AppLanguage.SPANISH -> listOf("MX", "US", "ES")
+                    wantsFrenchAccent && language == AppLanguage.ENGLISH -> listOf("GB", "US", "CA")
+                    wantsFrenchAccent && language == AppLanguage.SPANISH -> listOf("ES", "MX", "US")
                     language == AppLanguage.SPANISH -> listOf("US", "MX", "ES")
                     language == AppLanguage.ENGLISH -> listOf("US", "GB", "AU")
                     else -> emptyList()
@@ -544,23 +587,35 @@ class AudioCompanionManager(context: Context) {
             }
         }
 
-        // Natural, fluid vocal timbre: keep pitch close to 1.0 when native gender voice is matched
-        // so Mary, Jesus, and St. Juan Diego sound warm, expressive, and never robotic or choppy.
+        // Natural, fluid vocal timbre: keep pitch close to 1.0 when native gender voice is matched,
+        // while preserving joyful bright boyish pitch for Infant Jesus (Divino Niño).
         val effectivePitch = when {
+            wantsBoyVoice && matchedRequestedGender -> profile.pitch.coerceIn(1.20f, 1.28f)
+            wantsBoyVoice -> 1.18f
             profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.78f).coerceIn(0.68f, 0.80f)
             profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.12f).coerceIn(1.06f, 1.16f)
             profile is VoiceProfile.Mary && language == AppLanguage.SPANISH -> profile.pitch.coerceIn(1.01f, 1.09f)
-            profile.preferFemale == true -> profile.pitch.coerceIn(0.97f, 1.08f)
+            profile.preferFemale == true -> profile.pitch.coerceIn(0.99f, 1.08f)
             profile.preferFemale == false -> profile.pitch.coerceIn(0.82f, 0.96f)
             else -> profile.pitch.coerceIn(0.85f, 1.08f)
         }
-        val effectiveRate = when (profile) {
-            is VoiceProfile.Mary -> profile.rate.coerceIn(0.90f, 1.03f)
-            is VoiceProfile.Jesus -> profile.rate.coerceIn(0.89f, 1.03f)
+        val baseRate = when {
+            wantsFrenchAccent -> profile.rate.coerceIn(0.86f, 0.94f)
+            wantsBoyVoice -> profile.rate.coerceIn(0.98f, 1.05f)
+            profile is VoiceProfile.Mary -> profile.rate.coerceIn(0.90f, 1.03f)
+            profile is VoiceProfile.Jesus -> profile.rate.coerceIn(0.89f, 1.03f)
             else -> profile.rate.coerceIn(0.88f, 1.06f)
+        }
+        // When Sign Language Companion is enabled, gently slow speech slightly so every spoken word
+        // and its ASL/LSM hand sign stay clearly visible and tightly synchronized.
+        val effectiveRate = if (signLanguageSyncEnabled) {
+            (baseRate * 0.80f).coerceIn(0.68f, 0.82f)
+        } else {
+            baseRate
         }
         engine.setPitch(effectivePitch)
         engine.setSpeechRate(effectiveRate)
+        return effectiveRate
     }
 
     private fun voiceNaturalnessScore(voice: Voice, isOnline: Boolean): Int {
@@ -594,18 +649,10 @@ class AudioCompanionManager(context: Context) {
         return score
     }
 
-    private fun prepareNaturalSpeechText(raw: String): String {
-        // Gentle phrasing cleanup so TTS reads warmly, smoothly, and fluidly without choppy pauses or symbols
-        return raw
-            .replace("*", "")
-            .replace("#", "")
-            .replace("•", ", ")
-            .replace("—", ", ")
-            .replace("–", ", ")
-            .replace("...", ", ")
-            .replace("…", ", ")
-            .replace(Regex("\\s{2,}"), " ")
-            .trim()
+    private fun prepareNaturalSpeechText(raw: String, language: AppLanguage = currentLanguage): String {
+        // Formats Bible chapter:verse citations as "chapter X, verse Y" (EN) / "capítulo X, versículo Y" (ES)
+        // and cleans symbols so TTS reads warmly without misreading verses as clock times.
+        return BibleSpeechFormatter.formatForSpeech(raw, language)
     }
 
     fun speak(
@@ -623,7 +670,7 @@ class AudioCompanionManager(context: Context) {
         if (profile is VoiceProfile.Jesus) activeJesusPreset = profile.preset
         if (profile is VoiceProfile.Mary) activeMaryPreset = profile.preset
 
-        val cleanText = prepareNaturalSpeechText(text)
+        val cleanText = prepareNaturalSpeechText(text, language)
         if (cleanText.isBlank()) {
             onFinished?.invoke()
             return
@@ -650,13 +697,23 @@ class AudioCompanionManager(context: Context) {
         activeRootSpeakingId = id
         _speakingId.value = id
 
-        castSegments.forEachIndexed { idx, segment ->
-            val turnUtteranceId = if (idx == castSegments.lastIndex) id else "${id}_cast_$idx"
+        // Chunk every segment into short natural sentences so TTS fires onDone/onStart at every
+        // sentence boundary — preventing the on-screen reader from ever drifting ahead of the voice.
+        val flatChunks = mutableListOf<Pair<String, VoiceProfile>>()
+        castSegments.forEach { segment ->
+            val sentenceChunks = BibleSpeechFormatter.splitIntoSyncedSentences(segment.text)
+            sentenceChunks.forEach { chunk ->
+                flatChunks.add(chunk to segment.profile)
+            }
+        }
+
+        flatChunks.forEachIndexed { idx, (chunkText, chunkProfile) ->
+            val turnUtteranceId = if (idx == flatChunks.lastIndex) id else "${id}_sent_$idx"
             pendingTurnQueue.addLast(
                 PendingSpokenTurn(
                     utteranceId = turnUtteranceId,
-                    text = segment.text,
-                    profile = segment.profile,
+                    text = chunkText,
+                    profile = chunkProfile,
                     language = language
                 )
             )
@@ -692,7 +749,8 @@ class AudioCompanionManager(context: Context) {
         activeRootSpeakingId = sequenceId
         _speakingId.value = sequenceId
 
-        turns.forEachIndexed { index, (sender, text) ->
+        val flatTurns = mutableListOf<Pair<String, VoiceProfile>>()
+        turns.forEach { (sender, text) ->
             val profile: VoiceProfile = when (sender) {
                 MessageSender.JESUS -> VoiceProfile.Jesus(jesusPreset)
                 MessageSender.MARY -> VoiceProfile.Mary(maryPreset)
@@ -702,12 +760,19 @@ class AudioCompanionManager(context: Context) {
                 )
                 MessageSender.USER -> VoiceProfile.Narrator
             }
-            val isLast = index == turns.lastIndex
+            val formatted = prepareNaturalSpeechText(text, language)
+            BibleSpeechFormatter.splitIntoSyncedSentences(formatted).forEach { sentence ->
+                flatTurns.add(sentence to profile)
+            }
+        }
+
+        flatTurns.forEachIndexed { index, (sentenceText, profile) ->
+            val isLast = index == flatTurns.lastIndex
             val utteranceId = if (isLast) sequenceId else "${sequenceId}_$index"
             pendingTurnQueue.addLast(
                 PendingSpokenTurn(
                     utteranceId = utteranceId,
-                    text = prepareNaturalSpeechText(text),
+                    text = sentenceText,
                     profile = profile,
                     language = language
                 )
@@ -725,7 +790,7 @@ class AudioCompanionManager(context: Context) {
 
         stopWordProgressFallback()
         realRangeSeenForId = null
-        selectBestVoiceFor(next.profile, next.language)
+        val appliedRate = selectBestVoiceFor(next.profile, next.language)
 
         val speakerName = if (next.language == AppLanguage.SPANISH) next.profile.speakerLabelEs else next.profile.speakerLabelEn
         val voiceTag = if (next.language == AppLanguage.SPANISH) next.profile.voiceTagEs else next.profile.voiceTagEn
@@ -734,9 +799,10 @@ class AudioCompanionManager(context: Context) {
             voiceTag = voiceTag,
             text = next.text,
             clearOnDone = isLast,
-            speechRate = next.profile.rate.coerceIn(0.76f, 1.14f)
+            speechRate = appliedRate.coerceIn(0.66f, 1.08f)
         )
         utteranceMeta[next.utteranceId] = meta
+        // Display the start of the active sentence; actual word advancement waits for onStart / onRangeStart!
         val firstWordEnd = next.text.indexOfFirst { it.isWhitespace() }
             .takeIf { it > 0 } ?: next.text.length.coerceAtMost(24)
         _subtitleState.value = buildSubtitle(next.utteranceId, meta, 0, firstWordEnd)
@@ -767,7 +833,7 @@ class AudioCompanionManager(context: Context) {
         var wordIndex = 0
         val stepRunnable = object : Runnable {
             override fun run() {
-                if (realRangeSeenForId == utteranceId || utteranceMeta[utteranceId] == null) {
+                if (engineSupportsRealRange || realRangeSeenForId == utteranceId || utteranceMeta[utteranceId] == null) {
                     return
                 }
                 wordIndex++
@@ -780,20 +846,21 @@ class AudioCompanionManager(context: Context) {
                     rangeEnd = (span.last + 1).coerceAtMost(meta.text.length)
                 )
                 val token = meta.text.substring(span.first, (span.last + 1).coerceAtMost(meta.text.length))
-                // Estimate natural word duration (~370ms base adjusted by word length, punctuation, and speech rate)
-                val baseMs = (240L + token.length * 32L).coerceIn(240L, 640L)
+                // Conservative natural-speech pacing calibrated so fallback stays behind/beside voice & never races ahead
+                val baseMs = (320L + token.length * 52L).coerceIn(310L, 860L)
                 val pauseBonus = when {
-                    token.endsWith('.') || token.endsWith('!') || token.endsWith('?') -> 280L
-                    token.endsWith(',') || token.endsWith(';') || token.endsWith(':') -> 140L
+                    token.endsWith('.') || token.endsWith('!') || token.endsWith('?') -> 420L
+                    token.endsWith(',') || token.endsWith(';') || token.endsWith(':') -> 210L
                     else -> 0L
                 }
-                val delayMs = ((baseMs + pauseBonus) / meta.speechRate.coerceAtLeast(0.7f)).toLong().coerceIn(210L, 950L)
+                val delayMs = ((baseMs + pauseBonus) / meta.speechRate.coerceAtLeast(0.66f)).toLong().coerceIn(310L, 1450L)
                 wordFallbackRunnable = this
                 mainHandler.postDelayed(this, delayMs)
             }
         }
         wordFallbackRunnable = stepRunnable
-        val initialDelay = (360L / meta.speechRate.coerceAtLeast(0.7f)).toLong().coerceIn(220L, 520L)
+        // Give real onRangeStart callbacks a generous head start before engaging fallback
+        val initialDelay = (680L / meta.speechRate.coerceAtLeast(0.68f)).toLong().coerceIn(600L, 1020L)
         mainHandler.postDelayed(stepRunnable, initialDelay)
     }
 
@@ -1075,6 +1142,8 @@ internal object VoiceGenderClassifier {
         "studioo",
         // Samsung / OEM / generic female codes
         "female", "mujer", "femenina", "femenino", "f", "sf", "f00", "f01", "f02", "f03", "f04", "f1", "f2",
+        // Google TTS French female voice codes
+        "fra", "frc", "vlf", "celine", "denise", "lea", "audrey", "amelie",
         // Named voices (EN & ES)
         "elena", "monica", "paulina", "lucia", "sofia", "marisol", "conchita",
         "penelope", "lupe", "dalia", "paloma", "samantha", "victoria", "karen",
@@ -1091,6 +1160,8 @@ internal object VoiceGenderClassifier {
         "ene", "usm", "iem", "ind", "inf", "cid",
         // Google TTS Spanish male voice codes (es-US, es-ES, es-MX)
         "esd", "ese", "esf", "eed", "eef", "mxa", "mxb", "mxe",
+        // Google TTS French male voice codes (for St. Benedict Joseph Labre French accent!)
+        "frb", "frd", "vlm", "thomas", "henri", "antoine", "remy", "mathieu",
         // Google Cloud / Neural2 / Wavenet male suffixes
         "studioq",
         // Samsung / OEM / generic male codes

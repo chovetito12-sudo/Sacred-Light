@@ -262,6 +262,18 @@ class SacredLightViewModel(
         }
     }
 
+    fun setShowSectionLiaisons(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setShowSectionLiaisons(enabled)
+        }
+    }
+
+    fun setLiaisonEnabled(liaisonId: String, enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setLiaisonEnabled(liaisonId, enabled)
+        }
+    }
+
     fun toggleHomeschoolLessonCompleted(lessonId: String) {
         viewModelScope.launch {
             preferencesRepository.toggleHomeschoolLessonCompleted(lessonId)
@@ -274,6 +286,10 @@ class SacredLightViewModel(
 
     fun toggleSignLanguage(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setSignLanguageEnabled(enabled) }
+    }
+
+    fun setSignLanguageAvatar(avatarId: String) {
+        viewModelScope.launch { preferencesRepository.setSignLanguageAvatar(avatarId) }
     }
 
     fun toggleContinuousListening(enabled: Boolean) {

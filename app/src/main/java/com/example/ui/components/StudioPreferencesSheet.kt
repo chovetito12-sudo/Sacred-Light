@@ -122,6 +122,7 @@ fun StudioPreferencesSheet(
     onSelectMaryVoice: (MaryVoicePreset) -> Unit,
     onToggleSubtitles: (Boolean) -> Unit,
     onToggleSignLanguage: (Boolean) -> Unit,
+    onSelectSignLanguageAvatar: (String) -> Unit = {},
     onToggleAutoSpeak: (Boolean) -> Unit,
     onToggleContinuousListening: (Boolean) -> Unit,
     onToggleKidsMode: (Boolean) -> Unit,
@@ -138,6 +139,8 @@ fun StudioPreferencesSheet(
     onSelectGuiLayout: (AppGuiLayout) -> Unit = {},
     onToggleFeatureModule: (featureId: String, enabled: Boolean) -> Unit = { _, _ -> },
     onApplyCustomizationPreset: (FeatureCustomizationPreset) -> Unit = {},
+    onToggleShowSectionLiaisons: (Boolean) -> Unit = {},
+    onToggleLiaison: (liaisonId: String, enabled: Boolean) -> Unit = { _, _ -> },
     onReplayTutorial: () -> Unit,
     onPreviewVoice: (id: String, text: String, profile: VoiceProfile, language: AppLanguage) -> Unit
 ) {
@@ -151,6 +154,7 @@ fun StudioPreferencesSheet(
         OfflineSpanishTraditionData.saintsFor(prefs.language)
     }
     var showAllSaintVoices by remember { mutableStateOf(false) }
+    var showIndividualLiaisonToggles by remember { mutableStateOf(false) }
     var reminderStatusNote by remember { mutableStateOf<String?>(null) }
     var showPrivacyPolicy by remember { mutableStateOf(false) }
 
@@ -417,6 +421,138 @@ fun StudioPreferencesSheet(
                                     onCheckedChange = { onToggleFeatureModule(module.id, it) },
                                     modifier = Modifier.testTag("studio_feature_switch_${module.id}")
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider()
+
+            // SACRED SECTION LIAISONS (MASTER REMOVE / INDIVIDUAL SWITCHBOARD + VOICE PREVIEW)
+            StudioSectionHeader(
+                icon = Icons.Rounded.AutoAwesome,
+                title = if (isEs) "Guías Sagrados de Sección (Liaisons)" else "Sacred Section Liaisons (Keep or Remove)"
+            )
+            Text(
+                text = if (isEs) {
+                    "Activa o quita los Guías con avatar, voz y ambiente propio en Catecismo (Guadalupe), Escuela K–6 (Sta. Teresita), Hogar (Sta. Brígida), Biblioteca (Sta. Odilia y Sta. Clara), Tierra (San José Benito Labre), Museo (Sta. María Magdalena) y Jardín Infantil (Divino Niño)."
+                } else {
+                    "Show or remove section Liaisons with portraits, EN/ES voices & matching themes in Catechism (Our Lady of Guadalupe), Homeschool (St. Thérèse), Home (St. Bridget of Sweden), Library (St. Odilia & St. Clare), Earth (St. Benedict Joseph Labre), Art Museum (St. Mary Magdalene), and Kids Garden (Infant Jesus)."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text(
+                            text = if (isEs) "Mostrar Guías Sagrados en Secciones" else "Show Sacred Section Liaisons",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (prefs.showSectionLiaisons) {
+                                if (isEs) "Activos — apaga para quitarlos de todas las secciones"
+                                else "Enabled — turn off to remove all Liaisons across the app"
+                            } else {
+                                if (isEs) "Quitados — las secciones se muestran sin tarjetas de Guías"
+                                else "Removed — all sections render cleanly without Liaison banners"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = prefs.showSectionLiaisons,
+                        onCheckedChange = onToggleShowSectionLiaisons,
+                        modifier = Modifier.testTag("studio_master_liaisons_switch")
+                    )
+                }
+            }
+
+            if (prefs.showSectionLiaisons) {
+                OutlinedButton(
+                    onClick = { showIndividualLiaisonToggles = !showIndividualLiaisonToggles },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("studio_toggle_individual_liaisons")
+                ) {
+                    val activeLiaisons = SacredLiaisonId.entries.count { prefs.isLiaisonEnabled(it.id) }
+                    Text(
+                        text = if (showIndividualLiaisonToggles) {
+                            if (isEs) "Ocultar lista de Guías ($activeLiaisons/${SacredLiaisonId.entries.size} activos)"
+                            else "Hide Individual Liaisons ($activeLiaisons/${SacredLiaisonId.entries.size} Active)"
+                        } else {
+                            if (isEs) "Elegir o quitar Guías individuales + Escuchar voces ($activeLiaisons/${SacredLiaisonId.entries.size})"
+                            else "Keep or Remove Individual Liaisons + Preview Voices ($activeLiaisons/${SacredLiaisonId.entries.size})"
+                        }
+                    )
+                }
+
+                if (showIndividualLiaisonToggles) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SacredLiaisonId.entries.forEach { liaison ->
+                            val enabled = prefs.isLiaisonEnabled(liaison.id)
+                            val previewId = "studio_preview_${liaison.id}"
+                            val isPlaying = speakingId == previewId
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    IconButton(
+                                        onClick = {
+                                            onPreviewVoice(
+                                                previewId,
+                                                if (isEs) liaison.greetingEs else liaison.greetingEn,
+                                                liaison.toVoiceProfile(isEs),
+                                                prefs.language
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("studio_liaison_preview_${liaison.id}")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isPlaying) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                            contentDescription = if (isEs) "Escuchar voz de ${liaison.nameEs}" else "Preview ${liaison.nameEn} voice",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (isEs) liaison.nameEs else liaison.nameEn,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(
+                                            text = if (isEs) liaison.sectionEs else liaison.sectionEn,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = enabled,
+                                        onCheckedChange = { onToggleLiaison(liaison.id, it) },
+                                        modifier = Modifier.testTag("studio_liaison_switch_${liaison.id}")
+                                    )
+                                }
                             }
                         }
                     }
@@ -887,13 +1023,20 @@ fun StudioPreferencesSheet(
                 icon = Icons.Rounded.SignLanguage,
                 title = if (isEs) "Avatar de Lengua de Señas (LSM / ASL)" else "Sign Language Companion Avatar (ASL / LSM)",
                 subtitle = if (isEs) {
-                    "Muestra un avatar animado con señas clave espirituales junto a los subtítulos"
+                    "Se sincroniza palabra por palabra (velocidad 0.8× suave) y permite cambiar entre cualquier avatar o guía de la app"
                 } else {
-                    "Shows an animated signing avatar illustrating key ASL/LSM spiritual concept signs alongside captions"
+                    "Word-synced signing (gentle 0.8× pace for clarity) — switchable across all in-app avatars & section Liaisons"
                 },
                 checked = prefs.signLanguageEnabled,
                 onCheckedChange = onToggleSignLanguage,
                 tag = "studio_toggle_sign_language"
+            )
+
+            SignLanguageAvatarPickerStrip(
+                selectedAvatarId = prefs.signLanguageAvatarId,
+                isEs = isEs,
+                onSelect = onSelectSignLanguageAvatar,
+                darkSurface = false
             )
 
             PreferenceToggleRow(

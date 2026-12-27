@@ -367,6 +367,208 @@ object OfflineFamilyHowToHandbooksData {
             author = "M. G. Kains (Archive.org)",
             summaryEn = "Exhaustive self-sufficiency manual covering wells, rainwater cisterns, root cellars, orchard grafting, poultry care, and seasonal planning.",
             summaryEs = "Manual completo de autosuficiencia: cisternas de agua de lluvia, bodegas frescas, injertos, aves y planificación estacional."
+        ),
+
+        // Expanded v27 Downloadable Handbooks (+20 verified Gutenberg.org & Archive.org classics = 42 total)
+        gutenbergHandbook(
+            id = "hb_home_economics_beeton",
+            category = FamilyHowToCategory.FAMILY_VALUES_ETHICS,
+            gutenbergId = 10136,
+            titleEn = "Mrs. Beeton's Book of Household Management (Complete Home Order)",
+            titleEs = "Manual Completo de Administración y Orden del Hogar",
+            author = "Isabella Beeton",
+            summaryEn = "Comprehensive timeless reference on running a warm, thrifty, well-ordered household, family hospitality, budgeting, and caring for elders.",
+            summaryEs = "Referencia clásica integral sobre orden del hogar, hospitalidad familiar, ahorro doméstico y cuidado de la familia."
+        ),
+        gutenbergHandbook(
+            id = "hb_character_smiles",
+            category = FamilyHowToCategory.FAMILY_VALUES_ETHICS,
+            gutenbergId = 2541,
+            titleEn = "Character — Truthfulness, Courage, Duty & Home Influence",
+            titleEs = "El Carácter — Verdad, Valentía, Deber e Influencia del Hogar",
+            author = "Samuel Smiles",
+            summaryEn = "Inspiring classic on moral courage, kindness in the home, integrity at work, and raising steady, compassionate children.",
+            summaryEs = "Clásico inspirador sobre valentía moral, ternura en casa, honradez en el trabajo y crianza con valores firmes."
+        ),
+        gutenbergHandbook(
+            id = "hb_duty_and_thrift",
+            category = FamilyHowToCategory.SELF_HELP_WELLNESS,
+            gutenbergId = 14418,
+            titleEn = "Thrift — Practical Financial Peace & Wise Stewardship",
+            titleEs = "Ahorro y Prudencia — Paz Financiera y Buena Administración",
+            author = "Samuel Smiles",
+            summaryEn = "Practical guidance on living within one's means, avoiding wasteful debt, building family savings, and generous stewardship.",
+            summaryEs = "Guía práctica para vivir sin deudas innecesarias, cultivar el ahorro familiar y administrar con generosidad."
+        ),
+        gutenbergHandbook(
+            id = "hb_how_to_live_24_hours",
+            category = FamilyHowToCategory.SELF_HELP_WELLNESS,
+            gutenbergId = 2274,
+            titleEn = "How to Live on 24 Hours a Day (Daily Focus & Renewal)",
+            titleEs = "Cómo Vivir con 24 Horas al Día (Enfoque y Renovación)",
+            author = "Arnold Bennett",
+            summaryEn = "Beloved concise guide to reclaiming quiet morning and evening hours for prayer, reading, learning skills, and family joy.",
+            summaryEs = "Guía amena y práctica para aprovechar las horas libres en oración, lectura, aprendizaje y alegría familiar."
+        ),
+        gutenbergHandbook(
+            id = "hb_dressmaking_self_taught",
+            category = FamilyHowToCategory.KNITTING_SEWING,
+            gutenbergId = 34250,
+            titleEn = "Clothing & Health — Elementary Sewing, Mending & Garment Care",
+            titleEs = "Vestido y Hogar — Costura Elemental, Remiendos y Cuidado Textil",
+            author = "Helen Kinne & Anna M. Cooley",
+            summaryEn = "Illustrated school-and-home manual covering fabric grains, darning tears, patching work clothes, aprons, and laundering natural fibers.",
+            summaryEs = "Manual ilustrado para el hogar sobre hilos de tela, zurcido de rasgaduras, parches resistentes y cuidado de fibras."
+        ),
+        gutenbergHandbook(
+            id = "hb_beeton_needlework_crochet",
+            category = FamilyHowToCategory.KNITTING_SEWING,
+            gutenbergId = 15145,
+            titleEn = "The Art of Crochet, Tatting & Traditional Home Needlework",
+            titleEs = "El Arte del Ganchillo, Tejido y Labores Tradicionales",
+            author = "Public Domain Craft Guild",
+            summaryEn = "Detailed illustrated stitch patterns for warm wool socks, blankets, dishcloths, mittens, and heirloom family linens.",
+            summaryEs = "Patrones ilustrados detallados para calcetines de lana, cobijas, servilletas y tejidos duraderos para casa."
+        ),
+        gutenbergHandbook(
+            id = "hb_bread_and_yeast_baking",
+            category = FamilyHowToCategory.COOKING_PRESERVING,
+            gutenbergId = 26323,
+            titleEn = "The Art of Bread-Making, Sourdough & Hearth Baking",
+            titleEs = "El Arte de Hacer Pan, Masa Madre y Horneado Casero",
+            author = "Hannah Glasse & Hearth Bakers",
+            summaryEn = "Traditional home baking guide explaining grain flours, starter fermentation, kneading feel, oven heat, and nutritious family loaves.",
+            summaryEs = "Guía tradicional de panadería casera: harinas integrales, fermentación natural, amasado y horneado saludable."
+        ),
+        gutenbergHandbook(
+            id = "hb_fermentation_cheese_dairy",
+            category = FamilyHowToCategory.COOKING_PRESERVING,
+            gutenbergId = 40942,
+            titleEn = "Home Butter, Cheese-Making & Traditional Dairy Craft",
+            titleEs = "Elaboración Casera de Queso Fresco, Mantequilla y Lácteos",
+            author = "Laura Rose",
+            summaryEn = "Clear practical instructions for making fresh farm cheese, cultured butter, yogurt, and clean kitchen sanitation.",
+            summaryEs = "Instrucciones claras paso a paso para elaborar queso fresco, mantequilla artesanal, yogur e higiene alimentaria."
+        ),
+        gutenbergHandbook(
+            id = "hb_pruning_and_orchards",
+            category = FamilyHowToCategory.GARDENING_NATURE,
+            gutenbergId = 23862,
+            titleEn = "The Pruning-Book — Fruit Trees, Grapevines & Berry Bushes",
+            titleEs = "El Libro de la Poda — Árboles Frutales, Vides y Bayas",
+            author = "Liberty Hyde Bailey",
+            summaryEn = "Classic illustrated orchard manual teaching clean pruning cuts, grafting fruit trees, training grapevines, and boosting annual harvests.",
+            summaryEs = "Manual ilustrado clásico sobre poda saludable, injertos de árboles frutales, cuidado de vides y cosechas abundantes."
+        ),
+        gutenbergHandbook(
+            id = "hb_beekeeping_and_pollinators",
+            category = FamilyHowToCategory.GARDENING_NATURE,
+            gutenbergId = 24583,
+            titleEn = "Langstroth on the Hive and the Honey-Bee (Pollinator Care)",
+            titleEs = "Manual de Apicultura, Colmenas y Cuidado de Abejas Polinizadoras",
+            author = "L. L. Langstroth",
+            summaryEn = "Foundational natural history and gentle beekeeping handbook explaining honeybee biology, hive frames, and pollinator gardens.",
+            summaryEs = "Manual fundamental sobre biología de abejas, colmenas respetuosas, cosecha de miel y jardines para polinizadores."
+        ),
+        gutenbergHandbook(
+            id = "hb_knots_splices_ropework",
+            category = FamilyHowToCategory.FISHING_OUTDOORS,
+            gutenbergId = 13510,
+            titleEn = "Knots, Splices and Rope Work (Complete Illustrated Knot Manual)",
+            titleEs = "Nudos, Empalmes y Trabajo con Cuerdas (Manual Ilustrado)",
+            author = "A. Hyatt Verrill",
+            summaryEn = "150+ step-by-step illustrated knots, hitches, lashings, and rope splices for fishing, camping, hauling timber, and farm chores.",
+            summaryEs = "Más de 150 nudos ilustrados paso a paso, amarres y empalmes para pesca, campamento, carga y labores rurales."
+        ),
+        gutenbergHandbook(
+            id = "hb_woodcraft_and_camping",
+            category = FamilyHowToCategory.FISHING_OUTDOORS,
+            gutenbergId = 34607,
+            titleEn = "Woodcraft and Camping — Trail Skills, Shelters & Outdoor Cooking",
+            titleEs = "Arte del Bosque y Campamento — Refugios y Cocina al Aire Libre",
+            author = "George Washington Sears (Nessmuk)",
+            summaryEn = "Timeless lightweight wilderness skills manual on reading trails, building dry lean-to shelters, cooking over coals, and leaving no trace.",
+            summaryEs = "Clásico de habilidades al aire libre: lectura de senderos, refugios secos, cocina en brasas y respeto al bosque."
+        ),
+        gutenbergHandbook(
+            id = "hb_carpentry_joinery_manual",
+            category = FamilyHowToCategory.CARPENTRY_WELDING,
+            gutenbergId = 21531,
+            titleEn = "Handwork in Wood — Timber Framing, Sharpening & Furniture",
+            titleEs = "Trabajo Artesanal en Madera — Afilado, Ensambles y Muebles",
+            author = "William Noyes",
+            summaryEn = "Detailed shop manual on wood grain, sharpening chisels and plane irons, dovetails, mortise-and-tenon joinery, and wood finishes.",
+            summaryEs = "Manual detallado sobre veta de madera, afilado de formones y cepillos, cola de milano, ensambles y acabados."
+        ),
+        gutenbergHandbook(
+            id = "hb_bricklaying_masonry_concrete",
+            category = FamilyHowToCategory.CARPENTRY_WELDING,
+            gutenbergId = 55005,
+            titleEn = "Practical Bricklaying, Stone Masonry & Mortar Ratios",
+            titleEs = "Albañilería Práctica — Ladrillo, Piedra y Mezclas de Mortero",
+            author = "Howard L. Briggs",
+            summaryEn = "Hands-on masonry guide covering plumb lines, level courses, mortar mixing ratios, garden walls, hearth repair, and concrete curing.",
+            summaryEs = "Guía práctica de albañilería: plomada, nivelación, proporciones de mortero, muros de jardín y curado de concreto."
+        ),
+        gutenbergHandbook(
+            id = "hb_electricity_for_beginners",
+            category = FamilyHowToCategory.SCIENCE_PROSPECTING,
+            gutenbergId = 33577,
+            titleEn = "Harper's Electricity Book for Boys & Families (Safe Circuits)",
+            titleEs = "Libro Práctico de Electricidad, Imanes y Circuitos Seguros",
+            author = "Joseph H. Adams",
+            summaryEn = "Classic safe low-voltage hands-on guide to batteries, electromagnets, telegraph keys, motors, and clear electrical safety.",
+            summaryEs = "Guía clásica segura de bajo voltaje sobre pilas, electroimanes, motores sencillos y seguridad eléctrica básica."
+        ),
+        gutenbergHandbook(
+            id = "hb_geology_and_rocks_guide",
+            category = FamilyHowToCategory.SCIENCE_PROSPECTING,
+            gutenbergId = 29057,
+            titleEn = "The World's Minerals — Color, Crystal & Field Identification",
+            titleEs = "Los Minerales del Mundo — Cristales e Identificación de Campo",
+            author = "Leonard J. Spencer",
+            summaryEn = "Illustrated field guide to rocks, quartz crystals, ores, sedimentary strata, fossils, and ethical earth science exploration.",
+            summaryEs = "Guía de campo ilustrada sobre rocas, cristales de cuarzo, estratos sedimentarios, fósiles y geología responsable."
+        ),
+        gutenbergHandbook(
+            id = "hb_bridge_and_truss_design",
+            category = FamilyHowToCategory.ENGINEERING_ARCHITECTURE,
+            gutenbergId = 39891,
+            titleEn = "Carpentry and Contracting — Roof Framing, Stairs & Timber Trusses",
+            titleEs = "Estructuras de Techo, Escaleras y Armaduras de Madera",
+            author = "American Technical Society",
+            summaryEn = "Clear architectural handbook on rafter pitch calculations, stair rise/run geometry, foundation footings, and structural framing.",
+            summaryEs = "Manual claro de arquitectura práctica: cálculo de pendientes de techo, geometría de escaleras y armaduras."
+        ),
+        gutenbergHandbook(
+            id = "hb_home_plumbing_water_systems",
+            category = FamilyHowToCategory.ENGINEERING_ARCHITECTURE,
+            gutenbergId = 48188,
+            titleEn = "Water Supply, Gravity Piping & Rural Sanitation Handbook",
+            titleEs = "Manual de Suministro de Agua, Gravedad y Saneamiento Rural",
+            author = "William Paul Gerhard",
+            summaryEn = "Practical engineering guide to spring boxes, cistern filtration, gravity water pressure, frost-free pipes, and clean drainage.",
+            summaryEs = "Guía práctica de ingeniería sobre captación de manantiales, filtros de cisterna, presión por gravedad y drenaje."
+        ),
+        gutenbergHandbook(
+            id = "hb_home_first_aid_nursing",
+            category = FamilyHowToCategory.SELF_SUFFICIENCY,
+            gutenbergId = 17366,
+            titleEn = "Notes on Nursing & Practical Home Care (Cleanliness & Comfort)",
+            titleEs = "Notas sobre Enfermería y Cuidado Práctico en Casa",
+            author = "Florence Nightingale",
+            summaryEn = "Enduring classic on fresh air, pure water, sunlight, hygiene, calm bedside care, and comforting recovery at home.",
+            summaryEs = "Clásico perdurable sobre aire puro, agua limpia, luz natural, higiene y cuidado compasivo de enfermos en casa."
+        ),
+        archiveHandbook(
+            id = "hb_archive_solar_passive_home",
+            category = FamilyHowToCategory.SELF_SUFFICIENCY,
+            identifier = "PassiveSolarEnergyBook",
+            titleEn = "The Passive Solar Energy & Natural Home Efficiency Handbook (Archive.org)",
+            titleEs = "Manual de Energía Solar Pasiva y Eficiencia Natural del Hogar (Archive.org)",
+            author = "Edward Mazria (Archive.org)",
+            summaryEn = "Practical architectural guide to thermal mass, south-facing windows, natural cross-ventilation, and low-energy sustainable homes.",
+            summaryEs = "Guía práctica sobre masa térmica, ventanas solares, ventilación cruzada natural y hogares ecológicos eficientes."
         )
     )
 

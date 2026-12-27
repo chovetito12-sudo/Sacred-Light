@@ -3,8 +3,10 @@ package com.example.data.offline
 import com.example.data.model.QuizQuestion
 
 enum class SacramentTrack(val labelEn: String, val labelEs: String) {
-    FIRST_COMMUNION("First Holy Communion", "Primera Comunión"),
-    CONFIRMATION("Confirmation", "Confirmación")
+    BAPTISM("Baptism", "Bautismo"),
+    FIRST_COMMUNION("First Communion", "Primera Comunión"),
+    CONFIRMATION("Confirmation", "Confirmación"),
+    MARRIAGE("Marriage", "Matrimonio")
 }
 
 data class SacramentLesson(
@@ -364,7 +366,7 @@ object OfflineSacramentsPrepData {
             liveChatPromptEn = "Jesus, Mother Mary, and Saint Juan Diego, help me brainstorm a meaningful service project and prayer intention for my Confirmation!",
             liveChatPromptEs = "Jesús, Madre María y San Juan Diego, ¡ayúdenme a pensar en un proyecto de servicio y una intención de oración para mi Confirmación!"
         )
-    )
+    ) + OfflineSacramentsExpandedData.baptismAndMarriageLessons
 
     val confirmationSaintIdeas: List<ConfirmationSaintSuggestion> = listOf(
         ConfirmationSaintSuggestion("St. Francis of Assisi", "San Francisco de Asís", "Peace, Animals & Creation", "Paz, Animales y Creación", "Oct 4"),

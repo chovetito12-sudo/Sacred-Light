@@ -224,7 +224,9 @@ data class SaintVoiceSignature(
     val pitch: Float,
     val rate: Float,
     val isFemaleVoice: Boolean,
-    val spanishAccentWarmth: Boolean = false
+    val spanishAccentWarmth: Boolean = false,
+    val frenchAccentWarmth: Boolean = false,
+    val isChildBoyVoice: Boolean = false
 )
 
 object SaintVoiceCatalog {
@@ -234,8 +236,8 @@ object SaintVoiceCatalog {
             0.91f, 0.97f, false
         ),
         "saint_therese" to SaintVoiceSignature(
-            "saint_therese", "Little Flower (Warm Soft Female)", "Florecita (Voz Femenina Dulce)",
-            1.04f, 0.97f, true
+            "saint_therese", "Little Flower (Warm Youthful Female)", "Florecita de Lisieux (Voz Femenina Dulce)",
+            1.05f, 0.96f, true
         ),
         "saint_hildegard" to SaintVoiceSignature(
             "saint_hildegard", "Mystic Abbess (Resonant Female Mezzo)", "Abadesa Mística (Mezzosoprano Serena)",
@@ -260,6 +262,39 @@ object SaintVoiceCatalog {
         "saint_teresa_avila" to SaintVoiceSignature(
             "saint_teresa_avila", "Wise Companion (Lively Warm Female)", "Compañera Sabia (Femenina Viva y Cálida)",
             1.01f, 0.98f, true
+        ),
+        // ==================== V27 SACRED SECTION LIAISONS ====================
+        "liaison_guadalupe" to SaintVoiceSignature(
+            "liaison_guadalupe", "Our Lady of Guadalupe (Warm Maternal Female)", "Virgen de Guadalupe (Voz Femenina Maternal)",
+            1.04f, 0.94f, true, spanishAccentWarmth = true
+        ),
+        "liaison_bridget_sweden" to SaintVoiceSignature(
+            "liaison_bridget_sweden", "St. Bridget of Sweden (Warm Hearth Female)", "Santa Brígida de Suecia (Voz Femenina Cálida)",
+            1.01f, 0.94f, true
+        ),
+        "liaison_odilia" to SaintVoiceSignature(
+            "liaison_odilia", "St. Odilia of Alsace (Luminous Library Female)", "Santa Odilia (Voz Femenina Luminosa)",
+            1.03f, 0.95f, true
+        ),
+        "liaison_clare_assisi" to SaintVoiceSignature(
+            "liaison_clare_assisi", "St. Clare of Assisi (Gentle Radiant Female)", "Santa Clara de Asís (Voz Femenina Serena)",
+            1.06f, 0.96f, true
+        ),
+        "liaison_benedict_labre" to SaintVoiceSignature(
+            "liaison_benedict_labre", "St. Benedict Joseph Labre (French-Accented Male)", "San José Benito Labre (Masculina con Acento Francés)",
+            0.89f, 0.91f, false, frenchAccentWarmth = true
+        ),
+        "liaison_mary_magdalene" to SaintVoiceSignature(
+            "liaison_mary_magdalene", "St. Mary Magdalene (Expressive Museum Female)", "Santa María Magdalena (Voz Femenina Expresiva)",
+            1.02f, 0.95f, true
+        ),
+        "liaison_infant_jesus" to SaintVoiceSignature(
+            "liaison_infant_jesus", "Infant Jesus (Joyful Gentle Boy's Voice)", "Divino Niño Jesús (Voz Alegre de Niño)",
+            1.24f, 1.01f, false, isChildBoyVoice = true
+        ),
+        "liaison_angel_celestial" to SaintVoiceSignature(
+            "liaison_angel_celestial", "Archangel Gabriel (Serene Luminous Angelic Voice)", "Arcángel Gabriel (Voz Celestial Serena y Luminosa)",
+            1.05f, 0.94f, true
         )
     )
 
@@ -748,13 +783,16 @@ data class UserPreferencesState(
     val completedHomeschoolLessons: Set<String> = emptySet(),
     val subtitlesEnabled: Boolean = true,
     val signLanguageEnabled: Boolean = false,
+    val signLanguageAvatarId: String = "default_signer",
     val continuousListeningEnabled: Boolean = false,
     val dailyReminderEnabled: Boolean = false,
     val dailyReminderHour: Int = 8,
     val dailyReminderMinute: Int = 0,
     val themeStyle: AppThemeStyle = AppThemeStyle.SANCTUARY_PARCHMENT,
     val guiLayout: AppGuiLayout = AppGuiLayout.FULL_SANCTUARY,
-    val disabledFeatures: Set<String> = emptySet()
+    val disabledFeatures: Set<String> = emptySet(),
+    val showSectionLiaisons: Boolean = true,
+    val disabledLiaisons: Set<String> = emptySet()
 ) {
     val activeTranslation: BibleTranslation
         get() = if (language == AppLanguage.SPANISH) spanishTranslation else englishTranslation
@@ -767,6 +805,9 @@ data class UserPreferencesState(
 
     fun isFeatureEnabled(module: AppFeatureModule): Boolean =
         module.id !in disabledFeatures
+
+    fun isLiaisonEnabled(liaisonId: String): Boolean =
+        showSectionLiaisons && liaisonId !in disabledLiaisons
 
     fun voiceOverrideFor(characterKey: String, lang: AppLanguage = language): String? =
         customVoiceOverrides["${characterKey}_${lang.code}"]?.takeIf { it.isNotBlank() }

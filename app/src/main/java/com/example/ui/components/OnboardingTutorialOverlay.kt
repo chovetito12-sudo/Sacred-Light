@@ -705,6 +705,16 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     )
 
     FeatureHighlightCard(
+        icon = Icons.Rounded.AutoAwesome,
+        title = if (isEs) "Evangelio Diario, Santuario de Ángeles, 9 Guías Sagrados y Catecismo Completo" else "Daily Gospel, Angels Sanctuary, 9 Section Liaisons & Complete Catholic Catechism",
+        body = if (isEs) {
+            "Disfruta cada mañana el Evangelio y Reflexión del Día en portada, explora el nuevo Santuario de Ángeles (9 Coros, 14 Ángeles Conocidos, 12 Bíblicos sin Nombre y 14 Obras), el Catecismo Católico Completo en 4 Partes (CIC §§ 1–2865) conectado a Bautismo, Primera Comunión, Confirmación y Matrimonio, 9 Guías Sagrados con voces EN/ES y temas propios (removibles en Ajustes), 42 manuales del Hogar con diagramas paso a paso y música sagrada con melodías reales + MP3/OGG offline."
+        } else {
+            "Begin every morning with the rotating Front-Page Daily Gospel & Reflection, explore the Angels Sanctuary (9 Choirs, 14 Named Angels, 12 Unnamed Biblical Angels & 14 Artworks), the Complete 4-Part Catholic Catechism (CCC §§ 1–2865) deep-linked into Baptism, First Communion, Confirmation & Marriage prep, 9 optional Section Liaisons with EN/ES voices & matching themes, 42 Home How-To handbooks with step diagrams, and authentic sacred music melodies + downloadable offline MP3/OGG recordings!"
+        }
+    )
+
+    FeatureHighlightCard(
         icon = Icons.Rounded.Eco,
         title = if (isEs) "Tierra (Ciencia, Cambio Climático y Medicina) + Taller Familiar, Valores y Autosuficiencia" else "Expanded Earth Care (Climate, Science & Medicine) + Family, Values & Self-Sufficient How-To",
         body = if (isEs) {
@@ -825,11 +835,11 @@ private fun StudioSettingsGuideStepContent(isEs: Boolean) {
 
     FeatureHighlightCard(
         icon = Icons.Rounded.School,
-        title = if (isEs) "Modo Solo Niños, Subtítulos (CC) y Avatar de Señas" else "Kids-Only Mode, Live Subtitles & Sign Language Avatar",
+        title = if (isEs) "Modo Solo Niños, Guías de Sección, Subtítulos (CC) y Avatar de Señas Intercambiable" else "Kids-Only Mode, Removable Liaisons, Live Captions & Switchable Sign Avatar",
         body = if (isEs) {
-            "Activa el Modo Solo Niños para enfocar la app en el Jardín Infantil y Homeschool, y activa Subtítulos en Vivo (CC) más el Avatar de Lengua de Señas sincronizado palabra por palabra (con Zoom Manos)."
+            "Activa el Modo Solo Niños, activa o quita cualquiera de los 9 Guías de Sección, y activa Subtítulos sincronizados + el Avatar de Lengua de Señas (ritmo 0.8× suave para claridad) pudiendo cambiar entre cualquiera de los 42 Avatares y Guías de la app."
         } else {
-            "Toggle Kids-Only Mode for a focused Kids Garden & Homeschool sanctuary, and enable Live Subtitles (CC) plus the word-synced Sign Language Avatar (tap anytime for Hands Close-Up zoom)."
+            "Toggle Kids-Only Mode, keep or remove any of the 9 Section Liaisons, and enable synced Live Captions (CC) plus the Sign Language Avatar (gentle 0.8× synced pace) switchable across all 42 in-app Companion Avatars & Section Liaisons!"
         }
     )
 

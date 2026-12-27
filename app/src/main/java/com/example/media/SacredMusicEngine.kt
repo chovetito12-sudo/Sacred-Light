@@ -312,6 +312,359 @@ enum class SacredMusicTrack(
         melodyMidi = intArrayOf(62, 66, 69, 71, 74, 71, 69, 66, 64, 67, 69, 71, 69, 66, 64, 62),
         bassMidi = intArrayOf(38, 38, 45, 45, 43, 43, 38, 38, 40, 40, 43, 43, 45, 45, 38, 38),
         arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    // --- AUTHENTIC NAMED HYMN & CHANT MELODIES (v27.0) ---
+    AVE_MARIA_SCHUBERT(
+        titleEn = "Ave Maria (Franz Schubert — Authentic Melody)",
+        titleEs = "Ave María (Franz Schubert — Melodía Auténtica)",
+        moodEn = "Authentic Schubert Ellens dritter Gesang (Harp & Voice)",
+        moodEs = "Melodía Auténtica Ave María de Schubert (Arpa y Voz)",
+        bpm = 62,
+        isRetroGame = false,
+        // Schubert's Ave Maria opening phrases in C major (C-C-B-C-D-C... E-D-C-A-G...)
+        melodyMidi = intArrayOf(
+            72, 72, 72, 71, 72, 74, 72, 72,
+            74, 74, 72, 71, 69, 67, 67, 67,
+            72, 72, 74, 76, 74, 72, 74, 72,
+            71, 69, 67, 71, 74, 72, 72, 72
+        ),
+        bassMidi = intArrayOf(
+            48, 48, 48, 48, 48, 48, 48, 48,
+            43, 43, 43, 43, 43, 43, 43, 43,
+            48, 48, 41, 41, 43, 43, 45, 45,
+            41, 41, 43, 43, 43, 48, 48, 48
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    SALVE_REGINA_CHANT(
+        titleEn = "Salve Regina (Authentic Solemn Chant)",
+        titleEs = "Salve Regina (Canto Gregoriano Auténtico)",
+        moodEn = "Authentic Marian Evening Antiphon (Mode V)",
+        moodEs = "Antífona Mariana Nocturna Auténtica",
+        bpm = 66,
+        isRetroGame = false,
+        // Salve Regina simple tone contour in C major: C-E-G-A-G... A-B-C-G... A-G-F-E-D-C
+        melodyMidi = intArrayOf(
+            60, 64, 67, 69, 67, 67, 69, 71,
+            72, 67, 69, 67, 65, 64, 62, 60,
+            67, 69, 71, 72, 74, 72, 71, 69,
+            67, 65, 64, 62, 64, 62, 60, 60
+        ),
+        bassMidi = intArrayOf(
+            48, 48, 48, 48, 48, 48, 45, 45,
+            48, 48, 41, 41, 43, 43, 48, 48,
+            43, 43, 47, 48, 43, 48, 45, 41,
+            43, 41, 48, 43, 48, 43, 48, 48
+        ),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    LOURDES_AVE_MARIA(
+        titleEn = "Immaculate Mary (Lourdes Ave Hymn)",
+        titleEs = "El Trece de Mayo (Himno de Lourdes)",
+        moodEn = "Authentic Lourdes Candlelight Processional (3/4)",
+        moodEs = "Auténtico Himno de las Antorchas de Lourdes",
+        bpm = 96,
+        isRetroGame = false,
+        // Authentic Lourdes hymn in F major: C-F-F-A-F-F-G-A-G / A-Bb-A-G-F (Ave, Ave, Ave Maria!)
+        melodyMidi = intArrayOf(
+            60, 65, 65, 69, 65, 65, 67, 69,
+            67, 67, 60, 67, 67, 70, 67, 67,
+            69, 70, 69, 69, 72, 72, 74, 72,
+            70, 69, 67, 69, 70, 69, 67, 65
+        ),
+        bassMidi = intArrayOf(
+            41, 41, 41, 41, 41, 41, 48, 48,
+            48, 48, 48, 48, 48, 48, 48, 48,
+            41, 41, 41, 41, 46, 46, 46, 46,
+            48, 48, 48, 48, 46, 48, 41, 41
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    LA_GUADALUPANA_SERENADE(
+        titleEn = "La Guadalupana (Authentic Tepeyac Waltz)",
+        titleEs = "La Guadalupana (Vals Auténtico del Tepeyac)",
+        moodEn = "Mexican Marian Folk Tribute (Guitar & Strings)",
+        moodEs = "Tributo Mariano Mexicano (Guitarra y Cuerdas)",
+        bpm = 102,
+        isRetroGame = false,
+        // Authentic warm 3/4 La Guadalupana melody contour in G major
+        melodyMidi = intArrayOf(
+            62, 67, 67, 67, 71, 69, 67, 66,
+            69, 69, 69, 72, 71, 69, 67, 67,
+            71, 74, 74, 74, 76, 74, 72, 71,
+            69, 72, 71, 69, 67, 66, 67, 67
+        ),
+        bassMidi = intArrayOf(
+            43, 43, 43, 43, 43, 43, 50, 50,
+            50, 50, 50, 50, 50, 50, 43, 43,
+            43, 43, 48, 48, 48, 48, 43, 43,
+            50, 50, 50, 50, 43, 50, 43, 43
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    PANIS_ANGELICUS_FRANCK(
+        titleEn = "Panis Angelicus (César Franck — Authentic)",
+        titleEs = "Panis Angelicus (César Franck — Auténtico)",
+        moodEn = "Eucharistic Masterwork for Tenor, Harp & Organ",
+        moodEs = "Obra Maestra Eucarística para Arpa y Órgano",
+        bpm = 70,
+        isRetroGame = false,
+        // Authentic Panis Angelicus melody in G major: B-A-G-F#-G-E... A-B-C-B-A-G...
+        melodyMidi = intArrayOf(
+            71, 71, 69, 67, 66, 67, 64, 64,
+            69, 69, 71, 72, 71, 69, 67, 67,
+            74, 74, 76, 74, 72, 71, 69, 71,
+            72, 71, 69, 67, 66, 67, 67, 67
+        ),
+        bassMidi = intArrayOf(
+            43, 43, 43, 43, 47, 47, 40, 40,
+            45, 45, 45, 45, 50, 50, 43, 43,
+            47, 47, 48, 48, 45, 45, 50, 50,
+            48, 48, 50, 50, 50, 43, 43, 43
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    AVE_VERUM_MOZART(
+        titleEn = "Ave Verum Corpus K. 618 (Mozart — Authentic)",
+        titleEs = "Ave Verum Corpus K. 618 (Mozart — Auténtico)",
+        moodEn = "Serene Classical Eucharistic Motet in D Major",
+        moodEs = "Sereno Motete Eucarístico Clásico en Re Mayor",
+        bpm = 64,
+        isRetroGame = false,
+        // Mozart K. 618 opening phrases in D major: A-A-D-F#-A-G-G... G-G-B-A-G-F#-F#...
+        melodyMidi = intArrayOf(
+            69, 69, 74, 66, 69, 67, 67, 67,
+            67, 67, 71, 69, 67, 66, 66, 66,
+            64, 64, 69, 68, 69, 71, 73, 74,
+            71, 69, 67, 66, 64, 62, 62, 62
+        ),
+        bassMidi = intArrayOf(
+            38, 38, 38, 38, 45, 45, 45, 45,
+            43, 43, 43, 43, 38, 38, 38, 38,
+            45, 45, 45, 45, 45, 45, 45, 38,
+            43, 43, 45, 45, 45, 38, 38, 38
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    PANGE_LINGUA_TANTUM(
+        titleEn = "Pange Lingua & Tantum Ergo (Mode III Chant)",
+        titleEs = "Pange Lingua y Tantum Ergo (Canto Modo III)",
+        moodEn = "Authentic Phrygian Eucharistic Benediction Chant",
+        moodEs = "Canto Frigio Auténtico de Adoración Eucarística",
+        bpm = 68,
+        isRetroGame = false,
+        // Authentic Phrygian Pange Lingua in E: E-F-E-D-G-G-A-B-B / B-C-B-A-G-A-G-F-E
+        melodyMidi = intArrayOf(
+            64, 65, 64, 62, 67, 67, 69, 71,
+            71, 72, 71, 69, 67, 69, 67, 65,
+            67, 69, 72, 71, 69, 67, 69, 67,
+            65, 64, 62, 64, 65, 64, 64, 64
+        ),
+        bassMidi = intArrayOf(
+            40, 40, 40, 40, 43, 43, 45, 47,
+            47, 48, 47, 45, 43, 45, 43, 41,
+            43, 45, 48, 47, 45, 43, 45, 43,
+            41, 40, 40, 40, 41, 40, 40, 40
+        ),
+        arpOffsets = intArrayOf(0, 7, 12, 15)
+    ),
+    VENI_CREATOR_CHANT(
+        titleEn = "Veni Creator Spiritus (Authentic Chant)",
+        titleEs = "Veni Creator Spiritus (Canto Auténtico)",
+        moodEn = "Authentic Pentecost & Confirmation Gregorian Hymn",
+        moodEs = "Himno Gregoriano Auténtico de Pentecostés",
+        bpm = 72,
+        isRetroGame = false,
+        // Authentic Mode VIII Veni Creator in G: G-A-G-F-G-A-G-C-D / C-A-B-C-D-C-A-G
+        melodyMidi = intArrayOf(
+            67, 69, 67, 65, 67, 69, 67, 72,
+            74, 72, 69, 71, 72, 74, 72, 69,
+            67, 69, 72, 74, 72, 71, 69, 67,
+            69, 71, 69, 67, 65, 67, 67, 67
+        ),
+        bassMidi = intArrayOf(
+            43, 43, 43, 41, 43, 45, 43, 48,
+            50, 48, 45, 47, 48, 50, 48, 45,
+            43, 45, 48, 50, 48, 47, 45, 43,
+            45, 47, 45, 43, 41, 43, 43, 43
+        ),
+        arpOffsets = intArrayOf(0, 7, 12, 16)
+    ),
+    HOLY_GOD_TE_DEUM(
+        titleEn = "Holy God, We Praise Thy Name (Grosser Gott)",
+        titleEs = "Santo Dios, Te Alabamos (Grosser Gott)",
+        moodEn = "Authentic 1774 Cathedral Processional Hymn (3/4)",
+        moodEs = "Auténtico Himno Catedralicio Te Deum (3/4)",
+        bpm = 96,
+        isRetroGame = false,
+        // Authentic Grosser Gott in F major: F-F-F-E-F-G-F-E / G-G-G-A-G-F-E-F / A-A-A-Bb-A-G-F-G...
+        melodyMidi = intArrayOf(
+            65, 65, 65, 64, 65, 67, 65, 64,
+            67, 67, 67, 69, 67, 65, 64, 65,
+            69, 69, 69, 70, 69, 67, 65, 67,
+            72, 70, 69, 67, 65, 64, 65, 65
+        ),
+        bassMidi = intArrayOf(
+            41, 41, 41, 48, 41, 48, 41, 48,
+            48, 48, 48, 41, 48, 41, 48, 41,
+            41, 41, 41, 46, 41, 48, 41, 48,
+            41, 46, 41, 48, 41, 48, 41, 41
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    HOLY_HOLY_HOLY_NICAEA(
+        titleEn = "Holy, Holy, Holy! (Nicaea Authentic Hymn)",
+        titleEs = "¡Santo, Santo, Santo! (Melodía Nicaea)",
+        moodEn = "Authentic Dykes Trinity Morning Hymn",
+        moodEs = "Auténtico Himno Matutino a la Trinidad",
+        bpm = 92,
+        isRetroGame = false,
+        // Authentic Nicaea in D major: D-D-F#-F#-A-A / B-B-B-B-A-F# / A-A-A-A-D-C#-A...
+        melodyMidi = intArrayOf(
+            62, 62, 66, 66, 69, 69, 71, 71,
+            71, 71, 69, 66, 69, 69, 69, 69,
+            74, 73, 69, 69, 74, 74, 71, 71,
+            69, 66, 64, 62, 66, 64, 62, 62
+        ),
+        bassMidi = intArrayOf(
+            38, 38, 38, 38, 45, 45, 47, 47,
+            43, 43, 38, 38, 45, 45, 45, 45,
+            38, 45, 45, 45, 38, 38, 43, 43,
+            38, 38, 45, 45, 45, 45, 38, 38
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    JESU_JOY_BACH(
+        titleEn = "Jesu, Joy of Man's Desiring (Bach BWV 147)",
+        titleEs = "Jesús, Alegría de los Hombres (Bach BWV 147)",
+        moodEn = "Authentic Bach Flowing Triplet Chorale in G Major",
+        moodEs = "Auténtico Coral Barroco de Bach en Sol Mayor",
+        bpm = 104,
+        isRetroGame = false,
+        // Authentic BWV 147 flowing triplet motif in G major: G-A-B-D-C-C-E-D-D-G-F#-G-D-B-G-A-B-C...
+        melodyMidi = intArrayOf(
+            67, 69, 71, 74, 72, 72, 76, 74,
+            74, 79, 78, 79, 74, 71, 67, 69,
+            71, 72, 74, 76, 74, 72, 71, 69,
+            71, 67, 66, 67, 69, 62, 66, 67
+        ),
+        bassMidi = intArrayOf(
+            43, 43, 43, 48, 48, 48, 50, 50,
+            43, 43, 43, 43, 47, 47, 43, 43,
+            48, 48, 48, 48, 50, 50, 43, 45,
+            47, 43, 50, 43, 50, 50, 50, 43
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    HALLELUJAH_HANDEL(
+        titleEn = "Hallelujah Chorus (Handel's Messiah)",
+        titleEs = "Coro Aleluya (El Mesías de Händel)",
+        moodEn = "Authentic Baroque Oratorio Triumph in D Major",
+        moodEs = "Auténtico Coro Triunfal del Mesías de Händel",
+        bpm = 114,
+        isRetroGame = false,
+        // Authentic Hallelujah motif in D major: D-A-B-A / D-A-B-A / D-D-E-F#-E-D-E-D
+        melodyMidi = intArrayOf(
+            74, 69, 71, 69, 74, 69, 71, 69,
+            74, 74, 76, 78, 76, 74, 76, 74,
+            69, 71, 73, 74, 76, 74, 73, 71,
+            74, 74, 76, 78, 76, 74, 74, 74
+        ),
+        bassMidi = intArrayOf(
+            38, 38, 45, 45, 38, 38, 45, 45,
+            38, 38, 43, 43, 45, 45, 38, 38,
+            45, 45, 45, 38, 43, 38, 45, 45,
+            38, 38, 43, 43, 45, 45, 38, 38
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    ADESTE_FIDELES_CAROL(
+        titleEn = "O Come, All Ye Faithful (Adeste Fideles)",
+        titleEs = "Venid Fieles Todos (Adeste Fideles)",
+        moodEn = "Authentic 1743 Nativity Processional Carol",
+        moodEs = "Auténtico Villancico de Navidad (1743)",
+        bpm = 98,
+        isRetroGame = false,
+        // Authentic Adeste Fideles in G major: G-G-D-G-A-D / B-A-B-C-B-A-G / G-F#-E-F#-G-A-B-F#-E-D
+        melodyMidi = intArrayOf(
+            67, 67, 62, 67, 69, 62, 71, 69,
+            71, 72, 71, 69, 67, 67, 66, 64,
+            66, 67, 69, 71, 66, 64, 62, 62,
+            74, 72, 71, 72, 71, 69, 67, 67
+        ),
+        bassMidi = intArrayOf(
+            43, 43, 50, 43, 50, 50, 43, 50,
+            43, 48, 43, 50, 43, 43, 50, 45,
+            50, 43, 50, 43, 50, 45, 50, 50,
+            43, 48, 43, 48, 43, 50, 43, 43
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    PESCADOR_DE_HOMBRES_SPANISH(
+        titleEn = "Pescador de Hombres (Tú Has Venido a la Orilla)",
+        titleEs = "Pescador de Hombres (Melodía Auténtica)",
+        moodEn = "Authentic Hispanic Acoustic Guitar & Choir Hymn",
+        moodEs = "Auténtico Canto Hispano con Guitarra y Coro",
+        bpm = 84,
+        isRetroGame = false,
+        // Authentic Pescador de Hombres lyrical contour in D major (6/8)
+        melodyMidi = intArrayOf(
+            66, 66, 64, 62, 64, 66, 69, 69,
+            67, 66, 64, 64, 67, 67, 66, 64,
+            66, 67, 69, 66, 64, 62, 62, 69,
+            71, 74, 73, 71, 69, 66, 64, 62
+        ),
+        bassMidi = intArrayOf(
+            38, 38, 38, 38, 45, 45, 38, 38,
+            43, 43, 45, 45, 43, 43, 45, 45,
+            38, 38, 45, 38, 45, 38, 38, 38,
+            43, 43, 45, 45, 38, 38, 45, 38
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    SANTA_MARIA_CAMINO_SPANISH(
+        titleEn = "Santa María del Camino (Authentic Spanish Hymn)",
+        titleEs = "Santa María del Camino (Melodía Auténtica)",
+        moodEn = "Beloved Hispanic Marian Pilgrimage Processional",
+        moodEs = "Amado Canto Mariano de Peregrinación Hispana",
+        bpm = 96,
+        isRetroGame = false,
+        // Authentic Santa Maria del Camino in C major ("Mientras recorres la vida... Ven con nosotros al caminar")
+        melodyMidi = intArrayOf(
+            64, 64, 64, 67, 65, 64, 62, 62,
+            65, 65, 65, 69, 67, 65, 64, 64,
+            69, 69, 69, 72, 71, 69, 67, 67,
+            65, 64, 62, 64, 67, 65, 64, 60
+        ),
+        bassMidi = intArrayOf(
+            48, 48, 48, 48, 41, 41, 43, 43,
+            41, 41, 41, 41, 43, 43, 48, 48,
+            41, 41, 41, 41, 43, 43, 48, 48,
+            41, 48, 43, 43, 43, 43, 48, 48
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
+    ),
+    IT_IS_WELL_HYMN(
+        titleEn = "It Is Well With My Soul (Ville du Havre)",
+        titleEs = "Alcancé Salvación / Todo Está Bien en Mi Alma",
+        moodEn = "Authentic Philip Bliss Comfort Chorale in C Major",
+        moodEs = "Auténtico Coral de Consuelo en Do Mayor",
+        bpm = 78,
+        isRetroGame = false,
+        // Authentic Ville du Havre in C major: G-G-F-E-E-D-E-F-A-G-F-E / G-C-B-A-A-G-F#-G...
+        melodyMidi = intArrayOf(
+            67, 67, 65, 64, 64, 62, 64, 65,
+            69, 67, 65, 64, 67, 72, 71, 69,
+            69, 67, 66, 67, 67, 72, 72, 71,
+            69, 69, 74, 72, 71, 69, 67, 72
+        ),
+        bassMidi = intArrayOf(
+            48, 48, 43, 48, 48, 43, 48, 41,
+            41, 43, 43, 48, 48, 48, 45, 45,
+            41, 43, 50, 43, 48, 48, 48, 45,
+            41, 41, 43, 48, 43, 41, 43, 48
+        ),
+        arpOffsets = intArrayOf(0, 4, 7, 12)
     );
 
     companion object {
@@ -385,6 +738,7 @@ object SacredMusicEngine {
     }
 
     fun play(track: SacredMusicTrack) {
+        com.example.data.network.OfflineRealMusicAudioRepository.stopRealAudio()
         synchronized(lock) {
             currentTrackRef = track
             _activeTrack.value = track
