@@ -158,11 +158,14 @@ object OfflineKidsGardenData {
             voiceProfile = VoiceProfile.Character(
                 speakerLabelEn = "Maya",
                 speakerLabelEs = "Maya",
-                voiceTagEn = "Cheerful Girl Friend",
-                voiceTagEs = "Amiga Alegre del Jardín",
-                pitch = 1.12f,
-                rate = 1.01f,
-                preferFemale = true
+                voiceTagEn = "Little Girl Voice (Age 8)",
+                voiceTagEs = "Voz de Niña Pequeña (8 años)",
+                pitch = 1.50f,
+                rate = 1.06f,
+                preferFemale = true,
+                isChildVoice = true,
+                isChildBoyVoice = false,
+                spanishAccentRegion = com.example.data.model.SpanishAccentRegion.MEXICAN
             )
         ),
         GardenCompanion(
@@ -179,11 +182,14 @@ object OfflineKidsGardenData {
             voiceProfile = VoiceProfile.Character(
                 speakerLabelEn = "Mateo",
                 speakerLabelEs = "Mateo",
-                voiceTagEn = "Curious Boy Explorer",
-                voiceTagEs = "Niño Explorador Curioso",
-                pitch = 1.06f,
-                rate = 1.01f,
-                preferFemale = false
+                voiceTagEn = "Little Boy Voice (Age 9)",
+                voiceTagEs = "Voz de Niño Pequeño (9 años)",
+                pitch = 1.38f,
+                rate = 1.05f,
+                preferFemale = true,
+                isChildVoice = true,
+                isChildBoyVoice = true,
+                spanishAccentRegion = com.example.data.model.SpanishAccentRegion.MEXICAN
             )
         ),
         GardenCompanion(
@@ -200,11 +206,14 @@ object OfflineKidsGardenData {
             voiceProfile = VoiceProfile.Character(
                 speakerLabelEn = "Amara",
                 speakerLabelEs = "Amara",
-                voiceTagEn = "Sweet Joyful Girl Voice",
-                voiceTagEs = "Voz Dulce y Alegre",
-                pitch = 1.15f,
-                rate = 0.99f,
-                preferFemale = true
+                voiceTagEn = "Little Girl Voice (Age 7)",
+                voiceTagEs = "Voz de Niña Pequeña (7 años)",
+                pitch = 1.56f,
+                rate = 1.07f,
+                preferFemale = true,
+                isChildVoice = true,
+                isChildBoyVoice = false,
+                spanishAccentRegion = com.example.data.model.SpanishAccentRegion.US_LATAM
             )
         )
     )

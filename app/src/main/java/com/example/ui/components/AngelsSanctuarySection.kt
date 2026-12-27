@@ -68,6 +68,9 @@ import com.example.data.offline.AngelEntryGroup
 import com.example.data.offline.OfflineAngelsCompendiumData
 import com.example.media.VoiceProfile
 
+private const val WIKIMEDIA_ART_USER_AGENT =
+    "SacredLightAndroid/28.0 (https://sacredlight.app; mailto:chovetito12@gmail.com)"
+
 @Composable
 fun AngelsSanctuarySection(
     isEs: Boolean,
@@ -279,6 +282,7 @@ fun AngelsSanctuarySection(
                         val model: Any = art.remoteImageUrl?.let { url ->
                             ImageRequest.Builder(context)
                                 .data(url)
+                                .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
                                 .fallback(art.localFallbackRes)
                                 .error(art.localFallbackRes)
                                 .placeholder(art.localFallbackRes)
@@ -320,6 +324,7 @@ fun AngelsSanctuarySection(
                         val model: Any = entry.remoteArtUrl?.let { url ->
                             ImageRequest.Builder(context)
                                 .data(url)
+                                .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
                                 .fallback(entry.localArtRes)
                                 .error(entry.localArtRes)
                                 .placeholder(entry.localArtRes)
@@ -367,6 +372,7 @@ private fun AngelDetailCard(
         entry.remoteArtUrl?.let { url ->
             ImageRequest.Builder(context)
                 .data(url)
+                .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
                 .fallback(entry.localArtRes)
                 .error(entry.localArtRes)
                 .placeholder(entry.localArtRes)
@@ -616,6 +622,7 @@ private fun AngelArtworkCard(
         art.remoteImageUrl?.let { url ->
             ImageRequest.Builder(context)
                 .data(url)
+                .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
                 .fallback(art.localFallbackRes)
                 .error(art.localFallbackRes)
                 .placeholder(art.localFallbackRes)

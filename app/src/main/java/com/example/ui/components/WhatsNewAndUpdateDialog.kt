@@ -71,9 +71,33 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
-            headlineEn = "Daily Gospel & Reflection, Synced 0.8× Switchable Sign Language Avatars (42 Avatars & Liaisons), Angels Sanctuary, 9 Removable Section Liaisons, Complete 4-Part Catholic Catechism & 4 Sacraments Prep, 42 Home Handbooks + Step Diagrams, Authentic Music + Offline MP3s, 190 World Bibles, Bible Verse Speech Fix & Natural Fluid AI Voices!",
-            headlineEs = "¡Evangelio y Reflexión Diaria, Avatar de Señas Sincronizado (0.8×) Intercambiable con 42 Avatares y Guías, Santuario de Ángeles, 9 Guías de Sección Removibles, Catecismo Católico Completo y 4 Sacramentos, 42 Manuales del Hogar con Diagramas, Música Auténtica + MP3 Offline, 190 Biblias, Pronunciación Bíblica Corregida y Voces IA Más Naturales!",
+            headlineEn = "Authentic Little Kids & Infant Jesus Voices (EN & ES), Mexican & American Spanish Accents, Real Choirs & Symphony Orchestras (Stream + Offline Downloads), 4-Track 18-Instrument MIDI Sequencer & Arranger (.MID Export), and Matched Classical Museum Paintings for Every Angel!",
+            headlineEs = "¡Voces Infantiles Reales para Niños, Niñas y el Divino Niño Jesús (EN/ES), Acentos Mexicano y Estadounidense en Español, Coros y Orquestas Sinfónicas Reales (En Vivo + Offline), Secuenciador MIDI de 4 Pistas y 18 Instrumentos (.MID), y Pinturas Clásicas Reales para Cada Ángel!",
             highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "True Little Kids Voices (Boys, Girls & Infant Jesus — EN & ES) + Mexican & US Spanish Accents",
+                    titleEs = "Voces Infantiles Reales (Niños, Niñas y Divino Niño — EN/ES) + Acento Mexicano y de EE.UU.",
+                    detailEn = "Maya, Mateo, Amara, story children, and Infant Jesus now speak with genuinely bright, youthful little-kid voices instead of adult voices in both English and Spanish. Spanish voices now default to warm Mexican (es-MX) and American/Latin-American Spanish (es-US), while keeping select European saints in Castilian Spanish!",
+                    detailEs = "Maya, Mateo, Amara, los niños de las historias y el Divino Niño Jesús ahora suenan con voces verdaderamente infantiles y alegres en español e inglés. Las voces en español priorizan ahora acento mexicano (es-MX) y latino de EE.UU. (es-US), conservando acento castellano solo en santos europeos selectos."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Real Human Choirs & Symphony Orchestras — Live Streaming + Fixed Offline Downloads",
+                    titleEs = "Coros Humanos y Orquestas Sinfónicas Reales — Reproducción en Vivo y Descargas Offline Corregidas",
+                    detailEn = "Fixed public-domain audio downloads with 24 verified Wikimedia Commons choral, vocal soloist & symphony orchestra recordings (Handel's Hallelujah, Beethoven's Ode to Joy, Ave Maria, Mozart's Ave Verum, Silent Night & more)—stream live immediately OR download the 8-track Choir & Symphony Pack offline in 1 tap!",
+                    detailEs = "Corregimos las descargas de audio real con 24 grabaciones verificadas de coros, solistas y orquestas sinfónicas (Aleluya de Händel, Himno a la Alegría, Ave María, Mozart, Noche de Paz y más): escúchalas al instante en vivo o descarga el Paquete de 8 Coros y Sinfonías offline con un toque."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "4-Track MIDI Sequencer, Orchestral Arranger, 18 Instruments & Standard .MID File Export",
+                    titleEs = "Secuenciador MIDI de 4 Pistas, Arreglista Orquestal, 18 Instrumentos y Exportación .MID",
+                    detailEn = "Compose full 4-part arrangements (Lead Melody, Choir & Harmony, Cello & Bass, Timpani & Bells) across 18 instruments including Symphony Violin, Warm Cello, Angelic Choir, French Horn, Royal Trumpet, Nylon Guitar, Bass, Celesta & Timpani—with Auto-Orchestrate, 5 orchestral presets, live playhead, offline save, and real .MID export!",
+                    detailEs = "Crea arreglos completos de 4 pistas (Melodía, Coro/Armonía, Violonchelo/Bajo y Timbales/Campanas) con 18 instrumentos como Violín Sinfónico, Violonchelo, Coro Angelical, Corno Francés, Trompeta Real, Guitarra de Nylon, Contrabajo, Celesta y Timbales, con Auto-Orquestación y exportación .MID."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Angels Sanctuary Upgraded With Matched Real Classical Museum Paintings",
+                    titleEs = "Santuario de Ángeles Actualizado con Pinturas Clásicas Reales de Museo",
+                    detailEn = "Every Heavenly Choir, Known Named Angel, Unnamed Biblical Angel, and Gallery entry now displays a verified classical museum painting matching its exact story (Fra Angelico, Guido Reni, Murillo, Verrocchio, Botticini, Rembrandt, Raphael, Ribera, Carl Bloch, Bouguereau & Doré) plus bespoke classical oil paintings offline!",
+                    detailEs = "Cada Coro Celestial, Ángel con Nombre, Ángel Bíblico Anónimo y obra de la galería muestra ahora una pintura clásica real de museo acorde a su historia exacta (Fra Angélico, Guido Reni, Murillo, Verrocchio, Botticini, Rembrandt, Rafael, Ribera, Carl Bloch, Bouguereau y Doré), más óleos clásicos offline."
+                ),
                 ReleaseHighlightItem(
                     titleEn = "Front-Page Daily Gospel Reading & Reflection (Matthew, Mark, Luke & John)",
                     titleEs = "Lectura y Reflexión del Evangelio Diario en Portada (Mateo, Marcos, Lucas y Juan)",

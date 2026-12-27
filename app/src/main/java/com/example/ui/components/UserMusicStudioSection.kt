@@ -66,7 +66,9 @@ import com.example.data.music.UserCreatedMusicRepository
 import com.example.data.music.UserCreatedSong
 import com.example.data.offline.InstrumentTablatureRenderer
 import com.example.data.offline.OfflineMidiAndTablatureData
+import com.example.media.MidiArrangement
 import com.example.media.MidiInstrument
+import com.example.media.MidiSequencerEngine
 import com.example.media.MidiSynthPlayer
 import com.example.media.SacredMusicEngine
 import com.example.ui.theme.CandleGoldLight
@@ -131,6 +133,8 @@ fun UserMusicCreatorStudioSection(
     var isErrorStatus by remember { mutableStateOf(false) }
     var isSharing by remember { mutableStateOf(false) }
 
+    var studioMode by remember { mutableIntStateOf(0) } // 0 = 4-Track MIDI Sequencer & Arranger, 1 = Songwriter & Lyrics
+    var loadedArrangement by remember { mutableStateOf<MidiArrangement?>(null) }
     var libraryFilter by remember { mutableIntStateOf(0) } // 0 = All, 1 = Created, 2 = Downloaded
     var transposeSteps by remember { mutableIntStateOf(0) }
 
@@ -232,6 +236,53 @@ fun UserMusicCreatorStudioSection(
             }
         }
 
+        // Studio Mode Switcher: 4-Track MIDI Sequencer & Arranger vs Songwriter & Lyrics
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = studioMode == 0,
+                onClick = { studioMode = 0 },
+                label = {
+                    Text(
+                        if (isEs) "Secuenciador MIDI (4 Pistas • 18 Inst.)"
+                        else "MIDI Sequencer (4 Tracks • 18 Inst.)"
+                    )
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("studio_mode_midi_sequencer")
+            )
+            FilterChip(
+                selected = studioMode == 1,
+                onClick = { studioMode = 1 },
+                label = {
+                    Text(
+                        if (isEs) "Compositor, Letra y Tab"
+                        else "Songwriter, Lyrics & Tab"
+                    )
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("studio_mode_songwriter")
+            )
+        }
+
+        if (studioMode == 0) {
+            MidiSequencerStudioPanel(
+                isEs = isEs,
+                initialArrangement = loadedArrangement,
+                onArrangementSaved = { saved ->
+                    statusMessage = if (isEs) {
+                        "✓ Arreglo MIDI «${saved.title}» guardado offline abajo."
+                    } else {
+                        "✓ Saved 4-track MIDI arrangement \"${saved.title}\" offline below!"
+                    }
+                    isErrorStatus = false
+                }
+            )
+        } else {
         // Composer Form Card
         Card(
             shape = RoundedCornerShape(22.dp),
@@ -656,6 +707,7 @@ fun UserMusicCreatorStudioSection(
                 }
             }
         }
+        }
 
         // Saved & Downloaded Offline Songs Shelf
         val filteredSaved = remember(savedSongs, libraryFilter) {
@@ -752,18 +804,31 @@ fun UserMusicCreatorStudioSection(
                 transposeSteps = transposeSteps,
                 playback = playback,
                 onEdit = {
-                    editingSongId = song.id
-                    title = song.title
-                    lyrics = song.lyrics
-                    keySignature = song.keySignature
-                    bpm = song.bpm
-                    primaryInstrument = song.primaryMidiInstrument()
-                    secondaryInstruments = song.ensembleInstruments().toSet()
-                    chordsLine = song.chordsLine
-                    melodyNotes = song.melodyNotes
-                    tablature = song.tablature
-                    statusMessage = if (isEs) "Canción cargada en el editor arriba." else "Loaded \"${song.title}\" into the studio editor above."
-                    isErrorStatus = false
+                    val decodedArr = MidiArrangement.fromJson(song.arrangementJson)
+                    if (decodedArr != null) {
+                        loadedArrangement = decodedArr
+                        studioMode = 0
+                        statusMessage = if (isEs) {
+                            "Arreglo MIDI «${song.title}» cargado en el Secuenciador de 4 pistas."
+                        } else {
+                            "Loaded \"${song.title}\" into the 4-Track MIDI Sequencer above!"
+                        }
+                        isErrorStatus = false
+                    } else {
+                        editingSongId = song.id
+                        title = song.title
+                        lyrics = song.lyrics
+                        keySignature = song.keySignature
+                        bpm = song.bpm
+                        primaryInstrument = song.primaryMidiInstrument()
+                        secondaryInstruments = song.ensembleInstruments().toSet()
+                        chordsLine = song.chordsLine
+                        melodyNotes = song.melodyNotes
+                        tablature = song.tablature
+                        studioMode = 1
+                        statusMessage = if (isEs) "Canción cargada en el editor arriba." else "Loaded \"${song.title}\" into the studio editor above."
+                        isErrorStatus = false
+                    }
                 },
                 onShare = {
                     if (Firebase.auth.currentUser == null) {
@@ -884,7 +949,14 @@ private fun SavedUserSongCard(
                 }
                 FilledTonalButton(
                     onClick = {
-                        if (isPlayingThis) {
+                        val decodedArr = MidiArrangement.fromJson(song.arrangementJson)
+                        if (decodedArr != null) {
+                            if (MidiSequencerEngine.state.value.isPlaying) {
+                                MidiSequencerEngine.stop()
+                            } else {
+                                MidiSequencerEngine.play(decodedArr, loop = false)
+                            }
+                        } else if (isPlayingThis) {
                             MidiSynthPlayer.stop()
                         } else {
                             val events = MidiSynthPlayer.parseNoteStringToMidi(song.melodyNotes)

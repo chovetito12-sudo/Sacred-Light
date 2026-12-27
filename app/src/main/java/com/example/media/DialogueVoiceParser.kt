@@ -316,7 +316,7 @@ object DialogueVoiceParser {
             }
             VoiceProfile.Character(label, label, "Resonant Wise Elder", "Voz Masculina Sabia", 0.84f, 0.90f, false)
         }
-        check(listOf("david", "joseph", "josé", "daniel", "jonah", "jonás", "solomon", "salomón", "isaac", "jacob", "peter", "pedro", "paul", "pablo", "john", "juan", "matthew", "mateo", "luke", "lucas", "thomas", "tomás", "andrew", "andrés", "stephen", "esteban", "nephi", "nefi", "alma", "moroni", "shepherd", "pastor", "samaritan", "samaritano", "prodigal", "pródigo", "younger son", "hijo menor", "older brother", "hermano mayor")) {
+        check(listOf("david", "joseph", "josé", "daniel", "jonah", "jonás", "solomon", "salomón", "isaac", "jacob", "peter", "pedro", "paul", "pablo", "john", "juan", "matthew", "san mateo", "luke", "lucas", "thomas", "tomás", "andrew", "andrés", "stephen", "esteban", "nephi", "nefi", "alma", "moroni", "shepherd", "pastor", "samaritan", "samaritano", "prodigal", "pródigo", "younger son", "hijo menor", "older brother", "hermano mayor")) {
             val label = when {
                 lower.contains("david") -> "David"
                 lower.contains("joseph") || lower.contains("josé") -> if (isEs) "José" else "Joseph"
@@ -343,17 +343,30 @@ object DialogueVoiceParser {
             VoiceProfile.Character(label, label, "Commanding Deep Bass", "Voz Grave Imponente", 0.74f, 0.88f, false)
         }
 
-        // --- Children / Young Voices ---
-        check(listOf("little girl", "girl", "niña", "daughter", "hija", "child", "niño", "little boy", "boy", "young boy", "lad", "kid", "children", "niños")) {
-            val isGirl = lower.contains("girl") || lower.contains("niña") || lower.contains("daughter") || lower.contains("hija")
+        // --- Infant Jesus / Divino Niño (explicitly overrides adult Jesus when Infant/Child/Divino Niño appears) ---
+        if (listOf("infant jesus", "baby jesus", "child jesus", "divino niño", "niño jesús", "niño dios").any { lower.contains(it) }) {
+            return VoiceProfile.Saint(
+                signature = SaintVoiceCatalog.forSaint("liaison_infant_jesus"),
+                saintName = if (isEs) "Divino Niño Jesús" else "Infant Jesus"
+            )
+        }
+
+        // --- Children / Little Boys & Little Girls ---
+        check(listOf("little girl", "girl", "niña", "daughter", "hija", "child", "niño", "little boy", "boy", "young boy", "lad", "kid", "children", "niños", "maya", "mateo", "amara", "jacinta", "lucía")) {
+            val isGirl = lower.contains("girl") || lower.contains("niña") || lower.contains("daughter") ||
+                lower.contains("hija") || lower.contains("maya") || lower.contains("amara") ||
+                lower.contains("jacinta") || lower.contains("lucía")
             VoiceProfile.Character(
-                speakerLabelEn = if (isGirl) "Young Girl" else "Young Child",
-                speakerLabelEs = if (isGirl) "Niña" else "Niño",
-                voiceTagEn = "Bright Young Voice",
-                voiceTagEs = "Voz Infantil Alegre",
-                pitch = 1.20f,
-                rate = 1.03f,
-                preferFemale = true
+                speakerLabelEn = if (isGirl) "Little Girl" else "Little Boy",
+                speakerLabelEs = if (isGirl) "Niña Pequeña" else "Niño Pequeño",
+                voiceTagEn = if (isGirl) "Sweet Little Girl Voice" else "Cheerful Little Boy Voice",
+                voiceTagEs = if (isGirl) "Voz Dulce de Niña" else "Voz Alegre de Niño",
+                pitch = if (isGirl) 1.52f else 1.38f,
+                rate = if (isGirl) 1.06f else 1.05f,
+                preferFemale = true,
+                isChildVoice = true,
+                isChildBoyVoice = !isGirl,
+                spanishAccentRegion = com.example.data.model.SpanishAccentRegion.MEXICAN
             )
         }
 

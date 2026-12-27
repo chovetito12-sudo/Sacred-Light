@@ -85,6 +85,15 @@ object InstrumentTablatureRenderer {
         MidiInstrument.WOODWIND_FLUTE -> if (isEs) "Partitura de Flauta Dulce / Melodía (Notas y Solfeo)" else "Sacred Flute / Recorder Melody & Solfège Guide"
         MidiInstrument.MANDOLIN_LUTE -> if (isEs) "Tablatura de Mandolina y Laúd (4 Órdenes G-D-A-E)" else "Mandolin & Lute Chord Chart (G-D-A-E Tuning)"
         MidiInstrument.BELL_CARILLON -> if (isEs) "Secuencia de Campanas Sagradas (Notas por Color)" else "Sanctuary Handbells & Chimes Note Chart"
+        MidiInstrument.SYMPHONY_VIOLIN -> if (isEs) "Partitura de Violín Sinfónico (Arco y Solfeo)" else "Symphony Violin Melody & Bowing Guide"
+        MidiInstrument.WARM_CELLO -> if (isEs) "Línea de Violonchelo Orquestal (Bajo y Armonía)" else "Orchestral Cello Bass & Harmony Line"
+        MidiInstrument.ANGELIC_CHOIR_AAH -> if (isEs) "Partitura de Coro Angelical (SATB y Solfeo)" else "Angelic Choir Vocal Arrangement (SATB Solfège)"
+        MidiInstrument.FRENCH_HORN -> if (isEs) "Parte de Corno Francés Catedralicio" else "Cathedral French Horn Warm Brass Part"
+        MidiInstrument.ROYAL_TRUMPET -> if (isEs) "Fanfarria de Trompeta Real (Melodía)" else "Royal Trumpet Fanfare & Lead Line"
+        MidiInstrument.CLASSICAL_NYLON_GUITAR -> if (isEs) "Guitarra Clásica de Nylon (Arpegio 6 Cuerdas)" else "Classical Nylon Guitar Fingerstyle Tab (6-String)"
+        MidiInstrument.ACOUSTIC_BASS -> if (isEs) "Línea de Contrabajo Acústico (4 Cuerdas E-A-D-G)" else "Orchestral Acoustic Bass Line (E-A-D-G)"
+        MidiInstrument.CELESTA_MUSIC_BOX -> if (isEs) "Partitura de Celesta Celestial (Octava Aguda)" else "Heavenly Celesta Bell-Keyboard Guide"
+        MidiInstrument.TIMPANI_PERCUSSION -> if (isEs) "Pulso de Timbales Sinfónicos y Percusión" else "Symphonic Timpani Tuning & Rhythm Pattern"
     }
 
     fun formatTablatureForInstrument(
@@ -171,6 +180,60 @@ object InstrumentTablatureRenderer {
                     appendLine(if (isEs) "Campanas de Mano (Toca cada nota al compás):" else "Sanctuary Handbells & Chimes Sequence:")
                     appendLine(pianoNotes)
                     append("${if (isEs) "Solfeo:" else "Chime Solfège:"} $solfege")
+                }
+            }
+            MidiInstrument.SYMPHONY_VIOLIN -> {
+                buildString {
+                    appendLine("${if (isEs) "Violín I (Arco legato y vibrato):" else "Violin I (Legato Bow & Warm Vibrato):"} $pianoNotes")
+                    appendLine("${if (isEs) "Solfeo:" else "Solfège:"} $solfege")
+                    append("${if (isEs) "Acompañamiento de cuerdas:" else "String Harmony:"} ${chords.joinToString(" - ")}")
+                }
+            }
+            MidiInstrument.WARM_CELLO -> {
+                val roots = chords.joinToString(" -> ") { ch -> "${ch.take(2).trimEnd('7', 'm')}2" }
+                buildString {
+                    appendLine("${if (isEs) "Violonchelo (Notas graves sostenidas):" else "Orchestral Cello (Sustained Bass Line):"} $roots")
+                    append("${if (isEs) "Acordes armónicos:" else "Harmonic Chords:"} ${chords.joinToString(" | ")}")
+                }
+            }
+            MidiInstrument.ANGELIC_CHOIR_AAH -> {
+                buildString {
+                    appendLine("${if (isEs) "Coro Angelical (Soprano/Alto/Tenor/Bajo):" else "Angelic Choir (SATB Harmony):"} $solfege")
+                    appendLine("${if (isEs) "Melodía Soprano:" else "Soprano Lead:"} $pianoNotes")
+                    append("${if (isEs) "Base Coral:" else "Choral Chords:"} ${chords.joinToString(" - ")}")
+                }
+            }
+            MidiInstrument.FRENCH_HORN -> {
+                buildString {
+                    appendLine("${if (isEs) "Corno Francés (Armonía cálida):" else "French Horn (Warm Counter-Melody):"} $pianoNotes")
+                    append("${if (isEs) "Acordes orquestales:" else "Orchestral Chords:"} ${chords.joinToString(" - ")}")
+                }
+            }
+            MidiInstrument.ROYAL_TRUMPET -> {
+                buildString {
+                    appendLine("${if (isEs) "Trompeta Real (Melodía brillante):" else "Royal Trumpet (Bright Fanfare Lead):"} $pianoNotes")
+                    append("${if (isEs) "Solfeo:" else "Solfège:"} $solfege")
+                }
+            }
+            MidiInstrument.CLASSICAL_NYLON_GUITAR -> guitarTab
+            MidiInstrument.ACOUSTIC_BASS -> {
+                val roots = chords.joinToString("  |  ") { ch -> "${ch.take(2).trimEnd('7', 'm')}1" }
+                buildString {
+                    appendLine(if (isEs) "Afinación Contrabajo: E-A-D-G" else "Acoustic Bass Tuning: E-A-D-G")
+                    append("${if (isEs) "Notas Fundamentales:" else "Root Bass Notes:"} $roots")
+                }
+            }
+            MidiInstrument.CELESTA_MUSIC_BOX -> {
+                buildString {
+                    appendLine("${if (isEs) "Celesta (Octava aguda cristalina):" else "Heavenly Celesta (Upper Octave Shimmer):"} $pianoNotes")
+                    append("${if (isEs) "Arpegios:" else "Sparkling Chords:"} ${chords.joinToString(" - ")}")
+                }
+            }
+            MidiInstrument.TIMPANI_PERCUSSION -> {
+                val roots = chords.take(2).joinToString(" & ") { it.take(1) }
+                buildString {
+                    appendLine("${if (isEs) "Afinación Timbales (Tónica y Dominante):" else "Timpani Tuning (Tonic & Dominant):"} $roots")
+                    append(if (isEs) "Patrón: 1 (fuerte) - 2 (suave) - 3 (acento) - 4 (redoble suave)" else "Pattern: 1 (downbeat) - 2 (rest) - 3 (pulse) - 4 (gentle roll)")
                 }
             }
         }

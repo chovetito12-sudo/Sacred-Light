@@ -968,8 +968,8 @@ class ExampleUnitTest {
         assertEquals("ecumenism_unity", pillars[6].id)
         assertTrue(pillars[6].scriptureEn.contains("John 17:21"))
 
-        // 2. 9 Playable Instruments + Dynamic Instrument Tablature Renderer + 24 Full Multi-Verse Sing-Along Songs
-        assertEquals(9, com.example.media.MidiInstrument.entries.size)
+        // 2. 18 Playable Instruments (expanded from 9) + Dynamic Instrument Tablature Renderer + 24 Full Multi-Verse Sing-Along Songs
+        assertTrue("Expected 18+ instruments, got ${com.example.media.MidiInstrument.entries.size}", com.example.media.MidiInstrument.entries.size >= 18)
         com.example.media.MidiInstrument.entries.forEach { inst ->
             val rendered = com.example.data.offline.InstrumentTablatureRenderer.formatTablatureForInstrument(
                 instrument = inst,
@@ -1542,8 +1542,97 @@ class ExampleUnitTest {
         assertTrue(htmlPolicy.contains("Angels Sanctuary"))
         assertTrue(htmlPolicy.contains("Sign Language Avatar"))
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 27"))
-        assertEquals(27, BuildConfig.VERSION_CODE)
-        assertEquals(27, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(manifest.contains("\"versionCode\":"))
+        assertTrue(BuildConfig.VERSION_CODE >= 27)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 27)
+    }
+
+    @Test
+    fun v28_kids_voices_spanish_accents_real_choirs_midi_sequencer_and_angel_paintings() {
+        // 1. Mexican & American/US Spanish Accents (plus select Castilian European saints/voices)
+        assertEquals("es-MX", AppLanguage.SPANISH.localeTag)
+        val jesusRegions = com.example.data.model.JesusVoicePreset.entries.map { it.spanishAccentRegion }.toSet()
+        assertTrue(com.example.data.model.SpanishAccentRegion.MEXICAN in jesusRegions)
+        assertTrue(com.example.data.model.SpanishAccentRegion.US_LATAM in jesusRegions)
+        assertTrue(com.example.data.model.SpanishAccentRegion.SPAIN_CASTILIAN in jesusRegions)
+        val maryRegions = com.example.data.model.MaryVoicePreset.entries.map { it.spanishAccentRegion }.toSet()
+        assertTrue(com.example.data.model.SpanishAccentRegion.MEXICAN in maryRegions)
+        assertTrue(com.example.data.model.SpanishAccentRegion.SPAIN_CASTILIAN in maryRegions)
+
+        // 2. Authentic Little Kids Voices (Boys, Girls & Infant Jesus — EN & ES)
+        val infantJesusSig = com.example.data.model.SaintVoiceCatalog.forSaint("liaison_infant_jesus")
+        assertTrue("Infant Jesus must use child voice tuning", infantJesusSig.isChildVoice)
+        assertTrue("Infant Jesus must use child boy voice tuning", infantJesusSig.isChildBoyVoice)
+        assertTrue("Infant Jesus pitch must be genuinely child-like (>= 1.36f), got ${infantJesusSig.pitch}", infantJesusSig.pitch >= 1.36f)
+
+        val kidsFriends = com.example.data.offline.OfflineKidsGardenData.gardenCompanions
+            .filter { it.group == com.example.data.model.GardenCastGroup.KID_FRIEND }
+        assertTrue("Expected kids friends in Garden", kidsFriends.size >= 3)
+        assertTrue(
+            "All Kids Garden child friends must use child voice tuning",
+            kidsFriends.all { it.voiceProfile.isChildVoice && it.voiceProfile.pitch >= 1.36f }
+        )
+        val dialogueKids = com.example.media.DialogueVoiceParser.parse(
+            rawText = "Mateo: Look at the rainbow!\nMaya: God keeps His promises!",
+            defaultProfile = com.example.media.VoiceProfile.Narrator,
+            language = AppLanguage.ENGLISH
+        )
+        assertEquals(2, dialogueKids.size)
+        val boyProfile = dialogueKids[0].profile as com.example.media.VoiceProfile.Character
+        val girlProfile = dialogueKids[1].profile as com.example.media.VoiceProfile.Character
+        assertTrue("Dialogue boy must use child voice", boyProfile.isChildVoice && boyProfile.isChildBoyVoice && boyProfile.pitch >= 1.36f)
+        assertTrue("Dialogue girl must use child voice", girlProfile.isChildVoice && !girlProfile.isChildBoyVoice && girlProfile.pitch >= 1.48f)
+
+        // 3. Real Choirs & Symphony Orchestras (Verified Special:FilePath URLs + 8-track Offline Pack)
+        val realSources = com.example.data.network.OfflineRealMusicAudioRepository.curatedRealAudioSources
+        assertTrue("Expected 20+ curated real choir/orchestra recordings, got ${realSources.size}", realSources.size >= 20)
+        assertTrue(
+            "All curated real audio primary URLs must use verified Special:FilePath endpoints",
+            realSources.values.all { it.directUrl.startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/") }
+        )
+        assertEquals(8, com.example.data.network.OfflineRealMusicAudioRepository.featuredChoirSymphonyIds.size)
+
+        // 4. 18-Instrument 4-Track MIDI Sequencer, Orchestral Arranger & Standard .MID Binary Export
+        assertEquals(18, com.example.media.MidiInstrument.entries.size)
+        assertEquals(5, com.example.media.MidiArrangement.masterpiecePresets.size)
+        val arranged = com.example.media.MidiArrangement.autoArrangeFromMelody(
+            title = "Test Sacred Symphony",
+            bpm = 104,
+            keySignature = "C Major",
+            melodySteps = listOf(60, 64, 67, 72, 71, 69, 67, 64, 65, 69, 72, 69, 67, 64, 62, 60)
+        )
+        assertEquals(4, arranged.tracks.size)
+        assertTrue("All 4 tracks must contain generated notes", arranged.tracks.all { t -> t.steps.any { it > 0 } })
+        assertEquals(com.example.media.MidiTrackRole.MELODY, arranged.tracks[0].role)
+        assertEquals(com.example.media.MidiTrackRole.HARMONY, arranged.tracks[1].role)
+        assertEquals(com.example.media.MidiTrackRole.BASS, arranged.tracks[2].role)
+        assertEquals(com.example.media.MidiTrackRole.RHYTHM, arranged.tracks[3].role)
+        val midiBytes = com.example.media.StandardMidiFileExporter.exportToMidiBytes(arranged)
+        assertTrue("Exported .mid must have valid binary length", midiBytes.size > 80)
+        assertEquals('M'.code.toByte(), midiBytes[0])
+        assertEquals('T'.code.toByte(), midiBytes[1])
+        assertEquals('h'.code.toByte(), midiBytes[2])
+        assertEquals('d'.code.toByte(), midiBytes[3])
+        assertTrue("Exported .mid must include MTrk chunks", String(midiBytes, Charsets.ISO_8859_1).contains("MTrk"))
+
+        // 5. Angels Sanctuary: Every Angel & Gallery Item Uses Verified Special:FilePath Real Painting URLs
+        assertTrue(
+            "All Angel compendium entries must have verified Special:FilePath painting URLs",
+            com.example.data.offline.OfflineAngelsCompendiumData.allEntries.all {
+                it.remoteArtUrl?.startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/") == true
+            }
+        )
+        assertTrue(
+            "All Angel gallery artworks must have verified Special:FilePath painting URLs",
+            com.example.data.offline.OfflineAngelsCompendiumData.angelArtworks.all {
+                it.remoteImageUrl?.startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/") == true
+            }
+        )
+
+        // 6. Synced v28 Version, Manifest & Changelog
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 28"))
+        assertEquals(28, BuildConfig.VERSION_CODE)
+        assertEquals(28, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

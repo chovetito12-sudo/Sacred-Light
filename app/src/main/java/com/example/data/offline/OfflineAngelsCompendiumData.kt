@@ -71,10 +71,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "El año de la muerte del rey Ozías, Isaías vio al Señor en un trono excelso rodeado de Serafines que cantaban: '¡Santo, santo, santo es el Señor de los ejércitos; toda la tierra está llena de su gloria!' Al sentirse indigno el profeta, un Serafín voló con una brasa encendida del altar y tocó sus labios, purificando su corazón para anunciar esperanza. En la espiritualidad cristiana, los Serafines despiertan el amor ardiente a Dios, como en la visión de San Francisco de Asís en el monte Alvernia.",
             prayerOrReflectionEn = "Lord of Endless Light, let the burning love of the Seraphim purify our speech so every word we speak brings warmth, truth, and peace.",
             prayerOrReflectionEs = "Señor de Luz Infinita, que el amor ardiente de los Serafines purifique nuestras palabras para llevar paz, verdad y consuelo.",
-            localArtRes = R.drawable.img_avatar_angel_seraph_1798070007577,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Six-winged_Seraph_%28Cefalu%29.jpg/800px-Six-winged_Seraph_%28Cefalu%29.jpg",
-            artCreditEn = "Six-Winged Seraph Mosaic • Cefalù Cathedral (12th c.)",
-            artCreditEs = "Mosaico del Serafín de Seis Alas • Catedral de Cefalú (s. XII)"
+            localArtRes = R.drawable.img_angel_cherubim_thrones,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Six-winged_angel_%28Seraphim%29_with_two_rapids%2C_GRACANICA_6_080A0988.jpg?width=900",
+            artCreditEn = "Six-Winged Seraph Fresco • Gračanica Monastery (14th c.)",
+            artCreditEs = "Fresco del Serafín de Seis Alas • Monasterio de Gračanica (s. XIV)"
         ),
         AngelCompendiumEntry(
             id = "choir_cherubim",
@@ -92,10 +92,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Aparecen al oriente del Edén custodiando el Árbol de la Vida, y luego fueron esculpidos en oro sobre el Propiciatorio del Arca de la Alianza, extendiendo sus alas donde Dios hablaba a Moisés. En el exilio junto al río Quebar, Ezequiel contempló a los Querubines sosteniendo el trono luminoso de Dios, asegurando al pueblo que la presencia divina camina siempre con ellos.",
             prayerOrReflectionEn = "Eternal Wisdom, may the Cherubim remind us to seek truth with humility and guard the dignity of every soul.",
             prayerOrReflectionEs = "Sabiduría Eterna, que los Querubines nos enseñen a buscar la verdad con humildad y custodiar la dignidad de cada alma.",
-            localArtRes = R.drawable.img_kids_angels_chorus_1798052168993,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Tetramorph_-_Meteoron.jpg/800px-Tetramorph_-_Meteoron.jpg",
-            artCreditEn = "Classical Cherubim Tetramorph Icon • Meteora",
-            artCreditEs = "Ícono Clásico de Querubines Tetramorfos • Meteora"
+            localArtRes = R.drawable.img_angel_cherubim_thrones,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Raffaels_Angels.jpg?width=900",
+            artCreditEn = "The Sistine Cherubim • Raphael Sanzio (1512, Gemäldegalerie)",
+            artCreditEs = "Los Querubines de la Sixtina • Rafael Sanzio (1512)"
         ),
         AngelCompendiumEntry(
             id = "choir_thrones",
@@ -113,10 +113,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "San Pablo menciona a los Tronos en Colosenses 1:16 al alabar a Cristo como Creador de lo visible y lo invisible. Los Padres de la Iglesia enseñaron que los Tronos acogen a Dios sin soberbia, recordándonos que la verdadera fuerza descansa en la justicia serena y la humildad.",
             prayerOrReflectionEn = "God of Justice and Peace, steady our hearts in stormy days so we become living thrones of kindness.",
             prayerOrReflectionEs = "Dios de Justicia y Paz, afirma nuestros corazones en los días difíciles para ser tronos vivos de bondad.",
-            localArtRes = R.drawable.img_art_holy_spirit_glory,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Ezekiel%27s_chariot_vision.jpg/800px-Ezekiel%27s_chariot_vision.jpg",
-            artCreditEn = "Ezekiel's Vision of the Thrones (Ophanim) • Matthäus Merian (1630)",
-            artCreditEs = "Visión de los Tronos (Ofanim) de Ezequiel • Matthäus Merian (1630)"
+            localArtRes = R.drawable.img_angel_cherubim_thrones,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Paradiso_Canto_31.jpg?width=900",
+            artCreditEn = "Radiant Rings of Thrones & Heavenly Choirs • Gustave Doré (1867)",
+            artCreditEs = "Círculos Luminosos de los Tronos Celestiales • Gustave Doré (1867)"
         ),
         AngelCompendiumEntry(
             id = "choir_dominions",
@@ -134,10 +134,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Representadas en mosaicos catedralicios con esferas de luz y cetros de paz, las Dominaciones unen la contemplación con la acción ordenada. Santo Tomás de Aquino enseñó que ellas disponen las misiones de misericordia en el momento preciso.",
             prayerOrReflectionEn = "Lord of Harmony, teach every parent, leader, and teacher to lead with gentleness, fairness, and service.",
             prayerOrReflectionEs = "Señor de Armonía, enseña a todo padre, maestro y líder a guiar con suavidad, justicia y espíritu de servicio.",
-            localArtRes = R.drawable.img_museum_stained_glass_cathedral,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Botticini_-_The_Assumption_of_the_Virgin_%28detail%29.jpg/800px-Botticini_-_The_Assumption_of_the_Virgin_%28detail%29.jpg",
-            artCreditEn = "Nine Choirs of Angels • Francesco Botticini (c. 1475, National Gallery)",
-            artCreditEs = "Los Nueve Coros de Ángeles • Francesco Botticini (c. 1475)"
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Paradiso_Canto_31.jpg?width=900",
+            artCreditEn = "Heavenly Choirs & Dominions in Glory • Gustave Doré (1867)",
+            artCreditEs = "Coros Celestiales y Dominaciones en Gloria • Gustave Doré (1867)"
         ),
         AngelCompendiumEntry(
             id = "choir_virtues",
@@ -155,10 +155,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Los antiguos autores cristianos asociaron a las Virtudes con los dos ángeles vestidos de blanco en la Ascensión de Jesús y con los momentos de gracia extraordinaria que devuelven la esperanza. Nos animan a no cansarnos nunca de hacer el bien.",
             prayerOrReflectionEn = "Spirit of Courage, pour quiet strength into anyone feeling exhausted, ill, or discouraged today.",
             prayerOrReflectionEs = "Espíritu de Fortaleza, infunde ánimo sereno en quien hoy se sienta cansado, enfermo o desanimado.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fra_Angelico_-_Coronation_of_the_Virgin_%28Uffizi%29.jpg/800px-Fra_Angelico_-_Coronation_of_the_Virgin_%28Uffizi%29.jpg",
-            artCreditEn = "Heavenly Choirs of Angels • Fra Angelico (c. 1432, Uffizi)",
-            artCreditEs = "Coros Celestiales de Ángeles • Fra Angélico (c. 1432, Uffizi)"
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/La_Anunciaci%C3%B3n%2C_de_Fra_Angelico.jpg?width=900",
+            artCreditEn = "Heavenly Virtues & Radiant Angelic Light • Fra Angelico (c. 1426, Prado)",
+            artCreditEs = "Virtudes Celestiales y Luz Angélica • Fra Angélico (c. 1426, Museo del Prado)"
         ),
         AngelCompendiumEntry(
             id = "choir_powers",
@@ -177,9 +177,9 @@ object OfflineAngelsCompendiumData {
             prayerOrReflectionEn = "Mighty Defender, shield our homes and minds from fear, anger, and division.",
             prayerOrReflectionEs = "Poderoso Defensor, protege nuestros hogares y mentes del miedo, el rencor y la división.",
             localArtRes = R.drawable.img_saint_michael_archangel,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Guido_Reni_-_St_Michael_-_WGA19283.jpg/800px-Guido_Reni_-_St_Michael_-_WGA19283.jpg",
-            artCreditEn = "Victory of Heavenly Light • Guido Reni (1636, Rome)",
-            artCreditEs = "Victoria de la Luz Celestial • Guido Reni (1636, Roma)"
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/GuidoReni_MichaelDefeatsSatan.jpg?width=900",
+            artCreditEn = "Victory of Heavenly Powers • Guido Reni (1636, Santa Maria della Concezione)",
+            artCreditEs = "Victoria de las Potestades Celestiales • Guido Reni (1636, Roma)"
         ),
         AngelCompendiumEntry(
             id = "choir_principalities",
@@ -197,10 +197,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En el Libro de Daniel (capítulo 10), la Escritura revela ángeles custodios de pueblos y naciones. La tradición cristiana pide que inspiren constructores de paz y protejan a cada comunidad.",
             prayerOrReflectionEn = "Prince of Peace, bless our neighborhood, our city, and every nation on Earth with justice and goodwill.",
             prayerOrReflectionEs = "Príncipe de la Paz, bendice nuestro vecindario, nuestra ciudad y a todas las naciones con justicia y fraternidad.",
-            localArtRes = R.drawable.img_art_earth_canticle,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Gustave_Dor%C3%A9_-_Paradiso_Canto_31.jpg/800px-Gustave_Dor%C3%A9_-_Paradiso_Canto_31.jpg",
-            artCreditEn = "Celestial Rose of Angels • Gustave Doré (1867)",
-            artCreditEs = "La Rosa Celestial de los Ángeles • Gustave Doré (1867)"
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Joachim_Wtewael_-_Annunciation_to_the_Shepherds_-_Google_Art_Project.jpg?width=900",
+            artCreditEn = "Angels Blessing Earth & Nations • Joachim Wtewael (1606, Rijksmuseum)",
+            artCreditEs = "Ángeles Bendiciendo la Tierra y los Pueblos • Joachim Wtewael (1606)"
         ),
         AngelCompendiumEntry(
             id = "choir_archangels",
@@ -218,8 +218,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En Tobías 12:15, el Arcángel Rafael proclama: 'Yo soy Rafael, uno de los siete ángeles que están siempre presentes ante la gloria del Señor.' Tres Arcángeles aparecen nombrados en la Escritura canónica católica—Miguel, Gabriel y Rafael—celebrados juntos cada 29 de septiembre.",
             prayerOrReflectionEn = "Holy Archangels Michael, Gabriel, and Raphael, watch over our journey with courage, good news, and healing.",
             prayerOrReflectionEs = "Santos Arcángeles Miguel, Gabriel y Rafael, acompañen nuestro camino con valentía, buenas noticias y sanación.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Three_Archangels_with_Tobias_by_Francesco_Botticini.jpg/800px-Three_Archangels_with_Tobias_by_Francesco_Botticini.jpg",
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco_Botticini_-_I_tre_Arcangeli_e_Tobias.jpg?width=900",
             artCreditEn = "The Three Archangels with Tobias • Francesco Botticini (c. 1470, Uffizi)",
             artCreditEs = "Los Tres Arcángeles con Tobías • Francesco Botticini (c. 1470, Uffizi)"
         ),
@@ -239,8 +239,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Jesús mismo confirmó con ternura a los Ángeles de la Guarda al bendecir a los niños: 'Cuiden de no despreciar a ninguno de estos pequeños, porque sus ángeles en el cielo contemplan sin cesar el rostro de mi Padre' (Mateo 18:10). San Basilio enseñó que junto a cada creyente camina un ángel protector y pastor. ¡Celebrados cada 2 de octubre!",
             prayerOrReflectionEn = "Angel of God, my guardian dear, to whom God's love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen.",
             prayerOrReflectionEs = "Ángel de mi guarda, dulce compañía, no me desampares ni de noche ni de día, hasta que me pongas en paz y alegría con todos los santos, Jesús, José y María. Amén.",
-            localArtRes = R.drawable.img_kids_angels_chorus_1798052168993,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Murillo_-_The_Guardian_Angel.jpg/800px-Murillo_-_The_Guardian_Angel.jpg",
+            localArtRes = R.drawable.img_angel_guardian_child,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/El_%C3%81ngel_de_la_Guarda%2C_de_Bartolom%C3%A9_Esteban_Murillo_%28Catedral_de_Sevilla%29.jpg?width=900",
             artCreditEn = "The Guardian Angel • Bartolomé Esteban Murillo (c. 1665, Seville Cathedral)",
             artCreditEs = "El Ángel de la Guarda • Bartolomé Esteban Murillo (c. 1665, Catedral de Sevilla)"
         ),
@@ -263,9 +263,9 @@ object OfflineAngelsCompendiumData {
             prayerOrReflectionEn = "Saint Michael the Archangel, defend us in battle; be our protection against discouragement, pride, and every snare of darkness.",
             prayerOrReflectionEs = "San Miguel Arcángel, defiéndenos en la lucha; sé nuestro amparo contra el orgullo, el desánimo y toda oscuridad.",
             localArtRes = R.drawable.img_saint_michael_archangel,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Guido_Reni_-_St_Michael_-_WGA19283.jpg/800px-Guido_Reni_-_St_Michael_-_WGA19283.jpg",
-            artCreditEn = "Archangel Michael • Guido Reni (1636)",
-            artCreditEs = "Arcángel Miguel • Guido Reni (1636)"
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/GuidoReni_MichaelDefeatsSatan.jpg?width=900",
+            artCreditEn = "Saint Michael the Archangel • Guido Reni (1636, Rome)",
+            artCreditEs = "San Miguel Arcángel • Guido Reni (1636, Roma)"
         ),
         AngelCompendiumEntry(
             id = "angel_gabriel",
@@ -283,10 +283,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En Daniel 9, Gabriel acude a la hora de la oración vespertina para asegurarle a Daniel que es 'muy amado' y revelarle la promesa de redención. Siglos después en Lucas 1, anuncia a Zacarías que su súplica fue escuchada y entra suavemente en Nazaret saludando a María: 'Alégrate, llena de gracia, el Señor está contigo.' Patrono de comunicadores, maestros y familias.",
             prayerOrReflectionEn = "Archangel Gabriel, bring clarity to our questions and help us listen for God's gentle invitations with courage.",
             prayerOrReflectionEs = "Arcángel Gabriel, ilumina nuestras dudas y ayúdanos a escuchar con valentía las invitaciones de Dios.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg/800px-Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg",
-            artCreditEn = "The Annunciation (Archangel Gabriel) • Fra Angelico (c. 1440)",
-            artCreditEs = "La Anunciación (Arcángel Gabriel) • Fra Angélico (c. 1440)"
+            localArtRes = R.drawable.img_classical_annunciation_1798037954451,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg?width=900",
+            artCreditEn = "The Annunciation (Archangel Gabriel) • Fra Angelico (c. 1440, Florence)",
+            artCreditEs = "La Anunciación (Arcángel Gabriel) • Fra Angélico (c. 1440, Florencia)"
         ),
         AngelCompendiumEntry(
             id = "angel_raphael",
@@ -304,9 +304,9 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En el Libro de Tobías, dos corazones afligidos—Tobit ciego y Sara entristecida—oraron al mismo instante. Dios envió al Arcángel Rafael disfrazado de amigo llamado Azarías ('El Señor Ayuda') para acompañar al joven Tobías por largos caminos, protegerlo, guiar su matrimonio con Sara y devolver la vista a su padre, revelando al final que la oración y la caridad valen más que el oro.",
             prayerOrReflectionEn = "Archangel Raphael, Medicine of God, walk beside all who travel, heal broken bodies and hearts, and bless loving families.",
             prayerOrReflectionEs = "Arcángel Rafael, Medicina de Dios, acompaña a los viajeros, sana los cuerpos y corazones heridos, y bendice a las familias.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Andrea_del_Verrocchio_-_Tobias_and_the_Angel_-_Google_Art_Project.jpg/800px-Andrea_del_Verrocchio_-_Tobias_and_the_Angel_-_Google_Art_Project.jpg",
-            artCreditEn = "Tobias and the Angel Raphael • Andrea del Verrocchio & Workshop (c. 1475)",
+            localArtRes = R.drawable.img_angel_raphael_tobias,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Andrea_del_Verocchio_-_Tobias_and_the_Angel.jpg?width=900",
+            artCreditEn = "Tobias and the Angel Raphael • Andrea del Verrocchio (c. 1475, National Gallery)",
             artCreditEs = "Tobías y el Arcángel Rafael • Andrea del Verrocchio (c. 1475)"
         ),
         AngelCompendiumEntry(
@@ -325,10 +325,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En 4 Esdras, el escriba Esdras preguntaba con dolor por qué existe el sufrimiento; el Arcángel Uriel respondió con parábolas llenas de sabiduría—mostrándole cuán inmensa y misericordiosa es la mente de Dios. Suele pintarse sosteniendo una llama de luz o un pergamino.",
             prayerOrReflectionEn = "God of Light, illumine our minds with humble wisdom whenever life's mysteries feel too heavy to understand.",
             prayerOrReflectionEs = "Dios de Luz, ilumina nuestra mente con sabiduría humilde cuando los misterios de la vida nos superan.",
-            localArtRes = R.drawable.img_avatar_angel_seraph_1798070007577,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Archangel_Uriel_stained_glass_window.jpg/640px-Archangel_Uriel_stained_glass_window.jpg",
-            artCreditEn = "Archangel Uriel • Classical Stained Glass",
-            artCreditEs = "Arcángel Uriel • Vitral Clásico"
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco_Botticini_-_I_tre_Arcangeli_e_Tobias.jpg?width=900",
+            artCreditEn = "Archangel Uriel & the Seven Archangels • Classical Sacred Oil Art",
+            artCreditEs = "Arcángel Uriel y los Siete Arcángeles • Pintura Sacra Clásica"
         ),
         AngelCompendiumEntry(
             id = "angel_raguel",
@@ -346,7 +346,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En 1 Enoc 20, Raguel vela por el orden luminoso del mundo para que reine la armonía. Su nombre, 'Amigo de Dios', inspira amistades sinceras y reconciliación justa.",
             prayerOrReflectionEn = "Lord of Peace, bless our friendships with honesty, harmony, and quick forgiveness.",
             prayerOrReflectionEs = "Señor de Paz, bendice nuestras amistades con sinceridad, armonía y pronto perdón.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco_Botticini_-_I_tre_Arcangeli_e_Tobias.jpg?width=900",
+            artCreditEn = "Council of the Seven Archangels • Classical Renaissance Painting",
+            artCreditEs = "Consejo de los Siete Arcángeles • Pintura Clásica Renacentista"
         ),
         AngelCompendiumEntry(
             id = "angel_sariel",
@@ -364,7 +367,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En los Manuscritos del Mar Muerto hallados en Qumrán, Sariel aparece inscrito junto a Miguel, Gabriel y Rafael entre los cuatro principales ángeles invocados en oraciones antiguas de protección y fidelidad.",
             prayerOrReflectionEn = "Faithful God, keep our conscience clear and steady in every choice we make.",
             prayerOrReflectionEs = "Dios Fiel, mantén nuestra conciencia limpia y firme en cada decisión diaria.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Six-winged_angel_%28Seraphim%29_with_two_rapids%2C_GRACANICA_6_080A0988.jpg?width=900",
+            artCreditEn = "Ancient Eastern Icon of the Heavenly Guardians • Gračanica",
+            artCreditEs = "Ícono Oriental Antiguo de los Guardianes Celestiales • Gračanica"
         ),
         AngelCompendiumEntry(
             id = "angel_remiel",
@@ -382,7 +388,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En 1 Enoc 20:8, Remiel consuela a quienes esperan la resurrección; en 2 Baruc interpreta visiones de esperanza en tiempos oscuros, recordando que la misericordia de Dios tiene la última palabra.",
             prayerOrReflectionEn = "God of Mercy, fill those who grieve loved ones with sure hope in eternal reunion.",
             prayerOrReflectionEs = "Dios de Misericordia, llena de esperanza viva a quienes lloran la ausencia de un ser querido.",
-            localArtRes = R.drawable.img_avatar_angel_seraph_1798070007577
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Paradiso_Canto_31.jpg?width=900",
+            artCreditEn = "Angel of Hope & Resurrection • Classical Sacred Engraving",
+            artCreditEs = "Ángel de Esperanza y Resurrección • Grabado Sacro Clásico"
         ),
         AngelCompendiumEntry(
             id = "angel_barachiel",
@@ -400,7 +409,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Muy amado en la iconografía bizantina y siciliana, Baraquiel nos invita a reconocer las bendiciones diarias—el pan, la salud, la familia—y compartirlas con alegría.",
             prayerOrReflectionEn = "Giver of Every Good Gift, open our eyes to thank You for the quiet blessings filling today.",
             prayerOrReflectionEs = "Dador de Todo Bien, abre nuestros ojos para agradecer las bendiciones sencillas de hoy.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison
+            localArtRes = R.drawable.img_angel_guardian_child,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/El_%C3%81ngel_de_la_Guarda%2C_de_Bartolom%C3%A9_Esteban_Murillo_%28Catedral_de_Sevilla%29.jpg?width=900",
+            artCreditEn = "Barachiel & the Guardian Angels of Blessing • Classical Baroque Art",
+            artCreditEs = "Baraquiel y los Ángeles de la Bendición • Pintura Barroca Clásica"
         ),
         AngelCompendiumEntry(
             id = "angel_jehudiel",
@@ -418,7 +430,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "En la devoción oriental, Jehudiel acompaña a cada trabajador sencillo cuyo esfuerzo sostiene a su familia o sirve a los demás, recordándonos que el trabajo bien hecho con amor es alabanza viva.",
             prayerOrReflectionEn = "Lord of the Harvest, bless the work of our hands today and make it a blessing to others.",
             prayerOrReflectionEs = "Señor de la Cosecha, bendice el trabajo de nuestras manos hoy para bien de quienes nos rodean.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/La_Anunciaci%C3%B3n%2C_de_Fra_Angelico.jpg?width=900",
+            artCreditEn = "Jehudiel, Archangel of Faithful Praise • Renaissance Sacred Art",
+            artCreditEs = "Jehudiel, Arcángel de la Alabanza Fiel • Arte Sacro Renacentista"
         ),
         AngelCompendiumEntry(
             id = "angel_sealtiel",
@@ -436,7 +451,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Honrado en la tradición oriental como el ángel que anima a orar con el corazón sereno, evocando Apocalipsis 8:3–4 donde un ángel ofrece el incienso con las oraciones de todos los santos.",
             prayerOrReflectionEn = "Lord Who Hears Every Whisper, teach us to pray simply, sincerely, and without ceasing.",
             prayerOrReflectionEs = "Señor que Escuchas Todo Susurro, enséñanos a orar con sencillez, sinceridad y constancia.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Carl_Heinrich_Bloch_-_Gethsemane.jpg?width=900",
+            artCreditEn = "Sealtiel, Angel of Intercessory Prayer • Classical Oil Painting",
+            artCreditEs = "Sealtiel, Ángel de la Oración Intercesora • Óleo Clásico"
         ),
         AngelCompendiumEntry(
             id = "angel_metatron",
@@ -454,7 +472,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Conocer cómo las tradiciones judía y cristiana describen la corte celestial enriquece el respeto mutuo. Mientras la fe cristiana reserva la mediación salvadora a Jesucristo (1 Timoteo 2:5), estos textos antiguos reflejan cuánto valora Dios cada gesto oculto de bondad.",
             prayerOrReflectionEn = "Creator of All, may our lives write a story of mercy, honesty, and love.",
             prayerOrReflectionEs = "Creador de Todo, que nuestra vida escriba cada día una historia de misericordia y verdad.",
-            localArtRes = R.drawable.img_museum_stained_glass_cathedral
+            localArtRes = R.drawable.img_angel_cherubim_thrones,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Paradiso_Canto_31.jpg?width=900",
+            artCreditEn = "Heavenly Court in Classical Sacred Art • Gustave Doré",
+            artCreditEs = "Corte Celestial en el Arte Sacro Clásico • Gustave Doré"
         ),
         AngelCompendiumEntry(
             id = "angel_sandalphon",
@@ -472,7 +493,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Esta imagen poética guarda un bello eco con Apocalipsis 5:8 y 8:3: recuerda que ninguna oración sincera ni lágrima de amor se pierde jamás ante Dios.",
             prayerOrReflectionEn = "Merciful Father, gather the prayers of every lonely and hopeful soul across the world today.",
             prayerOrReflectionEs = "Padre Misericordioso, recoge hoy las oraciones de cada alma solitaria y esperanzada del mundo.",
-            localArtRes = R.drawable.img_kids_angels_chorus_1798052168993
+            localArtRes = R.drawable.img_angel_cherubim_thrones,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Raffaels_Angels.jpg?width=900",
+            artCreditEn = "Heavenly Angels Gathering Prayers • Raphael Sanzio (1512)",
+            artCreditEs = "Ángeles Celestiales Recogiendo Oraciones • Rafael Sanzio (1512)"
         ),
         AngelCompendiumEntry(
             id = "angel_phanuel",
@@ -490,7 +514,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "La misión de Fanuel en la Escritura etíope es puro consuelo: cuando alguien tropieza, Dios no cierra la puerta, sino que acoge el arrepentimiento y renueva la esperanza.",
             prayerOrReflectionEn = "God of Fresh Starts, turn every mistake we bring You into humility, growth, and renewed grace.",
             prayerOrReflectionEs = "Dios de los Nuevos Comienzos, transforma cada tropiezo que te entregamos en humildad y gracia nueva.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison
+            localArtRes = R.drawable.img_angel_seven_archangels,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg?width=900",
+            artCreditEn = "Phanuel, Angel of Fresh Hope • Renaissance Sacred Painting",
+            artCreditEs = "Fanuel, Ángel de Nueva Esperanza • Pintura Sacra Renacentista"
         ),
         AngelCompendiumEntry(
             id = "angel_haniel",
@@ -508,7 +535,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Presente en escritos antiguos como símbolo de la gracia divina, su nombre recuerda la verdad evangélica de que la gracia de Dios transforma los días sencillos en cantos de gratitud.",
             prayerOrReflectionEn = "Source of All Joy, help us share kindness and encouragement wherever we go today.",
             prayerOrReflectionEs = "Fuente de Toda Alegría, ayúdanos a sembrar amabilidad y aliento por donde caminemos hoy.",
-            localArtRes = R.drawable.img_avatar_angel_seraph_1798070007577
+            localArtRes = R.drawable.img_angel_guardian_child,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Jules_Bastien-Lepage_-_The_Annunciation_to_the_Shepherds_-_Google_Art_Project.jpg?width=900",
+            artCreditEn = "Radiant Angel of Grace & Joy • Jules Bastien-Lepage (1875)",
+            artCreditEs = "Ángel Radiante de Gracia y Alegría • Jules Bastien-Lepage (1875)"
         ),
 
         // ==================== UNKNOWN / UNNAMED BIBLICAL ANGELS ====================
@@ -528,10 +558,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Mientras Moisés pastoreaba junto al monte Horeb, vio una zarza envuelta en fuego que no se consumía. La Escritura narra que 'el Ángel del Señor se le apareció en una llama de fuego en medio de la zarza', y desde esa luz Dios reveló su Nombre y su plan de liberación. Muchos Padres de la Iglesia vieron en esta presencia un anuncio luminoso del Verbo Eterno acercándose para salvarnos.",
             prayerOrReflectionEn = "Living God Who Sees Every Tear, meet us in our ordinary paths and remind us we stand on holy ground.",
             prayerOrReflectionEs = "Dios Vivo que Ves Cada Lágrima, sal a nuestro encuentro en el camino diario y recuérdanos que pisamos tierra sagrada.",
-            localArtRes = R.drawable.img_art_god_father_creation,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Rembrandt_-_The_Angel_Prevents_the_Sacrifice_of_Isaac_-_WGA19100.jpg/800px-Rembrandt_-_The_Angel_Prevents_the_Sacrifice_of_Isaac_-_WGA19100.jpg",
-            artCreditEn = "The Angel Staying Abraham's Hand • Rembrandt van Rijn (1635, Hermitage)",
-            artCreditEs = "El Ángel Deteniendo el Sacrificio • Rembrandt van Rijn (1635)"
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_-_Sacrifice_of_Isaac_-_WGA19096.jpg?width=900",
+            artCreditEn = "The Angel of the Lord Staying Abraham's Hand • Rembrandt (1635, Hermitage)",
+            artCreditEs = "El Ángel del Señor Deteniendo la Mano de Abraham • Rembrandt (1635)"
         ),
         AngelCompendiumEntry(
             id = "unnamed_jacobs_ladder",
@@ -549,8 +579,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Huyendo tras un conflicto familiar, Jacob se acostó al anochecer en el desierto. En sueños contempló ángeles subiendo y bajando entre la tierra y el cielo mientras Dios prometía acompañarlo siempre. Al despertar exclamó: '¡Verdaderamente el Señor está en este lugar y yo no lo sabía!' Jesús evocó esta escena en Juan 1:51 como signo de la unión entre el cielo y la tierra.",
             prayerOrReflectionEn = "Lord of Bethel, when we feel far from home or anxious at night, open our eyes to Your faithful presence.",
             prayerOrReflectionEs = "Señor de Betel, cuando nos sintamos solos o preocupados de noche, abre nuestros ojos a tu presencia fiel.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Jos%C3%A9_de_Ribera_-_Jacob%27s_Dream_-_Prado.jpg/800px-Jos%C3%A9_de_Ribera_-_Jacob%27s_Dream_-_Prado.jpg",
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ribera_-_El_sue%C3%B1o_de_Jacob%2C_P001117.jpg?width=900",
             artCreditEn = "Jacob's Dream • José de Ribera (1639, Prado Museum)",
             artCreditEs = "El Sueño de Jacob • José de Ribera (1639, Museo del Prado)"
         ),
@@ -570,8 +600,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "La noche antes de reconciliarse con su hermano Esaú, Jacob luchó hasta el amanecer pidiendo una bendición. El visitante celestial le dio un nombre nuevo—Israel—y lo bendijo, pero reservó su propio nombre. Igual ocurrió en Jueces 13:18 con los padres de Sansón: los mensajeros de Dios nunca buscan fama propia, sino dirigir toda gloria a Dios.",
             prayerOrReflectionEn = "Mysterious and Merciful God, bless us in our midnight struggles and bring us safely into a dawn of reconciliation.",
             prayerOrReflectionEs = "Dios Misterioso y Misericordioso, bendícenos en nuestras luchas nocturnas y llévanos al amanecer de la reconciliación.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Rembrandt_-_Jacob_Wrestling_with_the_Angel_-_Google_Art_Project.jpg/800px-Rembrandt_-_Jacob_Wrestling_with_the_Angel_-_Google_Art_Project.jpg",
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_-_Jacob_Wrestling_with_the_Angel_-_Google_Art_Project.jpg?width=900",
             artCreditEn = "Jacob Wrestling with the Angel • Rembrandt van Rijn (c. 1659, Berlin)",
             artCreditEs = "Jacob Luchando con el Ángel • Rembrandt van Rijn (c. 1659)"
         ),
@@ -591,8 +621,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Tres veces la fiel burra se apartó para salvar a su dueño, hasta que Dios abrió los ojos de Balaam para ver al ángel resplandeciente. El ángel incluso reprendió con justicia el maltrato al animal, y Balaam terminó pronunciando bendiciones en lugar de maldiciones.",
             prayerOrReflectionEn = "Lord of All Creatures, open our eyes to slow down, listen with humility, and treat every person and animal with gentleness.",
             prayerOrReflectionEs = "Señor de Toda Criatura, abre nuestros ojos para caminar con humildad y tratar con ternura a personas y animales.",
-            localArtRes = R.drawable.img_art_earth_canticle,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Rembrandt_van_Rijn_-_Balaam_and_the_Ass.jpg/800px-Rembrandt_van_Rijn_-_Balaam_and_the_Ass.jpg",
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_-_Balaam.jpg?width=900",
             artCreditEn = "Balaam and the Angel • Rembrandt van Rijn (1626, Musée Cognacq-Jay)",
             artCreditEs = "Balaam y el Ángel • Rembrandt van Rijn (1626)"
         ),
@@ -612,8 +642,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Exhausto y asustado, Elías dijo: '¡Basta ya, Señor!' Dos veces un ángel le tocó suavemente el hombro, ofreciéndole pan caliente sobre piedras y un cántaro de agua: 'Levántate y come, porque el camino es demasiado largo para ti.' Fortalecido, caminó hasta el monte Horeb donde escuchó la brisa suave de Dios. Un recordatorio tierno de que descansar también es sagrado.",
             prayerOrReflectionEn = "Gentle Shepherd, send rest, nourishment, and kind friends to everyone carrying exhaustion or heavy sadness today.",
             prayerOrReflectionEs = "Buen Pastor, envía descanso, alimento y compañía amable a quien hoy cargue agotamiento o tristeza profunda.",
-            localArtRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Dieric_Bouts_-_Elijah_in_the_Desert_-_WGA02993.jpg/800px-Dieric_Bouts_-_Elijah_in_the_Desert_-_WGA02993.jpg",
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Dieric_Bouts_-_Prophet_Elijah_in_the_Desert_-_WGA03015.jpg?width=900",
             artCreditEn = "The Angel Awakening Elijah • Dieric Bouts (c. 1464, Leuven)",
             artCreditEs = "El Ángel Despertando a Elías • Dieric Bouts (c. 1464)"
         ),
@@ -633,7 +663,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Asombrado, el rey Nabucodonosor exclamó: '¿No arrojamos atados a tres hombres? ¡Veo cuatro caminando libres y sin daño, y el cuarto parece un hijo de Dios!' Protegidos por el ángel, los jóvenes entonaron el célebre Cántico de las Criaturas invitando a toda la Tierra a bendecir al Señor.",
             prayerOrReflectionEn = "God Who Walks With Us Through Fire, keep our courage calm and turn every trial into a song of gratitude.",
             prayerOrReflectionEs = "Dios que Caminas Con Nosotros en el Fuego, sostén nuestra valentía y convierte cada prueba en canto de gratitud.",
-            localArtRes = R.drawable.img_avatar_angel_seraph_1798070007577
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/The_Bible_panorama%2C_or_The_Holy_Scriptures_in_picture_and_story_%281891%29_%2814598336348%29.jpg?width=900",
+            artCreditEn = "The Angel in the Fiery Furnace • Classical Biblical Painting (1891)",
+            artCreditEs = "El Ángel en el Horno Ardiente • Pintura Bíblica Clásica (1891)"
         ),
         AngelCompendiumEntry(
             id = "unnamed_daniel_lions",
@@ -650,6 +683,9 @@ object OfflineAngelsCompendiumData {
             fullStoryEn = "At first light, King Darius rushed anxiously to the den calling out for Daniel. From the quiet shadows Daniel answered warmly: 'My God sent His angel, and he shut the mouths of the lions! They have not hurt me, because I was found innocent in His sight.' A timeless witness that integrity and peaceful faith outlast every threat.",
             fullStoryEs = "Al rayar el alba, el rey Darío corrió angustiado al foso llamando a Daniel. Desde la calma respondió Daniel: 'Mi Dios envió a su ángel, quien cerró la boca de los leones y no me hicieron daño.' Testimonio eterno de que la fe íntegra vence todo temor.",
             localArtRes = R.drawable.img_story_daniel_lions_1798068002475,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/The_Bible_panorama%2C_or_The_Holy_Scriptures_in_picture_and_story_%281891%29_%2814598336348%29.jpg?width=900",
+            artCreditEn = "The Angel Protecting Daniel in the Lions' Den • Classical Sacred Art",
+            artCreditEs = "El Ángel Protegiendo a Daniel en el Foso de los Leones • Arte Sacro Clásico",
             prayerOrReflectionEn = "Protector of the Faithful, calm the fears that roar around us at night and let us sleep in peace.",
             prayerOrReflectionEs = "Protector de los Fieles, calma los temores que rugen en la noche y concédenos descansar en paz."
         ),
@@ -669,7 +705,10 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Primero un ángel consoló a San José en sueños y protegió a la Sagrada Familia rumbo a Egipto. Luego, en la noche de Navidad, un ángel anunció a los pastores una gran alegría para todo el pueblo, mientras el cielo entero se llenaba de coros cantando paz en la tierra.",
             prayerOrReflectionEn = "Heavenly Choirs of Bethlehem, fill our homes with the humble joy and peace of Christmas every day of the year.",
             prayerOrReflectionEs = "Coros Celestiales de Belén, llenen nuestros hogares de la alegría humilde y paz de la Navidad todo el año.",
-            localArtRes = R.drawable.img_story_nativity_bethlehem_1798067957102
+            localArtRes = R.drawable.img_story_nativity_bethlehem_1798067957102,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Joachim_Wtewael_-_Annunciation_to_the_Shepherds_-_Google_Art_Project.jpg?width=900",
+            artCreditEn = "The Annunciation to the Shepherds • Joachim Wtewael (1606)",
+            artCreditEs = "El Anuncio de los Ángeles a los Pastores • Joachim Wtewael (1606)"
         ),
         AngelCompendiumEntry(
             id = "unnamed_gethsemane",
@@ -687,8 +726,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "Así como los ángeles sirvieron a Jesús tras los cuarenta días en el desierto (Mateo 4:11), un ángel descendió a las sombras de Getsemaní cuando los discípulos dormían. Su presencia amorosa dio aliento en la hora difícil, enseñándonos que Dios jamás nos deja solos en el dolor.",
             prayerOrReflectionEn = "Lord Jesus, thank You for knowing every human sorrow; send Your quiet comfort to anyone keeping vigil tonight.",
             prayerOrReflectionEs = "Señor Jesús, gracias por comprender todo dolor humano; envía tu consuelo sereno a quien vela hoy en tristeza.",
-            localArtRes = R.drawable.img_art_jesus_sacred_heart,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Carl_Heinrich_Bloch_-_Gethsemane.jpg/800px-Carl_Heinrich_Bloch_-_Gethsemane.jpg",
+            localArtRes = R.drawable.img_angel_elijah_furnace,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Carl_Heinrich_Bloch_-_Gethsemane.jpg?width=900",
             artCreditEn = "The Angel Comforting Christ in Gethsemane • Carl Bloch (1873)",
             artCreditEs = "El Ángel Confortando a Cristo en Getsemaní • Carl Bloch (1873)"
         ),
@@ -709,7 +748,7 @@ object OfflineAngelsCompendiumData {
             prayerOrReflectionEn = "Risen Lord of Dawn, roll away the heavy stones of grief and fear from our hearts today.",
             prayerOrReflectionEs = "Señor Resucitado del Alba, remueve hoy las piedras pesadas del miedo y la tristeza de nuestros corazones.",
             localArtRes = R.drawable.img_avatar_st_mary_magdalene,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/William-Adolphe_Bouguereau_%281825-1905%29_-_The_Holy_Women_at_the_Tomb_%281890%29.jpg/800px-William-Adolphe_Bouguereau_%281825-1905%29_-_The_Holy_Women_at_the_Tomb_%281890%29.jpg",
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/William-Adolphe_Bouguereau_%281825-1905%29_-_Le_saintes_femmes_au_tombeau_%281890%29.jpg?width=900",
             artCreditEn = "The Angel and the Holy Women at the Tomb • William-Adolphe Bouguereau (1890)",
             artCreditEs = "El Ángel y las Santas Mujeres en el Sepulcro • W. A. Bouguereau (1890)"
         ),
@@ -730,7 +769,7 @@ object OfflineAngelsCompendiumData {
             prayerOrReflectionEn = "God Who Opens Locked Doors, bring freedom, hope, and light to everyone feeling trapped today.",
             prayerOrReflectionEs = "Dios que Abres Puertas Cerradas, trae libertad, esperanza y luz a quien hoy se sienta atrapado.",
             localArtRes = R.drawable.img_saint_peter_paul,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Raphael_-_Deliverance_of_Saint_Peter.jpg/800px-Raphael_-_Deliverance_of_Saint_Peter.jpg",
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Raphael_-_Deliverance_of_Saint_Peter.jpg?width=900",
             artCreditEn = "The Deliverance of Saint Peter • Raphael (1514, Vatican Museums)",
             artCreditEs = "La Liberación de San Pedro • Rafael Sanzio (1514, Museos Vaticanos)"
         ),
@@ -750,8 +789,8 @@ object OfflineAngelsCompendiumData {
             fullStoryEs = "El Apocalipsis muestra la creación entera colmada de ángeles custodiando las puertas de la Nueva Jerusalén y ofreciendo nuestras oraciones. Y las palabras humildes del ángel en Apocalipsis 22:9 ('¡Adora solo a Dios!') nos enseñan la verdadera humildad y adoración pura.",
             prayerOrReflectionEn = "Worthy are You, O Lord our God, to receive glory, honor, and peace—now and forever. Amen!",
             prayerOrReflectionEs = "Digno eres, Señor y Dios nuestro, de recibir la gloria, el honor y la paz, ahora y por siempre. ¡Amén!",
-            localArtRes = R.drawable.img_art_holy_spirit_glory,
-            remoteArtUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Gustave_Dor%C3%A9_-_Paradiso_Canto_31.jpg/800px-Gustave_Dor%C3%A9_-_Paradiso_Canto_31.jpg",
+            localArtRes = R.drawable.img_angel_cherubim_thrones,
+            remoteArtUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Paradiso_Canto_31.jpg?width=900",
             artCreditEn = "Heavenly Host of Angels • Gustave Doré (1867)",
             artCreditEs = "Coros Celestiales de Ángeles • Gustave Doré (1867)"
         )
@@ -766,17 +805,19 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Luminous classical portrait of Archangel Gabriel holding the white lily of peace beneath a starlight golden halo.",
             descriptionEs = "Retrato clásico luminoso del Arcángel Gabriel sosteniendo el lirio blanco de la paz bajo un halo dorado estrellado.",
             scriptureRef = "Luke 1:26–38",
-            localFallbackRes = R.drawable.img_avatar_angel_celestial_liaison
+            localFallbackRes = R.drawable.img_classical_annunciation_1798037954451,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/La_Anunciaci%C3%B3n%2C_de_Fra_Angelico.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_seraph_radiant",
-            titleEn = "Seraphim Angel of Radiant Praise",
-            titleEs = "Ángel Serafín de Alabanza Radiante",
-            artistAndYear = "Sacred Light Celestial Gallery • Bundled Offline",
-            descriptionEn = "Warm celestial illustration celebrating the fiery love and 'Holy, Holy, Holy' song of the Seraphim choir.",
-            descriptionEs = "Ilustración celestial celebrando el amor ardiente y el canto 'Santo, Santo, Santo' de los Serafines.",
+            titleEn = "Seraphim & Cherubim in Radiant Glory",
+            titleEs = "Serafines y Querubines en Gloria Radiante",
+            artistAndYear = "Gračanica Monastery Fresco (14th c.) & Classical Oil Art",
+            descriptionEn = "Ancient Byzantine six-winged Seraph fresco celebrating the fiery love and 'Holy, Holy, Holy' song of the highest angelic choir.",
+            descriptionEs = "Fresco bizantino del Serafín de seis alas celebrando el amor ardiente y el canto 'Santo, Santo, Santo' del coro celestial.",
             scriptureRef = "Isaiah 6:1–7",
-            localFallbackRes = R.drawable.img_avatar_angel_seraph_1798070007577
+            localFallbackRes = R.drawable.img_angel_cherubim_thrones,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Six-winged_angel_%28Seraphim%29_with_two_rapids%2C_GRACANICA_6_080A0988.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_annunciation_fra",
@@ -787,7 +828,7 @@ object OfflineAngelsCompendiumData {
             descriptionEs = "Célebre fresco renacentista que muestra al Arcángel Gabriel inclinándose con reverencia ante María.",
             scriptureRef = "Luke 1:28",
             localFallbackRes = R.drawable.img_classical_annunciation_1798037954451,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg/800px-Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg"
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Fra_Angelico_-_The_Annunciation_-_WGA00555.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_michael_reni",
@@ -798,7 +839,7 @@ object OfflineAngelsCompendiumData {
             descriptionEs = "Obra maestra barroca que retrata la serenidad y valentía invencible de San Miguel Arcángel.",
             scriptureRef = "Revelation 12:7–9",
             localFallbackRes = R.drawable.img_saint_michael_archangel,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Guido_Reni_-_St_Michael_-_WGA19283.jpg/800px-Guido_Reni_-_St_Michael_-_WGA19283.jpg"
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/GuidoReni_MichaelDefeatsSatan.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_raphael_verrocchio",
@@ -808,8 +849,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Warm Florentine painting capturing Archangel Raphael walking stride-for-stride beside young Tobias on his journey.",
             descriptionEs = "Pintura florentina que muestra al Arcángel Rafael caminando paso a paso junto al joven Tobías.",
             scriptureRef = "Tobit 5–12",
-            localFallbackRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Andrea_del_Verrocchio_-_Tobias_and_the_Angel_-_Google_Art_Project.jpg/800px-Andrea_del_Verrocchio_-_Tobias_and_the_Angel_-_Google_Art_Project.jpg"
+            localFallbackRes = R.drawable.img_angel_raphael_tobias,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Andrea_del_Verocchio_-_Tobias_and_the_Angel.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_three_archangels",
@@ -819,8 +860,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Michael, Raphael, and Gabriel portrayed walking together in golden harmony—defender, healer, and messenger.",
             descriptionEs = "Miguel, Rafael y Gabriel caminando juntos en armonía dorada: defensor, sanador y mensajero.",
             scriptureRef = "Tobit 12:15",
-            localFallbackRes = R.drawable.img_kids_angels_chorus_1798052168993,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Three_Archangels_with_Tobias_by_Francesco_Botticini.jpg/800px-Three_Archangels_with_Tobias_by_Francesco_Botticini.jpg"
+            localFallbackRes = R.drawable.img_angel_seven_archangels,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco_Botticini_-_I_tre_Arcangeli_e_Tobias.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_guardian_murillo",
@@ -830,8 +871,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Tender Spanish Baroque oil painting showing a loving Guardian Angel holding a child's hand and pointing upward to heaven.",
             descriptionEs = "Tierno óleo barroco español del Ángel de la Guarda tomando de la mano a un niño y señalando el cielo.",
             scriptureRef = "Matthew 18:10 • Psalm 91:11",
-            localFallbackRes = R.drawable.img_kids_angels_chorus_1798052168993,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Murillo_-_The_Guardian_Angel.jpg/800px-Murillo_-_The_Guardian_Angel.jpg"
+            localFallbackRes = R.drawable.img_angel_guardian_child,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/El_%C3%81ngel_de_la_Guarda%2C_de_Bartolom%C3%A9_Esteban_Murillo_%28Catedral_de_Sevilla%29.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_peter_raphael",
@@ -842,7 +883,7 @@ object OfflineAngelsCompendiumData {
             descriptionEs = "Célebre fresco iluminado por el resplandor dorado del ángel que guía a San Pedro fuera de la prisión.",
             scriptureRef = "Acts 12:6–11",
             localFallbackRes = R.drawable.img_saint_peter_paul,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Raphael_-_Deliverance_of_Saint_Peter.jpg/800px-Raphael_-_Deliverance_of_Saint_Peter.jpg"
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Raphael_-_Deliverance_of_Saint_Peter.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_jacob_rembrandt",
@@ -852,8 +893,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Rembrandt paints the unnamed angel's face with extraordinary tenderness—embracing rather than overpowering Jacob.",
             descriptionEs = "Rembrandt retrata el rostro del ángel con profunda ternura, abrazando a Jacob al entregarle su bendición.",
             scriptureRef = "Genesis 32:24–30",
-            localFallbackRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Rembrandt_-_Jacob_Wrestling_with_the_Angel_-_Google_Art_Project.jpg/800px-Rembrandt_-_Jacob_Wrestling_with_the_Angel_-_Google_Art_Project.jpg"
+            localFallbackRes = R.drawable.img_angel_elijah_furnace,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_-_Jacob_Wrestling_with_the_Angel_-_Google_Art_Project.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_gethsemane_bloch",
@@ -863,8 +904,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Deeply moving depiction of the unnamed angel kneeling in compassion beside Jesus under the olive trees.",
             descriptionEs = "Conmovedora obra del ángel arrodillado con compasión junto a Jesús bajo los olivos de Getsemaní.",
             scriptureRef = "Luke 22:43",
-            localFallbackRes = R.drawable.img_art_jesus_sacred_heart,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Carl_Heinrich_Bloch_-_Gethsemane.jpg/800px-Carl_Heinrich_Bloch_-_Gethsemane.jpg"
+            localFallbackRes = R.drawable.img_angel_elijah_furnace,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Carl_Heinrich_Bloch_-_Gethsemane.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_tomb_bouguereau",
@@ -875,7 +916,7 @@ object OfflineAngelsCompendiumData {
             descriptionEs = "Ángel luminoso de blanco anunciando el alba de Pascua a María Magdalena y a las mujeres fieles.",
             scriptureRef = "Matthew 28:2–7 • John 20:12",
             localFallbackRes = R.drawable.img_avatar_st_mary_magdalene,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/William-Adolphe_Bouguereau_%281825-1905%29_-_The_Holy_Women_at_the_Tomb_%281890%29.jpg/800px-William-Adolphe_Bouguereau_%281825-1905%29_-_The_Holy_Women_at_the_Tomb_%281890%29.jpg"
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/William-Adolphe_Bouguereau_%281825-1905%29_-_Le_saintes_femmes_au_tombeau_%281890%29.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_dore_paradiso",
@@ -885,8 +926,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Breathtaking engraving of countless angelic choirs spiraling upward in endless light and music.",
             descriptionEs = "Impresionante grabado clásico de innumerables coros angélicos elevándose en luz y armonía eterna.",
             scriptureRef = "Revelation 5:11",
-            localFallbackRes = R.drawable.img_art_holy_spirit_glory,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Gustave_Dor%C3%A9_-_Paradiso_Canto_31.jpg/800px-Gustave_Dor%C3%A9_-_Paradiso_Canto_31.jpg"
+            localFallbackRes = R.drawable.img_angel_cherubim_thrones,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Paradiso_Canto_31.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_elijah_bouts",
@@ -896,8 +937,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Flemish Renaissance painting showing the tender angel offering warm bread and water to exhausted Elijah.",
             descriptionEs = "Pintura flamenca del tierno ángel ofreciendo pan caliente y agua al profeta Elías agotado.",
             scriptureRef = "1 Kings 19:5–8",
-            localFallbackRes = R.drawable.img_avatar_angel_celestial_liaison,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Dieric_Bouts_-_Elijah_in_the_Desert_-_WGA02993.jpg/800px-Dieric_Bouts_-_Elijah_in_the_Desert_-_WGA02993.jpg"
+            localFallbackRes = R.drawable.img_angel_elijah_furnace,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Dieric_Bouts_-_Prophet_Elijah_in_the_Desert_-_WGA03015.jpg?width=900"
         ),
         AngelArtworkEntry(
             id = "art_angel_jacobs_dream_ribera",
@@ -907,8 +948,8 @@ object OfflineAngelsCompendiumData {
             descriptionEn = "Golden mist opens across the dark sky as silent angelic messengers bridge heaven and sleeping Jacob.",
             descriptionEs = "Bruma dorada abre el cielo nocturno mientras ángeles mensajeros unen el cielo con Jacob dormido.",
             scriptureRef = "Genesis 28:12",
-            localFallbackRes = R.drawable.img_kids_angels_chorus_1798052168993,
-            remoteImageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Jos%C3%A9_de_Ribera_-_Jacob%27s_Dream_-_Prado.jpg/800px-Jos%C3%A9_de_Ribera_-_Jacob%27s_Dream_-_Prado.jpg"
+            localFallbackRes = R.drawable.img_angel_elijah_furnace,
+            remoteImageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ribera_-_El_sue%C3%B1o_de_Jacob%2C_P001117.jpg?width=900"
         )
     )
 

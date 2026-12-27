@@ -1,8 +1,8 @@
 {
   "appName": "Sacred Light",
   "packageId": "com.aistudio.sacredlight.vkpqrm",
-  "versionCode": 27,
-  "versionName": "27.0",
+  "versionCode": 28,
+  "versionName": "28.0",
   "updatedAt": "2026-12-27",
   "developerEmail": "chovetito12@gmail.com",
   "privacyPolicyPath": "docs/privacy-policy.html",
@@ -23,11 +23,14 @@
     "intercessorPetitionsCount": 36,
     "signLanguageAvatarsCount": 42,
     "companionAvatarsCount": 32,
+    "midiInstrumentsCount": 18,
+    "midiSequencerTracksCount": 4,
+    "curatedRealChoirOrchestraCount": 24,
     "treasuryTabsCount": 25,
     "kidsGardenTabsCount": 7
   },
-  "latestReleaseHeadlineEn": "Daily Gospel & Reflection, Word-Synced 0.8x Switchable Sign Language Avatars (42 Avatars & Liaisons), Angels Sanctuary, 9 Optional Section Liaisons, Complete 4-Part Catholic Catechism & 4 Sacraments Prep, 42 Home Handbooks + Step Diagrams, Authentic Hymn Melodies + Offline MP3/OGG Audio, 190 Offline World Bibles, Bible Verse Chapter/Verse Speech Fix & Fluid Natural AI Voices.",
-  "latestReleaseHeadlineEs": "Evangelio y Reflexión Diaria, Avatar de Señas Sincronizado (0.8x) Intercambiable con 42 Avatares y Guías, Santuario de Ángeles, 9 Guías de Sección Removibles, Catecismo Católico Completo y 4 Sacramentos, 42 Manuales del Hogar con Diagramas, Melodías Reales + MP3/OGG Offline, 190 Biblias Mundiales, Pronunciación Bíblica Corregida y Voces IA Fluidas.",
+  "latestReleaseHeadlineEn": "Authentic Little Kids & Infant Jesus Voices (EN & ES), Mexican & American Spanish Accents, Real Human Choirs & Symphony Orchestras (Live Stream + Offline Downloads), 4-Track 18-Instrument MIDI Sequencer & Orchestral Arranger (.MID Export), and Matched Classical Museum Paintings for Every Angel.",
+  "latestReleaseHeadlineEs": "Voces Infantiles Reales para Niños, Niñas y Divino Niño Jesús (EN/ES), Acentos Mexicano y Estadounidense en Español, Coros y Orquestas Sinfónicas Reales (En Vivo + Offline), Secuenciador MIDI de 4 Pistas y 18 Instrumentos (.MID), y Pinturas Clásicas Reales para Cada Ángel.",
   "sectionLiaisons": [
     { "id": "liaison_guadalupe", "name": "Our Lady of Guadalupe", "section": "Catechism & Faith Formation", "voice": "Warm Feminine EN/ES" },
     { "id": "liaison_therese_homeschool", "name": "Saint Thérèse of Lisieux", "section": "K-6 Family Homeschool", "voice": "Gentle Feminine EN/ES" },

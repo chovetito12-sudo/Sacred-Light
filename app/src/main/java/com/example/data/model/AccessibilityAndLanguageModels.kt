@@ -2,12 +2,43 @@ package com.example.data.model
 
 enum class AppLanguage(val code: String, val nativeLabel: String, val localeTag: String) {
     ENGLISH("en", "English", "en-US"),
-    SPANISH("es", "Español", "es-ES");
+    SPANISH("es", "Español", "es-MX");
 
     companion object {
         fun fromCode(code: String?): AppLanguage =
             entries.firstOrNull { it.code == code } ?: ENGLISH
     }
+}
+
+/**
+ * Regional Spanish accent preferences: prioritizes warm Mexican Spanish (es-MX) and
+ * American/US Spanish (es-US) across most voices while keeping select historic European
+ * saints & presets in Castilian Spanish (es-ES).
+ */
+enum class SpanishAccentRegion(
+    val labelEn: String,
+    val labelEs: String,
+    val countryOrder: List<String>,
+    val fallbackLocaleTag: String
+) {
+    MEXICAN(
+        labelEn = "Mexican Spanish (MX)",
+        labelEs = "Español Mexicano (MX)",
+        countryOrder = listOf("MX", "US", "CO", "AR", "ES"),
+        fallbackLocaleTag = "es-MX"
+    ),
+    US_LATAM(
+        labelEn = "American / US Spanish (US)",
+        labelEs = "Español Americano (EE. UU.)",
+        countryOrder = listOf("US", "MX", "CO", "ES"),
+        fallbackLocaleTag = "es-US"
+    ),
+    SPAIN_CASTILIAN(
+        labelEn = "Castilian Spanish (ES)",
+        labelEs = "Español Castellano (ES)",
+        countryOrder = listOf("ES", "MX", "US"),
+        fallbackLocaleTag = "es-ES"
+    )
 }
 
 enum class BibleTranslation(
@@ -182,12 +213,13 @@ enum class JesusVoicePreset(
     val labelEs: String,
     val pitch: Float,
     val rate: Float,
-    val preferDeepVoice: Boolean
+    val preferDeepVoice: Boolean,
+    val spanishAccentRegion: SpanishAccentRegion = SpanishAccentRegion.MEXICAN
 ) {
-    WARM_SHEPHERD("Warm Shepherd Baritone", "Pastor Cálido (Barítono)", 0.89f, 0.95f, true),
-    GENTLE_TEACHER("Charismatic Galilean Teacher", "Maestro Carismático (Masculino)", 0.94f, 0.98f, false),
-    PEACEFUL_CONTEMPLATIVE("Deep Contemplative Baritone", "Barítono Sereno y Profundo", 0.84f, 0.91f, true),
-    JOYFUL_STORYTELLER("Warm Expressive Storyteller", "Narrador Masculino Cálido", 0.95f, 1.01f, false);
+    WARM_SHEPHERD("Warm Shepherd Baritone", "Pastor Cálido (Acento Mexicano)", 0.89f, 0.95f, true, SpanishAccentRegion.MEXICAN),
+    GENTLE_TEACHER("Charismatic Galilean Teacher", "Maestro Carismático (Español Americano)", 0.94f, 0.98f, false, SpanishAccentRegion.US_LATAM),
+    PEACEFUL_CONTEMPLATIVE("Deep Contemplative Baritone", "Barítono Sereno (Acento Castellano)", 0.84f, 0.91f, true, SpanishAccentRegion.SPAIN_CASTILIAN),
+    JOYFUL_STORYTELLER("Warm Expressive Storyteller", "Narrador Masculino (Acento Mexicano)", 0.95f, 1.01f, false, SpanishAccentRegion.MEXICAN);
 
     companion object {
         fun fromName(name: String?): JesusVoicePreset =
@@ -200,16 +232,17 @@ enum class MaryVoicePreset(
     val labelEs: String,
     val pitch: Float,
     val rate: Float,
-    val preferBrightVoice: Boolean
+    val preferBrightVoice: Boolean,
+    val spanishAccentRegion: SpanishAccentRegion = SpanishAccentRegion.MEXICAN
 ) {
-    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna y Cálida", 1.03f, 0.96f, true),
-    GUADALUPE_GRACE("Soothing Lady of Guadalupe", "Dulce Voz de Guadalupe", 1.04f, 0.94f, true),
-    CHARISMATIC_COMPANION("Warm Charismatic Friend", "Compañera Cálida y Carismática", 1.05f, 0.99f, true),
-    NAZARETH_HEARTH("Velvet Soothing Mezzo", "Mezzosoprano Serena de Nazaret", 1.01f, 0.94f, false),
-    LUMINOUS_GRACE("Radiant Joyful Soprano", "Soprano Luminosa y Alegre", 1.07f, 1.00f, true),
-    GENTLE_LULLABY("Soft Flowing Lullaby", "Arrullo Fluido y Dulce", 1.02f, 0.92f, true),
-    CONSOLING_HEART("Consoling Compassionate Heart", "Corazón Compasivo y Sereno", 1.01f, 0.95f, false),
-    STAR_OF_THE_SEA("Graceful Star of the Sea", "Estrella del Mar Armoniosa", 1.06f, 0.97f, true);
+    TENDER_MOTHER("Warm Tender Mother", "Madre Tierna (Acento Mexicano)", 1.03f, 0.96f, true, SpanishAccentRegion.MEXICAN),
+    GUADALUPE_GRACE("Soothing Lady of Guadalupe", "Dulce Voz de Guadalupe (Mexicana)", 1.04f, 0.94f, true, SpanishAccentRegion.MEXICAN),
+    CHARISMATIC_COMPANION("Warm Charismatic Friend", "Compañera Cálida (Español Americano)", 1.05f, 0.99f, true, SpanishAccentRegion.US_LATAM),
+    NAZARETH_HEARTH("Velvet Soothing Mezzo", "Hogar de Nazaret (Acento Castellano)", 1.01f, 0.94f, false, SpanishAccentRegion.SPAIN_CASTILIAN),
+    LUMINOUS_GRACE("Radiant Joyful Soprano", "Soprano Luminosa (Español Americano)", 1.07f, 1.00f, true, SpanishAccentRegion.US_LATAM),
+    GENTLE_LULLABY("Soft Flowing Lullaby", "Arrullo Dulce (Acento Mexicano)", 1.02f, 0.92f, true, SpanishAccentRegion.MEXICAN),
+    CONSOLING_HEART("Consoling Compassionate Heart", "Corazón Compasivo (Acento Mexicano)", 1.01f, 0.95f, false, SpanishAccentRegion.MEXICAN),
+    STAR_OF_THE_SEA("Graceful Star of the Sea", "Estrella del Mar (Acento Castellano)", 1.06f, 0.97f, true, SpanishAccentRegion.SPAIN_CASTILIAN);
 
     companion object {
         fun fromName(name: String?): MaryVoicePreset =
@@ -226,81 +259,84 @@ data class SaintVoiceSignature(
     val isFemaleVoice: Boolean,
     val spanishAccentWarmth: Boolean = false,
     val frenchAccentWarmth: Boolean = false,
-    val isChildBoyVoice: Boolean = false
+    val isChildVoice: Boolean = false,
+    val isChildBoyVoice: Boolean = false,
+    val spanishAccentRegion: SpanishAccentRegion = SpanishAccentRegion.MEXICAN
 )
 
 object SaintVoiceCatalog {
     val signatures: Map<String, SaintVoiceSignature> = mapOf(
         "saint_francis" to SaintVoiceSignature(
-            "saint_francis", "Joyful Troubadour (Warm Male Baritone)", "Trovador Alegre (Barítono Masculino)",
-            0.91f, 0.97f, false
+            "saint_francis", "Joyful Troubadour (Warm Male Baritone)", "Trovador Alegre (Barítono Mexicano)",
+            0.91f, 0.97f, false, spanishAccentRegion = SpanishAccentRegion.MEXICAN
         ),
         "saint_therese" to SaintVoiceSignature(
-            "saint_therese", "Little Flower (Warm Youthful Female)", "Florecita de Lisieux (Voz Femenina Dulce)",
-            1.05f, 0.96f, true
+            "saint_therese", "Little Flower (Warm Youthful Female)", "Florecita de Lisieux (Español Americano)",
+            1.05f, 0.96f, true, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         ),
         "saint_hildegard" to SaintVoiceSignature(
-            "saint_hildegard", "Mystic Abbess (Resonant Female Mezzo)", "Abadesa Mística (Mezzosoprano Serena)",
-            0.99f, 0.95f, true
+            "saint_hildegard", "Mystic Abbess (Resonant Female Mezzo)", "Abadesa Mística (Acento Castellano)",
+            0.99f, 0.95f, true, spanishAccentRegion = SpanishAccentRegion.SPAIN_CASTILIAN
         ),
         "saint_bakhita" to SaintVoiceSignature(
-            "saint_bakhita", "Gentle Witness (Calm Warm Female)", "Testigo Serena (Femenina Cálida)",
-            1.01f, 0.95f, true
+            "saint_bakhita", "Gentle Witness (Calm Warm Female)", "Testigo Serena (Español Americano)",
+            1.01f, 0.95f, true, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         ),
         "saint_juan_diego" to SaintVoiceSignature(
-            "saint_juan_diego", "Warm Tepeyac Messenger (Natural Male Tenor)", "Mensajero de Tepeyac (Tenor Masculino Cálido)",
-            0.90f, 0.95f, false, spanishAccentWarmth = true
+            "saint_juan_diego", "Warm Tepeyac Messenger (Natural Male Tenor)", "Mensajero del Tepeyac (Acento Mexicano)",
+            0.90f, 0.95f, false, spanishAccentWarmth = true, spanishAccentRegion = SpanishAccentRegion.MEXICAN
         ),
         "saint_martin_de_porres" to SaintVoiceSignature(
-            "saint_martin_de_porres", "Kind Healer (Deep Reassuring Male)", "Sanador Bondadoso (Voz Masculina Grave)",
-            0.87f, 0.94f, false
+            "saint_martin_de_porres", "Kind Healer (Deep Reassuring Male)", "Sanador Bondadoso (Español Americano)",
+            0.87f, 0.94f, false, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         ),
         "saint_faustina" to SaintVoiceSignature(
-            "saint_faustina", "Merciful Heart (Clear Gentle Female)", "Corazón Misericordioso (Femenina Clara)",
-            1.03f, 0.96f, true
+            "saint_faustina", "Merciful Heart (Clear Gentle Female)", "Corazón Misericordioso (Español Americano)",
+            1.03f, 0.96f, true, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         ),
         "saint_teresa_avila" to SaintVoiceSignature(
-            "saint_teresa_avila", "Wise Companion (Lively Warm Female)", "Compañera Sabia (Femenina Viva y Cálida)",
-            1.01f, 0.98f, true
+            "saint_teresa_avila", "Wise Companion (Lively Warm Female)", "Santa Teresa de Ávila (Acento Castellano)",
+            1.01f, 0.98f, true, spanishAccentRegion = SpanishAccentRegion.SPAIN_CASTILIAN
         ),
-        // ==================== V27 SACRED SECTION LIAISONS ====================
+        // ==================== V27/V28 SACRED SECTION LIAISONS ====================
         "liaison_guadalupe" to SaintVoiceSignature(
-            "liaison_guadalupe", "Our Lady of Guadalupe (Warm Maternal Female)", "Virgen de Guadalupe (Voz Femenina Maternal)",
-            1.04f, 0.94f, true, spanishAccentWarmth = true
+            "liaison_guadalupe", "Our Lady of Guadalupe (Warm Maternal Female)", "Virgen de Guadalupe (Acento Mexicano)",
+            1.04f, 0.94f, true, spanishAccentWarmth = true, spanishAccentRegion = SpanishAccentRegion.MEXICAN
         ),
         "liaison_bridget_sweden" to SaintVoiceSignature(
-            "liaison_bridget_sweden", "St. Bridget of Sweden (Warm Hearth Female)", "Santa Brígida de Suecia (Voz Femenina Cálida)",
-            1.01f, 0.94f, true
+            "liaison_bridget_sweden", "St. Bridget of Sweden (Warm Hearth Female)", "Santa Brígida de Suecia (Acento Castellano)",
+            1.01f, 0.94f, true, spanishAccentRegion = SpanishAccentRegion.SPAIN_CASTILIAN
         ),
         "liaison_odilia" to SaintVoiceSignature(
-            "liaison_odilia", "St. Odilia of Alsace (Luminous Library Female)", "Santa Odilia (Voz Femenina Luminosa)",
-            1.03f, 0.95f, true
+            "liaison_odilia", "St. Odilia of Alsace (Luminous Library Female)", "Santa Odilia (Español Americano)",
+            1.03f, 0.95f, true, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         ),
         "liaison_clare_assisi" to SaintVoiceSignature(
-            "liaison_clare_assisi", "St. Clare of Assisi (Gentle Radiant Female)", "Santa Clara de Asís (Voz Femenina Serena)",
-            1.06f, 0.96f, true
+            "liaison_clare_assisi", "St. Clare of Assisi (Gentle Radiant Female)", "Santa Clara de Asís (Español Americano)",
+            1.06f, 0.96f, true, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         ),
         "liaison_benedict_labre" to SaintVoiceSignature(
             "liaison_benedict_labre", "St. Benedict Joseph Labre (French-Accented Male)", "San José Benito Labre (Masculina con Acento Francés)",
-            0.89f, 0.91f, false, frenchAccentWarmth = true
+            0.89f, 0.91f, false, frenchAccentWarmth = true, spanishAccentRegion = SpanishAccentRegion.MEXICAN
         ),
         "liaison_mary_magdalene" to SaintVoiceSignature(
-            "liaison_mary_magdalene", "St. Mary Magdalene (Expressive Museum Female)", "Santa María Magdalena (Voz Femenina Expresiva)",
-            1.02f, 0.95f, true
+            "liaison_mary_magdalene", "St. Mary Magdalene (Expressive Museum Female)", "Santa María Magdalena (Acento Castellano)",
+            1.02f, 0.95f, true, spanishAccentRegion = SpanishAccentRegion.SPAIN_CASTILIAN
         ),
         "liaison_infant_jesus" to SaintVoiceSignature(
-            "liaison_infant_jesus", "Infant Jesus (Joyful Gentle Boy's Voice)", "Divino Niño Jesús (Voz Alegre de Niño)",
-            1.24f, 1.01f, false, isChildBoyVoice = true
+            "liaison_infant_jesus", "Infant Jesus (Sweet Little Child Voice)", "Divino Niño Jesús (Voz Dulce de Niño Pequeño)",
+            1.40f, 1.05f, isFemaleVoice = true, isChildVoice = true, isChildBoyVoice = true, spanishAccentRegion = SpanishAccentRegion.MEXICAN
         ),
         "liaison_angel_celestial" to SaintVoiceSignature(
-            "liaison_angel_celestial", "Archangel Gabriel (Serene Luminous Angelic Voice)", "Arcángel Gabriel (Voz Celestial Serena y Luminosa)",
-            1.05f, 0.94f, true
+            "liaison_angel_celestial", "Archangel Gabriel (Serene Luminous Angelic Voice)", "Arcángel Gabriel (Voz Celestial — Español Americano)",
+            1.05f, 0.94f, true, spanishAccentRegion = SpanishAccentRegion.US_LATAM
         )
     )
 
     fun forSaint(saintId: String): SaintVoiceSignature =
         signatures[saintId] ?: SaintVoiceSignature(
-            saintId, "Peaceful Narrator", "Narrador Sereno", 0.95f, 0.95f, false
+            saintId, "Peaceful Narrator", "Narrador Sereno (Mexicano)", 0.95f, 0.95f, false,
+            spanishAccentRegion = SpanishAccentRegion.MEXICAN
         )
 }
 

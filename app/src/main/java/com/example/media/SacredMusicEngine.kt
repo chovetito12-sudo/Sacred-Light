@@ -804,8 +804,12 @@ object SacredMusicEngine {
 
             val chunkSize = 1024
             val buffer = ShortArray(chunkSize)
+            val reverbSize = 4410 // ~200 ms warm cathedral acoustic tail at 22050 Hz
+            val reverbBuf = DoubleArray(reverbSize)
+            var reverbIdx = 0
             var sampleCounter = 0L
             var melPhase = 0.0
+            var melHarmPhase = 0.0
             var bassPhase = 0.0
             var arpPhase = 0.0
             var padPhase = 0.0
@@ -825,21 +829,25 @@ object SacredMusicEngine {
                     val bassMidi = track.bassMidi[stepIndex % track.bassMidi.size]
                     val arpMidi = bassMidi + 12 + track.arpOffsets[arpIndex]
 
-                    val melHz = midiToHz(melMidi)
+                    val vib = 1.0 + 0.0045 * sin(2.0 * PI * 5.2 * sampleCounter / SAMPLE_RATE)
+                    val melHz = midiToHz(melMidi) * vib
+                    val melHarmHz = midiToHz(melMidi - 5) // Warm choral/string harmonic support
                     val bassHz = midiToHz(bassMidi)
                     val arpHz = midiToHz(arpMidi)
                     val padHz = midiToHz(bassMidi + 19)
 
                     melPhase += 2.0 * PI * melHz / SAMPLE_RATE
+                    melHarmPhase += 2.0 * PI * melHarmHz / SAMPLE_RATE
                     bassPhase += 2.0 * PI * bassHz / SAMPLE_RATE
                     arpPhase += 2.0 * PI * arpHz / SAMPLE_RATE
                     padPhase += 2.0 * PI * padHz / SAMPLE_RATE
                     if (melPhase > 2.0 * PI) melPhase -= 2.0 * PI
+                    if (melHarmPhase > 2.0 * PI) melHarmPhase -= 2.0 * PI
                     if (bassPhase > 2.0 * PI) bassPhase -= 2.0 * PI
                     if (arpPhase > 2.0 * PI) arpPhase -= 2.0 * PI
                     if (padPhase > 2.0 * PI) padPhase -= 2.0 * PI
 
-                    val sampleValue = if (track.isRetroGame) {
+                    val drySample = if (track.isRetroGame) {
                         // Crisp 16-bit SNES style: warm pulse lead + soft triangle bass + sparkling chime arpeggio
                         val melEnv = (1.0 - stepPos * 0.55) * (if (stepPos < 0.04) stepPos / 0.04 else 1.0)
                         val lead = (if (sin(melPhase) >= 0.0) 0.55 else -0.55) * 0.48 + sin(melPhase) * 0.52
@@ -848,17 +856,33 @@ object SacredMusicEngine {
                         val arpBell = (sin(arpPhase) + 0.35 * sin(arpPhase * 2.0)) * arpEnv
                         (lead * 0.34 * melEnv + bassTri * 0.30 + arpBell * 0.22)
                     } else {
-                        // Warm acoustic harp + celesta + gentle choir pad
-                        val attack = (stepPos / 0.06).coerceAtMost(1.0)
-                        val decay = exp(-stepPos * 2.6)
-                        val melWave = (sin(melPhase) + 0.28 * sin(melPhase * 2.0) + 0.08 * sin(melPhase * 3.0)) * attack * decay
-                        val harpEnv = exp(-((stepPos * 2.0) % 1.0) * 4.2)
-                        val harpWave = (sin(arpPhase) + 0.30 * sin(arpPhase * 2.0)) * harpEnv
-                        val padWave = (sin(bassPhase) * 0.65 + sin(padPhase) * 0.35) * 0.45
-                        (melWave * 0.40 + harpWave * 0.25 + padWave * 0.28)
+                        // Lush Cathedral Ensemble: bowed symphony strings + vocal choir formant + concert harp + cello bass
+                        val attack = (stepPos / 0.09).coerceAtMost(1.0)
+                        val release = (1.0 - ((stepPos - 0.82).coerceAtLeast(0.0) / 0.18)).coerceIn(0.25, 1.0)
+                        val stringLead = (
+                            sin(melPhase) * 0.54 +
+                                sin(melPhase * 2.0) * 0.24 +
+                                sin(melPhase * 3.0) * 0.12 +
+                                sin(melPhase * 4.0) * 0.06
+                            ) * attack * release
+                        val choirHarm = (sin(melHarmPhase) * 0.65 + sin(melHarmPhase * 2.0) * 0.25) * attack * 0.32
+                        val harpEnv = exp(-((stepPos * 2.0) % 1.0) * 3.8)
+                        val harpWave = (sin(arpPhase) + 0.32 * sin(arpPhase * 2.0) + 0.10 * sin(arpPhase * 3.0)) * harpEnv
+                        val celloPad = (sin(bassPhase) * 0.58 + sin(bassPhase * 2.0) * 0.22 + sin(padPhase) * 0.25) * 0.48
+                        (stringLead * 0.36 + choirHarm * 0.18 + harpWave * 0.22 + celloPad * 0.26)
                     }
 
-                    val scaled = (sampleValue * vol * 16_000.0).coerceIn(-30_000.0, 30_000.0)
+                    val wet = reverbBuf[reverbIdx]
+                    val finalSample = if (track.isRetroGame) {
+                        drySample
+                    } else {
+                        val mixed = drySample * 0.80 + wet * 0.28
+                        reverbBuf[reverbIdx] = drySample * 0.60 + wet * 0.36
+                        reverbIdx = (reverbIdx + 1) % reverbSize
+                        mixed
+                    }
+
+                    val scaled = (finalSample * vol * 16_500.0).coerceIn(-30_000.0, 30_000.0)
                     buffer[i] = scaled.toInt().toShort()
                     sampleCounter++
                 }

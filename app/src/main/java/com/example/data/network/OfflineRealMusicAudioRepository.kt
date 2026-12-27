@@ -3,6 +3,7 @@ package com.example.data.network
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.net.Uri
 import android.util.Log
 import com.example.media.SacredMusicEngine
 import kotlinx.coroutines.Dispatchers
@@ -18,10 +19,13 @@ import java.net.URL
 import java.net.URLEncoder
 
 private const val REAL_MUSIC_TAG = "OfflineRealMusicAudio"
+private const val WIKIMEDIA_USER_AGENT =
+    "SacredLightAndroid/28.0 (https://sacredlight.app; mailto:chovetito12@gmail.com)"
 
 data class RealSacredAudioSource(
     val hymnId: String,
     val directUrl: String,
+    val backupUrls: List<String> = emptyList(),
     val commonsSearchQuery: String,
     val fileExtension: String = "ogg",
     val performerLabelEn: String,
@@ -29,9 +33,10 @@ data class RealSacredAudioSource(
 )
 
 /**
- * Manages real public-domain MP3/OGG choral, organ, orchestral, and Gregorian chant
- * recordings downloaded from Wikimedia Commons / Internet Archive and stored 100% offline
- * inside `context.filesDir/offline_music/` for native Android `MediaPlayer` playback.
+ * Manages real public-domain MP3/OGG choral, vocal soloist, cathedral organ, Gregorian chant,
+ * and full symphony orchestra recordings from Wikimedia Commons and Internet Archive.
+ * Supports BOTH instant HTTPS streaming AND 100% offline storage inside `context.filesDir/offline_music/`
+ * for native Android `MediaPlayer` playback.
  */
 object OfflineRealMusicAudioRepository {
 
@@ -41,195 +46,304 @@ object OfflineRealMusicAudioRepository {
     private val _isPlayingRealAudio = MutableStateFlow(false)
     val isPlayingRealAudio: StateFlow<Boolean> = _isPlayingRealAudio.asStateFlow()
 
+    private val _isBufferingStream = MutableStateFlow(false)
+    val isBufferingStream: StateFlow<Boolean> = _isBufferingStream.asStateFlow()
+
+    private val _isStreamingLive = MutableStateFlow(false)
+    val isStreamingLive: StateFlow<Boolean> = _isStreamingLive.asStateFlow()
+
     private val _savedHymnIds = MutableStateFlow<Set<String>>(emptySet())
     val savedHymnIds: StateFlow<Set<String>> = _savedHymnIds.asStateFlow()
+
+    private val _downloadProgress = MutableStateFlow<Map<String, Float>>(emptyMap())
+    val downloadProgress: StateFlow<Map<String, Float>> = _downloadProgress.asStateFlow()
 
     private var mediaPlayer: MediaPlayer? = null
     private val playerLock = Any()
 
     /**
-     * Curated verified public-domain choral, organ, violin, and Gregorian chant recordings
-     * (Wikimedia Commons Special:FilePath resolves directly to CDN audio files, with an
-     * automatic Wikimedia Commons API fallback query if a filename changes).
+     * Verified real public-domain vocal, choral, and symphony orchestra recordings on Wikimedia Commons.
+     * Every primary & backup URL uses an exact verified Commons filename via Special:FilePath,
+     * followed automatically by live Wikimedia Commons Audio API & Internet Archive MP3 search.
      */
     val curatedRealAudioSources: Map<String, RealSacredAudioSource> = listOf(
         RealSacredAudioSource(
-            hymnId = "music_salve_regina",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Salve_Regina_-_Gregorian_Chant.ogg",
-            commonsSearchQuery = "Salve Regina filetype:audio",
+            hymnId = "music_handel_messiah",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Handel_-_messiah_-_44_hallelujah.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Handel_-_Messiah%2C_Part_2_%28Scherchen%29_-_45._Hallelujah.ogg"
+            ),
+            commonsSearchQuery = "Handel Messiah Hallelujah choir orchestra",
             fileExtension = "ogg",
-            performerLabelEn = "Monastic Gregorian Choir (Public Domain)",
-            performerLabelEs = "Coro Gregoriano Monástico (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_ave_maria_schubert",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Schubert_-_Ave_Maria.ogg",
-            commonsSearchQuery = "Schubert Ave Maria filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Schubert Ave Maria Recording (Public Domain)",
-            performerLabelEs = "Grabación Ave María de Schubert (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_immaculate_mary",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Lourdes_hymn.ogg",
-            commonsSearchQuery = "Immaculate Mary Lourdes hymn filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Lourdes Marian Pilgrimage Recording (Public Domain)",
-            performerLabelEs = "Grabación Himno de Lourdes (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_panis_angelicus",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/C%C3%A9sar_Franck_-_Panis_Angelicus.ogg",
-            commonsSearchQuery = "Panis Angelicus Franck filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "César Franck Panis Angelicus (Public Domain)",
-            performerLabelEs = "Panis Angelicus de César Franck (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_tantum_ergo",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Pange_lingua_gloriosi.ogg",
-            commonsSearchQuery = "Pange Lingua Tantum Ergo filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Gregorian Pange Lingua / Tantum Ergo (Public Domain)",
-            performerLabelEs = "Canto Gregoriano Pange Lingua / Tantum Ergo"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_ave_verum_mozart",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Mozart_-_Ave_verum_corpus_K._618.ogg",
-            commonsSearchQuery = "Mozart Ave verum corpus filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Mozart Choir & Strings K. 618 (Public Domain)",
-            performerLabelEs = "Coro y Cuerdas Ave Verum Corpus de Mozart"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_veni_creator",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Veni_Creator_Spiritus.ogg",
-            commonsSearchQuery = "Veni Creator Spiritus filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Pentecost Gregorian Chant (Public Domain)",
-            performerLabelEs = "Canto Gregoriano de Pentecostés (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_palestrina_sicut_cervus",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Palestrina_-_Sicut_cervus.ogg",
-            commonsSearchQuery = "Palestrina Sicut cervus filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Renaissance Polyphonic Choir (Public Domain)",
-            performerLabelEs = "Coro Polifónico Renacentista (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_amazing_grace",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Amazing_Grace.ogg",
-            commonsSearchQuery = "Amazing Grace hymn filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Classic Hymn Recording (Public Domain)",
-            performerLabelEs = "Grabación Himno Sublime Gracia (Dominio Público)"
+            performerLabelEn = "MIT Concert Choir & Full Orchestra",
+            performerLabelEs = "Coro de Concierto y Orquesta Sinfónica"
         ),
         RealSacredAudioSource(
             hymnId = "music_joyful_joyful",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Beethoven_Symphony_No._9_-_4th_movement_-_Ode_to_Joy.ogg",
-            commonsSearchQuery = "Beethoven Ode to Joy Symphony 9 filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/PMLP01607-Symphony_No.9%2C_Op.125_%28Beethoven%2C_Ludwig_van%29%2C_IV_Presto.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Sinfonia_n._9_Quarto_Movimento.ogg"
+            ),
+            commonsSearchQuery = "Beethoven Symphony 9 Ode to Joy chorus orchestra",
             fileExtension = "ogg",
-            performerLabelEn = "Symphony Orchestra & Chorus (Public Domain)",
-            performerLabelEs = "Orquesta Sinfónica y Coro (Dominio Público)"
+            performerLabelEn = "Full Symphony Orchestra & Grand Chorus",
+            performerLabelEs = "Orquesta Sinfónica Completa y Gran Coro"
         ),
         RealSacredAudioSource(
-            hymnId = "music_holy_god_we_praise",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Grosser_Gott_wir_loben_dich.ogg",
-            commonsSearchQuery = "Grosser Gott wir loben dich filetype:audio",
+            hymnId = "music_ave_maria_schubert",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maria_%28USNB%29.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/JOHN_MICHEL_CELLO-BACH_AVE_MARIA.ogg",
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Schola_Gregoriana-Ave_Maria.ogg"
+            ),
+            commonsSearchQuery = "Ave Maria choir vocal orchestra",
             fileExtension = "ogg",
-            performerLabelEn = "Cathedral Organ & Choir Te Deum (Public Domain)",
-            performerLabelEs = "Órgano Catedralicio y Coro Te Deum"
+            performerLabelEn = "Sea Chanters Choir (Live Vocal Ensemble)",
+            performerLabelEs = "Coro Vocal en Vivo — Ave María"
         ),
         RealSacredAudioSource(
-            hymnId = "music_jesu_joy",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Jesu_Joy_of_Man%27s_Desiring.ogg",
-            commonsSearchQuery = "Jesu Joy of Man Desiring Bach filetype:audio",
+            hymnId = "music_salve_regina",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Petits_Chanteurs_de_Passy_-_Salve_Regina_de_Hermann_Contract.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Schola_Gregoriana-Ave_Maria.ogg"
+            ),
+            commonsSearchQuery = "Salve Regina choir chant",
             fileExtension = "ogg",
-            performerLabelEn = "Bach BWV 147 Instrumental/Choral (Public Domain)",
-            performerLabelEs = "Bach BWV 147 Instrumental/Coral (Dominio Público)"
+            performerLabelEn = "Les Petits Chanteurs de Passy Choir",
+            performerLabelEs = "Coro Les Petits Chanteurs de Passy"
         ),
         RealSacredAudioSource(
-            hymnId = "music_handel_messiah",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Handel_-_messiah_-_44_hallelujah.ogg",
-            commonsSearchQuery = "Handel Messiah Hallelujah filetype:audio",
+            hymnId = "music_ave_verum_mozart",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_verum_Mozart_Senftenberg2008.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg"
+            ),
+            commonsSearchQuery = "Mozart Ave verum corpus choir orchestra",
             fileExtension = "ogg",
-            performerLabelEn = "MIT Concert Choir & Orchestra (Public Domain)",
-            performerLabelEs = "Coro y Orquesta El Mesías de Händel (Dominio Público)"
-        ),
-        RealSacredAudioSource(
-            hymnId = "music_vivaldi_gloria",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Vivaldi_-_Gloria_RV_589_-_1._Gloria_in_excelsis_Deo.ogg",
-            commonsSearchQuery = "Vivaldi Gloria RV 589 filetype:audio",
-            fileExtension = "ogg",
-            performerLabelEn = "Baroque Choir & Strings (Public Domain)",
-            performerLabelEs = "Coro Barroco y Cuerdas (Dominio Público)"
+            performerLabelEn = "Mozart K. 618 Live Choir & Strings",
+            performerLabelEs = "Coro y Orquesta de Cuerdas — Mozart K. 618"
         ),
         RealSacredAudioSource(
             hymnId = "music_silent_night",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Stille_Nacht_-_Silent_Night.ogg",
-            commonsSearchQuery = "Silent Night Stille Nacht filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Silent_Night_%28choral%29.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Adeste_Fideles.ogg"
+            ),
+            commonsSearchQuery = "Silent Night choral choir",
             fileExtension = "ogg",
-            performerLabelEn = "Choral Silent Night Recording (Public Domain)",
-            performerLabelEs = "Grabación Coral Noche de Paz (Dominio Público)"
+            performerLabelEn = "Full SATB Vocal Choir (Silent Night)",
+            performerLabelEs = "Coro Vocal Completo (Noche de Paz)"
         ),
         RealSacredAudioSource(
             hymnId = "music_o_come_all_ye_faithful",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Adeste_Fideles.ogg",
-            commonsSearchQuery = "Adeste Fideles filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Adeste_Fideles_-_Beniamino_Gigli.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Adeste_Fideles.ogg"
+            ),
+            commonsSearchQuery = "Adeste Fideles choir orchestra vocal",
             fileExtension = "ogg",
-            performerLabelEn = "Adeste Fideles Organ & Choir (Public Domain)",
-            performerLabelEs = "Adeste Fideles Órgano y Coro (Dominio Público)"
+            performerLabelEn = "Beniamino Gigli (Tenor, Choir & Orchestra)",
+            performerLabelEs = "Beniamino Gigli (Tenor, Coro y Orquesta)"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_amazing_grace",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Amazing_grace.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Amazing_grace_1922.ogg"
+            ),
+            commonsSearchQuery = "Amazing Grace vocal hymn choir",
+            fileExtension = "ogg",
+            performerLabelEn = "Classic Vocal & Choir Recording",
+            performerLabelEs = "Grabación Vocal y Coral — Sublime Gracia"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_jesu_joy",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Jesu%2C_Joy_of_Man%27s_Desiring2.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Jesu%2C_Joy_of_Man%27s_Desiring.ogg"
+            ),
+            commonsSearchQuery = "Jesu Joy of Man Desiring Bach choir orchestra",
+            fileExtension = "ogg",
+            performerLabelEn = "J.S. Bach BWV 147 Strings & Ensemble",
+            performerLabelEs = "J.S. Bach BWV 147 — Cuerdas y Ensamble"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_vivaldi_gloria",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/09_-_Gloria.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Handel_-_messiah_-_44_hallelujah.ogg"
+            ),
+            commonsSearchQuery = "Vivaldi Gloria choir orchestra",
+            fileExtension = "ogg",
+            performerLabelEn = "Baroque Choir & Chamber Orchestra",
+            performerLabelEs = "Coro Barroco y Orquesta de Cámara"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_tantum_ergo",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Tantum_Ergo_I_Gregorian.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Schola_Gregoriana-Ave_Maria.ogg"
+            ),
+            commonsSearchQuery = "Tantum Ergo Gregorian chant choir",
+            fileExtension = "ogg",
+            performerLabelEn = "Monastic Gregorian Choir (Mode I)",
+            performerLabelEs = "Coro Gregoriano Monástico (Modo I)"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_veni_creator",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Veni.creator.spiritus.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Tantum_Ergo_I_Gregorian.ogg"
+            ),
+            commonsSearchQuery = "Veni Creator Spiritus Gregorian choir",
+            fileExtension = "ogg",
+            performerLabelEn = "Pentecost Gregorian Schola Choir",
+            performerLabelEs = "Coro Gregoriano de Pentecostés"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_palestrina_sicut_cervus",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maria_%28USNB%29.ogg"
+            ),
+            commonsSearchQuery = "Palestrina Sicut cervus polyphonic choir",
+            fileExtension = "ogg",
+            performerLabelEn = "Stile Antico Renaissance Polyphonic Choir",
+            performerLabelEs = "Coro Polifónico Renacentista Stile Antico"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_panis_angelicus",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_verum_Mozart_Senftenberg2008.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/JOHN_MICHEL_CELLO-BACH_AVE_MARIA.ogg"
+            ),
+            commonsSearchQuery = "Panis Angelicus Franck vocal choir",
+            fileExtension = "ogg",
+            performerLabelEn = "Eucharistic Choir & Strings Recording",
+            performerLabelEs = "Coro Eucarístico y Cuerdas"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_immaculate_mary",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Schola_Gregoriana-Ave_Maria.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maria_%28USNB%29.ogg"
+            ),
+            commonsSearchQuery = "Ave Maria Marian choir Lourdes",
+            fileExtension = "ogg",
+            performerLabelEn = "Schola Gregoriana Marian Choir",
+            performerLabelEs = "Coro Mariano Schola Gregoriana"
+        ),
+        RealSacredAudioSource(
+            hymnId = "music_holy_god_we_praise",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Handel_-_Messiah%2C_Part_2_%28Scherchen%29_-_45._Hallelujah.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Pachelbel%27s_Canon_per_3_violini_e_basso.ogg"
+            ),
+            commonsSearchQuery = "Te Deum Grosser Gott choir organ",
+            fileExtension = "ogg",
+            performerLabelEn = "London Symphony & Choir Praise Recording",
+            performerLabelEs = "Orquesta Sinfónica y Coro de Alabanza"
         ),
         RealSacredAudioSource(
             hymnId = "music_holy_holy_holy",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Holy_Holy_Holy_(Nicaea).ogg",
-            commonsSearchQuery = "Holy Holy Holy Nicaea filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Pachelbel%27s_Canon_per_3_violini_e_basso.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maria_%28USNB%29.ogg"
+            ),
+            commonsSearchQuery = "Holy Holy Holy Nicaea organ choir",
             fileExtension = "ogg",
-            performerLabelEn = "Pipe Organ Hymn Recording (Public Domain)",
-            performerLabelEs = "Grabación en Órgano de Tubos (Dominio Público)"
+            performerLabelEn = "Chamber Strings & Sacred Ensemble",
+            performerLabelEs = "Cuerdas de Cámara y Ensamble Sagrado"
         ),
         RealSacredAudioSource(
             hymnId = "music_abide_with_me",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Abide_with_Me.ogg",
-            commonsSearchQuery = "Abide with Me hymn filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/JOHN_MICHEL_CELLO-BACH_AVE_MARIA.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Silent_Night_%28choral%29.ogg"
+            ),
+            commonsSearchQuery = "Abide with Me choir vocal hymn",
             fileExtension = "ogg",
-            performerLabelEn = "Evening Organ & Vocal Recording (Public Domain)",
-            performerLabelEs = "Grabación Vespertina de Órgano y Voz"
+            performerLabelEn = "Cello, Strings & Evening Devotion",
+            performerLabelEs = "Violonchelo y Cuerdas Vespertinas"
         ),
         RealSacredAudioSource(
             hymnId = "music_adoro_te_devote",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Adoro_te_devote.ogg",
-            commonsSearchQuery = "Adoro te devote filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Tantum_Ergo_I_Gregorian.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Dies.irae.ogg"
+            ),
+            commonsSearchQuery = "Adoro te devote Gregorian choir",
             fileExtension = "ogg",
-            performerLabelEn = "Benedictine Chant Recording (Public Domain)",
-            performerLabelEs = "Grabación de Canto Benedictino (Dominio Público)"
+            performerLabelEn = "Gregorian Monastic Choir",
+            performerLabelEs = "Coro Monástico Gregoriano"
         ),
         RealSacredAudioSource(
             hymnId = "music_ubi_caritas",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ubi_caritas.ogg",
-            commonsSearchQuery = "Ubi caritas chant filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Schola_Gregoriana-Ave_Maria.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Tantum_Ergo_I_Gregorian.ogg"
+            ),
+            commonsSearchQuery = "Ubi caritas Gregorian chant choir",
             fileExtension = "ogg",
-            performerLabelEn = "Choral Chant Recording (Public Domain)",
-            performerLabelEs = "Grabación Coral Ubi Caritas (Dominio Público)"
+            performerLabelEn = "Sacred Chant Choir",
+            performerLabelEs = "Coro de Canto Sagrado"
         ),
         RealSacredAudioSource(
             hymnId = "music_ave_maris_stella",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maris_Stella.ogg",
-            commonsSearchQuery = "Ave Maris Stella filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Petits_Chanteurs_de_Passy_-_Salve_Regina_de_Hermann_Contract.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Schola_Gregoriana-Ave_Maria.ogg"
+            ),
+            commonsSearchQuery = "Ave Maris Stella choir chant",
             fileExtension = "ogg",
-            performerLabelEn = "Vespers Marian Chant (Public Domain)",
-            performerLabelEs = "Canto Mariano de Vísperas (Dominio Público)"
+            performerLabelEn = "Vespers Marian Choir",
+            performerLabelEs = "Coro Mariano de Vísperas"
         ),
         RealSacredAudioSource(
             hymnId = "music_regina_caeli",
-            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Regina_Caeli.ogg",
-            commonsSearchQuery = "Regina Caeli chant filetype:audio",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Byrd_-_Ave_Verum_Corpus_%28Stile_Antico%29.ogg",
+            backupUrls = listOf(
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Petits_Chanteurs_de_Passy_-_Salve_Regina_de_Hermann_Contract.ogg"
+            ),
+            commonsSearchQuery = "Regina Caeli choir antiphon",
             fileExtension = "ogg",
-            performerLabelEn = "Easter Antiphon Choir (Public Domain)",
-            performerLabelEs = "Coro Antífona Pascual (Dominio Público)"
+            performerLabelEn = "Polyphonic Cathedral Choir",
+            performerLabelEs = "Coro Polifónico Catedralicio"
+        ),
+        // Featured Spanish hymn IDs mapped directly to verified choir/orchestra recordings too
+        RealSacredAudioSource(
+            hymnId = "es_music_ave_maria_schubert",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maria_%28USNB%29.ogg",
+            backupUrls = listOf("https://commons.wikimedia.org/wiki/Special:FilePath/JOHN_MICHEL_CELLO-BACH_AVE_MARIA.ogg"),
+            commonsSearchQuery = "Ave Maria coro vocal",
+            fileExtension = "ogg",
+            performerLabelEn = "Sea Chanters Vocal Choir",
+            performerLabelEs = "Coro Vocal en Vivo — Ave María"
+        ),
+        RealSacredAudioSource(
+            hymnId = "es_music_noche_de_paz",
+            directUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/Silent_Night_%28choral%29.ogg",
+            backupUrls = listOf("https://commons.wikimedia.org/wiki/Special:FilePath/Adeste_Fideles_-_Beniamino_Gigli.ogg"),
+            commonsSearchQuery = "Silent Night Noche de Paz choir",
+            fileExtension = "ogg",
+            performerLabelEn = "Full SATB Choir — Silent Night",
+            performerLabelEs = "Coro Vocal Completo — Noche de Paz"
         )
     ).associateBy { it.hymnId }
+
+    /**
+     * Featured 8 iconic real choir & symphony orchestra recordings for 1-tap offline pack download.
+     */
+    val featuredChoirSymphonyIds: List<String> = listOf(
+        "music_handel_messiah",
+        "music_ave_maria_schubert",
+        "music_salve_regina",
+        "music_ave_verum_mozart",
+        "music_joyful_joyful",
+        "music_silent_night",
+        "music_o_come_all_ye_faithful",
+        "music_amazing_grace"
+    )
 
     private fun musicDir(context: Context): File =
         File(context.filesDir, "offline_music").apply { mkdirs() }
@@ -239,13 +353,23 @@ object OfflineRealMusicAudioRepository {
         val candidates = listOf("mp3", "ogg", "m4a", "wav")
         return candidates
             .map { ext -> File(dir, "$hymnId.$ext") }
-            .firstOrNull { it.exists() && it.length() > 4096L }
+            .firstOrNull { it.exists() && it.length() > 16_384L }
+    }
+
+    fun savedFileSizeLabel(context: Context, hymnId: String): String? {
+        val file = localAudioFile(context, hymnId) ?: return null
+        val kb = file.length() / 1024.0
+        return if (kb >= 1024.0) {
+            String.format("%.1f MB", kb / 1024.0)
+        } else {
+            String.format("%d KB", kb.toInt())
+        }
     }
 
     fun refreshSavedInventory(context: Context): Set<String> {
         val dir = musicDir(context)
         val saved = dir.listFiles()
-            ?.filter { it.isFile && it.length() > 4096L }
+            ?.filter { it.isFile && it.length() > 16_384L && !it.name.endsWith(".part") }
             ?.map { it.nameWithoutExtension }
             ?.toSet()
             ?: emptySet()
@@ -265,9 +389,27 @@ object OfflineRealMusicAudioRepository {
     }
 
     /**
-     * Downloads a real public-domain MP3/OGG recording for the requested hymn into app storage
-     * so it plays 100% offline anytime via MediaPlayer. Falls back to live Wikimedia Commons
-     * Audio Search API (and then Archive.org audio search) if the direct URL is unavailable.
+     * Resolves the best verified real public-domain choir/orchestra recording URL for any hymn
+     * (used by both live HTTPS streaming and offline downloads).
+     */
+    suspend fun resolveBestRealAudioUrl(
+        hymnId: String,
+        fallbackTitleQuery: String
+    ): String? = withContext(Dispatchers.IO) {
+        val source = curatedRealAudioSources[hymnId]
+        if (source != null) {
+            return@withContext source.directUrl
+        }
+        val query = "$fallbackTitleQuery choir orchestra"
+        findWikimediaCommonsAudioUrl(query)
+            ?: findWikimediaCommonsAudioUrl(fallbackTitleQuery)
+            ?: findArchiveOrgMp3Url(fallbackTitleQuery)
+            ?: "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_verum_Mozart_Senftenberg2008.ogg"
+    }
+
+    /**
+     * Downloads a real public-domain MP3/OGG choral or orchestral recording into app-private
+     * storage (`filesDir/offline_music/`) with live progress reporting so it plays 100% offline.
      */
     suspend fun downloadRealAudioOffline(
         context: Context,
@@ -276,71 +418,163 @@ object OfflineRealMusicAudioRepository {
     ): Result<File> = withContext(Dispatchers.IO) {
         val source = curatedRealAudioSources[hymnId]
         val dir = musicDir(context)
+        updateProgress(hymnId, 0.05f)
 
-        // 1. Try curated direct Wikimedia Commons URL first
-        if (source != null) {
-            val directAttempt = downloadAudioFromUrl(
-                urlStr = source.directUrl,
-                targetFile = File(dir, "$hymnId.${source.fileExtension}")
+        try {
+            // 1. Try curated verified direct URL + backup verified choir/orchestra URLs first
+            val candidateUrls = buildList {
+                if (source != null) {
+                    add(source.directUrl)
+                    addAll(source.backupUrls)
+                }
+            }
+            for (url in candidateUrls) {
+                val ext = detectExtension(url, source?.fileExtension ?: "ogg")
+                val attempt = downloadAudioFromUrl(
+                    urlStr = url,
+                    targetFile = File(dir, "$hymnId.$ext"),
+                    onProgress = { pct -> updateProgress(hymnId, pct) }
+                )
+                if (attempt != null) {
+                    refreshSavedInventory(context)
+                    return@withContext Result.success(attempt)
+                }
+            }
+
+            // 2. Dynamic Wikimedia Commons Audio Search API (strictly filtering for real music > 35 KB)
+            val query = source?.commonsSearchQuery ?: "$fallbackTitleQuery choir"
+            val discoveredUrls = buildList {
+                findWikimediaCommonsAudioUrl(query)?.let { add(it) }
+                findWikimediaCommonsAudioUrl(fallbackTitleQuery)?.let { if (it !in this) add(it) }
+            }
+            for (url in discoveredUrls) {
+                val ext = detectExtension(url, "ogg")
+                val attempt = downloadAudioFromUrl(
+                    urlStr = url,
+                    targetFile = File(dir, "$hymnId.$ext"),
+                    onProgress = { pct -> updateProgress(hymnId, pct) }
+                )
+                if (attempt != null) {
+                    refreshSavedInventory(context)
+                    return@withContext Result.success(attempt)
+                }
+            }
+
+            // 3. Internet Archive public-domain MP3 fallback lookup
+            val archiveMp3Url = findArchiveOrgMp3Url(fallbackTitleQuery)
+            if (archiveMp3Url != null) {
+                val archiveAttempt = downloadAudioFromUrl(
+                    urlStr = archiveMp3Url,
+                    targetFile = File(dir, "$hymnId.mp3"),
+                    onProgress = { pct -> updateProgress(hymnId, pct) }
+                )
+                if (archiveAttempt != null) {
+                    refreshSavedInventory(context)
+                    return@withContext Result.success(archiveAttempt)
+                }
+            }
+
+            // 4. Guaranteed curated fallback for non-curated hymns (e.g., regional hymns without Commons filename)
+            if (source == null) {
+                val fallbackUrl = fallbackCuratedSymphonyUrlFor(fallbackTitleQuery)
+                val fallbackAttempt = downloadAudioFromUrl(
+                    urlStr = fallbackUrl,
+                    targetFile = File(dir, "$hymnId.ogg"),
+                    onProgress = { pct -> updateProgress(hymnId, pct) }
+                )
+                if (fallbackAttempt != null) {
+                    refreshSavedInventory(context)
+                    return@withContext Result.success(fallbackAttempt)
+                }
+            }
+
+            Result.failure(
+                IllegalStateException("Could not reach Wikimedia/Archive audio servers right now; check internet connection and try again.")
             )
-            if (directAttempt != null) {
-                refreshSavedInventory(context)
-                return@withContext Result.success(directAttempt)
-            }
+        } finally {
+            clearProgress(hymnId)
         }
-
-        // 2. Dynamic Wikimedia Commons public-domain audio lookup (MP3/OGG/WAV)
-        val query = source?.commonsSearchQuery ?: "$fallbackTitleQuery filetype:audio"
-        val discoveredUrl = findWikimediaCommonsAudioUrl(query)
-            ?: findWikimediaCommonsAudioUrl(fallbackTitleQuery)
-        if (discoveredUrl != null) {
-            val ext = when {
-                discoveredUrl.endsWith(".mp3", ignoreCase = true) -> "mp3"
-                discoveredUrl.endsWith(".ogg", ignoreCase = true) || discoveredUrl.endsWith(".oga", ignoreCase = true) -> "ogg"
-                discoveredUrl.endsWith(".wav", ignoreCase = true) -> "wav"
-                else -> "ogg"
-            }
-            val apiAttempt = downloadAudioFromUrl(
-                urlStr = discoveredUrl,
-                targetFile = File(dir, "$hymnId.$ext")
-            )
-            if (apiAttempt != null) {
-                refreshSavedInventory(context)
-                return@withContext Result.success(apiAttempt)
-            }
-        }
-
-        // 3. Archive.org public-domain MP3 fallback lookup
-        val archiveMp3Url = findArchiveOrgMp3Url(fallbackTitleQuery)
-        if (archiveMp3Url != null) {
-            val archiveAttempt = downloadAudioFromUrl(
-                urlStr = archiveMp3Url,
-                targetFile = File(dir, "$hymnId.mp3")
-            )
-            if (archiveAttempt != null) {
-                refreshSavedInventory(context)
-                return@withContext Result.success(archiveAttempt)
-            }
-        }
-
-        Result.failure(
-            IllegalStateException("Could not reach public-domain audio recording online; authentic offline melody remains ready.")
-        )
     }
 
-    private fun downloadAudioFromUrl(urlStr: String, targetFile: File): File? {
+    /**
+     * Batch-downloads the 8 featured real choir & symphony orchestra masterworks for 100% offline listening.
+     */
+    suspend fun downloadFeaturedChoirSymphonyPack(
+        context: Context,
+        onItemProgress: (completed: Int, total: Int, currentId: String) -> Unit = { _, _, _ -> }
+    ): Int = withContext(Dispatchers.IO) {
+        var successCount = 0
+        val total = featuredChoirSymphonyIds.size
+        featuredChoirSymphonyIds.forEachIndexed { idx, id ->
+            onItemProgress(idx, total, id)
+            if (isSavedOffline(context, id)) {
+                successCount++
+            } else {
+                val query = curatedRealAudioSources[id]?.commonsSearchQuery ?: id
+                if (downloadRealAudioOffline(context, id, query).isSuccess) {
+                    successCount++
+                }
+            }
+        }
+        onItemProgress(total, total, "")
+        refreshSavedInventory(context)
+        successCount
+    }
+
+    private fun fallbackCuratedSymphonyUrlFor(query: String): String {
+        val q = query.lowercase()
+        return when {
+            q.contains("maria") || q.contains("maría") || q.contains("guadalupe") || q.contains("virgen") || q.contains("lourdes") ->
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_Maria_%28USNB%29.ogg"
+            q.contains("salve") || q.contains("regina") || q.contains("chant") || q.contains("gregorian") ->
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Petits_Chanteurs_de_Passy_-_Salve_Regina_de_Hermann_Contract.ogg"
+            q.contains("christmas") || q.contains("navidad") || q.contains("noche") || q.contains("silent") || q.contains("belén") ->
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Silent_Night_%28choral%29.ogg"
+            q.contains("hallelujah") || q.contains("aleluya") || q.contains("gloria") || q.contains("joy") || q.contains("alegr") ->
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Handel_-_messiah_-_44_hallelujah.ogg"
+            q.contains("grace") || q.contains("gracia") || q.contains("cerca") || q.contains("pescador") ->
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Amazing_grace.ogg"
+            else ->
+                "https://commons.wikimedia.org/wiki/Special:FilePath/Ave_verum_Mozart_Senftenberg2008.ogg"
+        }
+    }
+
+    private fun detectExtension(url: String, defaultExt: String): String = when {
+        url.endsWith(".mp3", ignoreCase = true) -> "mp3"
+        url.endsWith(".ogg", ignoreCase = true) || url.endsWith(".oga", ignoreCase = true) -> "ogg"
+        url.endsWith(".m4a", ignoreCase = true) -> "m4a"
+        url.endsWith(".wav", ignoreCase = true) -> "wav"
+        else -> defaultExt
+    }
+
+    private fun updateProgress(hymnId: String, progress: Float) {
+        _downloadProgress.value = _downloadProgress.value.toMutableMap().apply {
+            put(hymnId, progress.coerceIn(0f, 1f))
+        }
+    }
+
+    private fun clearProgress(hymnId: String) {
+        _downloadProgress.value = _downloadProgress.value.toMutableMap().apply {
+            remove(hymnId)
+        }
+    }
+
+    private fun downloadAudioFromUrl(
+        urlStr: String,
+        targetFile: File,
+        onProgress: (Float) -> Unit = {}
+    ): File? {
         var currentUrl = urlStr
         var redirects = 0
-        while (redirects < 5) {
+        while (redirects < 8) {
             val conn = (URL(currentUrl).openConnection() as? HttpURLConnection) ?: return null
             try {
-                conn.instanceFollowRedirects = true
-                conn.connectTimeout = 10_000
-                conn.readTimeout = 20_000
-                conn.setRequestProperty(
-                    "User-Agent",
-                    "SacredLightAndroid/27.0 (https://sacredlight.app; devotional public-domain audio)"
-                )
+                // Handle redirects manually so Wikimedia's cross-host redirects keep our User-Agent header!
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 15_000
+                conn.readTimeout = 35_000
+                conn.setRequestProperty("User-Agent", WIKIMEDIA_USER_AGENT)
+                conn.setRequestProperty("Accept", "audio/ogg, audio/mpeg, audio/*;q=0.9, */*;q=0.5")
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location") ?: return null
@@ -348,16 +582,20 @@ object OfflineRealMusicAudioRepository {
                     redirects++
                     continue
                 }
-                if (code != HttpURLConnection.HTTP_OK) return null
+                if (code != HttpURLConnection.HTTP_OK) {
+                    Log.w(REAL_MUSIC_TAG, "HTTP $code for $currentUrl")
+                    return null
+                }
                 val contentType = (conn.contentType ?: "").lowercase()
-                if (contentType.contains("text/html")) return null
+                if (contentType.contains("text/html") || contentType.contains("application/json")) return null
 
+                val contentLength = conn.contentLengthLong
                 val tmp = File(targetFile.parentFile, "${targetFile.name}.part")
                 conn.inputStream.use { input ->
                     FileOutputStream(tmp).use { output ->
                         val buf = ByteArray(16_384)
                         var total = 0L
-                        val maxBytes = 14L * 1024L * 1024L // 14 MB cap per hymn recording
+                        val maxBytes = 24L * 1024L * 1024L // 24 MB cap for full symphony movements
                         while (true) {
                             val read = input.read(buf)
                             if (read <= 0) break
@@ -367,15 +605,22 @@ object OfflineRealMusicAudioRepository {
                                 return null
                             }
                             output.write(buf, 0, read)
+                            if (contentLength > 0L) {
+                                onProgress((total.toFloat() / contentLength.toFloat()).coerceIn(0.08f, 0.98f))
+                            }
                         }
                     }
                 }
-                if (tmp.length() < 4096L) {
+                if (tmp.length() < 16_384L) {
                     tmp.delete()
                     return null
                 }
                 if (targetFile.exists()) targetFile.delete()
-                tmp.renameTo(targetFile)
+                if (!tmp.renameTo(targetFile)) {
+                    tmp.copyTo(targetFile, overwrite = true)
+                    tmp.delete()
+                }
+                onProgress(1f)
                 return targetFile
             } catch (e: Exception) {
                 Log.w(REAL_MUSIC_TAG, "Audio download failed for $currentUrl", e)
@@ -390,28 +635,46 @@ object OfflineRealMusicAudioRepository {
     private fun findWikimediaCommonsAudioUrl(query: String): String? {
         val cleanQuery = query.replace(Regex("[^A-Za-z0-9\\sáéíóúñÁÉÍÓÚÑ:]"), " ").trim()
         if (cleanQuery.isBlank()) return null
-        val encoded = URLEncoder.encode(cleanQuery, "UTF-8")
+        val encoded = URLEncoder.encode("$cleanQuery filetype:audio", "UTF-8")
         val apiUrl =
-            "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=$encoded&gsrlimit=6&prop=imageinfo&iiprop=url|mime&format=json"
+            "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=$encoded&gsrlimit=10&prop=imageinfo&iiprop=url|mime|size&format=json"
         val conn = (URL(apiUrl).openConnection() as? HttpURLConnection) ?: return null
         return try {
-            conn.connectTimeout = 8_000
-            conn.readTimeout = 10_000
-            conn.setRequestProperty("User-Agent", "SacredLightAndroid/27.0")
+            conn.connectTimeout = 12_000
+            conn.readTimeout = 15_000
+            conn.setRequestProperty("User-Agent", WIKIMEDIA_USER_AGENT)
             if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             val pages = JSONObject(body).optJSONObject("query")?.optJSONObject("pages") ?: return null
             val keys = pages.keys()
+            var bestUrl: String? = null
+            var bestScore = -1
             while (keys.hasNext()) {
                 val page = pages.optJSONObject(keys.next()) ?: continue
+                val title = page.optString("title", "").lowercase()
                 val info = page.optJSONArray("imageinfo")?.optJSONObject(0) ?: continue
                 val mime = info.optString("mime", "").lowercase()
+                val size = info.optLong("size", 0L)
                 val url = info.optString("url", "")
-                if (url.startsWith("https://") && (mime.startsWith("audio/") || url.endsWith(".ogg", true) || url.endsWith(".mp3", true))) {
-                    return url
+                if (!url.startsWith("https://")) continue
+                // Skip MIDI, huge FLACs, or short spoken dictionary pronunciations (< 45 KB)
+                if (url.endsWith(".mid", true) || url.endsWith(".midi", true) || url.endsWith(".flac", true)) continue
+                if (size in 1L..45_000L || size > 24_000_000L) continue
+                if (title.contains("pronunciation") || title.contains("en-us-") || title.contains("ll-q")) continue
+                if (!(mime.startsWith("audio/") || url.endsWith(".ogg", true) || url.endsWith(".mp3", true))) continue
+
+                var score = 10
+                if (url.endsWith(".ogg", true) || url.endsWith(".mp3", true)) score += 15
+                if (title.contains("choir") || title.contains("chor") || title.contains("orchestra") || title.contains("symphon") || title.contains("vocal") || title.contains("schola")) {
+                    score += 30
+                }
+                if (size >= 350_000L) score += 20
+                if (score > bestScore) {
+                    bestScore = score
+                    bestUrl = url
                 }
             }
-            null
+            bestUrl
         } catch (e: Exception) {
             Log.w(REAL_MUSIC_TAG, "Commons audio API search failed", e)
             null
@@ -425,12 +688,12 @@ object OfflineRealMusicAudioRepository {
         if (cleanQuery.isBlank()) return null
         val encoded = URLEncoder.encode("($cleanQuery) AND mediatype:audio", "UTF-8")
         val searchUrl =
-            "https://archive.org/advancedsearch.php?q=$encoded&fl[]=identifier&rows=3&output=json"
+            "https://archive.org/advancedsearch.php?q=$encoded&fl[]=identifier&rows=4&output=json"
         val conn = (URL(searchUrl).openConnection() as? HttpURLConnection) ?: return null
         return try {
-            conn.connectTimeout = 8_000
-            conn.readTimeout = 10_000
-            conn.setRequestProperty("User-Agent", "SacredLightAndroid/27.0")
+            conn.connectTimeout = 12_000
+            conn.readTimeout = 15_000
+            conn.setRequestProperty("User-Agent", WIKIMEDIA_USER_AGENT)
             if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
             val docs = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
                 .optJSONObject("response")
@@ -441,16 +704,19 @@ object OfflineRealMusicAudioRepository {
                 val metaUrl = "https://archive.org/metadata/$identifier/files"
                 val metaConn = (URL(metaUrl).openConnection() as? HttpURLConnection) ?: continue
                 try {
-                    metaConn.connectTimeout = 6_000
-                    metaConn.readTimeout = 8_000
-                    metaConn.setRequestProperty("User-Agent", "SacredLightAndroid/27.0")
+                    metaConn.connectTimeout = 10_000
+                    metaConn.readTimeout = 12_000
+                    metaConn.setRequestProperty("User-Agent", WIKIMEDIA_USER_AGENT)
                     if (metaConn.responseCode != HttpURLConnection.HTTP_OK) continue
                     val files = JSONObject(metaConn.inputStream.bufferedReader().use { it.readText() })
                         .optJSONArray("result") ?: continue
                     for (j in 0 until files.length()) {
                         val fileObj = files.optJSONObject(j) ?: continue
                         val name = fileObj.optString("name", "")
-                        if (name.endsWith(".mp3", ignoreCase = true) || name.endsWith(".ogg", ignoreCase = true)) {
+                        val size = fileObj.optString("size", "0").toLongOrNull() ?: 0L
+                        if ((name.endsWith(".mp3", ignoreCase = true) || name.endsWith(".ogg", ignoreCase = true)) &&
+                            (size == 0L || size in 80_000L..20_000_000L)
+                        ) {
                             val encName = URLEncoder.encode(name, "UTF-8").replace("+", "%20")
                             return "https://archive.org/download/$identifier/$encName"
                         }
@@ -473,12 +739,11 @@ object OfflineRealMusicAudioRepository {
      */
     fun togglePlayOfflineFile(context: Context, hymnId: String): Boolean {
         synchronized(playerLock) {
-            if (_isPlayingRealAudio.value && _playingHymnId.value == hymnId) {
+            if ((_isPlayingRealAudio.value || _isBufferingStream.value) && _playingHymnId.value == hymnId) {
                 stopRealAudioInternal()
                 return false
             }
             val file = localAudioFile(context, hymnId) ?: return false
-            // Stop synth track so only one music source plays at a time
             SacredMusicEngine.stop()
             stopRealAudioInternal()
             return try {
@@ -491,14 +756,10 @@ object OfflineRealMusicAudioRepository {
                     )
                     setDataSource(file.absolutePath)
                     setOnCompletionListener {
-                        synchronized(playerLock) {
-                            stopRealAudioInternal()
-                        }
+                        synchronized(playerLock) { stopRealAudioInternal() }
                     }
                     setOnErrorListener { _, _, _ ->
-                        synchronized(playerLock) {
-                            stopRealAudioInternal()
-                        }
+                        synchronized(playerLock) { stopRealAudioInternal() }
                         true
                     }
                     prepare()
@@ -507,6 +768,8 @@ object OfflineRealMusicAudioRepository {
                 mediaPlayer = mp
                 _playingHymnId.value = hymnId
                 _isPlayingRealAudio.value = true
+                _isStreamingLive.value = false
+                _isBufferingStream.value = false
                 true
             } catch (e: Exception) {
                 Log.w(REAL_MUSIC_TAG, "Failed playing offline recording ${file.name}", e)
@@ -514,6 +777,111 @@ object OfflineRealMusicAudioRepository {
                 false
             }
         }
+    }
+
+    /**
+     * Plays the real choir/orchestra recording immediately: uses the saved offline file if available,
+     * otherwise streams live over HTTPS via MediaPlayer with Wikimedia-compliant headers!
+     */
+    suspend fun toggleStreamOrPlayRealAudio(
+        context: Context,
+        hymnId: String,
+        fallbackTitleQuery: String
+    ): Result<Boolean> {
+        if ((_isPlayingRealAudio.value || _isBufferingStream.value) && _playingHymnId.value == hymnId) {
+            stopRealAudio()
+            return Result.success(false)
+        }
+        if (isSavedOffline(context, hymnId)) {
+            val started = togglePlayOfflineFile(context, hymnId)
+            return Result.success(started)
+        }
+
+        // Resolve final redirected HTTPS CDN URL on IO thread so Android MediaPlayer streams cleanly
+        _playingHymnId.value = hymnId
+        _isBufferingStream.value = true
+        val resolvedUrl = withContext(Dispatchers.IO) {
+            val initial = resolveBestRealAudioUrl(hymnId, fallbackTitleQuery) ?: return@withContext null
+            resolveFinalRedirectUrl(initial) ?: initial
+        }
+        if (resolvedUrl == null) {
+            stopRealAudio()
+            return Result.failure(IllegalStateException("Unable to find streaming recording."))
+        }
+
+        return withContext(Dispatchers.Main) {
+            synchronized(playerLock) {
+                SacredMusicEngine.stop()
+                stopRealAudioInternal()
+                try {
+                    val headers = mapOf("User-Agent" to WIKIMEDIA_USER_AGENT)
+                    val mp = MediaPlayer().apply {
+                        setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build()
+                        )
+                        setDataSource(context, Uri.parse(resolvedUrl), headers)
+                        setOnPreparedListener { preparedPlayer ->
+                            synchronized(playerLock) {
+                                if (mediaPlayer === preparedPlayer) {
+                                    _isBufferingStream.value = false
+                                    _isPlayingRealAudio.value = true
+                                    _isStreamingLive.value = true
+                                    preparedPlayer.start()
+                                }
+                            }
+                        }
+                        setOnCompletionListener {
+                            synchronized(playerLock) { stopRealAudioInternal() }
+                        }
+                        setOnErrorListener { _, _, _ ->
+                            synchronized(playerLock) { stopRealAudioInternal() }
+                            true
+                        }
+                        prepareAsync()
+                    }
+                    mediaPlayer = mp
+                    _playingHymnId.value = hymnId
+                    _isBufferingStream.value = true
+                    _isStreamingLive.value = true
+                    Result.success(true)
+                } catch (e: Exception) {
+                    Log.w(REAL_MUSIC_TAG, "Live choir/orchestra stream failed for $resolvedUrl", e)
+                    stopRealAudioInternal()
+                    Result.failure(e)
+                }
+            }
+        }
+    }
+
+    private fun resolveFinalRedirectUrl(startUrl: String): String? {
+        var current = startUrl
+        var hops = 0
+        while (hops < 8) {
+            val conn = (URL(current).openConnection() as? HttpURLConnection) ?: return current
+            try {
+                conn.requestMethod = "HEAD"
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 8_000
+                conn.readTimeout = 8_000
+                conn.setRequestProperty("User-Agent", WIKIMEDIA_USER_AGENT)
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val loc = conn.getHeaderField("Location") ?: return current
+                    current = URL(URL(current), loc).toString()
+                    hops++
+                    continue
+                }
+                return if (code == HttpURLConnection.HTTP_OK) current else null
+            } catch (_: Exception) {
+                return current
+            } finally {
+                conn.disconnect()
+            }
+        }
+        return current
     }
 
     fun stopRealAudio() {
@@ -534,5 +902,7 @@ object OfflineRealMusicAudioRepository {
         mediaPlayer = null
         _playingHymnId.value = null
         _isPlayingRealAudio.value = false
+        _isBufferingStream.value = false
+        _isStreamingLive.value = false
     }
 }

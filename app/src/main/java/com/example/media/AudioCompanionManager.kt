@@ -23,6 +23,7 @@ import com.example.data.model.MessageSender
 import com.example.data.model.SaintVoiceCatalog
 import com.example.data.model.SaintVoiceSignature
 import com.example.data.model.SignConcept
+import com.example.data.model.SpanishAccentRegion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,6 +52,12 @@ sealed interface VoiceProfile {
         get() = speakerLabelEn.hashCode()
     val characterOverrideKey: String?
         get() = null
+    val isChildVoice: Boolean
+        get() = false
+    val isChildBoyVoice: Boolean
+        get() = false
+    val spanishAccentRegion: SpanishAccentRegion
+        get() = SpanishAccentRegion.MEXICAN
 
     data object Narrator : VoiceProfile {
         override val pitch = 1.0f
@@ -59,8 +66,9 @@ sealed interface VoiceProfile {
         override val speakerLabelEn = "Narrator"
         override val speakerLabelEs = "Narrador"
         override val voiceTagEn = "Peaceful Reading"
-        override val voiceTagEs = "Lectura Serena"
+        override val voiceTagEs = "Lectura Serena (Mexicana)"
         override val voiceSlotSeed = 0
+        override val spanishAccentRegion = SpanishAccentRegion.MEXICAN
     }
 
     data class Jesus(val preset: JesusVoicePreset = JesusVoicePreset.WARM_SHEPHERD) : VoiceProfile {
@@ -73,6 +81,7 @@ sealed interface VoiceProfile {
         override val voiceTagEs = preset.labelEs
         override val voiceSlotSeed = preset.ordinal
         override val characterOverrideKey = "jesus"
+        override val spanishAccentRegion = preset.spanishAccentRegion
     }
 
     data class Mary(val preset: MaryVoicePreset = MaryVoicePreset.TENDER_MOTHER) : VoiceProfile {
@@ -85,6 +94,7 @@ sealed interface VoiceProfile {
         override val voiceTagEs = preset.labelEs
         override val voiceSlotSeed = preset.ordinal
         override val characterOverrideKey = "mary"
+        override val spanishAccentRegion = preset.spanishAccentRegion
     }
 
     data class Saint(
@@ -93,13 +103,16 @@ sealed interface VoiceProfile {
     ) : VoiceProfile {
         override val pitch = signature.pitch
         override val rate = signature.rate
-        override val preferFemale: Boolean? = signature.isFemaleVoice
+        override val preferFemale: Boolean? = if (signature.isChildVoice || signature.isChildBoyVoice) true else signature.isFemaleVoice
         override val speakerLabelEn = saintName
         override val speakerLabelEs = saintName
         override val voiceTagEn = signature.voiceLabelEn
         override val voiceTagEs = signature.voiceLabelEs
         override val voiceSlotSeed = signature.saintId.hashCode()
         override val characterOverrideKey = if (signature.saintId == "saint_juan_diego") "juan_diego" else null
+        override val isChildVoice = signature.isChildVoice || signature.isChildBoyVoice
+        override val isChildBoyVoice = signature.isChildBoyVoice
+        override val spanishAccentRegion = signature.spanishAccentRegion
     }
 
     data class Character(
@@ -109,7 +122,10 @@ sealed interface VoiceProfile {
         override val voiceTagEs: String,
         override val pitch: Float,
         override val rate: Float,
-        override val preferFemale: Boolean?
+        override val preferFemale: Boolean?,
+        override val isChildVoice: Boolean = false,
+        override val isChildBoyVoice: Boolean = false,
+        override val spanishAccentRegion: SpanishAccentRegion = SpanishAccentRegion.MEXICAN
     ) : VoiceProfile
 }
 
@@ -443,11 +459,11 @@ class AudioCompanionManager(context: Context) {
     }
 
     private fun selectBestVoiceFor(profile: VoiceProfile, language: AppLanguage): Float {
-        val engine = tts ?: return profile.rate.coerceIn(0.68f, 1.06f)
+        val engine = tts ?: return profile.rate.coerceIn(0.68f, 1.12f)
         val saintSig = (profile as? VoiceProfile.Saint)?.signature
-        val wantsGentleSpanishAccent = saintSig?.spanishAccentWarmth == true
         val wantsFrenchAccent = saintSig?.frenchAccentWarmth == true
-        val wantsBoyVoice = saintSig?.isChildBoyVoice == true
+        val isChild = profile.isChildVoice || saintSig?.isChildVoice == true || saintSig?.isChildBoyVoice == true
+        val isChildBoy = profile.isChildBoyVoice || saintSig?.isChildBoyVoice == true
 
         val langPrefix = language.code
         val online = isDeviceOnline()
@@ -459,7 +475,7 @@ class AudioCompanionManager(context: Context) {
                 }
                 ?.sortedWith(
                     // Prefer highest naturalness/neural quality first so voices sound fluid, warm & human
-                    compareByDescending<Voice> { voiceNaturalnessScore(it, online) }
+                    compareByDescending<Voice> { voiceNaturalnessScore(it, online, isChild) }
                         .thenByDescending { it.quality }
                         .thenBy { it.latency }
                         .thenBy { it.name }
@@ -479,7 +495,7 @@ class AudioCompanionManager(context: Context) {
                             classifyVoiceGender(v) == VoiceGender.MALE
                     }
                     ?.sortedWith(
-                        compareByDescending<Voice> { voiceNaturalnessScore(it, online) }
+                        compareByDescending<Voice> { voiceNaturalnessScore(it, online, false) }
                             .thenByDescending { it.quality }
                             .thenBy { it.latency }
                     )
@@ -510,12 +526,37 @@ class AudioCompanionManager(context: Context) {
             }
         }
 
-        // 2. Otherwise strictly match requested gender first across all voices of the target language
+        // Helper: strict ordered regional country preference tier (MX -> US -> CO -> AR -> ES, or US -> MX -> ES, or ES -> MX -> US)
+        // so Mexican/US Spanish voices are picked FIRST rather than being mixed flatly with Castilian es-ES!
+        fun pickOrderedRegionTier(pool: List<Voice>, countryOrder: List<String>): List<Voice> {
+            if (pool.isEmpty() || countryOrder.isEmpty()) return pool
+            for (country in countryOrder) {
+                val tier = pool.filter { v ->
+                    v.locale?.country.equals(country, ignoreCase = true) ||
+                        v.name.lowercase(Locale.ROOT).contains("${langPrefix}-${country.lowercase(Locale.ROOT)}")
+                }
+                if (tier.isNotEmpty()) return tier
+            }
+            return pool
+        }
+
+        val preferredCountries = when {
+            wantsFrenchAccent && language == AppLanguage.ENGLISH -> listOf("GB", "US", "CA")
+            language == AppLanguage.SPANISH -> profile.spanishAccentRegion.countryOrder
+            language == AppLanguage.ENGLISH -> listOf("US", "GB", "CA", "AU")
+            else -> emptyList()
+        }
+
+        // 2. Strictly match requested gender first across all voices of the target language.
+        // CRITICAL FOR LITTLE KIDS & INFANT JESUS: Android TTS does not ship separate prepubescent boy engines,
+        // and pitching up a deep adult male baritone sounds like a distorted adult man. Using a bright youthful
+        // FEMALE high-formant voice lifted into the child register sounds genuinely like a little boy / child!
         if (chosen == null && allLangVoices.isNotEmpty()) {
-            val desiredGender = when (profile.preferFemale) {
-                true -> VoiceGender.FEMALE
-                false -> VoiceGender.MALE
-                null -> VoiceGender.UNKNOWN
+            val desiredGender = when {
+                isChild -> VoiceGender.FEMALE
+                profile.preferFemale == true -> VoiceGender.FEMALE
+                profile.preferFemale == false -> VoiceGender.MALE
+                else -> VoiceGender.UNKNOWN
             }
             val oppositeGender = when (desiredGender) {
                 VoiceGender.FEMALE -> VoiceGender.MALE
@@ -537,24 +578,9 @@ class AudioCompanionManager(context: Context) {
                         .replace("-local", "")
                         .replace("-network", "")
                 }
-                val preferredCountries = when {
-                    wantsGentleSpanishAccent && language == AppLanguage.SPANISH -> listOf("MX", "US", "ES")
-                    wantsFrenchAccent && language == AppLanguage.ENGLISH -> listOf("GB", "US", "CA")
-                    wantsFrenchAccent && language == AppLanguage.SPANISH -> listOf("ES", "MX", "US")
-                    language == AppLanguage.SPANISH -> listOf("US", "MX", "ES")
-                    language == AppLanguage.ENGLISH -> listOf("US", "GB", "AU")
-                    else -> emptyList()
-                }
-                val regionalPool = if (preferredCountries.isNotEmpty()) {
-                    distinctSpeakers.filter { v ->
-                        preferredCountries.any { c -> v.locale?.country.equals(c, ignoreCase = true) }
-                    }.ifEmpty { distinctSpeakers }
-                } else {
-                    distinctSpeakers
-                }
-                val selectionPool = if (regionalPool.size >= 2) regionalPool else distinctSpeakers
-                val slot = kotlin.math.abs(profile.voiceSlotSeed) % selectionPool.size
-                chosen = selectionPool[slot]
+                val regionalPool = pickOrderedRegionTier(distinctSpeakers, preferredCountries)
+                val slot = kotlin.math.abs(profile.voiceSlotSeed) % regionalPool.size
+                chosen = regionalPool[slot]
             } else {
                 // Never pick an opposite-gender voice if any neutral/unknown voice exists
                 val nonOpposite = if (oppositeGender != VoiceGender.UNKNOWN) {
@@ -562,7 +588,8 @@ class AudioCompanionManager(context: Context) {
                 } else {
                     allLangVoices
                 }
-                chosen = nonOpposite.firstOrNull() ?: allLangVoices.firstOrNull()
+                val regionalFallback = pickOrderedRegionTier(nonOpposite.ifEmpty { allLangVoices }, preferredCountries)
+                chosen = regionalFallback.firstOrNull() ?: allLangVoices.firstOrNull()
             }
         }
 
@@ -576,32 +603,43 @@ class AudioCompanionManager(context: Context) {
                 applyLanguageLocale(language)
             }
         } else {
-            if (wantsGentleSpanishAccent && language == AppLanguage.SPANISH) {
-                val mxLocale = Locale.forLanguageTag("es-MX")
-                val res = engine.setLanguage(mxLocale)
+            if (language == AppLanguage.SPANISH) {
+                val regionLocale = Locale.forLanguageTag(profile.spanishAccentRegion.fallbackLocaleTag)
+                val res = engine.setLanguage(regionLocale)
                 if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    applyLanguageLocale(language)
+                    val mxFallback = engine.setLanguage(Locale.forLanguageTag("es-US"))
+                    if (mxFallback == TextToSpeech.LANG_MISSING_DATA || mxFallback == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        applyLanguageLocale(language)
+                    }
                 }
             } else {
                 applyLanguageLocale(language)
             }
         }
 
-        // Natural, fluid vocal timbre: keep pitch close to 1.0 when native gender voice is matched,
-        // while preserving joyful bright boyish pitch for Infant Jesus (Divino Niño).
+        // Natural, fluid vocal timbre:
+        // - Little girls (Maya, Amara, dialogue girls): bright high child register (1.48–1.60 EN / 1.50–1.62 ES)
+        // - Little boys & Infant Jesus (Mateo, Infant Jesus, dialogue boys): clear lively kid boy register (1.36–1.46)
+        // - Adult companions: warm natural human prosody close to native neural timbre
         val effectivePitch = when {
-            wantsBoyVoice && matchedRequestedGender -> profile.pitch.coerceIn(1.20f, 1.28f)
-            wantsBoyVoice -> 1.18f
+            isChild && isChildBoy -> {
+                val baseBoyPitch = profile.pitch.coerceIn(1.36f, 1.46f)
+                if (language == AppLanguage.SPANISH) (baseBoyPitch + 0.02f).coerceIn(1.38f, 1.48f) else baseBoyPitch
+            }
+            isChild -> {
+                val baseGirlPitch = profile.pitch.coerceIn(1.48f, 1.60f)
+                if (language == AppLanguage.SPANISH) (baseGirlPitch + 0.02f).coerceIn(1.50f, 1.62f) else baseGirlPitch
+            }
             profile.preferFemale == false && !matchedRequestedGender -> (profile.pitch * 0.78f).coerceIn(0.68f, 0.80f)
             profile.preferFemale == true && !matchedRequestedGender -> (profile.pitch * 1.12f).coerceIn(1.06f, 1.16f)
-            profile is VoiceProfile.Mary && language == AppLanguage.SPANISH -> profile.pitch.coerceIn(1.01f, 1.09f)
+            profile is VoiceProfile.Mary && language == AppLanguage.SPANISH -> profile.pitch.coerceIn(1.02f, 1.09f)
             profile.preferFemale == true -> profile.pitch.coerceIn(0.99f, 1.08f)
             profile.preferFemale == false -> profile.pitch.coerceIn(0.82f, 0.96f)
             else -> profile.pitch.coerceIn(0.85f, 1.08f)
         }
         val baseRate = when {
             wantsFrenchAccent -> profile.rate.coerceIn(0.86f, 0.94f)
-            wantsBoyVoice -> profile.rate.coerceIn(0.98f, 1.05f)
+            isChild -> profile.rate.coerceIn(1.03f, 1.10f)
             profile is VoiceProfile.Mary -> profile.rate.coerceIn(0.90f, 1.03f)
             profile is VoiceProfile.Jesus -> profile.rate.coerceIn(0.89f, 1.03f)
             else -> profile.rate.coerceIn(0.88f, 1.06f)
@@ -609,7 +647,7 @@ class AudioCompanionManager(context: Context) {
         // When Sign Language Companion is enabled, gently slow speech slightly so every spoken word
         // and its ASL/LSM hand sign stay clearly visible and tightly synchronized.
         val effectiveRate = if (signLanguageSyncEnabled) {
-            (baseRate * 0.80f).coerceIn(0.68f, 0.82f)
+            (baseRate * 0.80f).coerceIn(0.68f, 0.84f)
         } else {
             baseRate
         }
@@ -618,7 +656,7 @@ class AudioCompanionManager(context: Context) {
         return effectiveRate
     }
 
-    private fun voiceNaturalnessScore(voice: Voice, isOnline: Boolean): Int {
+    private fun voiceNaturalnessScore(voice: Voice, isOnline: Boolean, isChild: Boolean = false): Int {
         val name = voice.name.lowercase(Locale.ROOT)
         var score = 0
         // High-definition Neural / WaveNet / Studio / Chirp voices sound dramatically warmer & smoother
@@ -639,12 +677,20 @@ class AudioCompanionManager(context: Context) {
         } else if (!voice.isNetworkConnectionRequired && voice.quality >= Voice.QUALITY_HIGH) {
             score += 8
         }
+        // Boost warm Mexican & American/US Spanish neural voices
+        if (name.contains("es-mx") || name.contains("es-us")) {
+            score += 10
+        }
         // Known warm conversational Google EN/ES voices get a gentle smoothness boost
         if (name.contains("tpf") || name.contains("iog") || name.contains("sfg") || name.contains("esf") ||
             name.contains("sfb") || name.contains("eea") || name.contains("tpd") || name.contains("iom") ||
             name.contains("iol") || name.contains("esd") || name.contains("eed") || name.contains("eef")
         ) {
             score += 6
+        }
+        // Brighter, lighter-timbre female voices pitch-shift cleanly into authentic little-kid voices
+        if (isChild && (name.contains("sfg") || name.contains("tpf") || name.contains("sfb") || name.contains("iob"))) {
+            score += 10
         }
         return score
     }

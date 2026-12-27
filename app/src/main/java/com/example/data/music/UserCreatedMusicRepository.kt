@@ -24,7 +24,8 @@ data class UserCreatedSong(
     val melodyNotes: String = "C4 E4 G4 A4 G4 E4 D4 C4",
     val sourceType: String = SOURCE_CREATED,
     val sharedPostId: String? = null,
-    val savedAtEpochMs: Long = System.currentTimeMillis()
+    val savedAtEpochMs: Long = System.currentTimeMillis(),
+    val arrangementJson: String = ""
 ) {
     fun primaryMidiInstrument(): MidiInstrument =
         MidiInstrument.entries.firstOrNull { it.name == instrument } ?: MidiInstrument.ACOUSTIC_GUITAR
@@ -276,6 +277,9 @@ object UserCreatedMusicRepository {
             if (s.sharedPostId != null) {
                 obj.put("sharedPostId", s.sharedPostId)
             }
+            if (s.arrangementJson.isNotBlank()) {
+                obj.put("arrangementJson", s.arrangementJson)
+            }
             arr.put(obj)
         }
         return arr.toString()
@@ -315,7 +319,8 @@ object UserCreatedMusicRepository {
                     melodyNotes = o.optString("melodyNotes", "C4 E4 G4 A4 G4 E4 D4 C4"),
                     sourceType = o.optString("sourceType", UserCreatedSong.SOURCE_CREATED),
                     sharedPostId = sharedId,
-                    savedAtEpochMs = o.optLong("savedAtEpochMs", 0L)
+                    savedAtEpochMs = o.optLong("savedAtEpochMs", 0L),
+                    arrangementJson = o.optString("arrangementJson", "")
                 )
             )
         }

@@ -42,6 +42,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -193,15 +194,20 @@ fun SacredMusicSanctuarySection(
     val volume by SacredMusicEngine.volume.collectAsStateWithLifecycle()
     val playingRealHymnId by OfflineRealMusicAudioRepository.playingHymnId.collectAsStateWithLifecycle()
     val isPlayingRealAudio by OfflineRealMusicAudioRepository.isPlayingRealAudio.collectAsStateWithLifecycle()
+    val isBufferingRealAudio by OfflineRealMusicAudioRepository.isBufferingStream.collectAsStateWithLifecycle()
+    val isStreamingRealAudio by OfflineRealMusicAudioRepository.isStreamingLive.collectAsStateWithLifecycle()
     val savedRealAudioIds by OfflineRealMusicAudioRepository.savedHymnIds.collectAsStateWithLifecycle()
+    val downloadProgressMap by OfflineRealMusicAudioRepository.downloadProgress.collectAsStateWithLifecycle()
     var downloadingHymnId by remember { mutableStateOf<String?>(null) }
+    var isDownloadingPack by remember { mutableStateOf(false) }
+    var packProgressText by remember { mutableStateOf<String?>(null) }
     var downloadStatusMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         OfflineRealMusicAudioRepository.refreshSavedInventory(context)
     }
 
-    var musicSubTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab.coerceIn(0, 3)) } // 0 = Hymns + Tabs, 1 = MIDI Sanctuary, 2 = Tablature Studio, 3 = Create & Share Music
+    var musicSubTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab.coerceIn(0, 3)) } // 0 = Hymns + Real Choirs, 1 = MIDI Sanctuary, 2 = Tablature Studio, 3 = Music Studio & MIDI Sequencer
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -220,7 +226,7 @@ fun SacredMusicSanctuarySection(
                 FilterChip(
                     selected = musicSubTab == 3,
                     onClick = { musicSubTab = 3 },
-                    label = { Text(if (isEs) "★ Crear y Compartir Música" else "★ Create & Share Music") },
+                    label = { Text(if (isEs) "★ Estudio MIDI y Arreglos (18 Inst.)" else "★ MIDI Sequencer & Studio (18 Inst.)") },
                     modifier = Modifier.testTag("music_subtab_creator_studio")
                 )
             }
@@ -310,6 +316,83 @@ fun SacredMusicSanctuarySection(
                                 contentDescription = if (isEs) "Detener música" else "Stop music",
                                 tint = MaterialTheme.colorScheme.primary
                             )
+                        }
+                    }
+                }
+
+                // 1-Tap Real Choirs & Symphony Orchestras Offline Pack Downloader
+                Surface(
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = if (isEs) {
+                                "🎻 Coros Reales, Cantantes y Orquestas Sinfónicas (Streaming + Offline)"
+                            } else {
+                                "🎻 Real Choirs, Vocalists & Symphony Orchestras (Stream + Offline)"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "Escucha grabaciones auténticas de dominio público (El Mesías de Händel con Coro y Orquesta, Sinfonía 9 de Beethoven, Ave María coral, Mozart K. 618, Salve Regina, Noche de Paz coral, Beniamino Gigli) en vivo o descárgalas offline en la app."
+                            } else {
+                                "Listen to real public-domain choirs, solo singers & full symphony orchestras (Handel Messiah Hallelujah, Beethoven Symphony 9 Chorus, Sea Chanters Ave Maria, Mozart Ave Verum, Les Petits Chanteurs Salve Regina, Beniamino Gigli) live or saved offline!"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        Button(
+                            enabled = !isDownloadingPack,
+                            onClick = {
+                                isDownloadingPack = true
+                                packProgressText = if (isEs) "Preparando paquete sinfónico y coral..." else "Preparing Choir & Symphony pack..."
+                                scope.launch {
+                                    val savedCount = OfflineRealMusicAudioRepository.downloadFeaturedChoirSymphonyPack(context) { done, total, _ ->
+                                        packProgressText = if (isEs) {
+                                            "Descargando obras reales ($done/$total)..."
+                                        } else {
+                                            "Downloading real choir & symphony recordings ($done/$total)..."
+                                        }
+                                    }
+                                    isDownloadingPack = false
+                                    packProgressText = null
+                                    downloadStatusMessage = if (savedCount > 0) {
+                                        if (isEs) "✓ $savedCount grabaciones reales de coros y orquestas guardadas offline en la app!"
+                                        else "✓ Saved $savedCount real choir & symphony orchestra recordings offline in Sacred Light!"
+                                    } else {
+                                        if (isEs) "Sin conexión ahora: conecta a internet para descargar los coros reales."
+                                        else "Offline right now: connect to internet to download the real choir & orchestra pack."
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("music_download_featured_symphony_pack")
+                        ) {
+                            if (isDownloadingPack) {
+                                CircularProgressIndicator(
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(packProgressText ?: if (isEs) "Descargando..." else "Downloading...")
+                            } else {
+                                Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    if (isEs) "Descargar Paquete Real (8 Coros y Sinfonías Offline)"
+                                    else "Download Real Choir & Symphony Pack (8 Offline)"
+                                )
+                            }
                         }
                     }
                 }
@@ -589,8 +672,34 @@ fun SacredMusicSanctuarySection(
                         isEs = isEs
                     )
 
-                    // Real Public-Domain MP3/OGG Offline Recording Row
+                    // Real Public-Domain Choir, Vocal & Symphony Orchestra Streaming + Offline Download Row
                     if (entry.category != SacredMusicCategory.FREE_RADIO_STREAMS) {
+                        val isBufferingThis = isBufferingRealAudio && playingRealHymnId == entry.id
+                        val downloadPct = downloadProgressMap[entry.id]
+                        val fileSizeBadge = remember(entry.id, savedRealAudioIds) {
+                            OfflineRealMusicAudioRepository.savedFileSizeLabel(context, entry.id)
+                        }
+                        if (realAudioMeta != null) {
+                            Text(
+                                text = if (isEs) {
+                                    "🎻 Intérprete real: ${realAudioMeta.performerLabelEs}"
+                                } else {
+                                    "🎻 Real Recording: ${realAudioMeta.performerLabelEn}"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (isDownloadingThis && downloadPct != null) {
+                            LinearProgressIndicator(
+                                progress = { downloadPct },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                            )
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -613,9 +722,10 @@ fun SacredMusicSanctuarySection(
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         if (playingRealMp3) {
-                                            if (isEs) "Detener MP3 Real" else "Stop Real MP3"
+                                            if (isEs) "Detener Coro/Orquesta" else "Stop Real Audio"
                                         } else {
-                                            if (isEs) "Reproducir MP3 Guardado (Offline)" else "Play Saved Real MP3 (Offline)"
+                                            val sizeSuffix = fileSizeBadge?.let { " ($it)" }.orEmpty()
+                                            if (isEs) "Escuchar Real Offline$sizeSuffix" else "Play Real Choir/Orch Offline$sizeSuffix"
                                         },
                                         maxLines = 1
                                     )
@@ -638,14 +748,62 @@ fun SacredMusicSanctuarySection(
                                     )
                                 }
                             } else {
+                                // Instant Live Stream of Real Choir / Orchestra + 1-Tap Offline Download
+                                Button(
+                                    enabled = !isBufferingThis,
+                                    onClick = {
+                                        scope.launch {
+                                            val res = OfflineRealMusicAudioRepository.toggleStreamOrPlayRealAudio(
+                                                context = context,
+                                                hymnId = entry.id,
+                                                fallbackTitleQuery = entry.titleEn.substringBefore("(").trim()
+                                            )
+                                            if (res.isFailure) {
+                                                downloadStatusMessage = if (isEs) {
+                                                    "No se pudo conectar al streaming real ahora; toca Descargar o Melodía Offline."
+                                                } else {
+                                                    "Could not start live stream right now; try Download Offline or Offline Melody."
+                                                }
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("music_stream_real_${entry.id}")
+                                ) {
+                                    if (isBufferingThis) {
+                                        CircularProgressIndicator(
+                                            strokeWidth = 2.dp,
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(if (isEs) "Cargando..." else "Loading...", maxLines = 1)
+                                    } else {
+                                        Icon(
+                                            imageVector = if (playingRealMp3 && isStreamingRealAudio) Icons.Rounded.Stop else Icons.Rounded.GraphicEq,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(
+                                            if (playingRealMp3 && isStreamingRealAudio) {
+                                                if (isEs) "Detener Real" else "Stop Stream"
+                                            } else {
+                                                if (isEs) "Coro/Orquesta Real" else "Play Real Choir"
+                                            },
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                                 OutlinedButton(
                                     enabled = !isDownloadingThis,
                                     onClick = {
                                         downloadingHymnId = entry.id
                                         downloadStatusMessage = if (isEs) {
-                                            "Descargando grabación real de dominio público para «$title»..."
+                                            "Descargando coro/orquesta real de dominio público para «$title»..."
                                         } else {
-                                            "Downloading real public-domain recording for \"$title\"..."
+                                            "Downloading real choir/orchestra recording for \"$title\"..."
                                         }
                                         scope.launch {
                                             val result = OfflineRealMusicAudioRepository.downloadRealAudioOffline(
@@ -655,46 +813,42 @@ fun SacredMusicSanctuarySection(
                                             )
                                             downloadingHymnId = null
                                             downloadStatusMessage = if (result.isSuccess) {
+                                                val sz = OfflineRealMusicAudioRepository.savedFileSizeLabel(context, entry.id).orEmpty()
                                                 if (isEs) {
-                                                    "✓ «$title» guardado en la app para escuchar 100% sin conexión!"
+                                                    "✓ «$title» ($sz) guardado offline en la app!"
                                                 } else {
-                                                    "✓ Saved real recording for \"$title\" offline inside Sacred Light!"
+                                                    "✓ Saved \"$title\" ($sz) offline inside Sacred Light!"
                                                 }
                                             } else {
                                                 if (isEs) {
-                                                    "Grabación externa no disponible ahora; ¡la melodía auténtica sin conexión sigue lista!"
+                                                    "No se pudo descargar ahora; verifica internet e intenta de nuevo."
                                                 } else {
-                                                    "External audio archive busy right now; the authentic offline melody is ready immediately!"
+                                                    "Download failed right now; check internet connection and try again."
                                                 }
                                             }
                                         }
                                     },
                                     modifier = Modifier
-                                        .fillMaxWidth()
+                                        .weight(1f)
                                         .testTag("music_download_mp3_${entry.id}")
                                 ) {
                                     if (isDownloadingThis) {
                                         CircularProgressIndicator(
                                             strokeWidth = 2.dp,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(15.dp)
                                         )
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(if (isEs) "Descargando MP3/OGG..." else "Downloading Real MP3/OGG...")
+                                        Spacer(Modifier.width(6.dp))
+                                        val pctLabel = downloadPct?.let { "${(it * 100).toInt()}%" } ?: "..."
+                                        Text(if (isEs) "Bajando $pctLabel" else "Saving $pctLabel", maxLines = 1)
                                     } else {
                                         Icon(
                                             imageVector = Icons.Rounded.Download,
                                             contentDescription = null,
                                             modifier = Modifier.size(16.dp)
                                         )
-                                        Spacer(Modifier.width(6.dp))
+                                        Spacer(Modifier.width(5.dp))
                                         Text(
-                                            if (realAudioMeta != null) {
-                                                if (isEs) "Descargar MP3/OGG Real Offline • ${realAudioMeta.performerLabelEs}"
-                                                else "Download Real MP3/OGG Offline • ${realAudioMeta.performerLabelEn}"
-                                            } else {
-                                                if (isEs) "Descargar Audio Real (MP3/OGG) Sin Conexión"
-                                                else "Download Real Audio (MP3/OGG) for Offline"
-                                            },
+                                            if (isEs) "Guardar Offline" else "Save Offline",
                                             maxLines = 1
                                         )
                                     }
