@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sacredlight.vkpqrm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 31
-    versionName = "31.0"
+    versionCode = 32
+    versionName = "32.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -71,6 +71,10 @@ android {
     includeInApk = false
     includeInBundle = true
   }
+}
+
+composeCompiler {
+  includeComposeMappingFile = false
 }
 
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
