@@ -218,7 +218,7 @@ fun SacredMusicSanctuarySection(
         OfflineRealMusicAudioRepository.refreshSavedInventory(context)
     }
 
-    var musicSubTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab.coerceIn(0, 3)) } // 0 = Hymns + Real Choirs, 1 = MIDI Sanctuary, 2 = Tablature Studio, 3 = Music Studio & MIDI Sequencer
+    var musicSubTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab.coerceIn(0, 4)) } // 0 = Hymns + Real Choirs, 1 = MIDI Sanctuary, 2 = Tablature Studio, 3 = Music Studio & MIDI Sequencer, 4 = Live Sacred Radio (9)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -231,6 +231,14 @@ fun SacredMusicSanctuarySection(
                     onClick = { musicSubTab = 0 },
                     label = { Text(if (isEs) "Himnos y Tabs" else "Hymns & Tabs") },
                     modifier = Modifier.testTag("music_subtab_hymns")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = musicSubTab == 4,
+                    onClick = { musicSubTab = 4 },
+                    label = { Text(if (isEs) "📻 Radio en Vivo (9)" else "📻 Live Radio (9)") },
+                    modifier = Modifier.testTag("music_subtab_live_radio")
                 )
             }
             item {
@@ -262,6 +270,10 @@ fun SacredMusicSanctuarySection(
             }
         }
 
+        if (musicSubTab == 4) {
+            LiveSacredRadioSection(isEs = isEs)
+            return
+        }
         if (musicSubTab == 3) {
             UserMusicCreatorStudioSection(
                 isEs = isEs,

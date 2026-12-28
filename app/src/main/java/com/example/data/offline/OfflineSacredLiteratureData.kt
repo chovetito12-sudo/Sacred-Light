@@ -33,7 +33,7 @@ data class SacredClassicBook(
  */
 object OfflineSacredLiteratureData {
 
-    val books: List<SacredClassicBook> = listOf(
+    private val coreBooks: List<SacredClassicBook> = listOf(
         SacredClassicBook(
             id = "lit_augustine_confessions",
             titleEn = "Confessions",
@@ -663,4 +663,8 @@ object OfflineSacredLiteratureData {
             freeFormatsLabel = "TXT • EPUB • PDF • HTML"
         )
     )
+
+    val books: List<SacredClassicBook> by lazy {
+        (coreBooks + WebAppCatalogSyncLoader.booksDelta).distinctBy { it.id }
+    }
 }

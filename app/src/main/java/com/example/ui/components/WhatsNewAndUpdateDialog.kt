@@ -71,6 +71,38 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Complete Web App Sync (sacred-light.ai.studio): +804 Saints/Martyrs/Blessed/Venerables, +188 Apparitions, +94 Angels, +10 Codices/Manuscripts, +28 Museum Artworks, +12 Maps, +39 Bibles, 222 Names of God, 224 K–6 Homeschool Lessons, 9 Live 24/7 Sacred Radio Stations, ALL 14 Kids Playable Games + 48 Kids Bible & Angel Stories, Optional Web App Themes & Web App Contact Link!",
+            headlineEs = "¡Sincronización Total con la App Web (sacred-light.ai.studio): +804 Santos/Mártires/Beatos/Venerables, +188 Apariciones, +94 Ángeles, +10 Códices y Manuscritos, +28 Obras de Museo, +12 Mapas, +39 Biblias, 222 Nombres de Dios, 224 Lecciones K–6, 9 Estaciones de Radio Sagrada en Vivo 24/7, los 14 Juegos Infantiles + 48 Relatos de Biblia y Ángeles, Temas Opcionales de la App Web y Enlace Web en Contacto!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "24/7 Live Sacred Radio (9 Ad-Free Global Stations)",
+                    titleEs = "Radio Sagrada en Vivo 24/7 (9 Estaciones sin Anuncios)",
+                    detailEn = "Listen live inside Sacred Music to EWTN English, EWTN Español, Relevant Radio, Ancient Faith Sacred Music & Talk, Vatican Radio, Guadalupe Radio Español, Venice Classic Sacred Orchestra, and Moody Worship—with category filters, volume control, and zero ads.",
+                    detailEs = "Escucha en vivo dentro de Música Sagrada a EWTN Inglés, EWTN Español, Relevant Radio, Ancient Faith Música y Charlas, Radio Vaticano, Guadalupe Radio, Venice Classic y Moody Radio—con filtros por categoría y cero anuncios."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Massive Compendium Expansion (+1,400 Offline Entries)",
+                    titleEs = "Gran Expansión del Compendio (+1,400 Entradas Offline)",
+                    detailEn = "Added +804 new Saints, Martyrs, Blessed & Venerables, +188 Apparitions, +94 Angels, +10 Manuscripts & Codices (28 total), +28 Museum Artworks & Relics, +12 Ancient Biblical Maps (34 total), +39 World & Ancient Bibles, +10 Prayers, +7 Novenas, +15 Books by Saints, +15 Classical Stories, +175 K–6 Homeschool Lessons (224 total), and expanded the Sacred Names of God to 222 entries!",
+                    detailEs = "Añadimos +804 Santos, Mártires, Beatos y Venerables, +188 Apariciones, +94 Ángeles, +10 Manuscritos y Códices (28 total), +28 Obras y Reliquias, +12 Mapas Bíblicos (34 total), +39 Biblias, +10 Oraciones, +7 Novenas, +15 Libros de Santos, +15 Historias Clásicas, +175 Lecciones K–6 (224 total) y 222 Sagrados Nombres de Dios."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Complete Kids Garden Web App Expansion (14 New Playable Games + 48 Stories & Angels)",
+                    titleEs = "Expansión Total del Jardín Infantil (14 Juegos Nuevos + 48 Relatos y Ángeles)",
+                    detailEn = "Play all 14 Kids Games (70-Q Mega Quiz, 48-Card Memory Match, David's Harp Melody Echo with real harp audio, 7 Days of Creation Builder, 30-Word Scramble, 3×3 Sliding Puzzle, Praise Drawing & Stickers Board, Kindness Star Chart, 6 Word Searches, 30 Riddles, 25 Verse Builders, 10 Story Sequencers, 5 Light Mazes & 24 Symbol Match Cards) plus 24 Kids Illustrated Bible Stories and 24 Kids Angels with voice read-aloud!",
+                    detailEs = "Juega los 14 Juegos Infantiles (Mega Quiz de 70 preguntas, Memoria de 48 cartas, Eco del Arpa de David con sonido real, 7 Días de la Creación, Palabras Revueltas, Rompecabezas 3×3, Pizarra de Dibujo y Stickers, Estrellas de Bondad, 6 Sopas de Letras, 30 Adivinanzas, 25 Versículos, 10 Historias para Ordenar, 5 Laberintos y 24 Símbolos) más 24 Historias Bíblicas y 24 Ángeles con lectura en voz alta."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Optional Web App Companion Themes & Web App Link in Contacts",
+                    titleEs = "Temas Opcionales de la App Web y Enlace Web en Contacto",
+                    detailEn = "Try 5 optional Web App themes in Studio Settings (Heavenly Gold, Marian Lapis, Monastic Oak, Olive Garden & Royal Vespers) while keeping our Editorial Sanctuary default intact—and open or copy https://sacred-light.ai.studio/ right from Creator Contact & Feedback.",
+                    detailEs = "Prueba 5 temas opcionales de la App Web en Ajustes (Oro Celestial, Lapislázuli Mariano, Roble Monástico, Huerto de Olivos y Vísperas Reales) manteniendo nuestro Santuario Editorial por defecto, y abre o copia https://sacred-light.ai.studio/ desde Contacto del Creador."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 30,
+            versionName = "30.0",
             headlineEn = "Editorial Sanctuary Visual Redesign (Warm Ivory, Royal Sapphire & Burnished Gold), Full Multi-Section MIDI & 6-String Tablature Songs Across Every Library, 64-Step 4-Measure Dark Navy MIDI Sequencer Studio, and Foldable Two-Pane Sanctuary Layouts!",
             headlineEs = "¡Rediseño Visual Santuario Editorial (Marfil Cálido, Azul Zafiro y Oro Bruñido), Canciones MIDI y Tablaturas Completas de 6 Cuerdas en Toda la Biblioteca, Estudio MIDI de 64 Pasos (4 Compases) y Vistas Plegables en Dos Paneles!",
             highlights = listOf(

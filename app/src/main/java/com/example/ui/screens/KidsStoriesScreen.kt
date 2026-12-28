@@ -120,6 +120,8 @@ import com.example.data.offline.OfflineKidsPrayersAndSongsData
 import com.example.ui.components.KidsHd2dArcadeHub
 import com.example.ui.components.KidsPrayersGardenSection
 import com.example.ui.components.KidsSingAlongSongsSection
+import com.example.ui.components.KidsWebAppGamesSuiteSection
+import com.example.ui.components.KidsWebAppStoriesAndAngelsSection
 import com.example.ui.components.KnownArtworkGalleryPanel
 import com.example.ui.components.SacredLiaisonId
 import com.example.ui.components.SectionLiaisonCard
@@ -375,8 +377,8 @@ fun KidsStoriesScreen(
                         KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(4, if (isEs) "Libros de Fe ($booksCount)" else "Faith Books ($booksCount)", "garden_tab_faith_books", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(1, if (isEs) "Juegos y Quiz (10)" else "Games & Quiz (10)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
-                        KidsTabSpec(2, if (isEs) "Biblia y Ángeles" else "Bible & Angels", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(1, if (isEs) "Juegos y Quiz (24)" else "Games & Quiz (24)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
+                        KidsTabSpec(2, if (isEs) "Biblia y Ángeles (48+)" else "Bible & Angels (48+)", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(3, if (isEs) "Escuela K–6 ($homeschoolCount)" else "K–6 Homeschool ($homeschoolCount)", "garden_tab_homeschool", prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL))
                     ).filter { it.visible }.ifEmpty {
                         listOf(KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", true))
@@ -857,6 +859,13 @@ fun KidsStoriesScreen(
                                 )
                             }
                             item {
+                                KidsWebAppGamesSuiteSection(
+                                    isEs = isEs,
+                                    onEarnVirtue = onEarnVirtue,
+                                    onRecordPoints = onRecordArcadeProgress
+                                )
+                            }
+                            item {
                                 VirtueMatchMemoryGame(
                                     isEs = isEs,
                                     onWinVirtueStar = onEarnVirtue,
@@ -897,6 +906,14 @@ fun KidsStoriesScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(176.dp)
+                                )
+                            }
+                            item {
+                                KidsWebAppStoriesAndAngelsSection(
+                                    isEs = isEs,
+                                    speakingId = speakingId,
+                                    onSpeak = onSpeak,
+                                    onEarnVirtue = onEarnVirtue
                                 )
                             }
                             items(OfflineKidsGardenData.kidsBibleLessons, key = { it.id }) { lesson ->

@@ -11,7 +11,7 @@ import com.example.data.model.QuizQuestion
 
 object OfflineCatechismAndStoriesData {
 
-    val classicalAnimatedStories: List<ClassicalAnimatedStory> = listOf(
+    private val coreClassicalStories: List<ClassicalAnimatedStory> = listOf(
         ClassicalAnimatedStory(
             id = "story_annunciation",
             titleEn = "The Annunciation at Nazareth",
@@ -237,9 +237,15 @@ object OfflineCatechismAndStoriesData {
                 )
             )
         )
-    ) + OfflineDeepStoriesExpansion.expandedClassicalBibleStories +
-        OfflineExtendedStoriesData.extraClassicalStories +
-        OfflineClassicalMegaStories.megaClassicalStories
+    )
+
+    val classicalAnimatedStories: List<ClassicalAnimatedStory> by lazy {
+        (coreClassicalStories +
+            OfflineDeepStoriesExpansion.expandedClassicalBibleStories +
+            OfflineExtendedStoriesData.extraClassicalStories +
+            OfflineClassicalMegaStories.megaClassicalStories +
+            WebAppCatalogSyncLoader.classicalStoriesDelta).distinctBy { it.id }
+    }
 
     val catechismChapters: List<CatechismChapter> = listOf(
         CatechismChapter(

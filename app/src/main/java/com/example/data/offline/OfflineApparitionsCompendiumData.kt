@@ -18,7 +18,7 @@ object OfflineApparitionsCompendiumData {
     private val ART_MASS = R.drawable.img_classical_holy_mass_1798052168275
     private val ART_EARTH = R.drawable.img_earth_garden_1798035484558
 
-    val allApparitions: List<CompendiumApparition> = (listOf(
+    private val coreApparitions: List<CompendiumApparition> = listOf(
         // === CHURCH-APPROVED / OFFICIAL APPARITIONS ===
         CompendiumApparition(
             "app_pillar", "Our Lady of the Pillar", "Nuestra Señora del Pilar",
@@ -298,5 +298,12 @@ object OfflineApparitionsCompendiumData {
             "Lean la Biblia cada día, perdonen con libertad y caminen como constructores de paz.",
             ART_LOURDES, "Our_Lady_of_Medjugorje", "Apariciones_marianas_de_Medjugorje"
         )
-    ) + OfflineApparitionsCompendiumExtra.extraApparitions + OfflineApparitionsAndStigmataExpansion.additionalApparitions).distinctBy { it.id }
+    )
+
+    val allApparitions: List<CompendiumApparition> by lazy {
+        (coreApparitions +
+            OfflineApparitionsCompendiumExtra.extraApparitions +
+            OfflineApparitionsAndStigmataExpansion.additionalApparitions +
+            WebAppCatalogSyncLoader.apparitionsDelta).distinctBy { it.id }
+    }
 }

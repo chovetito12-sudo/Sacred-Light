@@ -533,6 +533,41 @@ enum class AppThemeStyle(
         "Ultra-crisp readability for low vision & bright sun",
         "Lectura ultra nítida para baja visión y sol brillante",
         0xFF0A1931, 0xFFFFFFFF, 0xFF8F5D00
+    ),
+    WEBAPP_HEAVENLY_GOLD(
+        "Web App: Heavenly Gold",
+        "App Web: Oro Celestial",
+        "Optional Web App ivory & burnished cathedral gold palette",
+        "Paleta opcional de la App Web en marfil y oro catedralicio",
+        0xFFA67C2E, 0xFFFAF6EE, 0xFF1F3864
+    ),
+    WEBAPP_MARIAN_LAPIS(
+        "Web App: Marian Lapis",
+        "App Web: Lapislázuli Mariano",
+        "Optional Web App lapis sapphire, alabaster & star gold",
+        "Paleta opcional de la App Web en azul lapislázuli y oro",
+        0xFF1A438A, 0xFFF4F7FC, 0xFFC59B43
+    ),
+    WEBAPP_MONASTIC_OAK(
+        "Web App: Monastic Oak",
+        "App Web: Roble Monástico",
+        "Optional Web App warm scriptorium walnut & vellum cream",
+        "Paleta opcional de la App Web en nogal monástico y pergamino",
+        0xFF5D3F27, 0xFFF8F3EC, 0xFFC28B37
+    ),
+    WEBAPP_OLIVE_GARDEN(
+        "Web App: Olive Garden",
+        "App Web: Huerto de Olivos",
+        "Optional Web App Gethsemane olive green & sunlit stone",
+        "Paleta opcional de la App Web en verde olivo y piedra solar",
+        0xFF3A5F43, 0xFFF4F7F2, 0xFFC49238
+    ),
+    WEBAPP_ROYAL_VESPERS(
+        "Web App: Royal Vespers",
+        "App Web: Vísperas Reales",
+        "Optional Web App deep vespers navy & glowing gold (dark)",
+        "Modo oscuro opcional de la App Web en azul vísperas y oro",
+        0xFF13223F, 0xFF0F1B33, 0xFFE3B958
     );
 
     companion object {

@@ -42,7 +42,7 @@ data class HistoricalBiblicalMapItem(
  */
 object OfflineBiblicalMapsData {
 
-    val allMaps: List<HistoricalBiblicalMapItem> = listOf(
+    private val coreMaps: List<HistoricalBiblicalMapItem> = listOf(
         HistoricalBiblicalMapItem(
             id = "map_madaba_mosaic",
             titleEn = "The Madaba Mosaic Map of the Holy Land",
@@ -418,4 +418,8 @@ object OfflineBiblicalMapsData {
             fallbackDrawableRes = R.drawable.img_juan_diego_garden_1798037980907
         )
     )
+
+    val allMaps: List<HistoricalBiblicalMapItem> by lazy {
+        (coreMaps + WebAppCatalogSyncLoader.mapsDelta).distinctBy { it.id }
+    }
 }

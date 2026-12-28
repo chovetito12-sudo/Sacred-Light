@@ -77,7 +77,7 @@ data class HomeschoolLesson(
  */
 object OfflineHomeschoolCurriculumData {
 
-    val allLessons: List<HomeschoolLesson> = listOf(
+    private val coreLessons: List<HomeschoolLesson> = listOf(
         // ==================== KINDERGARTEN (7 CORE SUBJECTS) ====================
         HomeschoolLesson(
             id = "hs_k_bible",
@@ -1219,6 +1219,10 @@ object OfflineHomeschoolCurriculumData {
             encouragementEs = "¡Líder de Servicio Graduado! ¡Estás listo para brillar con sabiduría y bondad!"
         )
     )
+
+    val allLessons: List<HomeschoolLesson> by lazy {
+        (coreLessons + WebAppCatalogSyncLoader.homeschoolDelta).distinctBy { it.id }
+    }
 
     fun lessonsFor(grade: HomeschoolGrade, subject: HomeschoolSubject? = null): List<HomeschoolLesson> =
         allLessons.filter { it.grade == grade && (subject == null || it.subject == subject) }

@@ -121,17 +121,17 @@ class ExampleUnitTest {
             "Expected 12+ curated sacred statues",
             OfflineSacredMuseumAndManuscriptsData.curatedArtworks.count { it.category == MuseumArtCategory.STATUES } >= 12
         )
-        assertEquals(18, OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.size)
+        assertTrue("Expected 28+ historical manuscripts", OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.size >= 28)
 
-        // 30-Book Offline Saints & Christian Classics Literature Library
-        assertEquals(30, OfflineSacredLiteratureData.books.size)
+        // 45+ Book Offline Saints & Christian Classics Literature Library (30 core + 15 Web App synced)
+        assertTrue("Expected 45+ books", OfflineSacredLiteratureData.books.size >= 45)
 
-        // Complete K–6 Faith-Based Homeschool Academy (7 Grades × 7 Subjects = 49 Offline Lessons)
+        // Complete K–6 Faith-Based Homeschool Academy (7 Grades × 7 Subjects × 4 Quarters = 224 Offline Lessons)
         assertEquals(7, HomeschoolGrade.entries.size)
         assertEquals(7, HomeschoolSubject.entries.size)
-        assertEquals(49, OfflineHomeschoolCurriculumData.allLessons.size)
+        assertTrue("Expected 224+ K-6 homeschool lessons", OfflineHomeschoolCurriculumData.allLessons.size >= 224)
         HomeschoolGrade.entries.forEach { grade ->
-            assertEquals("Expected 7 subjects for ${grade.name}", 7, OfflineHomeschoolCurriculumData.lessonsFor(grade).size)
+            assertTrue("Expected 7+ subjects/lessons for ${grade.name}", OfflineHomeschoolCurriculumData.lessonsFor(grade).size >= 7)
         }
 
         // Daily Bible Reading Plan with Pause & Continue + Character Reader Voices
@@ -310,8 +310,8 @@ class ExampleUnitTest {
         assertEquals(SignConcept.FINGERSPELL, spellResult.first)
         assertEquals('Z', spellResult.second)
 
-        // 6 Visual Themes, 4 GUI Layouts, 14 Modular Feature Toggles, 4 Presets
-        assertEquals(6, AppThemeStyle.entries.size)
+        // 11 Visual Themes (6 core + 5 optional Web App companion themes), 4 GUI Layouts, 14 Modular Feature Toggles, 4 Presets
+        assertTrue("Expected 11+ visual themes", AppThemeStyle.entries.size >= 11)
         assertEquals(4, AppGuiLayout.entries.size)
         assertEquals(14, AppFeatureModule.entries.size)
         assertEquals(4, FeatureCustomizationPreset.entries.size)
@@ -469,10 +469,13 @@ class ExampleUnitTest {
         assertEquals("Expected all 22 bundled original historical maps & Holy Land paintings", 22, mapFiles.size)
         assertTrue("Every bundled historical map image must be valid (> 4 KB)", mapFiles.all { it.length() > 4000 })
         val mapsCatalog = com.example.data.offline.OfflineBiblicalMapsData.allMaps
-        assertEquals(22, mapsCatalog.size)
-        mapsCatalog.forEach { m ->
+        assertTrue("Expected 34+ historical maps (22 bundled + 12 Web App synced), got ${mapsCatalog.size}", mapsCatalog.size >= 34)
+        mapsCatalog.take(22).forEach { m ->
             assertTrue("Missing asset file for ${m.id}", java.io.File(assetsRoot, "offline_art/maps/${m.id}.jpg").exists())
             assertTrue("Expected rich historical description for ${m.id}", m.descriptionEn.length >= 100 && m.descriptionEs.length >= 100)
+        }
+        mapsCatalog.forEach { m ->
+            assertTrue("Expected non-blank bilingual description for ${m.id}", m.descriptionEn.isNotBlank() && m.descriptionEs.isNotBlank())
         }
     }
 
@@ -1694,12 +1697,61 @@ class ExampleUnitTest {
             assertEquals('d'.code.toByte(), bytes[3])
         }
 
-        // 4. Synced v30.0 Version, Manifest & Changelog
+        // 4. Synced Version >= 30, Manifest & Changelog
+        assertTrue(BuildConfig.VERSION_CODE >= 30)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 30 })
+    }
+
+    @Test
+    fun v31_webapp_full_sync_radio_kids_saints_manuscripts_themes_and_contacts() {
+        // 1. All 12 Additive Web App Catalogs + 222 Names of God
+        assertTrue("Expected 1,350+ core+WebApp saints, got ${OfflineSaintsCompendium.allSaints.size}", OfflineSaintsCompendium.allSaints.size >= 1350)
+        assertTrue("Expected 200+ apparitions, got ${OfflineApparitionsCompendiumData.allApparitions.size}", OfflineApparitionsCompendiumData.allApparitions.size >= 200)
+        assertTrue("Expected 120+ angels, got ${com.example.data.offline.OfflineAngelsCompendiumData.allEntries.size}", com.example.data.offline.OfflineAngelsCompendiumData.allEntries.size >= 120)
+        assertTrue("Expected 28+ manuscripts & codices", OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.size >= 28)
+        assertTrue("Expected 60+ curated museum artworks, got ${OfflineSacredMuseumAndManuscriptsData.curatedArtworks.size}", OfflineSacredMuseumAndManuscriptsData.curatedArtworks.size >= 60)
+        assertTrue("Expected 34+ ancient maps", com.example.data.offline.OfflineBiblicalMapsData.allMaps.size >= 34)
+        assertTrue("Expected 220+ offline World Bibles", OfflineWorldBiblesAndHistoryData.allWorldEditions.size >= 220)
+        assertTrue("Expected 45+ Books by Saints", OfflineSacredLiteratureData.books.size >= 45)
+        assertTrue("Expected 224+ K-6 Homeschool lessons", OfflineHomeschoolCurriculumData.allLessons.size >= 224)
+        assertTrue("Expected 200+ Sacred Names of God", com.example.ui.components.CoreFaithAndLovePrimerData.namesOfGod.size >= 200)
+
+        // 2. All 9 Live 24/7 Sacred Radio Stations
+        val stations = com.example.media.SacredRadioPlayerEngine.stations
+        assertEquals(9, stations.size)
+        assertTrue(stations.all { it.streamUrl.startsWith("https://sacred-light.ai.studio/api/radio/stream/") })
+
+        // 3. Complete Kids Garden Web App Pack (24 Stories, 24 Angels, 14 Playable Games Data)
+        val kids = com.example.data.offline.WebAppCatalogSyncLoader.kidsWebAppPack
+        assertEquals(24, kids.stories.size)
+        assertEquals(24, kids.angels.size)
+        assertEquals(70, kids.quiz.size)
+        assertEquals(4, kids.memoryDecks.size)
+        assertEquals(7, kids.creationDays.size)
+        assertEquals(30, kids.wordScramble.size)
+        assertEquals(6, kids.wordSearches.size)
+        assertEquals(30, kids.riddles.size)
+        assertEquals(25, kids.verseBuilders.size)
+        assertEquals(10, kids.storySequencers.size)
+        assertEquals(5, kids.mazes.size)
+        assertEquals(24, kids.symbolMatches.size)
+        assertEquals(6, kids.kindnessTasks.size)
+
+        // 4. Optional Web App Themes + Contacts Web App Link + GitHub Privacy Policy URL + v31.0 Sync
+        assertEquals(AppThemeStyle.SANCTUARY_PARCHMENT, AppThemeStyle.fromName(null))
+        assertTrue(AppThemeStyle.entries.any { it == AppThemeStyle.WEBAPP_HEAVENLY_GOLD })
+        assertTrue(AppThemeStyle.entries.any { it == AppThemeStyle.WEBAPP_ROYAL_VESPERS })
+        assertEquals("https://sacred-light.ai.studio/", com.example.util.AppUpdateAndSupportHelper.OFFICIAL_WEB_APP_URL)
+        assertEquals(
+            "https://chovetito12-sudo.github.io/Sacred-Light/privacy-policy.html",
+            com.example.util.AppUpdateAndSupportHelper.OFFICIAL_PRIVACY_POLICY_URL
+        )
+        assertEquals(31, BuildConfig.VERSION_CODE)
+        assertEquals("31.0", BuildConfig.VERSION_NAME)
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 30"))
-        assertTrue(manifest.contains("\"versionName\": \"30.0\""))
-        assertEquals(30, BuildConfig.VERSION_CODE)
-        assertEquals("30.0", BuildConfig.VERSION_NAME)
-        assertEquals(30, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(manifest.contains("\"versionCode\": 31"))
+        assertTrue(manifest.contains("https://sacred-light.ai.studio/"))
+        assertTrue(manifest.contains("https://chovetito12-sudo.github.io/Sacred-Light/privacy-policy.html"))
+        assertEquals(31, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

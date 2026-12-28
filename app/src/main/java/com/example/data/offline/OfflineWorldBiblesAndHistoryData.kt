@@ -451,11 +451,13 @@ object OfflineWorldBiblesAndHistoryData {
         )
     )
 
-    val allWorldEditions: List<WorldBibleEdition> =
+    val allWorldEditions: List<WorldBibleEdition> by lazy {
         (englishEditions + spanishEditions + ancientAndSpecialEditions +
             OfflineBibleChaptersAndExpansionData.extraWorldEditions +
-            OfflineGlobalWorldBiblesExpansion.globalLanguageEditions)
+            OfflineGlobalWorldBiblesExpansion.globalLanguageEditions +
+            WebAppCatalogSyncLoader.biblesDelta)
             .distinctBy { it.id }
+    }
 
     val totalOfflineEditionsCount: Int
         get() = allWorldEditions.size

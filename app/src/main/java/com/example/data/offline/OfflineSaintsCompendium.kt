@@ -32,7 +32,12 @@ object OfflineSaintsCompendium {
             k.length < 4 || seenKeys.add(k)
         }
 
-        (primary + uniqueModern)
+        val uniqueWebAppSaints = WebAppCatalogSyncLoader.saintsDelta.filter { s ->
+            val k = normalizedSaintKey(s.nameEn)
+            k.length < 4 || seenKeys.add(k)
+        }
+
+        (primary + uniqueModern + uniqueWebAppSaints)
             .distinctBy { it.id }
             .sortedWith(compareBy<CompendiumSaint> { it.month }.thenBy { it.day }.thenBy { it.nameEn })
     }

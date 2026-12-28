@@ -150,7 +150,7 @@ object CoreFaithAndLovePrimerData {
         )
     )
 
-    val namesOfGod: List<SacredNameOfGod> = listOf(
+    private val coreNamesOfGod: List<SacredNameOfGod> = listOf(
         SacredNameOfGod(
             id = "name_el_elyon",
             nameEn = "EL ELYON",
@@ -347,6 +347,14 @@ object CoreFaithAndLovePrimerData {
             prayerEs = "Abba Padre, Emmanuel —Dios con nosotros—, llena nuestro hogar con Tu Espíritu de gozo, humildad y amor. Amén."
         )
     )
+
+    val namesOfGod: List<SacredNameOfGod> by lazy {
+        val seen = coreNamesOfGod.map { it.nameEn.lowercase().replace(Regex("[^a-z0-9]"), "") }.toHashSet()
+        val extra = com.example.data.offline.WebAppCatalogSyncLoader.namesOfGodAll.filter { n ->
+            seen.add(n.nameEn.lowercase().replace(Regex("[^a-z0-9]"), ""))
+        }
+        (coreNamesOfGod + extra).distinctBy { it.id }
+    }
 }
 
 data class SacredNameOfGod(

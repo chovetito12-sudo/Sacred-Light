@@ -26,6 +26,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 object AppUpdateAndSupportHelper {
     const val DEVELOPER_CONTACT_EMAIL: String = "chovetito12@gmail.com"
     const val DEVELOPER_FACEBOOK_URL: String = "https://www.facebook.com/profile.php?id=61585885597790"
+    const val OFFICIAL_WEB_APP_URL: String = "https://sacred-light.ai.studio/"
+    const val OFFICIAL_GITHUB_REPO_URL: String = "https://github.com/chovetito12-sudo/Sacred-Light"
+    const val OFFICIAL_PRIVACY_POLICY_URL: String = "https://chovetito12-sudo.github.io/Sacred-Light/privacy-policy.html"
 
     /**
      * Observes whether the device currently has an active internet-capable network.
@@ -280,6 +283,57 @@ object AppUpdateAndSupportHelper {
                     "Could not open Facebook on this device."
                 },
                 Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    /**
+     * Opens the official Sacred Light Web App (https://sacred-light.ai.studio/).
+     */
+    fun openOfficialWebApp(context: Context, isEs: Boolean = false) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(OFFICIAL_WEB_APP_URL)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Throwable) {
+            copyOfficialWebAppUrl(context, isEs)
+        }
+    }
+
+    /**
+     * Copies https://sacred-light.ai.studio/ to the clipboard.
+     */
+    fun copyOfficialWebAppUrl(context: Context, isEs: Boolean = false) {
+        try {
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(
+                ClipData.newPlainText("Sacred Light Web App URL", OFFICIAL_WEB_APP_URL)
+            )
+            Toast.makeText(
+                context,
+                if (isEs) "Enlace web copiado: $OFFICIAL_WEB_APP_URL" else "Web App link copied: $OFFICIAL_WEB_APP_URL",
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (_: Throwable) {
+            // Clipboard unavailable.
+        }
+    }
+
+    /**
+     * Opens the live hosted GitHub Pages Privacy Policy URL.
+     */
+    fun openOnlinePrivacyPolicy(context: Context, isEs: Boolean = false) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(OFFICIAL_PRIVACY_POLICY_URL)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Throwable) {
+            Toast.makeText(
+                context,
+                if (isEs) "Política en línea: $OFFICIAL_PRIVACY_POLICY_URL" else "Online policy: $OFFICIAL_PRIVACY_POLICY_URL",
+                Toast.LENGTH_LONG
             ).show()
         }
     }

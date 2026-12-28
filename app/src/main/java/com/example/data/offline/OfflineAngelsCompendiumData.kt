@@ -53,7 +53,7 @@ data class AngelArtworkEntry(
  */
 object OfflineAngelsCompendiumData {
 
-    val allEntries: List<AngelCompendiumEntry> = listOf(
+    private val coreEntries: List<AngelCompendiumEntry> = listOf(
         // ==================== THE 9 CHOIRS OF ANGELS ====================
         AngelCompendiumEntry(
             id = "choir_seraphim",
@@ -795,6 +795,10 @@ object OfflineAngelsCompendiumData {
             artCreditEs = "Coros Celestiales de Ángeles • Gustave Doré (1867)"
         )
     )
+
+    val allEntries: List<AngelCompendiumEntry> by lazy {
+        (coreEntries + WebAppCatalogSyncLoader.angelsDelta).distinctBy { it.id }
+    }
 
     val angelArtworks: List<AngelArtworkEntry> = listOf(
         AngelArtworkEntry(

@@ -176,6 +176,141 @@ private val HighContrastDaylightScheme = lightColorScheme(
     onErrorContainer = Color(0xFF3F0606)
 )
 
+private val WebAppHeavenlyGoldScheme = lightColorScheme(
+    primary = Color(0xFFA67C2E),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFF7E9C8),
+    onPrimaryContainer = Color(0xFF3D2A06),
+    secondary = Color(0xFF1F3864),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDCE6F7),
+    onSecondaryContainer = Color(0xFF0E1D38),
+    tertiary = Color(0xFF54735A),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDCEBE0),
+    onTertiaryContainer = Color(0xFF18301E),
+    background = Color(0xFFFAF6EE),
+    onBackground = Color(0xFF221C14),
+    surface = Color(0xFFFFFDF8),
+    onSurface = Color(0xFF221C14),
+    surfaceVariant = Color(0xFFF1E8D8),
+    onSurfaceVariant = Color(0xFF584E3E),
+    outline = Color(0xFFD3C3A3),
+    outlineVariant = Color(0xFFE7DAC1),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val WebAppMarianLapisScheme = lightColorScheme(
+    primary = Color(0xFF1A438A),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD8E6FF),
+    onPrimaryContainer = Color(0xFF0A214A),
+    secondary = Color(0xFFC59B43),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFAF0D3),
+    onSecondaryContainer = Color(0xFF422F06),
+    tertiary = Color(0xFF3B6E7D),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD4EEF6),
+    onTertiaryContainer = Color(0xFF0F313B),
+    background = Color(0xFFF4F7FC),
+    onBackground = Color(0xFF141D2E),
+    surface = Color(0xFFFCFDFE),
+    onSurface = Color(0xFF141D2E),
+    surfaceVariant = Color(0xFFE5ECF7),
+    onSurfaceVariant = Color(0xFF435068),
+    outline = Color(0xFFB7C5DE),
+    outlineVariant = Color(0xFFD6E0F0),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val WebAppMonasticOakScheme = lightColorScheme(
+    primary = Color(0xFF5D3F27),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFEEDCCB),
+    onPrimaryContainer = Color(0xFF2E1B0C),
+    secondary = Color(0xFFC28B37),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF8E8C8),
+    onSecondaryContainer = Color(0xFF432B06),
+    tertiary = Color(0xFF47604A),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDCE8DE),
+    onTertiaryContainer = Color(0xFF182C1B),
+    background = Color(0xFFF8F3EC),
+    onBackground = Color(0xFF261C15),
+    surface = Color(0xFFFFFBF6),
+    onSurface = Color(0xFF261C15),
+    surfaceVariant = Color(0xFFEDE3D7),
+    onSurfaceVariant = Color(0xFF5D4D3F),
+    outline = Color(0xFFCBBBA8),
+    outlineVariant = Color(0xFFE2D6C8),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val WebAppOliveGardenScheme = lightColorScheme(
+    primary = Color(0xFF3A5F43),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD9ECDC),
+    onPrimaryContainer = Color(0xFF142E1B),
+    secondary = Color(0xFFC49238),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFAECCB),
+    onSecondaryContainer = Color(0xFF422D06),
+    tertiary = Color(0xFF5A5243),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFEAE5DC),
+    onTertiaryContainer = Color(0xFF29241B),
+    background = Color(0xFFF4F7F2),
+    onBackground = Color(0xFF1B241D),
+    surface = Color(0xFFFCFEFB),
+    onSurface = Color(0xFF1B241D),
+    surfaceVariant = Color(0xFFE5ECE2),
+    onSurfaceVariant = Color(0xFF4A594C),
+    outline = Color(0xFFBAC7B7),
+    outlineVariant = Color(0xFFD7E1D4),
+    error = ErrorWarm,
+    onError = Color.White,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = Color(0xFF410E0B)
+)
+
+private val WebAppRoyalVespersScheme = darkColorScheme(
+    primary = Color(0xFFE3B958),
+    onPrimary = Color(0xFF1A2238),
+    primaryContainer = Color(0xFF2A3E66),
+    onPrimaryContainer = Color(0xFFFFF0C8),
+    secondary = Color(0xFF9EC3F2),
+    onSecondary = Color(0xFF0E1D38),
+    secondaryContainer = Color(0xFF1F3358),
+    onSecondaryContainer = Color(0xFFDCE9FC),
+    tertiary = Color(0xFF9CD1B1),
+    onTertiary = Color(0xFF0E341F),
+    tertiaryContainer = Color(0xFF1F4531),
+    onTertiaryContainer = OliveSageSoft,
+    background = Color(0xFF0D172B),
+    onBackground = Color(0xFFF5F1E8),
+    surface = Color(0xFF13223F),
+    onSurface = Color(0xFFF5F1E8),
+    surfaceVariant = Color(0xFF1D3054),
+    onSurfaceVariant = Color(0xFFC8D3E6),
+    outline = Color(0xFF3E5378),
+    outlineVariant = Color(0xFF2A3D61),
+    error = ErrorWarmDark,
+    onError = Color(0xFF601410),
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = ErrorContainerLight
+)
+
 val SacredShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
@@ -217,6 +352,11 @@ fun SacredLightTheme(
         AppThemeStyle.GUADALUPE_ROSE -> GuadalupeRoseScheme
         AppThemeStyle.VATICAN_ROYAL -> VaticanRoyalScheme
         AppThemeStyle.HIGH_CONTRAST_DAYLIGHT -> HighContrastDaylightScheme
+        AppThemeStyle.WEBAPP_HEAVENLY_GOLD -> WebAppHeavenlyGoldScheme
+        AppThemeStyle.WEBAPP_MARIAN_LAPIS -> WebAppMarianLapisScheme
+        AppThemeStyle.WEBAPP_MONASTIC_OAK -> WebAppMonasticOakScheme
+        AppThemeStyle.WEBAPP_OLIVE_GARDEN -> WebAppOliveGardenScheme
+        AppThemeStyle.WEBAPP_ROYAL_VESPERS -> WebAppRoyalVespersScheme
     }
     val typographyScale = when (guiLayout) {
         AppGuiLayout.SIMPLE_CALM -> 1.12f

@@ -1498,6 +1498,45 @@ fun StudioPreferencesSheet(
                         Text(if (isEs) "Perfil de Facebook del Creador" else "Creator Facebook Profile")
                     }
 
+                    // Official Sacred Light Web App Companion Link under Contacts
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                AppUpdateAndSupportHelper.openOfficialWebApp(context, isEs)
+                            },
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .testTag("studio_webapp_link_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Public,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "App Web (sacred-light.ai.studio)" else "Web App (sacred-light.ai.studio)")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                AppUpdateAndSupportHelper.copyOfficialWebAppUrl(context, isEs)
+                            },
+                            modifier = Modifier
+                                .weight(0.75f)
+                                .testTag("studio_copy_webapp_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ContentCopy,
+                                contentDescription = if (isEs) "Copiar enlace web" else "Copy Web App URL",
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (isEs) "Copiar" else "Copy")
+                        }
+                    }
+
                     OutlinedButton(
                         onClick = { showPrivacyPolicy = true },
                         modifier = Modifier

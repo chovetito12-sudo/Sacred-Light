@@ -63,7 +63,7 @@ data class HistoricalManuscriptCodex(
  */
 object OfflineSacredMuseumAndManuscriptsData {
 
-    val curatedArtworks: List<CuratedSacredArtwork> = listOf(
+    private val coreArtworks: List<CuratedSacredArtwork> = listOf(
         // ==================== RELICS & RELIQUARIES ====================
         CuratedSacredArtwork(
             id = "relic_three_kings_cologne",
@@ -563,15 +563,20 @@ object OfflineSacredMuseumAndManuscriptsData {
             remoteHdUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Sagrada_Familia_nave_roof_detail.jpg/800px-Sagrada_Familia_nave_roof_detail.jpg",
             sourcePageUrl = "https://commons.wikimedia.org/wiki/Category:Interior_of_Sagrada_Fam%C3%ADlia"
         )
-    ) + OfflineSacredMuseumExpansionData.extraCuratedArtworks
+    )
+
+    val curatedArtworks: List<CuratedSacredArtwork> by lazy {
+        (coreArtworks + OfflineSacredMuseumExpansionData.extraCuratedArtworks + WebAppCatalogSyncLoader.museumArtworksDelta)
+            .distinctBy { it.id }
+    }
 
     /**
-     * 12 Legendary Historical Illuminated Manuscripts & Ancient Bibles —
+     * 28 Legendary Historical Illuminated Manuscripts & Ancient Bibles —
      * each ships with curated high-res original folios ready offline/online PLUS connects
      * directly to its full Wikimedia Commons archive category so users can scroll page-by-page
      * through dozens to hundreds of real scanned folios!
      */
-    val historicalManuscripts: List<HistoricalManuscriptCodex> = listOf(
+    private val coreManuscripts: List<HistoricalManuscriptCodex> = listOf(
         HistoricalManuscriptCodex(
             id = "ms_book_of_kells",
             titleEn = "The Book of Kells (Codex Cenannensis)",
@@ -1113,4 +1118,8 @@ object OfflineSacredMuseumAndManuscriptsData {
             )
         )
     )
+
+    val historicalManuscripts: List<HistoricalManuscriptCodex> by lazy {
+        (coreManuscripts + WebAppCatalogSyncLoader.manuscriptsDelta).distinctBy { it.id }
+    }
 }
