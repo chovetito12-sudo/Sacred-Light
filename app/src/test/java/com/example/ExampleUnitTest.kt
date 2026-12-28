@@ -1629,10 +1629,77 @@ class ExampleUnitTest {
             }
         )
 
-        // 6. Synced v28 Version, Manifest & Changelog
+        // 6. Synced Version, Manifest & Changelog (>= 28)
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 28"))
-        assertEquals(28, BuildConfig.VERSION_CODE)
-        assertEquals(28, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(manifest.contains("\"versionCode\":"))
+        assertTrue(BuildConfig.VERSION_CODE >= 28)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode >= 28)
+    }
+
+    @Test
+    fun v30_editorial_sanctuary_full_midi_songs_six_string_tabs_and_64_step_sequencer() {
+        // 1. Every Sacred MIDI piece is a complete multi-section song with 6-string guitar tablature & piano score
+        val midis = com.example.data.offline.OfflineMidiAndTablatureData.sacredMidiLibrary
+        assertTrue("Expected 68+ sacred MIDI songs, got ${midis.size}", midis.size >= 68)
+        midis.forEach { piece ->
+            assertTrue(
+                "Expected full song (>= 48 notes) for ${piece.id}, got ${piece.midiNotes.size}",
+                piece.midiNotes.size >= 48
+            )
+            assertEquals(
+                "midiNotes and noteBeats must match length for ${piece.id}",
+                piece.midiNotes.size,
+                piece.noteBeats.size
+            )
+            assertTrue("Expected multi-section chords for ${piece.id}", piece.chordsLine.contains("[Intro]") && piece.chordsLine.contains("[Verse 1]"))
+            assertTrue(
+                "Expected full 6-string guitar tablature for ${piece.id}",
+                piece.guitarTab.contains("e|") && piece.guitarTab.contains("B|") &&
+                    piece.guitarTab.contains("G|") && piece.guitarTab.contains("D|") &&
+                    piece.guitarTab.contains("A|") && piece.guitarTab.contains("E|") &&
+                    piece.guitarTab.contains("[Verse 1]") && piece.guitarTab.contains("[Chorus")
+            )
+            assertTrue("Expected multi-section piano notes for ${piece.id}", piece.pianoNotes.contains("[Intro]") && piece.pianoNotes.contains("[Finale"))
+        }
+
+        // 2. Every Standalone Guitar/Piano Tablature is a full multi-section 6-string song with >= 48 playable notes
+        val tabs = com.example.data.offline.OfflineMidiAndTablatureData.standaloneTablatureLibrary
+        assertTrue("Expected 46+ standalone tablatures, got ${tabs.size}", tabs.size >= 46)
+        tabs.forEach { tab ->
+            val playable = com.example.media.MidiSynthPlayer.parseNoteStringToMidi(tab.playableNoteString)
+            assertTrue("Expected >= 48 playable notes for ${tab.id}, got ${playable.size}", playable.size >= 48)
+            assertTrue(
+                "Expected full 6-string multi-section guitar tab for ${tab.id}",
+                tab.guitarTab.contains("e|") && tab.guitarTab.contains("E|") &&
+                    tab.guitarTab.contains("[Intro]") && tab.guitarTab.contains("[Verse 1]") &&
+                    tab.guitarTab.contains("[Finale")
+            )
+        }
+
+        // 3. Every 4-Track Orchestral Sequencer preset is a complete 64-step (4 full measures) song exporting valid .MID
+        val presets = com.example.media.MidiArrangement.masterpiecePresets
+        assertEquals(5, presets.size)
+        presets.forEach { preset ->
+            assertEquals("Expected 64 steps for ${preset.id}", 64, preset.stepCount)
+            assertEquals("Expected 4 tracks for ${preset.id}", 4, preset.tracks.size)
+            preset.tracks.forEach { trk ->
+                assertEquals("Expected 64 steps on ${preset.id}/${trk.id}", 64, trk.steps.size)
+                assertTrue("Expected active notes on ${preset.id}/${trk.id}", trk.steps.count { it > 0 } >= 12)
+            }
+            val bytes = com.example.media.StandardMidiFileExporter.exportToMidiBytes(preset)
+            assertTrue("Expected full multi-measure .mid (> 300 bytes) for ${preset.id}, got ${bytes.size}", bytes.size > 300)
+            assertEquals('M'.code.toByte(), bytes[0])
+            assertEquals('T'.code.toByte(), bytes[1])
+            assertEquals('h'.code.toByte(), bytes[2])
+            assertEquals('d'.code.toByte(), bytes[3])
+        }
+
+        // 4. Synced v30.0 Version, Manifest & Changelog
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 30"))
+        assertTrue(manifest.contains("\"versionName\": \"30.0\""))
+        assertEquals(30, BuildConfig.VERSION_CODE)
+        assertEquals("30.0", BuildConfig.VERSION_NAME)
+        assertEquals(30, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
     }
 }

@@ -203,11 +203,10 @@ object UserCreatedMusicRepository {
         chordsLine: String,
         keySignature: String = "C Major"
     ): String {
-        val events = MidiSynthPlayer.parseNoteStringToMidi(melodyNotes).filter { it.midiNote > 0 }.take(20)
+        val events = MidiSynthPlayer.parseNoteStringToMidi(melodyNotes).filter { it.midiNote > 0 }
         // Standard guitar open string MIDI numbers: e(64), B(59), G(55), D(50), A(45), E(40)
         val stringNames = listOf("e", "B", "G", "D", "A", "E")
         val openMidi = listOf(64, 59, 55, 50, 45, 40)
-        val lines = Array(6) { idx -> StringBuilder("${stringNames[idx]}|--") }
 
         if (events.isEmpty()) {
             return buildString {
@@ -221,36 +220,44 @@ object UserCreatedMusicRepository {
             }
         }
 
-        for (ev in events) {
-            var note = ev.midiNote
-            while (note > 76) note -= 12
-            while (note < 40) note += 12
-            // Pick highest open string <= note with comfortable fret (0..12)
-            var chosenString = 0
-            var chosenFret = 0
-            for (s in 0 until 6) {
-                val fret = note - openMidi[s]
-                if (fret in 0..12) {
-                    chosenString = s
-                    chosenFret = fret
-                    break
-                }
-            }
-            val fretStr = chosenFret.toString().padEnd(2, '-')
-            for (s in 0 until 6) {
-                if (s == chosenString) {
-                    lines[s].append(fretStr).append("-")
-                } else {
-                    lines[s].append("---")
-                }
-            }
-        }
-
+        val chunks = events.chunked(16)
         return buildString {
             appendLine("Key: $keySignature | Chords: ${chordsLine.ifBlank { "C - G - Am - F" }}")
-            for (s in 0 until 6) {
-                append(lines[s].toString()).append("|")
-                if (s < 5) appendLine()
+            chunks.forEachIndexed { chunkIdx, chunk ->
+                if (chunks.size > 1) {
+                    appendLine("[Part ${chunkIdx + 1}]")
+                }
+                val lines = Array(6) { idx -> StringBuilder("${stringNames[idx]}|--") }
+                chunk.forEachIndexed { noteIdx, ev ->
+                    var note = ev.midiNote
+                    while (note > 76) note -= 12
+                    while (note < 40) note += 12
+                    var chosenString = 0
+                    var chosenFret = 0
+                    for (s in 0 until 6) {
+                        val fret = note - openMidi[s]
+                        if (fret in 0..12) {
+                            chosenString = s
+                            chosenFret = fret
+                            break
+                        }
+                    }
+                    val fretStr = chosenFret.toString().padEnd(2, '-')
+                    for (s in 0 until 6) {
+                        if (s == chosenString) {
+                            lines[s].append(fretStr).append("-")
+                        } else {
+                            lines[s].append("---")
+                        }
+                        if (noteIdx == 7 && chunk.size > 8) {
+                            lines[s].append("|--")
+                        }
+                    }
+                }
+                for (s in 0 until 6) {
+                    append(lines[s].toString()).append("|")
+                    if (s < 5 || chunkIdx < chunks.lastIndex) appendLine()
+                }
             }
         }
     }

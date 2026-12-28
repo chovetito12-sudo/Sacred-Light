@@ -71,6 +71,38 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Editorial Sanctuary Visual Redesign (Warm Ivory, Royal Sapphire & Burnished Gold), Full Multi-Section MIDI & 6-String Tablature Songs Across Every Library, 64-Step 4-Measure Dark Navy MIDI Sequencer Studio, and Foldable Two-Pane Sanctuary Layouts!",
+            headlineEs = "¡Rediseño Visual Santuario Editorial (Marfil Cálido, Azul Zafiro y Oro Bruñido), Canciones MIDI y Tablaturas Completas de 6 Cuerdas en Toda la Biblioteca, Estudio MIDI de 64 Pasos (4 Compases) y Vistas Plegables en Dos Paneles!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Editorial Sanctuary Design — Warm Ivory, Royal Sapphire & Burnished Gold",
+                    titleEs = "Diseño Santuario Editorial — Marfil Cálido, Azul Zafiro y Oro Bruñido",
+                    detailEn = "Refreshed the entire app to match our showcase aesthetic: circular Golden Dove header emblem, alabaster cards with subtle antique gold hairline borders, royal sapphire hero music player with 'OFFLINE READY ✓' badge and circular gold Play button, sunlit Kids Garden storybook card, golden active navigation pills, and a deep royal sapphire foldable/tablet NavigationRail!",
+                    detailEs = "Renovamos toda la app con estética editorial de santuario: emblema circular de Paloma Dorada en la cabecera, tarjetas de alabastro con bordes dorados finos, reproductor de música en azul zafiro con botón dorado circular, Jardín Infantil iluminado, pastillas doradas de navegación y riel lateral plegable en azul zafiro."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Full & Complete Multi-Section MIDI Songs & 6-String Guitar Tablatures",
+                    titleEs = "Canciones MIDI y Tablaturas Completas de 6 Cuerdas (Todas las Secciones)",
+                    detailEn = "Every single one of our 68+ Sacred MIDIs, 46+ Standalone Guitar/Piano Tablatures, and Hymn Sheets now plays and displays complete multi-section arrangements ([Intro], [Verse 1], [Chorus / Refrain], [Verse 2], [Finale & Amen]) with 60–112+ playable notes, full 6-string guitar tablature (e B G D A E with bass root notes), full chord progressions, and full piano notation!",
+                    detailEs = "Cada uno de nuestros 68+ MIDIs Sagrados, 46+ Tablaturas de Guitarra y Piano e Himnos ahora reproduce y muestra arreglos completos por secciones ([Intro], [Estrofa 1], [Coro], [Estrofa 2], [Final y Amén]) con 60–112+ notas reales, tablatura completa de 6 cuerdas (e B G D A E con bajos), acordes completos y notas de piano."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Dark Navy 4-Track 64-Step MIDI Sequencer Studio (4 Full Measures + .MID Export)",
+                    titleEs = "Estudio Secuenciador MIDI de 4 Pistas y 64 Pasos (4 Compases + Exportación .MID)",
+                    detailEn = "Upgraded the 4-Track Orchestral Sequencer into a sleek Royal Sapphire Navy studio with glowing gold and celestial blue note blocks, a 4-Measure page selector (M1–M4) that auto-follows the live playhead, and full 64-step orchestral presets (Ode to Joy, Ave Maria, Hallelujah Fanfare, Tepeyac Serenade & Amazing Grace) ready to export as complete .MID files!",
+                    detailEs = "Actualizamos el Secuenciador Orquestal de 4 pistas a un estudio en Azul Zafiro con bloques luminosos dorados y celestes, selector de 4 compases (M1–M4) que sigue automáticamente el cursor en vivo y 5 obras maestras completas de 64 pasos listas para exportar en formato .MID."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Responsive Two-Pane Angels Sanctuary & Release-Ready Bundle Hardening",
+                    titleEs = "Santuario de Ángeles en Dos Paneles para Plegables y Optimización de Lanzamiento",
+                    detailEn = "Unfolded phones and tablets now enjoy side-by-side artwork and reflection layouts in the Angels Sanctuary, and release App Bundles include automatic R8 deobfuscation mapping and native debug symbols for rock-solid Google Play stability.",
+                    detailEs = "Los teléfonos plegables y tabletas ahora muestran pinturas y reflexiones lado a lado en el Santuario de Ángeles, y los App Bundles incluyen mapeo R8 y símbolos nativos de depuración para máxima estabilidad en Google Play."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 28,
+            versionName = "28.0",
             headlineEn = "Authentic Little Kids & Infant Jesus Voices (EN & ES), Mexican & American Spanish Accents, Real Choirs & Symphony Orchestras (Stream + Offline Downloads), 4-Track 18-Instrument MIDI Sequencer & Arranger (.MID Export), and Matched Classical Museum Paintings for Every Angel!",
             headlineEs = "¡Voces Infantiles Reales para Niños, Niñas y el Divino Niño Jesús (EN/ES), Acentos Mexicano y Estadounidense en Español, Coros y Orquestas Sinfónicas Reales (En Vivo + Offline), Secuenciador MIDI de 4 Pistas y 18 Instrumentos (.MID), y Pinturas Clásicas Reales para Cada Ángel!",
             highlights = listOf(

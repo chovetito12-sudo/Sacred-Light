@@ -393,11 +393,13 @@ object OfflineMidiAndTablatureData {
             "e|--0--3--5--5--5--7--5--3--5--3--0--3--5--3--0--|",
             "E4 G4 A4 A4 A4 B4 A4 G4 A4 G4 E4 G4 A4 G4 E4"
         )
-    ) + OfflineMidiAndTablatureExpansion.extraSacredMidis
+    ).plus(OfflineMidiAndTablatureExpansion.extraSacredMidis).map {
+        FullSongMidiAndTabComposer.expandToFullMidiSong(it)
+    }
 
     /**
-     * Generates accurate, ready-to-play Guitar Tablature, Chord Progressions, and Piano Notes
-     * for EVERY hymn in OfflineSacredMusicLibraryData so no hymn is ever without tablature!
+     * Generates accurate, ready-to-play FULL-SONG 6-String Guitar Tablature, Chord Progressions,
+     * and Piano Notes for EVERY hymn in OfflineSacredMusicLibraryData so no hymn is ever incomplete!
      */
     fun tablatureForSacredHymn(hymnId: String, title: String, keyOrTone: String): HymnTablatureSheet {
         val lower = "$hymnId $title".lowercase()
@@ -412,34 +414,7 @@ object OfflineMidiAndTablatureData {
                 pianoNotes = matchedMidi.pianoNotes
             )
         }
-        val keyLow = keyOrTone.lowercase()
-        return when {
-            "d minor" in keyLow || "dorian" in keyLow || "minor" in keyLow || "phrygian" in keyLow -> HymnTablatureSheet(
-                chords = "Key: D Minor / Dorian | Dm - C - Bb - Am - Gm - A7 - Dm",
-                guitarTab = "e|-----1--3--5--3--1--0--------1--0-----|\nB|--3--------------------3--1--------3--|\nG|--2--------------------2--------------|",
-                pianoNotes = "D4 F4 G4 A4 G4 F4 E4 D4 | C4 D4 F4 E4 D4"
-            )
-            "f major" in keyLow || "bb" in keyLow -> HymnTablatureSheet(
-                chords = "Key: F Major | F - Bb - C7 - Dm - Gm - C7 - F",
-                guitarTab = "e|--1--3--5--6--5--3--1--5--3--1--0--1--|\nB|--1-----------3-----------------1--1--|",
-                pianoNotes = "F4 G4 A4 Bb4 A4 G4 F4 | A4 G4 F4 E4 F4"
-            )
-            "g major" in keyLow || "mixolydian" in keyLow -> HymnTablatureSheet(
-                chords = "Key: G Major | G - C - D7 - Em - Am - D7 - G",
-                guitarTab = "e|--3--5--7--8--7--5--3--2--3--5--3--|\nB|--0--------5--------0--3--0--------|",
-                pianoNotes = "G4 A4 B4 C5 B4 A4 G4 F#4 G4 A4 G4"
-            )
-            "d major" in keyLow -> HymnTablatureSheet(
-                chords = "Key: D Major | D - G - A7 - Bm - Em - A7 - D",
-                guitarTab = "e|--2--3--5--7--5--3--2--0--2-----|\nB|--3-----------------------3--3--|",
-                pianoNotes = "D4 F#4 G4 A4 B4 A4 G4 F#4 E4 D4"
-            )
-            else -> HymnTablatureSheet(
-                chords = "Key: C Major | C - F - G7 - Am - Dm - G7 - C",
-                guitarTab = "e|--0--1--3--5--3--1--0--------0-----|\nB|--1--------------------3--1-----3--1|",
-                pianoNotes = "C4 E4 F4 G4 A4 G4 F4 E4 D4 C4"
-            )
-        }
+        return FullSongMidiAndTabComposer.fullHymnTablatureSheet(title, keyOrTone)
     }
 
     /**
@@ -575,7 +550,9 @@ object OfflineMidiAndTablatureData {
             "G4 F#4 G4 A4 G4 C5 B4 | A4 G4 F#4 G4 A4 B4 G4",
             "G4 F#4 G4 A4 G4 C5 B4 A4 G4 F#4 G4 A4 B4 G4"
         )
-    ) + OfflineMidiAndTablatureExpansion.extraStandaloneTabs
+    ).plus(OfflineMidiAndTablatureExpansion.extraStandaloneTabs).map {
+        FullSongMidiAndTabComposer.expandToFullTablatureSong(it)
+    }
 
     private val sharpScale = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
     private val flatToSharp = mapOf("DB" to "C#", "EB" to "D#", "GB" to "F#", "AB" to "G#", "BB" to "A#")

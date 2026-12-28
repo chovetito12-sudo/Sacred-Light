@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.FamilyRestroom
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -79,10 +80,13 @@ import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.ui.theme.CandleGoldBright
+import com.example.ui.theme.MarianIndigo
 import com.example.data.model.AppFeatureModule
 import com.example.data.model.BookmarkType
 import com.example.data.model.CompanionMode
@@ -431,99 +435,128 @@ fun KidsStoriesScreen(
                         )
                     }
 
-                    // Saint Juan Diego's Kids Garden Hero Banner
+                    // Saint Juan Diego's Kids Garden Storybook Hero Card (Matches Play Console Kids Garden Visuals)
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(206.dp)
-                                .clip(RoundedCornerShape(26.dp))
-                                .border(
-                                    width = 2.5.dp,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    shape = RoundedCornerShape(26.dp)
-                                )
+                        Card(
+                            shape = RoundedCornerShape(28.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(2.dp, CandleGoldBright.copy(alpha = 0.85f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_juan_diego_garden_1798037980907),
-                                contentDescription = "Saint Juan Diego holding roses with diverse children, cherubim, and seraphim angels in a sunlit garden",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(Color(0x14000000), Color(0xCC162B47))
-                                        )
-                                    )
-                            )
-                            Column(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(18.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    text = if (isEs) "Jardín Infantil de San Juan Diego" else "Saint Juan Diego's Kids Garden",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = Color.White
-                                )
-                                Text(
-                                    text = if (isEs) {
-                                        "Historias animadas, juegos, ángeles, Serafines, Querubines y amigos del mundo."
-                                    } else {
-                                        "Interactive animated stories, Bible games, Cherubim, Seraphim, angels & garden friends!"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFF6E7C8)
-                                )
-                                val welcomeId = "juan_diego_garden_welcome"
-                                val isWelcoming = speakingId == welcomeId
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(198.dp)
                                 ) {
-                                    FilledTonalButton(
-                                        onClick = {
-                                            val juan = OfflineKidsGardenData.gardenCompanions.first()
-                                            onSpeak(
-                                                welcomeId,
-                                                if (isEs) juan.greetingEs else juan.greetingEn,
-                                                OfflineKidsGardenData.juanDiegoVoice
+                                    Image(
+                                        painter = painterResource(id = R.drawable.img_juan_diego_garden_1798037980907),
+                                        contentDescription = "Saint Juan Diego holding roses with diverse children, cherubim, and seraphim angels in a sunlit garden",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                    Surface(
+                                        color = CandleGoldBright,
+                                        shape = RoundedCornerShape(50),
+                                        modifier = Modifier
+                                            .align(Alignment.TopStart)
+                                            .padding(14.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Star,
+                                                contentDescription = null,
+                                                tint = MarianIndigo,
+                                                modifier = Modifier.size(16.dp)
                                             )
-                                        },
-                                        modifier = Modifier.testTag("juan_diego_welcome_voice_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isWelcoming) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            if (isWelcoming) {
-                                                strings.stop
-                                            } else if (isEs) {
-                                                "Escuchar"
-                                            } else {
-                                                "Hear Voice"
-                                            }
-                                        )
+                                            Text(
+                                                text = if (isEs) "Jardín Infantil" else "Kids Garden",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MarianIndigo
+                                            )
+                                        }
                                     }
-                                    FilledTonalButton(
-                                        onClick = {
-                                            val prompt = if (isEs) {
-                                                "¡Hola, San Juan Diego! ¡Por favor recíbenos en el Jardín Infantil con nuestros amigos y los ángeles!"
-                                            } else {
-                                                "Hola, Saint Juan Diego! Please welcome us into Saint Juan Diego's Kids Garden with our friends and the angels!"
-                                            }
-                                            onAskCompanion(prompt)
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = if (isEs) "Jardín Infantil de San Juan Diego" else "Saint Juan Diego's Kids Garden",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = if (isEs) {
+                                            "Historias animadas, cantos con bolita saltarina, juegos bíblicos, escuela K–6 y lenguaje de señas."
+                                        } else {
+                                            "Interactive animated stories, sing-along songs, Bible games, K–6 homeschool & sign language avatar!"
                                         },
-                                        modifier = Modifier.testTag("juan_diego_chat_live_button")
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    val welcomeId = "juan_diego_garden_welcome"
+                                    val isWelcoming = speakingId == welcomeId
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(if (isEs) "Hablar en Vivo" else "Chat Live")
+                                        Button(
+                                            onClick = {
+                                                val juan = OfflineKidsGardenData.gardenCompanions.first()
+                                                onSpeak(
+                                                    welcomeId,
+                                                    if (isEs) juan.greetingEs else juan.greetingEn,
+                                                    OfflineKidsGardenData.juanDiegoVoice
+                                                )
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = CandleGoldBright,
+                                                contentColor = MarianIndigo
+                                            ),
+                                            shape = RoundedCornerShape(50),
+                                            modifier = Modifier.testTag("juan_diego_welcome_voice_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isWelcoming) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                text = if (isWelcoming) {
+                                                    strings.stop
+                                                } else if (isEs) {
+                                                    "Escuchar Historia"
+                                                } else {
+                                                    "Play Story Voice"
+                                                },
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                val prompt = if (isEs) {
+                                                    "¡Hola, San Juan Diego! ¡Por favor recíbenos en el Jardín Infantil con nuestros amigos y los ángeles!"
+                                                } else {
+                                                    "Hola, Saint Juan Diego! Please welcome us into Saint Juan Diego's Kids Garden with our friends and the angels!"
+                                                }
+                                                onAskCompanion(prompt)
+                                            },
+                                            shape = RoundedCornerShape(50),
+                                            modifier = Modifier.testTag("juan_diego_chat_live_button")
+                                        ) {
+                                            Text(if (isEs) "Hablar en Vivo" else "Chat Live")
+                                        }
                                     }
                                 }
                             }

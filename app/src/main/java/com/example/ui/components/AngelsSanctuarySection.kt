@@ -1,9 +1,11 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +29,8 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -61,15 +65,19 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.R
 import com.example.data.model.BookmarkType
 import com.example.data.offline.AngelArtworkEntry
 import com.example.data.offline.AngelCompendiumEntry
 import com.example.data.offline.AngelEntryGroup
 import com.example.data.offline.OfflineAngelsCompendiumData
 import com.example.media.VoiceProfile
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldBright
+import com.example.ui.theme.MarianIndigo
 
 private const val WIKIMEDIA_ART_USER_AGENT =
-    "SacredLightAndroid/28.0 (https://sacredlight.app; mailto:chovetito12@gmail.com)"
+    "SacredLightAndroid/30.0 (https://sacredlight.app; mailto:chovetito12@gmail.com)"
 
 @Composable
 fun AngelsSanctuarySection(
@@ -182,44 +190,57 @@ fun AngelsSanctuarySection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Summary Header
+        // Luminous Editorial Sanctuary Header with Classical Angels Art Strip
         Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f))
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.2.dp, CandleGold.copy(alpha = 0.65f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_angel_seven_archangels),
+                    contentDescription = if (isEs) "Santuario Celestial de los Ángeles" else "Angels Sanctuary Classical Artwork",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(132.dp)
+                )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = CandleGold
+                        )
+                        Text(
+                            text = if (isEs) {
+                                "Santuario de los Ángeles (${OfflineAngelsCompendiumData.totalItemsCount})"
+                            } else {
+                                "Angels Sanctuary (${OfflineAngelsCompendiumData.totalItemsCount})"
+                            },
+                            style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     Text(
                         text = if (isEs) {
-                            "Compendio Celestial de los Ángeles (${OfflineAngelsCompendiumData.totalItemsCount})"
+                            "${OfflineAngelsCompendiumData.choirsCount} Coros Celestiales • ${OfflineAngelsCompendiumData.knownNamedCount} Ángeles con Nombre • ${OfflineAngelsCompendiumData.unnamedBiblicalCount} Ángeles Bíblicos • ${OfflineAngelsCompendiumData.artworksCount} Obras Clásicas."
                         } else {
-                            "Celestial Compendium of Holy Angels (${OfflineAngelsCompendiumData.totalItemsCount})"
+                            "${OfflineAngelsCompendiumData.choirsCount} Heavenly Choirs • ${OfflineAngelsCompendiumData.knownNamedCount} Named Angels • ${OfflineAngelsCompendiumData.unnamedBiblicalCount} Biblical Angels • ${OfflineAngelsCompendiumData.artworksCount} Masterpiece Artworks."
                         },
-                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Serif),
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = if (isEs) {
-                        "${OfflineAngelsCompendiumData.choirsCount} Coros Celestiales • ${OfflineAngelsCompendiumData.knownNamedCount} Ángeles con Nombre Conocido • ${OfflineAngelsCompendiumData.unnamedBiblicalCount} Ángeles Anónimos en la Biblia • ${OfflineAngelsCompendiumData.artworksCount} Obras de Arte con Pantalla Completa."
-                    } else {
-                        "${OfflineAngelsCompendiumData.choirsCount} Heavenly Choirs • ${OfflineAngelsCompendiumData.knownNamedCount} Known Named Angels • ${OfflineAngelsCompendiumData.unnamedBiblicalCount} Unknown / Unnamed Biblical Angels • ${OfflineAngelsCompendiumData.artworksCount} Masterpiece Artworks with Fullscreen View."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
@@ -271,73 +292,224 @@ fun AngelsSanctuarySection(
         )
 
         if (selectedGroup == AngelEntryGroup.ARTWORK_GALLERY && searchQuery.isBlank()) {
-            filteredArt.forEach { art ->
-                AngelArtworkCard(
-                    art = art,
-                    isEs = isEs,
-                    speakingId = speakingId,
-                    angelVoice = angelVoice,
-                    onSpeak = onSpeak,
-                    onOpenFullscreen = {
-                        val model: Any = art.remoteImageUrl?.let { url ->
-                            ImageRequest.Builder(context)
-                                .data(url)
-                                .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
-                                .fallback(art.localFallbackRes)
-                                .error(art.localFallbackRes)
-                                .placeholder(art.localFallbackRes)
-                                .crossfade(true)
-                                .build()
-                        } ?: art.localFallbackRes
-                        fullscreenArt = Triple(
-                            if (isEs) art.titleEs else art.titleEn,
-                            model,
-                            "${art.artistAndYear} • ${art.scriptureRef}\n${if (isEs) art.descriptionEs else art.descriptionEn}"
-                        )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val useTwoColumns = maxWidth >= 640.dp
+                if (useTwoColumns) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        filteredArt.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { art ->
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        AngelArtworkCard(
+                                            art = art,
+                                            isEs = isEs,
+                                            speakingId = speakingId,
+                                            angelVoice = angelVoice,
+                                            onSpeak = onSpeak,
+                                            onOpenFullscreen = {
+                                                val model: Any = art.remoteImageUrl?.let { url ->
+                                                    ImageRequest.Builder(context)
+                                                        .data(url)
+                                                        .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
+                                                        .fallback(art.localFallbackRes)
+                                                        .error(art.localFallbackRes)
+                                                        .placeholder(art.localFallbackRes)
+                                                        .crossfade(true)
+                                                        .build()
+                                                } ?: art.localFallbackRes
+                                                fullscreenArt = Triple(
+                                                    if (isEs) art.titleEs else art.titleEn,
+                                                    model,
+                                                    "${art.artistAndYear} • ${art.scriptureRef}\n${if (isEs) art.descriptionEs else art.descriptionEn}"
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
                     }
-                )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        filteredArt.forEach { art ->
+                            AngelArtworkCard(
+                                art = art,
+                                isEs = isEs,
+                                speakingId = speakingId,
+                                angelVoice = angelVoice,
+                                onSpeak = onSpeak,
+                                onOpenFullscreen = {
+                                    val model: Any = art.remoteImageUrl?.let { url ->
+                                        ImageRequest.Builder(context)
+                                            .data(url)
+                                            .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
+                                            .fallback(art.localFallbackRes)
+                                            .error(art.localFallbackRes)
+                                            .placeholder(art.localFallbackRes)
+                                            .crossfade(true)
+                                            .build()
+                                    } ?: art.localFallbackRes
+                                    fullscreenArt = Triple(
+                                        if (isEs) art.titleEs else art.titleEn,
+                                        model,
+                                        "${art.artistAndYear} • ${art.scriptureRef}\n${if (isEs) art.descriptionEs else art.descriptionEn}"
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
             }
         } else {
-            filteredEntries.forEach { entry ->
-                val isExpanded = expandedId == entry.id
-                val bookmarkKey = "${BookmarkType.DEVOTIONAL.name}:${entry.id}"
-                val isSaved = bookmarkKey in savedKeys
-                AngelDetailCard(
-                    entry = entry,
-                    isEs = isEs,
-                    isExpanded = isExpanded,
-                    isSaved = isSaved,
-                    speakingId = speakingId,
-                    angelVoice = angelVoice,
-                    onToggleExpand = { expandedId = if (isExpanded) null else entry.id },
-                    onSpeak = onSpeak,
-                    onToggleBookmark = {
-                        onToggleBookmark(
-                            entry.id,
-                            BookmarkType.DEVOTIONAL,
-                            if (isEs) entry.nameEs else entry.nameEn,
-                            entry.scriptureAndTraditionRefs
-                        )
-                    },
-                    onAskCompanion = onAskCompanion,
-                    onOpenFullscreen = {
-                        val model: Any = entry.remoteArtUrl?.let { url ->
-                            ImageRequest.Builder(context)
-                                .data(url)
-                                .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
-                                .fallback(entry.localArtRes)
-                                .error(entry.localArtRes)
-                                .placeholder(entry.localArtRes)
-                                .crossfade(true)
-                                .build()
-                        } ?: entry.localArtRes
-                        fullscreenArt = Triple(
-                            if (isEs) entry.nameEs else entry.nameEn,
-                            model,
-                            "${if (isEs) entry.artCreditEs else entry.artCreditEn} • ${entry.scriptureAndTraditionRefs}"
-                        )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val useSplitDetail = maxWidth >= 660.dp && filteredEntries.isNotEmpty()
+                if (useSplitDetail) {
+                    val activeEntry = filteredEntries.firstOrNull { it.id == expandedId } ?: filteredEntries.first()
+                    val activeBookmarkKey = "${BookmarkType.DEVOTIONAL.name}:${activeEntry.id}"
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(0.44f),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            filteredEntries.forEach { entry ->
+                                val selected = entry.id == activeEntry.id
+                                Card(
+                                    shape = RoundedCornerShape(18.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+                                        else MaterialTheme.colorScheme.surface
+                                    ),
+                                    border = BorderStroke(
+                                        width = if (selected) 1.5.dp else 1.dp,
+                                        color = if (selected) CandleGold else MaterialTheme.colorScheme.outlineVariant
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { expandedId = entry.id }
+                                        .testTag("angel_card_${entry.id}")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(entry.localArtRes),
+                                            contentDescription = if (isEs) entry.nameEs else entry.nameEn,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = if (isEs) entry.nameEs else entry.nameEn,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Serif),
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = if (isEs) entry.subtitleEs else entry.subtitleEn,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Box(modifier = Modifier.weight(0.56f)) {
+                            AngelDetailCard(
+                                entry = activeEntry,
+                                isEs = isEs,
+                                isExpanded = true,
+                                isSaved = activeBookmarkKey in savedKeys,
+                                speakingId = speakingId,
+                                angelVoice = angelVoice,
+                                onToggleExpand = {},
+                                onSpeak = onSpeak,
+                                onToggleBookmark = {
+                                    onToggleBookmark(
+                                        activeEntry.id,
+                                        BookmarkType.DEVOTIONAL,
+                                        if (isEs) activeEntry.nameEs else activeEntry.nameEn,
+                                        activeEntry.scriptureAndTraditionRefs
+                                    )
+                                },
+                                onAskCompanion = onAskCompanion,
+                                onOpenFullscreen = {
+                                    val model: Any = activeEntry.remoteArtUrl?.let { url ->
+                                        ImageRequest.Builder(context)
+                                            .data(url)
+                                            .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
+                                            .fallback(activeEntry.localArtRes)
+                                            .error(activeEntry.localArtRes)
+                                            .placeholder(activeEntry.localArtRes)
+                                            .crossfade(true)
+                                            .build()
+                                    } ?: activeEntry.localArtRes
+                                    fullscreenArt = Triple(
+                                        if (isEs) activeEntry.nameEs else activeEntry.nameEn,
+                                        model,
+                                        "${if (isEs) activeEntry.artCreditEs else activeEntry.artCreditEn} • ${activeEntry.scriptureAndTraditionRefs}"
+                                    )
+                                }
+                            )
+                        }
                     }
-                )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        filteredEntries.forEach { entry ->
+                            val isExpanded = expandedId == entry.id
+                            val bookmarkKey = "${BookmarkType.DEVOTIONAL.name}:${entry.id}"
+                            val isSaved = bookmarkKey in savedKeys
+                            AngelDetailCard(
+                                entry = entry,
+                                isEs = isEs,
+                                isExpanded = isExpanded,
+                                isSaved = isSaved,
+                                speakingId = speakingId,
+                                angelVoice = angelVoice,
+                                onToggleExpand = { expandedId = if (isExpanded) null else entry.id },
+                                onSpeak = onSpeak,
+                                onToggleBookmark = {
+                                    onToggleBookmark(
+                                        entry.id,
+                                        BookmarkType.DEVOTIONAL,
+                                        if (isEs) entry.nameEs else entry.nameEn,
+                                        entry.scriptureAndTraditionRefs
+                                    )
+                                },
+                                onAskCompanion = onAskCompanion,
+                                onOpenFullscreen = {
+                                    val model: Any = entry.remoteArtUrl?.let { url ->
+                                        ImageRequest.Builder(context)
+                                            .data(url)
+                                            .addHeader("User-Agent", WIKIMEDIA_ART_USER_AGENT)
+                                            .fallback(entry.localArtRes)
+                                            .error(entry.localArtRes)
+                                            .placeholder(entry.localArtRes)
+                                            .crossfade(true)
+                                            .build()
+                                    } ?: entry.localArtRes
+                                    fullscreenArt = Triple(
+                                        if (isEs) entry.nameEs else entry.nameEn,
+                                        model,
+                                        "${if (isEs) entry.artCreditEs else entry.artCreditEn} • ${entry.scriptureAndTraditionRefs}"
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -547,7 +719,7 @@ private fun AngelDetailCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilledTonalButton(
+                    Button(
                         onClick = {
                             onSpeak(
                                 speakKey,
@@ -555,6 +727,11 @@ private fun AngelDetailCard(
                                 angelVoice
                             )
                         },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CandleGoldBright,
+                            contentColor = MarianIndigo
+                        ),
+                        shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("angel_speak_${entry.id}")
@@ -566,11 +743,12 @@ private fun AngelDetailCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            if (isSpeaking) {
+                            text = if (isSpeaking) {
                                 if (isEs) "Detener" else "Stop"
                             } else {
-                                if (isEs) "Escuchar" else "Listen"
-                            }
+                                if (isEs) "Escuchar" else "Play"
+                            },
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     OutlinedButton(
@@ -695,8 +873,13 @@ private fun AngelArtworkCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(2.dp))
-                FilledTonalButton(
+                Button(
                     onClick = { onSpeak(speakKey, "$title. ${art.scriptureRef}. $desc", angelVoice) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CandleGoldBright,
+                        contentColor = MarianIndigo
+                    ),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier.testTag("angel_art_speak_${art.id}")
                 ) {
                     Icon(
@@ -705,7 +888,10 @@ private fun AngelArtworkCard(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar Historia" else "Hear Story"))
+                    Text(
+                        text = if (isSpeaking) (if (isEs) "Detener" else "Stop") else (if (isEs) "Escuchar Historia" else "Play Story"),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 Spacer(Modifier.height(4.dp))
             }

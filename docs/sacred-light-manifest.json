@@ -1,8 +1,8 @@
 {
   "appName": "Sacred Light",
   "packageId": "com.aistudio.sacredlight.vkpqrm",
-  "versionCode": 28,
-  "versionName": "28.0",
+  "versionCode": 30,
+  "versionName": "30.0",
   "updatedAt": "2026-12-27",
   "developerEmail": "chovetito12@gmail.com",
   "privacyPolicyPath": "docs/privacy-policy.html",
@@ -25,12 +25,13 @@
     "companionAvatarsCount": 32,
     "midiInstrumentsCount": 18,
     "midiSequencerTracksCount": 4,
+    "midiSequencerStepsCount": 64,
     "curatedRealChoirOrchestraCount": 24,
     "treasuryTabsCount": 25,
     "kidsGardenTabsCount": 7
   },
-  "latestReleaseHeadlineEn": "Authentic Little Kids & Infant Jesus Voices (EN & ES), Mexican & American Spanish Accents, Real Human Choirs & Symphony Orchestras (Live Stream + Offline Downloads), 4-Track 18-Instrument MIDI Sequencer & Orchestral Arranger (.MID Export), and Matched Classical Museum Paintings for Every Angel.",
-  "latestReleaseHeadlineEs": "Voces Infantiles Reales para Niños, Niñas y Divino Niño Jesús (EN/ES), Acentos Mexicano y Estadounidense en Español, Coros y Orquestas Sinfónicas Reales (En Vivo + Offline), Secuenciador MIDI de 4 Pistas y 18 Instrumentos (.MID), y Pinturas Clásicas Reales para Cada Ángel.",
+  "latestReleaseHeadlineEn": "Editorial Sanctuary Redesign (Warm Ivory, Royal Sapphire & Burnished Gold), Complete Multi-Section MIDI Songs & 6-String Guitar Tablatures Across All Libraries, 64-Step 4-Measure Dark Navy MIDI Sequencer Studio (.MID Export), and Foldable Two-Pane Sanctuary Layouts.",
+  "latestReleaseHeadlineEs": "Rediseño Santuario Editorial (Marfil Cálido, Azul Zafiro y Oro Bruñido), Canciones MIDI y Tablaturas Completas de 6 Cuerdas en Toda la Biblioteca, Estudio MIDI de 64 Pasos y 4 Compases (.MID), y Vistas Plegables en Dos Paneles.",
   "sectionLiaisons": [
     { "id": "liaison_guadalupe", "name": "Our Lady of Guadalupe", "section": "Catechism & Faith Formation", "voice": "Warm Feminine EN/ES" },
     { "id": "liaison_therese_homeschool", "name": "Saint Thérèse of Lisieux", "section": "K-6 Family Homeschool", "voice": "Gentle Feminine EN/ES" },

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,6 +47,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +61,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
@@ -66,8 +70,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.network.OfflineRealMusicAudioRepository
+import com.example.data.offline.OfflineMidiAndTablatureData
 import com.example.data.offline.OfflineSacredMusicLibraryData
 import com.example.data.offline.SacredMusicCategory
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldBright
+import com.example.ui.theme.CandleGoldGlow
+import com.example.ui.theme.MarianIndigo
+import com.example.ui.theme.SanctuaryNavyCard
+import com.example.ui.theme.SanctuaryNavyDeep
 import com.example.media.SacredMusicEngine
 import com.example.media.SacredMusicTrack
 import kotlinx.coroutines.launch
@@ -234,7 +245,10 @@ fun SacredMusicSanctuarySection(
                 FilterChip(
                     selected = musicSubTab == 1,
                     onClick = { musicSubTab = 1 },
-                    label = { Text(if (isEs) "Santuario MIDI (30)" else "MIDI Sanctuary (30)") },
+                    label = {
+                        val midiCount = OfflineMidiAndTablatureData.sacredMidiLibrary.size
+                        Text(if (isEs) "Santuario MIDI ($midiCount)" else "MIDI Sanctuary ($midiCount)")
+                    },
                     modifier = Modifier.testTag("music_subtab_midi")
                 )
             }
@@ -265,56 +279,93 @@ fun SacredMusicSanctuarySection(
             return
         }
 
-        // Offline Built-In Sacred Soundtrack Jukebox
+        // Royal Sapphire Real Choirs & Symphony Orchestras Hero Player (Matches Play Console Visuals)
         Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-            ),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = SanctuaryNavyDeep),
+            border = BorderStroke(1.2.dp, CandleGoldBright.copy(alpha = 0.65f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(SanctuaryNavyCard, SanctuaryNavyDeep)
+                        )
+                    )
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Surface(
+                            color = CandleGoldBright,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = if (isEs) "LISTO OFFLINE ✓ • ${savedRealAudioIds.size} COROS" else "OFFLINE READY ✓ • ${savedRealAudioIds.size} CHOIRS",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MarianIndigo,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
                         Text(
                             text = if (isEs) {
-                                "Música Sagrada Integrada (100% Sin Conexión)"
+                                "Coros Reales y Orquestas Sinfónicas"
                             } else {
-                                "Built-In Sacred Soundtracks (100% Offline)"
+                                "Real Choirs & Symphony Orchestras"
                             },
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = Color.White
                         )
                         Text(
                             text = if (isEs) {
-                                "${SacredMusicTrack.entries.size} melodías auténticas sin conexión (Ave María de Schubert, Salve Regina, Panis Angelicus, La Guadalupana, Pescador de Hombres, Sublime Gracia, Noche de Paz) + ${savedRealAudioIds.size} grabaciones MP3/OGG guardadas offline."
+                                "${SacredMusicTrack.entries.size} himnos integrados sin conexión + grabaciones reales de coros y sinfonías (Händel, Beethoven, Schubert, Mozart, Salve Regina)."
                             } else {
-                                "${SacredMusicTrack.entries.size} authentic offline hymn melodies (Schubert Ave Maria, Salve Regina, Panis Angelicus, La Guadalupana, Amazing Grace, Silent Night, Handel Messiah) + ${savedRealAudioIds.size} saved offline MP3/OGG recordings."
+                                "${SacredMusicTrack.entries.size} offline hymn soundtracks + real choirs & symphony orchestras (Handel Messiah, Beethoven 9th, Schubert Ave Maria, Mozart Ave Verum)."
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            color = Color(0xFFD5DFEE)
                         )
                     }
-                    if (isPlaying || isPlayingRealAudio) {
-                        IconButton(
-                            onClick = {
+                    Spacer(Modifier.width(10.dp))
+                    Surface(
+                        onClick = {
+                            if (isPlaying || isPlayingRealAudio) {
                                 SacredMusicEngine.stop()
                                 OfflineRealMusicAudioRepository.stopRealAudio()
-                            },
-                            modifier = Modifier.testTag("sacred_music_stop_all")
-                        ) {
+                            } else {
+                                SacredMusicEngine.toggleTrack(activeTrack ?: SacredMusicTrack.entries.first())
+                            }
+                        },
+                        shape = CircleShape,
+                        color = CandleGoldBright,
+                        shadowElevation = 4.dp,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .testTag("sacred_music_stop_all")
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.MusicOff,
-                                contentDescription = if (isEs) "Detener música" else "Stop music",
-                                tint = MaterialTheme.colorScheme.primary
+                                imageVector = if (isPlaying || isPlayingRealAudio) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                                contentDescription = if (isPlaying || isPlayingRealAudio) {
+                                    if (isEs) "Detener música" else "Stop music"
+                                } else {
+                                    if (isEs) "Reproducir música sagrada" else "Play sacred music"
+                                },
+                                tint = MarianIndigo,
+                                modifier = Modifier.size(28.dp)
                             )
                         }
                     }
@@ -322,8 +373,9 @@ fun SacredMusicSanctuarySection(
 
                 // 1-Tap Real Choirs & Symphony Orchestras Offline Pack Downloader
                 Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFF233963),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, CandleGold.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -332,25 +384,30 @@ fun SacredMusicSanctuarySection(
                     ) {
                         Text(
                             text = if (isEs) {
-                                "🎻 Coros Reales, Cantantes y Orquestas Sinfónicas (Streaming + Offline)"
+                                "Paquete Sinfónico y Coral en Vivo + Offline"
                             } else {
-                                "🎻 Real Choirs, Vocalists & Symphony Orchestras (Stream + Offline)"
+                                "Live & Offline Choir & Symphony Pack"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                            color = CandleGoldGlow
                         )
                         Text(
                             text = if (isEs) {
-                                "Escucha grabaciones auténticas de dominio público (El Mesías de Händel con Coro y Orquesta, Sinfonía 9 de Beethoven, Ave María coral, Mozart K. 618, Salve Regina, Noche de Paz coral, Beniamino Gigli) en vivo o descárgalas offline en la app."
+                                "Escucha El Mesías de Händel, Sinfonía 9 de Beethoven, Ave María coral, Mozart K. 618, Salve Regina y Noche de Paz en vivo o descárgalos offline."
                             } else {
-                                "Listen to real public-domain choirs, solo singers & full symphony orchestras (Handel Messiah Hallelujah, Beethoven Symphony 9 Chorus, Sea Chanters Ave Maria, Mozart Ave Verum, Les Petits Chanteurs Salve Regina, Beniamino Gigli) live or saved offline!"
+                                "Stream or download Handel Messiah Hallelujah, Beethoven Symphony 9 Chorus, Sea Chanters Ave Maria, Mozart Ave Verum & Salve Regina offline!"
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                            color = Color(0xFFDCE5F4)
                         )
                         Button(
                             enabled = !isDownloadingPack,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CandleGoldBright,
+                                contentColor = MarianIndigo
+                            ),
+                            shape = RoundedCornerShape(50),
                             onClick = {
                                 isDownloadingPack = true
                                 packProgressText = if (isEs) "Preparando paquete sinfónico y coral..." else "Preparing Choir & Symphony pack..."
@@ -380,17 +437,18 @@ fun SacredMusicSanctuarySection(
                             if (isDownloadingPack) {
                                 CircularProgressIndicator(
                                     strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    color = MarianIndigo,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text(packProgressText ?: if (isEs) "Descargando..." else "Downloading...")
+                                Text(packProgressText ?: if (isEs) "Descargando..." else "Downloading...", fontWeight = FontWeight.Bold)
                             } else {
                                 Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     if (isEs) "Descargar Paquete Real (8 Coros y Sinfonías Offline)"
-                                    else "Download Real Choir & Symphony Pack (8 Offline)"
+                                    else "Download Real Choir & Symphony Pack (8 Offline)",
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -399,14 +457,14 @@ fun SacredMusicSanctuarySection(
 
                 downloadStatusMessage?.let { msg ->
                     Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        color = Color(0xFF28416E),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = CandleGoldGlow,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
@@ -421,12 +479,18 @@ fun SacredMusicSanctuarySection(
                     Text(
                         text = if (isEs) "Volumen" else "Volume",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = CandleGoldGlow,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Slider(
                         value = volume,
                         onValueChange = { SacredMusicEngine.setVolume(it) },
                         valueRange = 0.10f..1.0f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = CandleGoldBright,
+                            activeTrackColor = CandleGoldBright,
+                            inactiveTrackColor = Color(0xFF334A75)
+                        ),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -434,10 +498,21 @@ fun SacredMusicSanctuarySection(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(SacredMusicTrack.entries) { track ->
                         val selected = isPlaying && activeTrack == track
-                        FilterChip(
-                            selected = selected,
+                        Surface(
                             onClick = { SacredMusicEngine.toggleTrack(track) },
-                            leadingIcon = {
+                            shape = RoundedCornerShape(50),
+                            color = if (selected) CandleGoldBright else Color(0xFF233963),
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) CandleGoldGlow else Color(0xFF425D8E)
+                            ),
+                            modifier = Modifier.testTag("music_track_chip_${track.name.lowercase()}")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Icon(
                                     imageVector = when {
                                         selected -> Icons.Rounded.Stop
@@ -445,28 +520,32 @@ fun SacredMusicSanctuarySection(
                                         else -> Icons.Rounded.MusicNote
                                     },
                                     contentDescription = null,
+                                    tint = if (selected) MarianIndigo else CandleGoldGlow,
                                     modifier = Modifier.size(16.dp)
                                 )
-                            },
-                            label = {
-                                Text(if (isEs) track.titleEs else track.titleEn)
-                            },
-                            modifier = Modifier.testTag("music_track_chip_${track.name.lowercase()}")
-                        )
+                                Text(
+                                    text = if (isEs) track.titleEs else track.titleEn,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) MarianIndigo else Color.White
+                                )
+                            }
+                        }
                     }
                 }
 
                 activeTrack?.let { currentTrack ->
                     Surface(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        color = Color(0xFF101C35),
                         shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, CandleGold.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = com.example.data.offline.OfflineSacredMusicHistoryData.dossierForOfflineTrack(currentTrack, isEs),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(10.dp)
+                            color = Color(0xFFE5ECF8),
+                            modifier = Modifier.padding(12.dp)
                         )
                     }
                 }

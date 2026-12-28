@@ -3,6 +3,8 @@ package com.example.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
@@ -36,13 +39,16 @@ import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -62,9 +68,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -103,7 +114,14 @@ import com.example.ui.screens.JournalScreen
 import com.example.ui.screens.KidsStoriesScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.screens.TreasuryScreen
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldBright
+import com.example.ui.theme.CandleGoldGlow
+import com.example.ui.theme.CandleGoldPill
+import com.example.ui.theme.MarianIndigo
 import com.example.ui.theme.SacredLightTheme
+import com.example.ui.theme.SanctuaryBorderGold
+import com.example.ui.theme.SanctuaryNavyDeep
 import com.example.util.AppUpdateAndSupportHelper
 import com.example.viewmodel.DataUiState
 import com.example.viewmodel.SacredLightViewModel
@@ -539,26 +557,48 @@ private fun AuthenticatedSacredLightShell(
             topBar = {
                 TopAppBar(
                     title = {
-                        Column {
-                            Text(
-                                text = strings.appName,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = if (prefs.kidsOnlyMode) {
-                                    if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Solo Niños" else "v${BuildConfig.VERSION_NAME} • Kids-Only"
-                                } else {
-                                    "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.testTag("topbar_version_label")
-                            )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White,
+                                border = BorderStroke(1.5.dp, CandleGoldBright),
+                                shadowElevation = 2.dp,
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.img_app_icon_fg_1798035479590),
+                                    contentDescription = strings.appName,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape)
+                                )
+                            }
+                            Column {
+                                Text(
+                                    text = strings.appName,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (prefs.kidsOnlyMode) {
+                                        if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Solo Niños" else "v${BuildConfig.VERSION_NAME} • Kids-Only"
+                                    } else {
+                                        "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.testTag("topbar_version_label")
+                                )
+                            }
                         }
                     },
                     actions = {
@@ -654,22 +694,44 @@ private fun AuthenticatedSacredLightShell(
             },
             bottomBar = {
                 if (!useRail) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                        visibleDestinations.forEach { dest ->
-                            val selected = currentDestination == dest
-                            val destLabel = dest.label(strings)
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { currentDestination = dest },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = destLabel
-                                    )
-                                },
-                                label = { Text(destLabel, maxLines = 1) },
-                                modifier = Modifier.testTag(dest.tag)
-                            )
+                    Column {
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+                        )
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp
+                        ) {
+                            visibleDestinations.forEach { dest ->
+                                val selected = currentDestination == dest
+                                val destLabel = dest.label(strings)
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { currentDestination = dest },
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                            contentDescription = destLabel
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = destLabel,
+                                            maxLines = 1,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MarianIndigo,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = CandleGoldPill.copy(alpha = 0.78f),
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    ),
+                                    modifier = Modifier.testTag(dest.tag)
+                                )
+                            }
                         }
                     }
                 }
@@ -682,12 +744,32 @@ private fun AuthenticatedSacredLightShell(
             ) {
                 if (useRail) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = SanctuaryNavyDeep,
+                        contentColor = Color.White,
+                        header = {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White,
+                                border = BorderStroke(2.dp, CandleGoldBright),
+                                modifier = Modifier
+                                    .padding(top = 10.dp, bottom = 6.dp)
+                                    .size(44.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.img_app_icon_fg_1798035479590),
+                                    contentDescription = strings.appName,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape)
+                                )
+                            }
+                        }
                     ) {
                         Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(top = 12.dp)
+                            modifier = Modifier.padding(top = 8.dp)
                         ) {
                             visibleDestinations.forEach { dest ->
                                 val selected = currentDestination == dest
@@ -701,7 +783,20 @@ private fun AuthenticatedSacredLightShell(
                                             contentDescription = destLabel
                                         )
                                     },
-                                    label = { Text(destLabel) },
+                                    label = {
+                                        Text(
+                                            text = destLabel,
+                                            maxLines = 1,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = CandleGoldGlow,
+                                        selectedTextColor = CandleGoldGlow,
+                                        indicatorColor = CandleGold.copy(alpha = 0.28f),
+                                        unselectedIconColor = Color(0xFFD5DFEE),
+                                        unselectedTextColor = Color(0xFFC5D3E8)
+                                    ),
                                     modifier = Modifier.testTag(dest.tag)
                                 )
                             }

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +82,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldBright
+import com.example.ui.theme.CandleGoldLight
+import com.example.ui.theme.MarianIndigo
+import com.example.ui.theme.SanctuaryBorderGold
 import com.example.BuildConfig
 import com.example.R
 import com.example.util.AppUpdateAndSupportHelper
@@ -165,86 +173,156 @@ fun TodayScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(196.dp)
-                        .clip(RoundedCornerShape(26.dp))
+                Card(
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Image(
-                        painter = painterResource(
-                            id = if (kidsMode) {
-                                R.drawable.img_kids_stories_banner_1798035484369
-                            } else {
-                                R.drawable.img_hero_sanctuary_1798035482719
-                            }
-                        ),
-                        contentDescription = if (kidsMode) {
-                            "Cheerful meadow with lambs and rainbow"
-                        } else {
-                            "Sunlit Galilee hillside overlooking calm waters"
-                        },
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color(0x22000000),
-                                        Color(0xC0132640)
-                                    )
-                                )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(196.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(
+                                    id = if (kidsMode) {
+                                        R.drawable.img_kids_stories_banner_1798035484369
+                                    } else {
+                                        R.drawable.img_hero_sanctuary_1798035482719
+                                    }
+                                ),
+                                contentDescription = if (kidsMode) {
+                                    "Cheerful meadow with lambs and rainbow"
+                                } else {
+                                    "Sunlit Galilee hillside overlooking calm waters"
+                                },
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
-                    )
-                    Surface(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(14.dp)
-                            .testTag("today_hero_version_badge")
-                    ) {
-                        Text(
-                            text = if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Edición Compendio" else "v${BuildConfig.VERSION_NAME} • Compendium",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.92f),
-                            shape = RoundedCornerShape(50)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color(0x14000000),
+                                                Color(0x66192A4C)
+                                            )
+                                        )
+                                    )
+                            )
+                            Surface(
+                                color = MarianIndigo.copy(alpha = 0.88f),
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, CandleGoldBright.copy(alpha = 0.7f)),
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(14.dp)
+                                    .testTag("today_hero_version_badge")
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Compendio" else "v${BuildConfig.VERSION_NAME} • Compendium",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFFFF5DC),
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp)
+                                )
+                            }
+                            Surface(
+                                color = CandleGoldLight.copy(alpha = 0.94f),
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(14.dp)
+                            ) {
+                                Text(
+                                    text = if (kidsMode) {
+                                        if (strings.isEs) "Paz Infantil y Familiar" else "Kids & Family Peace"
+                                    } else {
+                                        devotional.timeLabel
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MarianIndigo,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
                                 text = if (kidsMode) {
-                                    if (strings.isEs) "Paz Infantil y Familiar" else "Kids & Family Peace"
+                                    strings.heroTitleKids
+                                } else if (strings.isEs) {
+                                    "Evangelio Diario y Reflexión"
                                 } else {
-                                    devotional.timeLabel
+                                    "Daily Gospel & Reflection"
                                 },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
+                            Text(
+                                text = "“${devotional.scriptureVerse}”",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "— ${devotional.scriptureReference}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Surface(
+                                        onClick = {
+                                            val speech = "${devotional.title}. ${devotional.scriptureReference}. ${devotional.scriptureVerse} ${devotional.reflection}"
+                                            onSpeak(audioId, speech, VoiceProfile.Narrator)
+                                        },
+                                        shape = RoundedCornerShape(50),
+                                        color = CandleGoldBright,
+                                        modifier = Modifier.testTag("today_hero_listen_pill")
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                                contentDescription = if (strings.isEs) "Escuchar Evangelio" else "Listen to Daily Gospel",
+                                                tint = MarianIndigo,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = if (isSpeaking) {
+                                                    if (strings.isEs) "Detener" else "Stop"
+                                                } else if (strings.isEs) "Escuchar" else "Listen",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MarianIndigo
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
-                        Text(
-                            text = if (kidsMode) strings.heroTitleKids else strings.heroTitleAdult,
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = Color.White
-                        )
-                        Text(
-                            text = strings.heroSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFF3ECE1)
-                        )
                     }
                 }
             }
@@ -1395,28 +1473,42 @@ private fun QuickExploreTile(
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.clickable(onClick = onClick)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
-            )
+            Surface(
+                shape = CircleShape,
+                color = containerColor.copy(alpha = 0.48f),
+                border = BorderStroke(1.dp, CandleGold.copy(alpha = 0.35f)),
+                modifier = Modifier.size(38.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

@@ -35,15 +35,19 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -59,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -77,10 +82,23 @@ import com.example.media.MidiSequencerEngine
 import com.example.media.MidiSynthPlayer
 import com.example.media.MidiTrackRole
 import com.example.media.StandardMidiFileExporter
+import com.example.ui.theme.CandleGold
+import com.example.ui.theme.CandleGoldBright
+import com.example.ui.theme.CandleGoldGlow
+import com.example.ui.theme.MarianIndigo
+import com.example.ui.theme.ParchmentSurface
+import com.example.ui.theme.SanctuaryBorderGold
+import com.example.ui.theme.SanctuaryNavyCard
+import com.example.ui.theme.SanctuaryNavyDeep
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 import java.io.File
+
+private val CelestialBlueGlow = Color(0xFF5FA4FF)
+private val StudioGridWell = Color(0xFF0E1B33)
+private val StudioCellIdle = Color(0xFF1A2D4F)
+private val StudioCellBeat = Color(0xFF223963)
 
 private data class SequencerPitchRow(
     val midi: Int,
@@ -88,6 +106,7 @@ private data class SequencerPitchRow(
 )
 
 private val TreblePitchRows = listOf(
+    SequencerPitchRow(79, "G5"),
     SequencerPitchRow(76, "E5"),
     SequencerPitchRow(74, "D5"),
     SequencerPitchRow(72, "C5"),
@@ -153,9 +172,9 @@ private val StudioRealChoirPicks = listOf(
 )
 
 /**
- * Full 4-Track Polyphonic MIDI Sequencer & Orchestral Arranger Studio (18 Instruments).
- * Supports real-time multi-track editing, auto-orchestration, offline saving, Standard MIDI
- * (.mid) export via FileProvider, and instant real choir/symphony auditioning alongside compositions.
+ * Full 4-Track Polyphonic MIDI Sequencer & Orchestral Arranger Studio (18 Instruments, up to 64 steps / 4 full measures).
+ * Styled in our Royal Sapphire Navy & Burnished Gold studio aesthetic with glowing gold & celestial blue note blocks,
+ * 4-measure page selector with live playhead tracking, auto-orchestration, offline saving, and Standard MIDI (.mid) export.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -177,17 +196,34 @@ fun MidiSequencerStudioPanel(
         mutableStateOf(initialArrangement ?: MidiArrangement.masterpiecePresets.first())
     }
     var selectedTrackIndex by remember { mutableIntStateOf(0) }
+    var selectedMeasure by remember { mutableIntStateOf(0) }
     var statusBanner by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(initialArrangement?.id) {
         if (initialArrangement != null) {
             arrangement = initialArrangement
+            selectedMeasure = 0
             MidiSequencerEngine.updateLiveArrangement(initialArrangement)
         }
     }
 
     LaunchedEffect(arrangement) {
         MidiSequencerEngine.updateLiveArrangement(arrangement)
+    }
+
+    val totalMeasures = remember(arrangement.stepCount) {
+        ((arrangement.stepCount + 15) / 16).coerceAtLeast(1)
+    }
+    val safeMeasure = selectedMeasure.coerceIn(0, totalMeasures - 1)
+
+    // Auto-follow live playhead across all 4 measures during playback
+    LaunchedEffect(seqState.isPlaying, seqState.currentStep) {
+        if (seqState.isPlaying && seqState.currentStep >= 0) {
+            val activeMeasure = (seqState.currentStep / 16).coerceIn(0, totalMeasures - 1)
+            if (activeMeasure != selectedMeasure) {
+                selectedMeasure = activeMeasure
+            }
+        }
     }
 
     DisposableEffect(Unit) {
@@ -205,6 +241,16 @@ fun MidiSequencerStudioPanel(
             TreblePitchRows
         }
     }
+    val activeNoteAccent = remember(activeTrack.role) {
+        if (activeTrack.role == MidiTrackRole.MELODY || activeTrack.role == MidiTrackRole.HARMONY) {
+            CandleGoldBright
+        } else {
+            CelestialBlueGlow
+        }
+    }
+
+    val measureStartStep = safeMeasure * 16
+    val measureEndExclusive = minOf(arrangement.stepCount, measureStartStep + 16)
 
     fun updateActiveTrack(transform: (com.example.media.MidiSequencerTrack) -> com.example.media.MidiSequencerTrack) {
         val updated = arrangement.tracks.mapIndexed { idx, trk ->
@@ -221,13 +267,15 @@ fun MidiSequencerStudioPanel(
     ) {
         // Real Choir & Symphony Audition Bar right inside the Studio
         Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = ParchmentSurface),
+            border = BorderStroke(1.dp, SanctuaryBorderGold),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -236,14 +284,14 @@ fun MidiSequencerStudioPanel(
                     Icon(
                         Icons.Rounded.LibraryMusic,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary
+                        tint = CandleGold
                     )
                     Text(
                         text = if (isEs) "Coros y Orquestas Sinfónicas Reales (Escucha o Guarda Offline)"
                         else "Real Choirs & Symphony Orchestras (Stream or Play Offline)",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = MarianIndigo
                     )
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,38 +299,37 @@ fun MidiSequencerStudioPanel(
                         val isThisPlaying = realPlayingId == pick.hymnId && (isPlayingReal || isBufferingReal)
                         val isSaved = pick.hymnId in savedRealIds
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (isThisPlaying) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (isThisPlaying) SanctuaryNavyDeep else Color.White,
                             border = BorderStroke(
-                                1.dp,
-                                if (isThisPlaying) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.outlineVariant
+                                width = if (isThisPlaying) 1.5.dp else 1.dp,
+                                color = if (isThisPlaying) CandleGoldBright else SanctuaryBorderGold
                             ),
                             modifier = Modifier
-                                .width(208.dp)
+                                .width(214.dp)
                                 .testTag("studio_real_choir_${pick.hymnId}")
                         ) {
                             Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                modifier = Modifier.padding(11.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
                                 Text(
                                     text = if (isEs) pick.titleEs else pick.titleEn,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
+                                    color = if (isThisPlaying) Color.White else MarianIndigo,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = (if (isEs) pick.ensembleEs else pick.ensembleEn) +
-                                        if (isSaved) (if (isEs) " • Offline ✓" else " • Offline ✓") else "",
+                                        if (isSaved) " • Offline ✓" else "",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (isThisPlaying) CandleGoldGlow else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                FilledTonalButton(
+                                Button(
                                     onClick = {
                                         MidiSequencerEngine.stop()
                                         scope.launch {
@@ -300,6 +347,11 @@ fun MidiSequencerStudioPanel(
                                             }
                                         }
                                     },
+                                    shape = RoundedCornerShape(50),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isThisPlaying) CandleGoldBright else SanctuaryNavyDeep,
+                                        contentColor = if (isThisPlaying) SanctuaryNavyDeep else Color.White
+                                    ),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Icon(
@@ -314,7 +366,8 @@ fun MidiSequencerStudioPanel(
                                             isThisPlaying -> if (isEs) "Detener Coro" else "Stop Choir"
                                             else -> if (isEs) "Oír Coro Real" else "Play Real Choir"
                                         },
-                                        style = MaterialTheme.typography.labelMedium
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -324,15 +377,16 @@ fun MidiSequencerStudioPanel(
             }
         }
 
-        // Main MIDI Sequencer & Orchestral Arranger Card
+        // Main Royal Sapphire Dark 4-Track MIDI Sequencer & Orchestral Arranger Studio Card
         Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = SanctuaryNavyDeep),
+            border = BorderStroke(1.2.dp, CandleGold.copy(alpha = 0.55f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
@@ -342,17 +396,17 @@ fun MidiSequencerStudioPanel(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isEs) "Secuenciador MIDI y Arreglista Orquestal (4 Pistas)"
-                            else "4-Track MIDI Sequencer & Orchestral Arranger",
+                            text = if (isEs) "Estudio Secuenciador MIDI (4 Pistas • Canciones Completas)"
+                            else "4-Track MIDI Sequencer Studio (Full Multi-Measure Songs)",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = Color.White
                         )
                         Text(
-                            text = if (isEs) "18 instrumentos reales • Crea arreglos completos, escucha en vivo y exporta archivos .MID"
-                            else "18 instruments • Build multi-track symphony arrangements, play live & export standard .MID files",
+                            text = if (isEs) "18 instrumentos reales • 4 compases completos (64 pasos) • Exporta archivos .MID"
+                            else "18 instruments • 4 full measures (64 steps) • Glowing gold & celestial piano-roll + .MID export",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color.White.copy(alpha = 0.78f)
                         )
                     }
                 }
@@ -363,28 +417,58 @@ fun MidiSequencerStudioPanel(
                     onValueChange = { arrangement = arrangement.copy(title = it) },
                     label = { Text(if (isEs) "Título del Arreglo MIDI" else "MIDI Arrangement Title") },
                     singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedBorderColor = CandleGoldBright,
+                        unfocusedBorderColor = Color.White.copy(alpha = 0.30f),
+                        focusedLabelColor = CandleGoldGlow,
+                        unfocusedLabelColor = Color.White.copy(alpha = 0.68f),
+                        cursorColor = CandleGoldBright,
+                        focusedContainerColor = SanctuaryNavyCard,
+                        unfocusedContainerColor = SanctuaryNavyCard.copy(alpha = 0.7f)
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("midi_sequencer_title_input")
                 )
 
-                // Orchestral Masterpiece Presets
+                // Orchestral Masterpiece Presets (Full 64-Step Songs)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = if (isEs) "Arreglos Maestros Preestablecidos:" else "Masterpiece Orchestral Presets:",
+                        text = if (isEs) "Obras Maestras Completas (64 pasos / 4 compases):"
+                        else "Complete 4-Measure Orchestral Presets (64 Steps):",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = CandleGoldGlow
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(MidiArrangement.masterpiecePresets, key = { it.id }) { preset ->
+                            val isSelected = arrangement.id == preset.id
                             FilterChip(
-                                selected = arrangement.id == preset.id,
+                                selected = isSelected,
                                 onClick = {
                                     arrangement = preset
-                                    statusBanner = if (isEs) "Cargado: ${preset.title}" else "Loaded preset: ${preset.title}"
+                                    selectedMeasure = 0
+                                    statusBanner = if (isEs) {
+                                        "Cargada obra completa (${preset.stepCount} pasos): ${preset.title}"
+                                    } else {
+                                        "Loaded full ${preset.stepCount}-step symphony: ${preset.title}"
+                                    }
                                 },
-                                label = { Text(preset.title, maxLines = 1) },
+                                label = { Text(preset.title, maxLines = 1, fontWeight = FontWeight.SemiBold) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = CandleGoldBright,
+                                    selectedLabelColor = SanctuaryNavyDeep,
+                                    containerColor = SanctuaryNavyCard,
+                                    labelColor = Color.White
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = isSelected,
+                                    borderColor = Color.White.copy(alpha = 0.25f),
+                                    selectedBorderColor = CandleGoldGlow
+                                ),
                                 modifier = Modifier.testTag("midi_preset_${preset.id}")
                             )
                         }
@@ -405,6 +489,11 @@ fun MidiSequencerStudioPanel(
                                 MidiSequencerEngine.play(arrangement, loop = seqState.looping)
                             }
                         },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CandleGoldBright,
+                            contentColor = SanctuaryNavyDeep
+                        ),
                         modifier = Modifier.testTag("midi_sequencer_play_stop_button")
                     ) {
                         Icon(
@@ -414,8 +503,9 @@ fun MidiSequencerStudioPanel(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            if (seqState.isPlaying) (if (isEs) "Detener" else "Stop")
-                            else (if (isEs) "Reproducir 4 Pistas" else "Play All 4 Tracks")
+                            text = if (seqState.isPlaying) (if (isEs) "Detener" else "Stop")
+                            else (if (isEs) "Reproducir 4 Pistas" else "Play All 4 Tracks"),
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -423,18 +513,35 @@ fun MidiSequencerStudioPanel(
                         selected = seqState.looping,
                         onClick = { MidiSequencerEngine.setLooping(!seqState.looping) },
                         leadingIcon = { Icon(Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        label = { Text(if (isEs) "Bucle" else "Loop") },
+                        label = { Text(if (isEs) "Bucle" else "Loop", fontWeight = FontWeight.SemiBold) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = CelestialBlueGlow.copy(alpha = 0.28f),
+                            selectedLabelColor = Color.White,
+                            selectedLeadingIconColor = CelestialBlueGlow,
+                            containerColor = SanctuaryNavyCard,
+                            labelColor = Color.White.copy(alpha = 0.8f),
+                            iconColor = Color.White.copy(alpha = 0.7f)
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = seqState.looping,
+                            borderColor = Color.White.copy(alpha = 0.25f),
+                            selectedBorderColor = CelestialBlueGlow
+                        ),
                         modifier = Modifier.testTag("midi_sequencer_loop_chip")
                     )
 
                     FilledTonalButton(
                         onClick = {
-                            val melodySteps = arrangement.tracks.firstOrNull()?.steps ?: List(16) { 0 }
+                            val melodySteps = arrangement.tracks.firstOrNull()?.steps ?: List(64) { 0 }
                             val hasNotes = melodySteps.any { it > 0 }
                             val seedMelody = if (hasNotes) {
                                 melodySteps
                             } else {
-                                listOf(60, 64, 67, 72, 71, 69, 67, 64, 65, 69, 72, 69, 67, 64, 62, 60)
+                                listOf(
+                                    60, 64, 67, 72, 71, 69, 67, 64, 65, 69, 72, 69, 67, 64, 62, 60,
+                                    64, 67, 72, 74, 72, 71, 69, 67, 65, 67, 69, 71, 72, 71, 72, 0
+                                )
                             }
                             arrangement = MidiArrangement.autoArrangeFromMelody(
                                 title = arrangement.title.ifBlank { if (isEs) "Arreglo Sinfónico" else "Symphony Arrangement" },
@@ -447,16 +554,22 @@ fun MidiSequencerStudioPanel(
                                 rhythmInstrument = arrangement.tracks.getOrNull(3)?.instrument ?: MidiInstrument.TIMPANI_PERCUSSION
                             )
                             statusBanner = if (isEs) {
-                                "✓ Orquestación automática creada para Coro, Violonchelo y Timbales."
+                                "✓ Orquestación automática creada para Coro, Violonchelo y Timbales (${arrangement.stepCount} pasos)."
                             } else {
-                                "✓ Auto-arranged full 4-part Choir, Cello & Timpani from Lead Melody!"
+                                "✓ Auto-arranged full 4-part Choir, Cello & Timpani (${arrangement.stepCount} steps)!"
                             }
                         },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = SanctuaryNavyCard,
+                            contentColor = CandleGoldGlow
+                        ),
+                        border = BorderStroke(1.dp, CandleGold.copy(alpha = 0.55f)),
                         modifier = Modifier.testTag("midi_sequencer_auto_arrange_button")
                     ) {
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (isEs) "Auto-Orquestar" else "Auto-Arrange Orchestra")
+                        Text(if (isEs) "Auto-Orquestar" else "Auto-Orchestrate", fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -468,14 +581,15 @@ fun MidiSequencerStudioPanel(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isEs) "Tempo: ${arrangement.bpm} BPM" else "Tempo: ${arrangement.bpm} BPM",
+                            text = "Tempo: ${arrangement.bpm} BPM",
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
                         )
                         Text(
-                            text = arrangement.keySignature,
+                            text = "${arrangement.keySignature} • ${arrangement.stepCount} ${if (isEs) "pasos" else "steps"}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary
+                            color = CandleGoldGlow
                         )
                     }
                     Slider(
@@ -484,28 +598,39 @@ fun MidiSequencerStudioPanel(
                             arrangement = arrangement.copy(bpm = newBpm.toInt().coerceIn(55, 170))
                         },
                         valueRange = 55f..170f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = CandleGoldBright,
+                            activeTrackColor = CandleGoldBright,
+                            inactiveTrackColor = Color.White.copy(alpha = 0.22f)
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("midi_sequencer_bpm_slider")
                     )
                 }
 
-                // 4-Track Mixer Tabs
+                // 4-Track Mixer Tabs (Gold for Melody/Harmony, Celestial Blue for Bass/Rhythm)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = if (isEs) "Pistas del Arreglo (Selecciona una pista para editar):"
                         else "Arrangement Tracks (Tap a track to edit notes & instrument):",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = Color.White.copy(alpha = 0.85f)
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(arrangement.tracks.indices.toList()) { idx ->
                             val trk = arrangement.tracks[idx]
                             val noteCount = trk.steps.count { it > 0 }
+                            val isSelected = safeTrackIdx == idx
+                            val chipAccent = if (trk.role == MidiTrackRole.MELODY || trk.role == MidiTrackRole.HARMONY) {
+                                CandleGoldBright
+                            } else {
+                                CelestialBlueGlow
+                            }
                             val label = "${idx + 1}. ${if (isEs) trk.role.labelEs else trk.role.labelEn} ($noteCount)"
                             FilterChip(
-                                selected = safeTrackIdx == idx,
+                                selected = isSelected,
                                 onClick = { selectedTrackIndex = idx },
                                 label = {
                                     Text(
@@ -513,9 +638,22 @@ fun MidiSequencerStudioPanel(
                                             append(label)
                                             if (trk.muted) append(" [M]")
                                             if (trk.solo) append(" [S]")
-                                        }
+                                        },
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = chipAccent,
+                                    selectedLabelColor = SanctuaryNavyDeep,
+                                    containerColor = SanctuaryNavyCard,
+                                    labelColor = Color.White
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = isSelected,
+                                    borderColor = chipAccent.copy(alpha = 0.4f),
+                                    selectedBorderColor = chipAccent
+                                ),
                                 modifier = Modifier.testTag("midi_track_tab_$idx")
                             )
                         }
@@ -525,7 +663,8 @@ fun MidiSequencerStudioPanel(
                 // Active Track Mixer Strip: 18 Instruments + Volume + Mute/Solo/Clear
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    color = SanctuaryNavyCard,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -541,20 +680,21 @@ fun MidiSequencerStudioPanel(
                                 text = "${if (isEs) "Instrumento" else "Instrument"}: ${if (isEs) activeTrack.instrument.labelEs else activeTrack.instrument.labelEn}",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = CandleGoldGlow
                             )
                             Text(
                                 text = "GM #${activeTrack.instrument.gmProgram + 1}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = Color.White.copy(alpha = 0.7f)
                             )
                         }
 
                         // All 18 Instruments Picker
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(MidiInstrument.entries, key = { it.name }) { inst ->
+                                val isSel = activeTrack.instrument == inst
                                 FilterChip(
-                                    selected = activeTrack.instrument == inst,
+                                    selected = isSel,
                                     onClick = {
                                         updateActiveTrack { it.copy(instrument = inst) }
                                         MidiSynthPlayer.playNote(
@@ -564,6 +704,18 @@ fun MidiSequencerStudioPanel(
                                         )
                                     },
                                     label = { Text(if (isEs) inst.labelEs else inst.labelEn) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = activeNoteAccent,
+                                        selectedLabelColor = SanctuaryNavyDeep,
+                                        containerColor = SanctuaryNavyDeep,
+                                        labelColor = Color.White.copy(alpha = 0.9f)
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = isSel,
+                                        borderColor = Color.White.copy(alpha = 0.2f),
+                                        selectedBorderColor = activeNoteAccent
+                                    ),
                                     modifier = Modifier.testTag("midi_inst_chip_${inst.name}")
                                 )
                             }
@@ -578,31 +730,50 @@ fun MidiSequencerStudioPanel(
                             Icon(
                                 imageVector = if (activeTrack.muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
+                                tint = CandleGoldGlow,
                                 modifier = Modifier.size(18.dp)
                             )
                             Slider(
                                 value = activeTrack.volume,
                                 onValueChange = { v -> updateActiveTrack { it.copy(volume = v.coerceIn(0.1f, 1f)) } },
                                 valueRange = 0.1f..1f,
+                                colors = SliderDefaults.colors(
+                                    thumbColor = activeNoteAccent,
+                                    activeTrackColor = activeNoteAccent,
+                                    inactiveTrackColor = Color.White.copy(alpha = 0.2f)
+                                ),
                                 modifier = Modifier.weight(1f)
                             )
                             FilterChip(
                                 selected = activeTrack.muted,
                                 onClick = { updateActiveTrack { it.copy(muted = !it.muted, solo = false) } },
-                                label = { Text("M") },
+                                label = { Text("M", fontWeight = FontWeight.Bold) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Color(0xFFDC6868),
+                                    selectedLabelColor = Color.White,
+                                    containerColor = SanctuaryNavyDeep,
+                                    labelColor = Color.White
+                                ),
                                 modifier = Modifier.testTag("midi_track_mute_btn")
                             )
                             FilterChip(
                                 selected = activeTrack.solo,
                                 onClick = { updateActiveTrack { it.copy(solo = !it.solo, muted = false) } },
-                                label = { Text("S") },
+                                label = { Text("S", fontWeight = FontWeight.Bold) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = CandleGoldBright,
+                                    selectedLabelColor = SanctuaryNavyDeep,
+                                    containerColor = SanctuaryNavyDeep,
+                                    labelColor = Color.White
+                                ),
                                 modifier = Modifier.testTag("midi_track_solo_btn")
                             )
                             OutlinedButton(
                                 onClick = {
                                     updateActiveTrack { it.copy(steps = List(arrangement.stepCount) { 0 }) }
                                 },
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                                 modifier = Modifier.testTag("midi_track_clear_btn")
                             ) {
                                 Icon(
@@ -615,22 +786,82 @@ fun MidiSequencerStudioPanel(
                     }
                 }
 
-                // Interactive 16-Step Piano-Roll Sequencer Grid
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // 4-Measure Page Selector (M1 | M2 | M3 | M4) when song has > 16 steps
+                if (totalMeasures > 1) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        for (m in 0 until totalMeasures) {
+                            val isSelectedMeasure = safeMeasure == m
+                            val isPlayingMeasure = seqState.isPlaying && seqState.currentStep in (m * 16 until (m + 1) * 16)
+                            val measureLabel = when (m) {
+                                0 -> if (isEs) "Compás 1" else "M1 Intro"
+                                1 -> if (isEs) "Compás 2" else "M2 Verse"
+                                2 -> if (isEs) "Compás 3" else "M3 Chorus"
+                                else -> if (isEs) "Compás ${m + 1}" else "M${m + 1} Finale"
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = when {
+                                    isSelectedMeasure -> CandleGoldBright
+                                    isPlayingMeasure -> CelestialBlueGlow.copy(alpha = 0.35f)
+                                    else -> SanctuaryNavyCard
+                                },
+                                border = BorderStroke(
+                                    1.dp,
+                                    when {
+                                        isSelectedMeasure -> CandleGoldGlow
+                                        isPlayingMeasure -> CelestialBlueGlow
+                                        else -> Color.White.copy(alpha = 0.18f)
+                                    }
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .minimumInteractiveComponentSize()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { selectedMeasure = m }
+                                    .testTag("midi_measure_tab_$m")
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                                ) {
+                                    Text(
+                                        text = measureLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelectedMeasure) SanctuaryNavyDeep else Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Interactive Dark Navy Piano-Roll Sequencer Grid with Glowing Gold & Celestial Note Blocks
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
-                        text = if (isEs) "Matriz MIDI de 16 Pasos (Toca cualquier cuadro para colocar o quitar una nota):"
-                        else "16-Step Piano-Roll Sequencer (Tap any cell to place or clear a note):",
+                        text = if (isEs) {
+                            "Matriz MIDI • Pasos ${measureStartStep + 1}–$measureEndExclusive de ${arrangement.stepCount} (Toca para editar):"
+                        } else {
+                            "Piano-Roll Grid • Steps ${measureStartStep + 1}–$measureEndExclusive of ${arrangement.stepCount} (Tap cells to edit):"
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = CandleGoldGlow
                     )
                     val gridScroll = rememberScrollState()
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(gridScroll)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(StudioGridWell)
+                            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                             .padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
@@ -644,10 +875,10 @@ fun MidiSequencerStudioPanel(
                                     text = if (isEs) "Nota" else "Note",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = CandleGoldGlow
                                 )
                             }
-                            for (step in 0 until arrangement.stepCount) {
+                            for (step in measureStartStep until measureEndExclusive) {
                                 val isCurrentPlayhead = seqState.isPlaying && seqState.currentStep == step
                                 Box(
                                     contentAlignment = Alignment.Center,
@@ -657,9 +888,9 @@ fun MidiSequencerStudioPanel(
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(
                                             when {
-                                                isCurrentPlayhead -> MaterialTheme.colorScheme.primary
-                                                step % 4 == 0 -> MaterialTheme.colorScheme.secondaryContainer
-                                                else -> MaterialTheme.colorScheme.surface
+                                                isCurrentPlayhead -> CandleGoldBright
+                                                step % 4 == 0 -> StudioCellBeat
+                                                else -> StudioCellIdle
                                             }
                                         )
                                 ) {
@@ -667,8 +898,7 @@ fun MidiSequencerStudioPanel(
                                         text = "${step + 1}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isCurrentPlayhead) MaterialTheme.colorScheme.onPrimary
-                                        else MaterialTheme.colorScheme.onSurface
+                                        color = if (isCurrentPlayhead) SanctuaryNavyDeep else Color.White.copy(alpha = 0.85f)
                                     )
                                 }
                             }
@@ -689,19 +919,19 @@ fun MidiSequencerStudioPanel(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = Color.White.copy(alpha = 0.85f)
                                     )
                                 }
-                                for (step in 0 until arrangement.stepCount) {
+                                for (step in measureStartStep until measureEndExclusive) {
                                     val cellMidi = activeTrack.steps.getOrElse(step) { 0 }
                                     val isSelected = cellMidi == row.midi
                                     val isPlayhead = seqState.isPlaying && seqState.currentStep == step
                                     val bgColor = when {
-                                        isSelected && isPlayhead -> MaterialTheme.colorScheme.tertiary
-                                        isSelected -> MaterialTheme.colorScheme.primary
-                                        isPlayhead -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                        step % 4 == 0 -> MaterialTheme.colorScheme.surface
-                                        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                                        isSelected && isPlayhead -> Color.White
+                                        isSelected -> activeNoteAccent
+                                        isPlayhead -> CandleGoldBright.copy(alpha = 0.28f)
+                                        step % 4 == 0 -> StudioCellBeat
+                                        else -> StudioCellIdle
                                     }
                                     Box(
                                         contentAlignment = Alignment.Center,
@@ -709,13 +939,17 @@ fun MidiSequencerStudioPanel(
                                             .minimumInteractiveComponentSize()
                                             .width(36.dp)
                                             .height(30.dp)
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(RoundedCornerShape(7.dp))
                                             .background(bgColor)
                                             .border(
                                                 width = if (isSelected) 1.5.dp else 0.5.dp,
-                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f)
-                                                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                                                shape = RoundedCornerShape(6.dp)
+                                                color = when {
+                                                    isSelected && isPlayhead -> CandleGoldBright
+                                                    isSelected -> Color.White.copy(alpha = 0.72f)
+                                                    isPlayhead -> CandleGoldGlow.copy(alpha = 0.7f)
+                                                    else -> Color.White.copy(alpha = 0.08f)
+                                                },
+                                                shape = RoundedCornerShape(7.dp)
                                             )
                                             .clickable {
                                                 val nextVal = if (isSelected) 0 else row.midi
@@ -740,7 +974,7 @@ fun MidiSequencerStudioPanel(
                                             Icon(
                                                 imageVector = Icons.Rounded.MusicNote,
                                                 contentDescription = "${row.label} step ${step + 1}",
-                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                                tint = SanctuaryNavyDeep,
                                                 modifier = Modifier.size(14.dp)
                                             )
                                         }
@@ -755,7 +989,8 @@ fun MidiSequencerStudioPanel(
                 statusBanner?.let { msg ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        color = SanctuaryNavyCard,
+                        border = BorderStroke(1.dp, CandleGold.copy(alpha = 0.45f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("midi_sequencer_status")
@@ -763,17 +998,17 @@ fun MidiSequencerStudioPanel(
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = CandleGoldGlow,
                             modifier = Modifier.padding(10.dp),
                             textAlign = TextAlign.Start
                         )
                     }
                 }
 
-                // Save Offline + Export Standard .MID File Buttons
+                // Save Offline + Export Standard .MID File Bold Pill Buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Button(
                         onClick = {
@@ -791,9 +1026,9 @@ fun MidiSequencerStudioPanel(
                                 },
                                 composerName = composer,
                                 lyrics = if (isEs) {
-                                    "Arreglo MIDI de 4 pistas (${arrangement.tracks.joinToString(", ") { it.instrument.labelEs }})"
+                                    "Arreglo MIDI de 4 pistas (${arrangement.stepCount} pasos • ${arrangement.tracks.joinToString(", ") { it.instrument.labelEs }})"
                                 } else {
-                                    "4-Track MIDI Orchestral Arrangement (${arrangement.tracks.joinToString(", ") { it.instrument.labelEn }})"
+                                    "4-Track MIDI Orchestral Arrangement (${arrangement.stepCount} steps • ${arrangement.tracks.joinToString(", ") { it.instrument.labelEn }})"
                                 },
                                 instrument = leadInst.name,
                                 secondaryInstruments = others,
@@ -813,18 +1048,23 @@ fun MidiSequencerStudioPanel(
                             UserCreatedMusicRepository.saveSong(context, song)
                             onArrangementSaved(song)
                             statusBanner = if (isEs) {
-                                "✓ Arreglo «${song.title}» guardado 100% offline en tu biblioteca."
+                                "✓ Arreglo completo «${song.title}» guardado 100% offline en tu biblioteca."
                             } else {
-                                "✓ Saved \"${song.title}\" (4-track MIDI arrangement) 100% offline!"
+                                "✓ Saved full \"${song.title}\" (${arrangement.stepCount}-step 4-track MIDI) offline!"
                             }
                         },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CandleGoldBright,
+                            contentColor = SanctuaryNavyDeep
+                        ),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("midi_sequencer_save_offline_button")
                     ) {
                         Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (isEs) "Guardar Offline" else "Save Offline")
+                        Text(if (isEs) "Guardar Offline" else "Save Offline", fontWeight = FontWeight.Bold)
                     }
 
                     OutlinedButton(
@@ -857,9 +1097,9 @@ fun MidiSequencerStudioPanel(
                                     )
                                 )
                                 statusBanner = if (isEs) {
-                                    "✓ Archivo MIDI estándar (${bytes.size} bytes) exportado listo para compartir."
+                                    "✓ Archivo MIDI completo (${bytes.size} bytes) exportado listo para compartir."
                                 } else {
-                                    "✓ Exported Standard MIDI file (${bytes.size} bytes) — ready for DAWs & keyboards!"
+                                    "✓ Exported full Standard MIDI file (${bytes.size} bytes) — ready for DAWs & keyboards!"
                                 }
                             }.onFailure { err ->
                                 statusBanner = if (isEs) {
@@ -869,13 +1109,16 @@ fun MidiSequencerStudioPanel(
                                 }
                             }
                         },
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.65f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("midi_sequencer_export_mid_button")
                     ) {
                         Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (isEs) "Exportar .MID" else "Export .MID")
+                        Text(if (isEs) "Exportar .MID" else "Export .MID", fontWeight = FontWeight.Bold)
                     }
                 }
             }

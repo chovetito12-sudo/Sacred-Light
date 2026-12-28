@@ -1,21 +1,31 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Sacred Light ProGuard / R8 Rules
+# Preserve stack trace line numbers & source files for Play Console crash analysis
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep all Firestore / JSON / Offline data models & @Keep-annotated classes intact
+-keep @androidx.annotation.Keep class * { *; }
+-keepclassmembers class * {
+    @androidx.annotation.Keep *;
+}
+-keep class com.example.data.model.** { *; }
+-keep class com.example.data.community.** { *; }
+-keep class com.example.data.offline.** { *; }
+-keep class com.example.media.MidiArrangement { *; }
+-keep class com.example.media.MidiTrack { *; }
+-keep class com.example.media.MidiNoteEvent { *; }
+-keep class com.example.media.MidiInstrument { *; }
+-keep class com.example.media.SacredMusicTrack { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep Firebase & Google Credential Manager reflection entry points
+-keep class com.google.firebase.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class androidx.credentials.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep BroadcastReceiver & Service declared in AndroidManifest.xml
+-keep class com.example.notifications.DailyReminderReceiver { *; }
+-keep class com.example.media.HandsFreeCompanionService { *; }
+
+# Keep kotlinx.serialization serializers if used by dependencies
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-dontwarn org.bouncycastle.**
+-dontwarn java.lang.invoke.**
