@@ -720,14 +720,20 @@ class ExampleUnitTest {
     @Test
     fun v19_consecrations_kids_singalong_midi_tabs_community_moderator_art_and_multi_style_games() {
         // 1. Full Consecrations, Rosaries/Chaplets & Complete Novena Instructions
-        assertEquals(12, com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.size)
+        assertTrue(
+            "Expected >= 12 consecrations",
+            com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.size >= 12
+        )
         assertTrue(
             "Every consecration must have preparation steps and full prayer",
             com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.all {
                 it.instructionsEn.size >= 3 && it.fullPrayerEn.length >= 120 && it.fullPrayerEs.length >= 100
             }
         )
-        assertEquals(8, com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allAdditionalRosariesAndChaplets.size)
+        assertTrue(
+            "Expected >= 8 additional rosaries & chaplets",
+            com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allAdditionalRosariesAndChaplets.size >= 8
+        )
         assertTrue(com.example.data.offline.OfflineConsecrationsAndFullRosariesData.fullNovenaInstructionsEn.size >= 6)
 
         // 2. Kids Prayers & Bouncing-Ball Sing-Along Songs/Hymns/Canticles with Tablature
@@ -1746,12 +1752,98 @@ class ExampleUnitTest {
             "https://chovetito12-sudo.github.io/Sacred-Light/privacy-policy.html",
             com.example.util.AppUpdateAndSupportHelper.OFFICIAL_PRIVACY_POLICY_URL
         )
-        assertEquals(31, BuildConfig.VERSION_CODE)
-        assertEquals("31.0", BuildConfig.VERSION_NAME)
+        assertTrue(BuildConfig.VERSION_CODE >= 31)
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 31"))
         assertTrue(manifest.contains("https://sacred-light.ai.studio/"))
         assertTrue(manifest.contains("https://chovetito12-sudo.github.io/Sacred-Light/privacy-policy.html"))
-        assertEquals(31, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 31 })
+    }
+
+    @Test
+    fun v32_webapp_full_features_all_faiths_scripture_study_and_expanded_catalogs() {
+        // 1. All 10 Multi-Faith Traditions Hub entries
+        val traditions = com.example.data.offline.WebAppExpandedFeaturesLoader.multiFaithTraditions
+        assertEquals("Expected 10 Multi-Faith Traditions", 10, traditions.size)
+        assertTrue(traditions.any { it.id == "catholic" })
+        assertTrue(traditions.any { it.id == "orthodox" })
+        assertTrue(traditions.any { it.id == "ethiopian" })
+        assertTrue(traditions.any { it.id == "jewish_interfaith" })
+        traditions.forEach { t ->
+            assertTrue("Expected history story for ${t.id}", t.historyStoryEn.isNotBlank())
+            assertTrue("Expected tutorials for ${t.id}", t.tutorials.isNotEmpty())
+        }
+
+        // 2. 4-Tab Deep Scripture Study Suite (73 Books, 12 Hebrew/Greek Lexicon, 7 Covenants)
+        val studyPack = com.example.data.offline.WebAppExpandedFeaturesLoader.scriptureStudyPack
+        assertEquals("Expected all 73 Bible Books Study", 73, studyPack.books73.size)
+        assertTrue("Expected >= 12 Hebrew/Greek Lexicon entries", studyPack.lexicon.size >= 12)
+        assertEquals("Expected all 7 Biblical Covenants", 7, studyPack.covenants.size)
+
+        // 3. All 9 Expanded Offline Catalogs & Updated Deltas
+        assertTrue(
+            "Expected >= 160 Intercessors, got ${com.example.data.offline.OfflineIntercessorGuideData.allPetitions.size}",
+            com.example.data.offline.OfflineIntercessorGuideData.allPetitions.size >= 160
+        )
+        assertTrue(
+            "Expected >= 85 Earth/Herbal topics, got ${com.example.data.offline.OfflineEarthStewardshipData.entries.size}",
+            com.example.data.offline.OfflineEarthStewardshipData.entries.size >= 85
+        )
+        assertTrue(
+            "Expected >= 28 Family Home guides, got ${com.example.data.offline.OfflineFamilyHomeHowToData.guides.size}",
+            com.example.data.offline.OfflineFamilyHomeHowToData.guides.size >= 28
+        )
+        assertTrue(
+            "Expected >= 90 Family Home handbooks, got ${com.example.data.offline.OfflineFamilyHowToHandbooksData.handbooks.size}",
+            com.example.data.offline.OfflineFamilyHowToHandbooksData.handbooks.size >= 90
+        )
+        assertTrue(
+            "Expected >= 30 Full Catechism sections, got ${com.example.data.offline.OfflineFullCatechismData.allSections.size}",
+            com.example.data.offline.OfflineFullCatechismData.allSections.size >= 30
+        )
+        assertTrue(
+            "Expected >= 20 Adult Catechism quiz questions, got ${OfflineCatechismAndStoriesData.adultQuizQuestions.size}",
+            OfflineCatechismAndStoriesData.adultQuizQuestions.size >= 20
+        )
+        assertTrue(
+            "Expected >= 35 Stigmata mystics, got ${com.example.data.offline.OfflineApparitionsAndStigmataExpansion.allStigmata.size}",
+            com.example.data.offline.OfflineApparitionsAndStigmataExpansion.allStigmata.size >= 35
+        )
+        assertTrue(
+            "Expected >= 18 Consecrations, got ${com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.size}",
+            com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allConsecrations.size >= 18
+        )
+        assertTrue(
+            "Expected >= 15 Full Rosaries & Chaplets, got ${com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allAdditionalRosariesAndChaplets.size}",
+            com.example.data.offline.OfflineConsecrationsAndFullRosariesData.allAdditionalRosariesAndChaplets.size >= 15
+        )
+        assertTrue(
+            "Expected >= 300 Apparitions, got ${OfflineApparitionsCompendiumData.allApparitions.size}",
+            OfflineApparitionsCompendiumData.allApparitions.size >= 300
+        )
+        assertTrue(
+            "Expected >= 60 Books by Saints, got ${OfflineSacredLiteratureData.books.size}",
+            OfflineSacredLiteratureData.books.size >= 60
+        )
+        assertTrue(
+            "Expected >= 60 Prayers, got ${OfflinePrayersAndRosaryData.prayers.size}",
+            OfflinePrayersAndRosaryData.prayers.size >= 60
+        )
+        assertTrue(
+            "Expected >= 30 Novenas, got ${OfflinePrayersAndRosaryData.novenas.size}",
+            OfflinePrayersAndRosaryData.novenas.size >= 30
+        )
+
+        // 4. Synced Version 32.0, Manifest, Privacy Policy & Release Changelog
+        assertEquals(32, BuildConfig.VERSION_CODE)
+        assertEquals("32.0", BuildConfig.VERSION_NAME)
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 32"))
+        assertTrue(manifest.contains("\"multiFaithTraditionsCount\": 10"))
+        assertTrue(manifest.contains("\"scriptureBooksStudyCount\": 73"))
+        assertEquals(32, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(policyHtml.contains("Version 32.0"))
+        assertTrue(policyHtml.contains("All Faiths"))
+        assertTrue(policyHtml.contains("Lectio Divina"))
     }
 }

@@ -491,6 +491,8 @@ object OfflineIntercessorGuideData {
         )
     )
 
-    val allPetitions: List<IntercessionPetitionEntry> =
-        petitionsPart1 + OfflineIntercessorPetitionsPart2Data.petitionsPart2
+    val allPetitions: List<IntercessionPetitionEntry> by lazy {
+        (petitionsPart1 + OfflineIntercessorPetitionsPart2Data.petitionsPart2 + WebAppExpandedFeaturesLoader.intercessorsDelta)
+            .distinctBy { it.id }
+    }
 }

@@ -71,6 +71,38 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Complete Web App Feature Sync (v32.0): NEW All Faiths & Traditions Hub (10 Global Christian & Interfaith Traditions), 4-Tab Deep Scripture Study Suite (All 73 Books, Guided Lectio Divina, Hebrew & Greek Lexicon, 7 Covenants), plus Massive Expanded Offline Catalogs (249 Intercessors, 91 Earth/Herbal Topics, 30 Home Guides & 92 Handbooks, 312+ Apparitions, 39 Stigmata, 106 Prayers, 75 Novenas, 18 Consecrations, 15 Rosaries, 34 Catechism Sections & 76 Books by Saints)!",
+            headlineEs = "¡Sincronización Completa de Funciones Web (v32.0): NUEVO Centro de Todas las Fes y Tradiciones (10 Tradiciones Globales), Suite de Estudio Bíblico Profundo de 4 Pestañas (73 Libros, Lectio Divina Guiada, Léxico Hebreo y Griego, 7 Alianzas) y Catálogos Offline Ampliados (249 Intercesores, 91 Temas de Tierra/Medicina Herbal, 30 Guías y 92 Manuales del Hogar, 312+ Apariciones, 39 Estigmas, 106 Oraciones, 75 Novenas, 18 Consagraciones, 15 Rosarios, 34 Secciones del Catecismo y 76 Libros de Santos)!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "NEW All Faiths & Traditions Hub (10 Global Traditions)",
+                    titleEs = "NUEVO Centro de Todas las Fes y Tradiciones (10 Tradiciones)",
+                    detailEn = "Explore 10 dedicated faith traditions right inside Treasury: Universal Christian, Roman Catholic, Eastern Orthodox, Ethiopian & Oriental Orthodox, Protestant & Evangelical, Anglican & Episcopal, Baptist & Pentecostal, Lutheran & Methodist, Restoration (LDS & JW), and Jewish & Interfaith—each with Story & History, Liturgical Calendar, Step-by-Step Tutorials, Sacred Art & Media Guides, Primary Ebooks, Voice Audio, and Ask AI Companion.",
+                    detailEs = "Explora 10 tradiciones dedicadas dentro de Tesoro: Cristiana Universal, Católica Romana, Ortodoxa Oriental, Etíope y Ortodoxa Oriental, Protestante y Evangélica, Anglicana y Episcopal, Bautista y Pentecostal, Luterana y Metodista, Restauración (SUD y TJ) y Judía e Interreligiosa—cada una con Historia, Calendario Litúrgico, Tutoriales, Arte Sagrado, Ebooks, Audio y Compañero IA."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "4-Tab Deep Scripture Study Suite (73 Books, Lectio Divina, Lexicon & Covenants)",
+                    titleEs = "Suite de Estudio Bíblico Profundo (73 Libros, Lectio Divina, Léxico y Alianzas)",
+                    detailEn = "Inside Key Scriptures, study all 73 Old & New Testament Books (with theme, key verse, Christological fulfillment, audio & Save to Journal), practice Guided 4-Step Lectio Divina (Lectio, Meditatio, Oratio, Contemplatio) and save reflections directly to your Journal, learn 12 Hebrew & Greek Biblical Lexicon root words with audio, and trace all 7 Biblical Covenants from Eden to the New Covenant.",
+                    detailEs = "En Escrituras Clave, estudia los 73 Libros del Antiguo y Nuevo Testamento (con tema, versículo clave, cumplimiento en Cristo, audio y Diario), practica Lectio Divina guiada en 4 pasos y guárdala en tu Diario, aprende 12 raíces del Léxico Hebreo y Griego con audio y recorre las 7 Alianzas Bíblicas."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Massive Expanded Intercessors, Earth/Herbal Medicine & Home Self-Sufficiency",
+                    titleEs = "Gran Expansión de Intercesores, Medicina Herbal/Tierra y Autosuficiencia",
+                    detailEn = "Expanded Patron Saints & Intercessors (+130 -> 249 life petitions), Earth Stewardship & Herbal/Natural Medicine (+50 -> 91 topics), Family & Home How-To Guides (+12 -> 30 guides), and Self-Sufficiency Handbooks (+50 -> 92 handbooks)—all 100% offline.",
+                    detailEs = "Ampliamos Santos Patronos e Intercesores (+130 -> 249 peticiones), Cuidado de la Tierra y Medicina Herbal (+50 -> 91 temas), Guías del Hogar (+12 -> 30 guías) y Manuales de Autosuficiencia (+50 -> 92 manuales)—todo 100% sin conexión."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Expanded Devotions, Apparitions, Stigmata, Catechism & Saints Library",
+                    titleEs = "Expansión de Devociones, Apariciones, Estigmas, Catecismo y Biblioteca",
+                    detailEn = "Synced the latest web app catalogs into Android: 312+ Apparitions, 39 Stigmata Mystics (+20), 106 Prayers, 75 Novenas, 18 Consecrations (+6), 15 Full Rosaries & Chaplets (+7), 34 Full Catechism Sections (+10), 20+ Catechism Quiz questions (+12), and 76+ Classic Books by Saints!",
+                    detailEs = "Sincronizamos los catálogos más recientes de la web: 312+ Apariciones, 39 Místicos con Estigmas (+20), 106 Oraciones, 75 Novenas, 18 Consagraciones (+6), 15 Rosarios y Coronillas (+7), 34 Secciones del Catecismo (+10), 20+ preguntas de Quiz (+12) y 76+ Libros Clásicos de Santos."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 31,
+            versionName = "31.0",
             headlineEn = "Complete Web App Sync (sacred-light.ai.studio): +804 Saints/Martyrs/Blessed/Venerables, +188 Apparitions, +94 Angels, +10 Codices/Manuscripts, +28 Museum Artworks, +12 Maps, +39 Bibles, 222 Names of God, 224 K–6 Homeschool Lessons, 9 Live 24/7 Sacred Radio Stations, ALL 14 Kids Playable Games + 48 Kids Bible & Angel Stories, Optional Web App Themes & Web App Contact Link!",
             headlineEs = "¡Sincronización Total con la App Web (sacred-light.ai.studio): +804 Santos/Mártires/Beatos/Venerables, +188 Apariciones, +94 Ángeles, +10 Códices y Manuscritos, +28 Obras de Museo, +12 Mapas, +39 Biblias, 222 Nombres de Dios, 224 Lecciones K–6, 9 Estaciones de Radio Sagrada en Vivo 24/7, los 14 Juegos Infantiles + 48 Relatos de Biblia y Ángeles, Temas Opcionales de la App Web y Enlace Web en Contacto!",
             highlights = listOf(

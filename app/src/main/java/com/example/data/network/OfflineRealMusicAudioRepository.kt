@@ -20,7 +20,7 @@ import java.net.URLEncoder
 
 private const val REAL_MUSIC_TAG = "OfflineRealMusicAudio"
 private const val WIKIMEDIA_USER_AGENT =
-    "SacredLightAndroid/31.0 (https://sacred-light.ai.studio/; mailto:chovetito12@gmail.com)"
+    "SacredLightAndroid/32.0 (https://sacred-light.ai.studio/; mailto:chovetito12@gmail.com)"
 
 data class RealSacredAudioSource(
     val hymnId: String,

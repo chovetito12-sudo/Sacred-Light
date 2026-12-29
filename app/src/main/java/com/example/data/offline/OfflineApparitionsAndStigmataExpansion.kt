@@ -347,7 +347,7 @@ object OfflineApparitionsAndStigmataExpansion {
      * Comprehensive bilingual compendium of both well-known canonized stigmatics and
      * lesser-known / historical / reported religious stigmata.
      */
-    val allStigmata: List<StigmataRecord> = listOf(
+    private val coreStigmata: List<StigmataRecord> = listOf(
         // === WELL-KNOWN / CANONIZED & CHURCH-RECOGNIZED ===
         StigmataRecord(
             id = "stig_francis_assisi",
@@ -641,4 +641,8 @@ object OfflineApparitionsAndStigmataExpansion {
             wikiSlug = "Stigmata"
         )
     )
+
+    val allStigmata: List<StigmataRecord> by lazy {
+        (coreStigmata + WebAppExpandedFeaturesLoader.stigmataDelta).distinctBy { it.id }
+    }
 }

@@ -213,7 +213,7 @@ object WebAppCatalogSyncLoader {
         return null
     }
 
-    private fun readJsonArray(fileName: String): List<Any?> {
+    internal fun readJsonArray(fileName: String): List<Any?> {
         val raw = readAssetText(fileName) ?: return emptyList()
         return runCatching {
             @Suppress("UNCHECKED_CAST")
@@ -221,7 +221,7 @@ object WebAppCatalogSyncLoader {
         }.getOrDefault(emptyList())
     }
 
-    private fun readJsonObject(fileName: String): Map<String, Any?> {
+    internal fun readJsonObject(fileName: String): Map<String, Any?> {
         val raw = readAssetText(fileName) ?: return emptyMap()
         return runCatching {
             @Suppress("UNCHECKED_CAST")

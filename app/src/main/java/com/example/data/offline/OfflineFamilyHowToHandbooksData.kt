@@ -130,7 +130,7 @@ object OfflineFamilyHowToHandbooksData {
         )
     )
 
-    val handbooks: List<FamilyHowToHandbook> = listOf(
+    private val coreHandbooks: List<FamilyHowToHandbook> = listOf(
         // Family, Morals, Ethics & Home Economics
         gutenbergHandbook(
             id = "hb_self_help_smiles",
@@ -571,6 +571,10 @@ object OfflineFamilyHowToHandbooksData {
             summaryEs = "Guía práctica sobre masa térmica, ventanas solares, ventilación cruzada natural y hogares ecológicos eficientes."
         )
     )
+
+    val handbooks: List<FamilyHowToHandbook> by lazy {
+        (coreHandbooks + WebAppExpandedFeaturesLoader.homeHandbooksDelta).distinctBy { it.id }
+    }
 
     val supplements: Map<FamilyHowToCategory, FamilyHowToDeepSupplement> = mapOf(
         FamilyHowToCategory.FAMILY_VALUES_ETHICS to FamilyHowToDeepSupplement(

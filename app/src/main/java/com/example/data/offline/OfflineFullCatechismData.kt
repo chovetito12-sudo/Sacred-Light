@@ -61,7 +61,7 @@ data class FullCatechismSection(
  */
 object OfflineFullCatechismData {
 
-    val allSections: List<FullCatechismSection> = listOf(
+    private val coreSections: List<FullCatechismSection> = listOf(
         // =========================================================================
         // PART ONE: THE PROFESSION OF FAITH (CCC §§ 1–1065)
         // =========================================================================
@@ -648,6 +648,10 @@ object OfflineFullCatechismData {
             livingPracticeEs = "Reza esta noche el Padre Nuestro muy despacio, haciendo una pausa de tres segundos tras cada una de las siete peticiones."
         )
     )
+
+    val allSections: List<FullCatechismSection> by lazy {
+        (coreSections + WebAppExpandedFeaturesLoader.catechismSectionsDelta).distinctBy { it.id }
+    }
 
     fun findById(sectionId: String?): FullCatechismSection? =
         if (sectionId.isNullOrBlank()) null else allSections.firstOrNull { it.id == sectionId }

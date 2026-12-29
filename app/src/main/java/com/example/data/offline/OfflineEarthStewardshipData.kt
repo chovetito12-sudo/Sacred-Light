@@ -44,7 +44,7 @@ data class EarthStewardshipEntry(
  */
 object OfflineEarthStewardshipData {
 
-    val entries: List<EarthStewardshipEntry> = listOf(
+    private val coreEntries: List<EarthStewardshipEntry> = listOf(
         // ==================== 1. ENVIRONMENTAL GROUPS & ORGANIZATIONS ====================
         EarthStewardshipEntry(
             id = "org_laudato_si",
@@ -679,4 +679,8 @@ object OfflineEarthStewardshipData {
             url = "https://www.cdc.gov/healthyweight/index.html"
         )
     )
+
+    val entries: List<EarthStewardshipEntry> by lazy {
+        (coreEntries + WebAppExpandedFeaturesLoader.earthTopicsDelta).distinctBy { it.id }
+    }
 }

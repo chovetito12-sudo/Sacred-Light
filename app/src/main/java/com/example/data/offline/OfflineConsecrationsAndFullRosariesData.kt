@@ -117,7 +117,7 @@ object OfflineConsecrationsAndFullRosariesData {
             "LA SALVE (SALVE REGINA): Dios te salve, Reina y Madre de misericordia, vida, dulzura y esperanza nuestra; Dios te salve. A ti llamamos los desterrados hijos de Eva; a ti suspiramos, gimiendo y llorando en este valle de lágrimas. Ea, pues, Señora, abogada nuestra, vuelve a nosotros esos tus ojos misericordiosos; y después de este destierro, muéstranos a Jesús, fruto bendito de tu vientre. ¡Oh clementísima, oh piadosa, oh dulce Virgen María! Ruega por nosotros, Santa Madre de Dios, para que seamos dignos de alcanzar las promesas de nuestro Señor Jesucristo. Amén.\n\n" +
             "ORACIÓN FINAL DEL ROSARIO: Oh Dios, cuyo Hijo unigénito, por su vida, muerte y resurrección, nos alcanzó el premio de la vida eterna, concédenos que meditando estos misterios del Santísimo Rosario de la Bienaventurada Virgen María, imitemos lo que contienen y alcancemos lo que prometen. Por el mismo Cristo nuestro Señor. Amén."
 
-    val allAdditionalRosariesAndChaplets: List<FullChapletOrRosaryGuide> = listOf(
+    private val coreAdditionalRosariesAndChaplets: List<FullChapletOrRosaryGuide> = listOf(
         FullChapletOrRosaryGuide(
             id = "chaplet_divine_mercy",
             titleEn = "Chaplet of Divine Mercy (Complete Guide)",
@@ -340,7 +340,11 @@ object OfflineConsecrationsAndFullRosariesData {
         )
     )
 
-    val allConsecrations: List<ConsecrationGuide> = listOf(
+    val allAdditionalRosariesAndChaplets: List<FullChapletOrRosaryGuide> by lazy {
+        (coreAdditionalRosariesAndChaplets + WebAppExpandedFeaturesLoader.fullRosariesDelta).distinctBy { it.id }
+    }
+
+    private val coreConsecrations: List<ConsecrationGuide> = listOf(
         ConsecrationGuide(
             id = "cons_montfort_mary",
             titleEn = "Total Consecration to Jesus Through Mary",
@@ -666,4 +670,8 @@ object OfflineConsecrationsAndFullRosariesData {
             artworkRes = R.drawable.img_sacred_hearth_1798035481162
         )
     )
+
+    val allConsecrations: List<ConsecrationGuide> by lazy {
+        (coreConsecrations + WebAppExpandedFeaturesLoader.consecrationsDelta).distinctBy { it.id }
+    }
 }

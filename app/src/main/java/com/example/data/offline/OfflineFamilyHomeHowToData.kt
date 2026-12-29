@@ -50,7 +50,7 @@ data class FamilyHowToGuide(
  */
 object OfflineFamilyHomeHowToData {
 
-    val guides: List<FamilyHowToGuide> = listOf(
+    private val coreGuides: List<FamilyHowToGuide> = listOf(
         // ==================== 1. FAMILY, MORALS, VALUES & ETHICS ====================
         FamilyHowToGuide(
             id = "fam_golden_rule_virtues",
@@ -739,4 +739,8 @@ object OfflineFamilyHomeHowToData {
             virtueReflectionEs = "La preparación no nace del miedo, sino del amor: para tener manos serenas y pan extra para compartir cuando llegan las tormentas."
         )
     )
+
+    val guides: List<FamilyHowToGuide> by lazy {
+        (coreGuides + WebAppExpandedFeaturesLoader.homeGuidesDelta).distinctBy { it.id }
+    }
 }

@@ -41,6 +41,19 @@ object SacredLightCatalogMetrics {
     val lifeMomentsPsalmsCount: Int
         get() = OfflineLifeMomentsScriptureData.entries.size
 
+    // Multi-Faith Traditions Hub & Deep Scripture Study Suite (v32.0 Web App Sync)
+    val multiFaithTraditionsCount: Int
+        get() = WebAppExpandedFeaturesLoader.multiFaithTraditions.size
+
+    val scriptureBooksStudyCount: Int
+        get() = WebAppExpandedFeaturesLoader.scriptureStudyPack.books73.size
+
+    val biblicalLexiconCount: Int
+        get() = WebAppExpandedFeaturesLoader.scriptureStudyPack.lexicon.size
+
+    val biblicalCovenantsCount: Int
+        get() = WebAppExpandedFeaturesLoader.scriptureStudyPack.covenants.size
+
     // Saints, Apparitions & Intercessors
     val santoralSaintsCount: Int
         get() = OfflineSaintsCompendium.allSaints.size

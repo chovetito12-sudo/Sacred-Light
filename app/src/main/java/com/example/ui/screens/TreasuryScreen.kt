@@ -115,6 +115,8 @@ import com.example.ui.components.ReligiousGlossarySection
 import com.example.ui.components.SacredLiaisonId
 import com.example.ui.components.SacredNewsHubSection
 import com.example.ui.components.SectionLiaisonCard
+import com.example.ui.components.DeepScriptureStudySuiteSection
+import com.example.ui.components.MultiFaithTraditionsHubSection
 import com.example.ui.components.WorldBiblesAndHistorySection
 
 private sealed interface TreasuryReaderItem {
@@ -170,7 +172,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 24)
+            selectedTab = requestedTab.coerceIn(0, 25)
             onConsumeRequestedTab()
         }
     }
@@ -317,6 +319,7 @@ fun TreasuryScreen(
                 val m = SacredLightCatalogMetrics
                 listOf(
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${m.santoralSaintsCount})" else "Santoral (${m.santoralSaintsCount})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(25, if (strings.isEs) "✦ Todas las Tradiciones (10)" else "✦ All Faiths Hub (10)", "treasury_tab_all_faiths_hub", true),
                     TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", true),
                     TreasuryTabSpec(21, if (strings.isEs) "Comunidad y Chat de Fe" else "Community Board & Chat", "treasury_tab_community_board", true),
                     TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos ($liveChronoSaintsCount)" else "Saints Timeline ($liveChronoSaintsCount)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
@@ -631,6 +634,15 @@ fun TreasuryScreen(
                     }
 
                     11 -> {
+                        item(key = "deep_scripture_study_suite_item") {
+                            DeepScriptureStudySuiteSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
+                                onReflectInJournal = onReflectInJournal
+                            )
+                        }
+
                         item(key = "scriptures_controls_header") {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
@@ -890,6 +902,17 @@ fun TreasuryScreen(
                                 speakingId = speakingId,
                                 onSpeak = onSpeak,
                                 onToggleBookmark = onToggleBookmark,
+                                onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    25 -> {
+                        item {
+                            MultiFaithTraditionsHubSection(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak,
                                 onAskCompanion = onAskCompanion
                             )
                         }

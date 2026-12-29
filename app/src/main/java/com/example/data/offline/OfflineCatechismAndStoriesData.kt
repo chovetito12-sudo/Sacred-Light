@@ -355,7 +355,7 @@ object OfflineCatechismAndStoriesData {
         )
     )
 
-    val adultQuizQuestions: List<QuizQuestion> = listOf(
+    private val coreAdultQuizQuestions: List<QuizQuestion> = listOf(
         QuizQuestion(
             id = "aq_1",
             promptEn = "In the Gospels, what did Jesus call the two greatest commandments upon which all wisdom hangs?",
@@ -493,6 +493,10 @@ object OfflineCatechismAndStoriesData {
             speakerNoteEs = "¡Gracias por crecer en sabiduría, bondad y cuidado de la Tierra!"
         )
     )
+
+    val adultQuizQuestions: List<QuizQuestion> by lazy {
+        (coreAdultQuizQuestions + WebAppExpandedFeaturesLoader.catechismQuizDelta).distinctBy { it.id }
+    }
 
     val externalResources: List<ExternalFaithResource> = listOf(
         // === GUTENBERG.ORG FREE PUBLIC-DOMAIN RELIGIOUS LIBRARIES ===
