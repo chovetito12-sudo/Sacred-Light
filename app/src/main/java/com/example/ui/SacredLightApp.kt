@@ -180,9 +180,11 @@ fun SacredLightApp() {
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
+    val isKidsCartoonActive = rootPrefs.kidsMode || rootPrefs.kidsOnlyMode
     SacredLightTheme(
         themeStyle = rootPrefs.themeStyle,
-        guiLayout = rootPrefs.guiLayout
+        guiLayout = rootPrefs.guiLayout,
+        kidsCartoonMode = isKidsCartoonActive
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             val sessionKey = currentUser?.uid ?: "local_guest"
@@ -548,10 +550,43 @@ private fun AuthenticatedSacredLightShell(
         it.itemId == devotional.id && it.itemType == BookmarkType.DEVOTIONAL.name
     }
 
+    val isKidsCartoon = prefs.kidsMode || prefs.kidsOnlyMode
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
 
+        if (isKidsCartoon) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                drawRect(color = Color(0xFFFFF9E6))
+                val step = 64.dp.toPx()
+                val colors = listOf(
+                    Color(0x2E38BDF8),
+                    Color(0x29FF5E7E),
+                    Color(0x36FFB703),
+                    Color(0x2934D399)
+                )
+                var row = 0
+                var y = step / 2f
+                while (y < size.height + step) {
+                    var col = 0
+                    var x = if (row % 2 == 0) step / 2f else step
+                    while (x < size.width + step) {
+                        val c = colors[(row + col) % colors.size]
+                        drawCircle(
+                            color = c,
+                            radius = (6 + ((row + col) % 3) * 2).dp.toPx(),
+                            center = androidx.compose.ui.geometry.Offset(x, y)
+                        )
+                        x += step
+                        col++
+                    }
+                    y += step
+                    row++
+                }
+            }
+        }
+
         Scaffold(
+            containerColor = if (isKidsCartoon) Color.Transparent else MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
@@ -579,21 +614,22 @@ private fun AuthenticatedSacredLightShell(
                             }
                             Column {
                                 Text(
-                                    text = strings.appName,
+                                    text = if (isKidsCartoon) "✨ ${strings.appName} Kids" else strings.appName,
                                     style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onBackground,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (isKidsCartoon) Color(0xFF241E4E) else MaterialTheme.colorScheme.onBackground,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = if (prefs.kidsOnlyMode) {
-                                        if (strings.isEs) "v${BuildConfig.VERSION_NAME} • Solo Niños" else "v${BuildConfig.VERSION_NAME} • Kids-Only"
-                                    } else {
-                                        "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
+                                    text = when {
+                                        prefs.kidsOnlyMode -> if (strings.isEs) "🌈 v${BuildConfig.VERSION_NAME} • Aventura Niños" else "🌈 v${BuildConfig.VERSION_NAME} • Kids Adventure"
+                                        prefs.kidsMode -> if (strings.isEs) "🎨 v${BuildConfig.VERSION_NAME} • Modo Caricatura" else "🎨 v${BuildConfig.VERSION_NAME} • Kids Cartoon Mode"
+                                        else -> "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    fontWeight = if (isKidsCartoon) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isKidsCartoon) Color(0xFFFF5E7E) else MaterialTheme.colorScheme.secondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.testTag("topbar_version_label")
@@ -688,7 +724,7 @@ private fun AuthenticatedSacredLightShell(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
+                        containerColor = if (isKidsCartoon) Color(0xFFFFF3C4) else MaterialTheme.colorScheme.background
                     )
                 )
             },
@@ -696,11 +732,11 @@ private fun AuthenticatedSacredLightShell(
                 if (!useRail) {
                     Column {
                         HorizontalDivider(
-                            thickness = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+                            thickness = if (isKidsCartoon) 3.dp else 1.dp,
+                            color = if (isKidsCartoon) Color(0xFF2D2A5E) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
                         )
                         NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface,
+                            containerColor = if (isKidsCartoon) Color(0xFFE0F5FF) else MaterialTheme.colorScheme.surface,
                             tonalElevation = 0.dp
                         ) {
                             visibleDestinations.forEach { dest ->
@@ -719,15 +755,15 @@ private fun AuthenticatedSacredLightShell(
                                         Text(
                                             text = destLabel,
                                             maxLines = 1,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                            fontWeight = if (selected || isKidsCartoon) FontWeight.Bold else FontWeight.Medium
                                         )
                                     },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MarianIndigo,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = CandleGoldPill.copy(alpha = 0.78f),
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        selectedIconColor = if (isKidsCartoon) Color.White else MarianIndigo,
+                                        selectedTextColor = if (isKidsCartoon) Color(0xFFFF5E7E) else MaterialTheme.colorScheme.primary,
+                                        indicatorColor = if (isKidsCartoon) Color(0xFFFF5E7E) else CandleGoldPill.copy(alpha = 0.78f),
+                                        unselectedIconColor = if (isKidsCartoon) Color(0xFF2D2A5E) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = if (isKidsCartoon) Color(0xFF2D2A5E) else MaterialTheme.colorScheme.onSurfaceVariant
                                     ),
                                     modifier = Modifier.testTag(dest.tag)
                                 )
@@ -744,13 +780,13 @@ private fun AuthenticatedSacredLightShell(
             ) {
                 if (useRail) {
                     NavigationRail(
-                        containerColor = SanctuaryNavyDeep,
+                        containerColor = if (isKidsCartoon) Color(0xFF4F46E5) else SanctuaryNavyDeep,
                         contentColor = Color.White,
                         header = {
                             Surface(
                                 shape = CircleShape,
                                 color = Color.White,
-                                border = BorderStroke(2.dp, CandleGoldBright),
+                                border = BorderStroke(if (isKidsCartoon) 3.dp else 2.dp, if (isKidsCartoon) Color(0xFFFFB703) else CandleGoldBright),
                                 modifier = Modifier
                                     .padding(top = 10.dp, bottom = 6.dp)
                                     .size(44.dp)
@@ -791,11 +827,11 @@ private fun AuthenticatedSacredLightShell(
                                         )
                                     },
                                     colors = NavigationRailItemDefaults.colors(
-                                        selectedIconColor = CandleGoldGlow,
-                                        selectedTextColor = CandleGoldGlow,
-                                        indicatorColor = CandleGold.copy(alpha = 0.28f),
-                                        unselectedIconColor = Color(0xFFD5DFEE),
-                                        unselectedTextColor = Color(0xFFC5D3E8)
+                                        selectedIconColor = if (isKidsCartoon) Color(0xFF241E4E) else CandleGoldGlow,
+                                        selectedTextColor = if (isKidsCartoon) Color(0xFFFFE066) else CandleGoldGlow,
+                                        indicatorColor = if (isKidsCartoon) Color(0xFFFFB703) else CandleGold.copy(alpha = 0.28f),
+                                        unselectedIconColor = if (isKidsCartoon) Color.White else Color(0xFFD5DFEE),
+                                        unselectedTextColor = if (isKidsCartoon) Color(0xFFE0F5FF) else Color(0xFFC5D3E8)
                                     ),
                                     modifier = Modifier.testTag(dest.tag)
                                 )
@@ -805,6 +841,45 @@ private fun AuthenticatedSacredLightShell(
                 }
 
                 Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                    if (isKidsCartoon && currentDestination != SacredDestination.KIDS) {
+                        Surface(
+                            color = Color(0xFFFFE4EC),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(2.5.dp, Color(0xFF2D2A5E)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .testTag("kids_cartoon_mode_active_banner")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) {
+                                        "🌈 Modo Niños Activo • ¡Películas, Juegos, Cantos y Retos!"
+                                    } else {
+                                        "🌈 Kids Adventure Mode • Movies, Games, Sing-Alongs & Quizzes!"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF241E4E),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(
+                                    onClick = { currentDestination = SacredDestination.KIDS },
+                                    modifier = Modifier.testTag("kids_banner_jump_garden_btn")
+                                ) {
+                                    Text(
+                                        text = if (strings.isEs) "Ir al Jardín 🎈" else "Kids Garden 🎈",
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFFFF5E7E)
+                                    )
+                                }
+                            }
+                        }
+                    }
                     if (isOnline && (prefs.autoCheckUpdatesOnline || prefs.autoUpdateEnabled) && !dismissedOnlineUpdateBanner) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,

@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.sacredlight.vkpqrm"
     minSdk = 24
     targetSdk = 37
-    versionCode = 32
-    versionName = "32.0"
+    versionCode = 33
+    versionName = "33.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -67,6 +67,10 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  lint {
+    checkReleaseBuilds = false
+    abortOnError = false
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true

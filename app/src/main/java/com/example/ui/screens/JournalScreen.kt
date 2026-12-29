@@ -74,6 +74,11 @@ import com.example.data.model.JournalMood
 import com.example.data.model.SavedBookmark
 import com.example.data.offline.AppStrings
 import com.example.media.VoiceProfile
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.AssistChip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import com.example.ui.theme.LocalKidsCartoonMode
 import com.example.ui.theme.SectionAtmosphere
 import com.example.ui.theme.SectionAtmosphereContainer
 import com.example.ui.theme.SectionAtmosphereCrestBanner
@@ -120,6 +125,7 @@ fun JournalScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val communityRepo = remember(context) { CommunityBoardRepository(context) }
+    val isKidsCartoonMode = LocalKidsCartoonMode.current
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var filterFamilyOnly by remember { mutableStateOf(false) }
@@ -291,8 +297,14 @@ fun JournalScreen(
         )
     }
 
+    val journalAtmosphere = if (isKidsCartoonMode) {
+        SectionAtmosphere.CARTOONY_KIDS_GARDEN
+    } else {
+        SectionAtmosphere.COZY_LIBRARY_JOURNAL
+    }
+
     SectionAtmosphereContainer(
-        atmosphere = SectionAtmosphere.COZY_LIBRARY_JOURNAL,
+        atmosphere = journalAtmosphere,
         modifier = modifier
     ) {
         Box(
@@ -310,20 +322,80 @@ fun JournalScreen(
                 ) {
                     Column {
                         Text(
-                            text = strings.journalTitle,
+                            text = if (isKidsCartoonMode) {
+                                if (strings.isEs) "⭐ Mi Diario de Alegría y Gracias" else "⭐ My Sunshine Gratitude Diary"
+                            } else {
+                                strings.journalTitle
+                            },
                             style = MaterialTheme.typography.headlineSmall.copy(
                                 fontFamily = FontFamily.Serif
                             ),
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = strings.journalSubtitle,
+                            text = if (isKidsCartoonMode) {
+                                if (strings.isEs) "¡Guarda tus momentos felices, dibujos de palabras y oraciones de gracias!" else "Keep your happy moments, kindness stars, and thank-you prayers!"
+                            } else {
+                                strings.journalSubtitle
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    if (isKidsCartoonMode) {
+                        val kidStarters = if (strings.isEs) {
+                            listOf(
+                                "🌈 Algo increíble que Dios creó hoy" to "Hoy vi algo hermoso que Dios creó: ",
+                                "💛 Alguien a quien ayudé hoy" to "Hoy ayudé con alegría a: ",
+                                "🙏 Mi oración de gracias por mi familia" to "Gracias Dios por mi familia porque "
+                            )
+                        } else {
+                            listOf(
+                                "🌈 Something awesome God made today!" to "Today I saw something wonderful God made: ",
+                                "💛 Someone I helped today!" to "Today I happily helped: ",
+                                "🙏 My thank-you prayer for my family!" to "Thank You God for my family because "
+                            )
+                        }
+                        Surface(
+                            color = Color(0xFFFFF2B2),
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(2.5.dp, Color(0xFF2D2A5E)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("journal_kids_sunshine_starters")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) "✨ ¡Toca una idea para escribir en tu diario!" else "✨ Tap a fun idea to start your diary entry!",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF2D2A5E)
+                                )
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(kidStarters) { (titlePrompt, bodyPrompt) ->
+                                        AssistChip(
+                                            onClick = {
+                                                editingEntry = null
+                                                draftTitle = titlePrompt
+                                                draftContent = bodyPrompt
+                                                draftCategory = JournalCategory.GRATITUDE
+                                                draftMood = JournalMood.GRATEFUL
+                                                draftScriptureRef = ""
+                                                draftFamilyShared = true
+                                                showEditorSheet = true
+                                            },
+                                            label = { Text(titlePrompt) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                     SectionAtmosphereCrestBanner(
-                        atmosphere = SectionAtmosphere.COZY_LIBRARY_JOURNAL,
+                        atmosphere = journalAtmosphere,
                         isEs = strings.isEs
                     )
                     communityShareFeedback?.let { (msg, isError) ->
@@ -502,6 +574,7 @@ fun JournalScreen(
                                         },
                                         onDelete = { entryToDelete = entry },
                                         onReflectWithAi = { onAskCompanionAboutEntry(entry) },
+                                        showPostToCommunity = !isKidsCartoonMode,
                                         onPostToCommunity = {
                                             shareWritingType = when (JournalCategory.fromName(entry.category)) {
                                                 JournalCategory.PRAYER -> CommunityWritingType.PERSONAL_PRAYER
@@ -793,6 +866,7 @@ private fun JournalEntryCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onReflectWithAi: () -> Unit,
+    showPostToCommunity: Boolean = true,
     onPostToCommunity: () -> Unit
 ) {
     val locale = remember(strings.lang) { Locale.forLanguageTag(strings.lang.localeTag) }
@@ -907,15 +981,17 @@ private fun JournalEntryCard(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    IconButton(
-                        onClick = onPostToCommunity,
-                        modifier = Modifier.testTag("journal_post_community_btn_${entry.id}")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Public,
-                            contentDescription = if (strings.isEs) "Publicar en Comunidad" else "Post to Community",
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
+                    if (showPostToCommunity) {
+                        IconButton(
+                            onClick = onPostToCommunity,
+                            modifier = Modifier.testTag("journal_post_community_btn_${entry.id}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Public,
+                                contentDescription = if (strings.isEs) "Publicar en Comunidad" else "Post to Community",
+                                tint = MaterialTheme.colorScheme.secondary
+                            )
+                        }
                     }
                     IconButton(onClick = onEdit) {
                         Icon(

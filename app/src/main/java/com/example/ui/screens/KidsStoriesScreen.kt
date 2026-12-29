@@ -118,6 +118,7 @@ import com.example.ui.components.KidsBibleLessonCard
 import com.example.ui.components.KidsFaithBooksSection
 import com.example.data.offline.OfflineKidsPrayersAndSongsData
 import com.example.ui.components.KidsHd2dArcadeHub
+import com.example.ui.components.KidsMoviesEbooksCraftsHub
 import com.example.ui.components.KidsPrayersGardenSection
 import com.example.ui.components.KidsSingAlongSongsSection
 import com.example.ui.components.KidsWebAppGamesSuiteSection
@@ -184,7 +185,7 @@ fun KidsStoriesScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 6)
+            selectedTab = requestedTab.coerceIn(0, 7)
             activeStoryId = null
             activeHd2dGame = null
             onConsumeRequestedTab()
@@ -374,6 +375,7 @@ fun KidsStoriesScreen(
                     val homeschoolCount = com.example.data.offline.SacredLightCatalogMetrics.homeschoolLessonsCount
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(7, if (isEs) "🎬 Películas, Quiz y Manualidades" else "🎬 Movies, Quizzes & Crafts", "garden_tab_movies_crafts", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(4, if (isEs) "Libros de Fe ($booksCount)" else "Faith Books ($booksCount)", "garden_tab_faith_books", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
@@ -966,6 +968,23 @@ fun KidsStoriesScreen(
                             item {
                                 KidsSingAlongSongsSection(
                                     isEs = isEs
+                                )
+                            }
+                        }
+
+                        7 -> {
+                            item {
+                                KidsMoviesEbooksCraftsHub(
+                                    isEs = isEs,
+                                    speakingId = speakingId,
+                                    onSpeak = { id, text ->
+                                        onSpeak(id, text, OfflineKidsGardenData.juanDiegoVoice)
+                                    },
+                                    onStopSpeak = {
+                                        speakingId?.let { active ->
+                                            onSpeak(active, "", OfflineKidsGardenData.juanDiegoVoice)
+                                        }
+                                    }
                                 )
                             }
                         }

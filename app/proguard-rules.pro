@@ -1,4 +1,6 @@
 # Sacred Light ProGuard / R8 Rules
+# Skip slow multi-pass bytecode optimization to prevent cloud publish 504 timeouts while still shrinking & emitting mapping.txt
+-dontoptimize
 # Preserve stack trace line numbers & source files for Play Console crash analysis
 -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 

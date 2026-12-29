@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -172,6 +173,185 @@ fun TodayScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (kidsMode || prefs.kidsOnlyMode) {
+                item(key = "today_kids_cartoon_adventure_card") {
+                    var starKindWord by remember { mutableStateOf(false) }
+                    var starHelpFamily by remember { mutableStateOf(false) }
+                    var starThankGod by remember { mutableStateOf(false) }
+                    val earnedCount = listOf(starKindWord, starHelpFamily, starThankGod).count { it }
+                    val kidVerseEn = "“Be kind and loving to one another, forgiving each other, just as God loves you!” — Ephesians 4:32"
+                    val kidVerseEs = "“¡Sean amables y cariñosos unos con otros, perdonándose como Dios los ama!” — Efesios 4:32"
+                    Card(
+                        shape = RoundedCornerShape(28.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9E6)),
+                        border = BorderStroke(3.dp, Color(0xFF2D2A5E)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("today_kids_cartoon_adventure_card")
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0xFFFFF2B2), Color(0xFFFFE5EE), Color(0xFFE0F6FF))
+                                    )
+                                )
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) "🌈 ¡Hola, Súper Explorador!" else "🌈 Hi, Super Faith Explorer!",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF2D2A5E)
+                                )
+                                Surface(
+                                    color = Color(0xFFFFB703),
+                                    shape = RoundedCornerShape(50),
+                                    border = BorderStroke(2.dp, Color(0xFF2D2A5E))
+                                ) {
+                                    Text(
+                                        text = "⭐ $earnedCount/3",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFF2D2A5E),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                            Surface(
+                                color = Color.White,
+                                shape = RoundedCornerShape(18.dp),
+                                border = BorderStroke(2.dp, Color(0xFF38BDF8)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = if (strings.isEs) kidVerseEs else kidVerseEn,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF2D2A5E),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            onSpeak(
+                                                "kids_daily_verse",
+                                                if (strings.isEs) kidVerseEs else kidVerseEn,
+                                                OfflineKidsGardenData.juanDiegoVoice
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("kids_daily_verse_speak_btn")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (speakingId == "kids_daily_verse") Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                            contentDescription = if (strings.isEs) "Escuchar versículo" else "Listen to verse",
+                                            tint = Color(0xFFFF5E7E)
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = if (strings.isEs) "✨ Misiones de Bondad de Hoy (Toca para ganar estrellas):" else "✨ Today's Kindness Star Missions (Tap to collect!):",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF2D2A5E)
+                            )
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item {
+                                    AssistChip(
+                                        onClick = { starKindWord = !starKindWord },
+                                        label = {
+                                            Text(
+                                                if (starKindWord) (if (strings.isEs) "⭐ ¡Palabra Amable!" else "⭐ Kind Word!")
+                                                else (if (strings.isEs) "💛 Decir algo amable" else "💛 Say a kind word")
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("kids_mission_kind_word")
+                                    )
+                                }
+                                item {
+                                    AssistChip(
+                                        onClick = { starHelpFamily = !starHelpFamily },
+                                        label = {
+                                            Text(
+                                                if (starHelpFamily) (if (strings.isEs) "⭐ ¡Ayudé en Casa!" else "⭐ Helped Family!")
+                                                else (if (strings.isEs) "🏡 Ayudar a mi familia" else "🏡 Help my family")
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("kids_mission_help_family")
+                                    )
+                                }
+                                item {
+                                    AssistChip(
+                                        onClick = { starThankGod = !starThankGod },
+                                        label = {
+                                            Text(
+                                                if (starThankGod) (if (strings.isEs) "⭐ ¡Gracias Dios!" else "⭐ Thanked God!")
+                                                else (if (strings.isEs) "🙏 Dar gracias a Dios" else "🙏 Say thank-you prayer")
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("kids_mission_thank_god")
+                                    )
+                                }
+                            }
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item {
+                                    Button(
+                                        onClick = onOpenKidsStories,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFFFF5E7E),
+                                            contentColor = Color.White
+                                        ),
+                                        shape = RoundedCornerShape(50),
+                                        modifier = Modifier.testTag("kids_today_movies_btn")
+                                    ) {
+                                        Text(if (strings.isEs) "🎬 Películas, Juegos y Cantos" else "🎬 Movies, Games & Sing-Alongs")
+                                    }
+                                }
+                                item {
+                                    Button(
+                                        onClick = onOpenConverse,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF10B981),
+                                            contentColor = Color.White
+                                        ),
+                                        shape = RoundedCornerShape(50),
+                                        modifier = Modifier.testTag("kids_today_chat_btn")
+                                    ) {
+                                        Text(if (strings.isEs) "💬 Hablar con Amigos" else "💬 Talk to Friends")
+                                    }
+                                }
+                                item {
+                                    Button(
+                                        onClick = onOpenHomeschoolAcademy,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF38BDF8),
+                                            contentColor = Color(0xFF2D2A5E)
+                                        ),
+                                        shape = RoundedCornerShape(50),
+                                        modifier = Modifier.testTag("kids_today_school_btn")
+                                    ) {
+                                        Text(if (strings.isEs) "🏫 Escuela Divertida K–6" else "🏫 Fun K–6 Academy")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 Card(
                     shape = RoundedCornerShape(26.dp),

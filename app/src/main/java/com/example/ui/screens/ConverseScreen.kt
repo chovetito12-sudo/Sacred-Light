@@ -68,8 +68,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.data.model.ChatMessageRecord
@@ -428,6 +430,52 @@ fun ConverseScreen(
                                 },
                                 modifier = Modifier.testTag("mode_chip_${mode.name.lowercase()}")
                             )
+                        }
+                    }
+
+                    if (kidsMode || prefs.kidsOnlyMode) {
+                        val kidsAdventurePrompts = if (strings.isEs) {
+                            listOf(
+                                "🦁 Cuéntame un cuento divertido de la Biblia",
+                                "🌈 ¿Cómo puedo ser súper amable hoy?",
+                                "👼 Háblame sobre mi Ángel de la Guarda",
+                                "🎵 Invéntame una canción alegre de gracias"
+                            )
+                        } else {
+                            listOf(
+                                "🦁 Tell me a fun Bible adventure story!",
+                                "🌈 How can I be super kind today?",
+                                "👼 Tell me about my Guardian Angel!",
+                                "🎵 Make up a happy thank-you song!"
+                            )
+                        }
+                        Surface(
+                            color = Color(0xFFFFF2B2),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(2.dp, Color(0xFF2D2A5E)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("converse_kids_cartoon_prompts_card")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = if (strings.isEs) "🎨 ¡Toca una pregunta divertida para charlar!" else "🎨 Tap a fun storybook question to chat!",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF2D2A5E)
+                                )
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(kidsAdventurePrompts) { prompt ->
+                                        AssistChip(
+                                            onClick = { onSendMessage(prompt) },
+                                            label = { Text(prompt) }
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 

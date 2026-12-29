@@ -115,8 +115,11 @@ import com.example.ui.components.ReligiousGlossarySection
 import com.example.ui.components.SacredLiaisonId
 import com.example.ui.components.SacredNewsHubSection
 import com.example.ui.components.SectionLiaisonCard
+import com.example.data.offline.OfflineKidsGardenData
 import com.example.ui.components.DeepScriptureStudySuiteSection
+import com.example.ui.components.KidsMoviesEbooksCraftsHub
 import com.example.ui.components.MultiFaithTraditionsHubSection
+import com.example.ui.components.SacredEncyclopediaExpansionSection
 import com.example.ui.components.WorldBiblesAndHistorySection
 
 private sealed interface TreasuryReaderItem {
@@ -170,9 +173,11 @@ fun TreasuryScreen(
 
     var requestedCatechismSectionId by remember { mutableStateOf<String?>(null) }
 
+    val isKidsCartoonMode = prefs.kidsMode || prefs.kidsOnlyMode
+
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 25)
+            selectedTab = requestedTab.coerceIn(0, 27)
             onConsumeRequestedTab()
         }
     }
@@ -228,7 +233,9 @@ fun TreasuryScreen(
         }
     }
 
-    val activeAtmosphere = when (selectedTab) {
+    val activeAtmosphere = if (isKidsCartoonMode) {
+        SectionAtmosphere.CARTOONY_KIDS_GARDEN
+    } else when (selectedTab) {
         1 -> if (prefs.isLiaisonEnabled(SacredLiaisonId.ST_MARY_MAGDALENE.id)) {
             SectionAtmosphere.MAGDALENE_CATHEDRAL_MUSEUM
         } else {
@@ -314,14 +321,16 @@ fun TreasuryScreen(
                     }
                 }
 
-            val allTreasuryTabs = remember(strings.isEs, prefs.disabledFeatures, liveChronoSaintsCount, liveMuseumArtCount, liveEbooksCount) {
+            val allTreasuryTabs = remember(strings.isEs, prefs.disabledFeatures, liveChronoSaintsCount, liveMuseumArtCount, liveEbooksCount, isKidsCartoonMode) {
                 data class TreasuryTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
                 val m = SacredLightCatalogMetrics
-                listOf(
+                val baseTabs = listOf(
+                    TreasuryTabSpec(27, if (strings.isEs) "🎬 Cine, Quiz y Manualidades" else "🎬 Kids Movies, Quizzes & Crafts", "treasury_tab_kids_cinema", isKidsCartoonMode),
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${m.santoralSaintsCount})" else "Santoral (${m.santoralSaintsCount})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(26, if (strings.isEs) "✦ Reliquias, Autores y Acordes" else "✦ Relics, Authors & Chords", "treasury_tab_encyclopedia_v33", true),
                     TreasuryTabSpec(25, if (strings.isEs) "✦ Todas las Tradiciones (10)" else "✦ All Faiths Hub (10)", "treasury_tab_all_faiths_hub", true),
-                    TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", true),
-                    TreasuryTabSpec(21, if (strings.isEs) "Comunidad y Chat de Fe" else "Community Board & Chat", "treasury_tab_community_board", true),
+                    TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", !isKidsCartoonMode),
+                    TreasuryTabSpec(21, if (strings.isEs) "Comunidad y Chat de Fe" else "Community Board & Chat", "treasury_tab_community_board", !isKidsCartoonMode),
                     TreasuryTabSpec(18, if (strings.isEs) "Cronología Santos ($liveChronoSaintsCount)" else "Saints Timeline ($liveChronoSaintsCount)", "treasury_tab_saints_timeline", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(1, if (strings.isEs) "Museo de Arte y Reliquias ($liveMuseumArtCount)" else "Art Museum & Relics ($liveMuseumArtCount)", "treasury_tab_art_museum", prefs.isFeatureEnabled(AppFeatureModule.ART_MUSEUM)),
                     TreasuryTabSpec(2, if (strings.isEs) "Manuscritos y Códices (${m.manuscriptsCount})" else "Historic Manuscripts (${m.manuscriptsCount})", "treasury_tab_manuscripts", prefs.isFeatureEnabled(AppFeatureModule.MANUSCRIPTS)),
@@ -329,7 +338,7 @@ fun TreasuryScreen(
                     TreasuryTabSpec(4, if (strings.isEs) "Plan Bíblico (${m.dailyBiblePlanDaysCount} Días)" else "Daily Bible Plan (${m.dailyBiblePlanDaysCount} Days)", "treasury_tab_daily_bible_plan", true),
                     TreasuryTabSpec(5, if (strings.isEs) "Biblioteca de Santos (${m.sacredClassicBooksCount})" else "Saints & Classics (${m.sacredClassicBooksCount})", "treasury_tab_sacred_library", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(6, if (strings.isEs) "Salmos y Emociones (${m.lifeMomentsPsalmsCount})" else "Psalms & Feelings (${m.lifeMomentsPsalmsCount})", "treasury_tab_life_moments", true),
-                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones (${m.apparitionsCount}) y Estigmas (${m.stigmataCount})" else "Apparitions (${m.apparitionsCount}) & Stigmata (${m.stigmataCount})", "treasury_tab_apparitions", prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
+                    TreasuryTabSpec(7, if (strings.isEs) "Apariciones (${m.apparitionsCount}) y Estigmas (${m.stigmataCount})" else "Apparitions (${m.apparitionsCount}) & Stigmata (${m.stigmataCount})", "treasury_tab_apparitions", !isKidsCartoonMode && prefs.isFeatureEnabled(AppFeatureModule.APPARITIONS)),
                     TreasuryTabSpec(8, if (strings.isEs) "Oraciones (${m.prayersCount}) y Novenas (${m.novenasCount})" else "Prayers (${m.prayersCount}) & Novenas (${m.novenasCount})", "treasury_tab_prayers_rosary", prefs.isFeatureEnabled(AppFeatureModule.PRAYERS_ROSARY)),
                     TreasuryTabSpec(23, if (strings.isEs) "Intercesores y Santos (${m.intercessorPetitionsCount})" else "Intercessors & Saints (${m.intercessorPetitionsCount})", "treasury_tab_intercessors", true),
                     TreasuryTabSpec(24, if (strings.isEs) "✦ Ángeles y 9 Coros (${m.angelsCompendiumCount})" else "✦ Angels & 9 Choirs (${m.angelsCompendiumCount})", "treasury_tab_angels", true),
@@ -338,13 +347,14 @@ fun TreasuryScreen(
                     TreasuryTabSpec(11, "${strings.tabScriptures} (${m.scripturesPassagesCount})", "treasury_tab_scriptures", true),
                     TreasuryTabSpec(12, if (strings.isEs) "Catecismo Completo y Quiz" else "Full Catechism & Quiz", "treasury_tab_catechism", true),
                     TreasuryTabSpec(13, if (strings.isEs) "Iglesias Locales" else "Local Churches", "treasury_tab_local_churches", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
-                    TreasuryTabSpec(14, if (strings.isEs) "Gutenberg, Archive y Enlaces" else "Gutenberg, Archive & Links", "treasury_tab_resources", prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
+                    TreasuryTabSpec(14, if (strings.isEs) "Gutenberg, Archive y Enlaces" else "Gutenberg, Archive & Links", "treasury_tab_resources", !isKidsCartoonMode && prefs.isFeatureEnabled(AppFeatureModule.OFFLINE_LIBRARY)),
                     TreasuryTabSpec(15, if (strings.isEs) "Bautismo, Comunión, Conf. y Matrimonio" else "Baptism, Communion, Conf. & Marriage", "treasury_tab_sacraments_prep", prefs.isFeatureEnabled(AppFeatureModule.SACRAMENTS_CHURCHES)),
                     TreasuryTabSpec(16, if (strings.isEs) "Música Sagrada (${m.totalMusicWorksCount})" else "Sacred Music (${m.totalMusicWorksCount})", "treasury_tab_sacred_music", prefs.isFeatureEnabled(AppFeatureModule.SACRED_MUSIC)),
                     TreasuryTabSpec(17, if (strings.isEs) "Glosario (${m.glossaryTermsCount}) y Mapas (${m.biblicalMapsCount})" else "Glossary (${m.glossaryTermsCount}) & Maps (${m.biblicalMapsCount})", "treasury_tab_glossary", true),
                     TreasuryTabSpec(19, if (strings.isEs) "Tierra, Clima y Medicina (${m.earthStewardshipTopicsCount})" else "Earth, Climate & Medicine (${m.earthStewardshipTopicsCount})", "treasury_tab_earth_stewardship", true),
                     TreasuryTabSpec(22, if (strings.isEs) "Hogar, Cómo Hacer (${m.familyHowToGuidesCount}) y Manuales (${m.familyHowToHandbooksCount})" else "Home How-To (${m.familyHowToGuidesCount}) & Handbooks (${m.familyHowToHandbooksCount})", "treasury_tab_family_home_howto", true)
-                ).filter { it.visible }
+                )
+                baseTabs.filter { it.visible }
             }
 
             val selectedVisibleIndex = remember(selectedTab, allTreasuryTabs) {
@@ -914,6 +924,34 @@ fun TreasuryScreen(
                                 speakingId = speakingId,
                                 onSpeak = onSpeak,
                                 onAskCompanion = onAskCompanion
+                            )
+                        }
+                    }
+
+                    26 -> {
+                        item {
+                            SacredEncyclopediaExpansionSection(
+                                isEs = strings.isEs,
+                                onSpeak = { id, text ->
+                                    onSpeak(id, text, VoiceProfile.Narrator)
+                                }
+                            )
+                        }
+                    }
+
+                    27 -> {
+                        item {
+                            KidsMoviesEbooksCraftsHub(
+                                isEs = strings.isEs,
+                                speakingId = speakingId,
+                                onSpeak = { id, text ->
+                                    onSpeak(id, text, OfflineKidsGardenData.juanDiegoVoice)
+                                },
+                                onStopSpeak = {
+                                    speakingId?.let { active ->
+                                        onSpeak(active, "", OfflineKidsGardenData.juanDiegoVoice)
+                                    }
+                                }
                             )
                         }
                     }

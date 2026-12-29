@@ -71,6 +71,32 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Whole-App Colorful Cartoony Kids Mode, Offline Kids Movies/Ebooks/Crafts & Complete Encyclopedia Sync (v33.0): Toggle Kids Mode to transform the ENTIRE app into a bright storybook-cartoon world with 12 Offline Animated Kids Movies, 12 Kids Mini-Ebooks, 12 Family Crafts, 16 Interactive Kids Quizzes, plus +218 more Saints/Martyrs/Blessed/Venerables, 18 Sacred Relics & Shrines, 24 Great Sacred Authors & Translators, 12 Bible Translation/Four-Senses Guides, and 28 Music Composer Dossiers + 72 Ukulele/Mandolin/Piano Chords!",
+            headlineEs = "¡Modo Infantil Caricatura en Toda la App, Películas/Ebooks/Manualidades Offline y Enciclopedia Completa (v33.0): Activa el Modo Infantil para transformar TODA la app en un mundo colorido de caricatura con 12 Películas Animadas Offline, 12 Mini-Ebooks, 12 Manualidades Familiares, 16 Retos Interactivos, además de +218 Santos/Mártires/Beatos/Venerables, 18 Reliquias y Santuarios, 24 Grandes Autores y Traductores, 12 Guías de Traducción Bíblica y 28 Dossiers de Compositores + 72 Acordes de Ukelele/Mandolina/Piano!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Whole-App Colorful Cartoony Kids Mode Transformation",
+                    titleEs = "Transformación Completa a Estética Caricatura Infantil",
+                    detailEn = "Turning on Kids Mode or Kids-Only Mode transforms the ENTIRE app across all 5 screens (Today, Converse, Kids Garden, Treasury & Journal) with sunny polka-dot backgrounds, playful comic borders, bright storybook colors, Today Kindness Star Missions, Kids Chat Adventure Prompts, Sunshine Gratitude Diary starters, and safe kid-friendly Treasury browsing.",
+                    detailEs = "Al activar el Modo Infantil o Solo Niños, TODA la app se transforma en las 5 pantallas (Hoy, Conversar, Jardín Infantil, Tesoro y Diario) con fondos alegres, bordes de cuento, Misiones de Bondad con Estrellas, Preguntas de Aventura en Chat, Diario de Gratitud infantil y navegación segura."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "NEW Offline Kids Cinema (12 Animated Movies), 12 Mini-Ebooks, 12 Crafts & 16 Interactive Quizzes",
+                    titleEs = "NUEVO Cine Infantil Offline (12 Películas), 12 Mini-Ebooks, 12 Manualidades y 16 Retos",
+                    detailEn = "Watch 12 multi-scene offline animated cartoon Bible & Saint movies with voice narration and live harp/chime music, read 12 multi-chapter Kids Mini-Ebooks, build 12 hands-on Family Crafts & Faith Exercises, and earn stars on 16 interactive Bible & Virtue quizzes—100% offline!",
+                    detailEs = "Mira 12 películas animadas de la Biblia y Santos sin conexión con narración de voz y arpa en vivo, lee 12 Mini-Ebooks infantiles por capítulos, haz 12 Manualidades Familiares y gana estrellas en 16 retos interactivos—¡100% sin internet!"
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "NEW Sacred Encyclopedia: 18 Relics & Shrines, 24 Great Authors, 12 Bible Translations & 28 Composer Dossiers",
+                    titleEs = "NUEVA Enciclopedia Sagrada: 18 Reliquias, 24 Autores, 12 Traducciones y 28 Compositores",
+                    detailEn = "Explore Treasury's new Reference Encyclopedia tab featuring 18 global Sacred Relics & Shrines, 24 Great Christian Authors & Bible Translators, 12 Bible Translation & Four-Senses Interpretation Guides, 28 Music Composer Dossiers, and 72 Ukulele, Mandolin & Piano chord charts—plus +218 additional Saints, Martyrs, Blessed & Venerables (4,600+ offline total)!",
+                    detailEs = "Explora la nueva pestaña de Enciclopedia en Tesoro con 18 Reliquias y Santuarios del mundo, 24 Grandes Autores y Traductores, 12 Guías de Traducción Bíblica, 28 Dossiers de Compositores y 72 acordes de Ukelele, Mandolina y Piano—¡además de +218 Santos, Mártires, Beatos y Venerables!"
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 32,
+            versionName = "32.0",
             headlineEn = "Complete Web App Feature Sync (v32.0): NEW All Faiths & Traditions Hub (10 Global Christian & Interfaith Traditions), 4-Tab Deep Scripture Study Suite (All 73 Books, Guided Lectio Divina, Hebrew & Greek Lexicon, 7 Covenants), plus Massive Expanded Offline Catalogs (249 Intercessors, 91 Earth/Herbal Topics, 30 Home Guides & 92 Handbooks, 312+ Apparitions, 39 Stigmata, 106 Prayers, 75 Novenas, 18 Consecrations, 15 Rosaries, 34 Catechism Sections & 76 Books by Saints)!",
             headlineEs = "¡Sincronización Completa de Funciones Web (v32.0): NUEVO Centro de Todas las Fes y Tradiciones (10 Tradiciones Globales), Suite de Estudio Bíblico Profundo de 4 Pestañas (73 Libros, Lectio Divina Guiada, Léxico Hebreo y Griego, 7 Alianzas) y Catálogos Offline Ampliados (249 Intercesores, 91 Temas de Tierra/Medicina Herbal, 30 Guías y 92 Manuales del Hogar, 312+ Apariciones, 39 Estigmas, 106 Oraciones, 75 Novenas, 18 Consagraciones, 15 Rosarios, 34 Secciones del Catecismo y 76 Libros de Santos)!",
             highlights = listOf(

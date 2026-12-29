@@ -201,6 +201,36 @@ object SacredLightCatalogMetrics {
     val signLanguageAvatarsCount: Int
         get() = com.example.data.model.SignLanguageAvatarCatalog.allSignLanguageAvatars.size
 
+    // v33.0 Enrichment Pack (Relics, Great Authors, Translations, Kids Movies/Ebooks/Crafts/Quizzes & Composer Dossiers)
+    val relicsAndShrinesCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.relicsAndShrines.size
+
+    val greatAuthorsCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.greatAuthorsAndTranslators.size
+
+    val bibleTranslationsGuidesCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.bibleTranslationsAndInterpretations.size
+
+    val kidsAnimatedMoviesCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.kidsAnimatedMovies.size
+
+    val kidsMiniEbooksCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.kidsMiniEbooks.size
+
+    val kidsCraftsCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.kidsCraftsAndExercises.size
+
+    val kidsInteractiveExercisesCount: Int
+        get() = V33EnrichmentPackLoader.enrichmentPack.kidsInteractiveExercises.size
+
+    val musicCreatorDossiersCount: Int
+        get() = V33EnrichmentPackLoader.musicDossiersAndChords.creatorDossiers.size
+
+    val extraInstrumentChordsCount: Int
+        get() = V33EnrichmentPackLoader.musicDossiersAndChords.ukuleleChords.size +
+            V33EnrichmentPackLoader.musicDossiersAndChords.mandolinChords.size +
+            V33EnrichmentPackLoader.musicDossiersAndChords.pianoChords.size
+
     // Context-aware dynamic totals (Chronological Saints JSON + Grand Offline Museum + Full-Expansion Saints)
     fun chronologicalSaintsCount(context: Context): Int =
         runCatching { OfflineChronologicalSaintsRepository.loadAll(context).size }

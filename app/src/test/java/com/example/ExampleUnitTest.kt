@@ -1833,17 +1833,55 @@ class ExampleUnitTest {
             OfflinePrayersAndRosaryData.novenas.size >= 30
         )
 
-        // 4. Synced Version 32.0, Manifest, Privacy Policy & Release Changelog
-        assertEquals(32, BuildConfig.VERSION_CODE)
-        assertEquals("32.0", BuildConfig.VERSION_NAME)
+        // 4. Synced Version >= 32, Manifest, Privacy Policy & Release Changelog
+        assertTrue(BuildConfig.VERSION_CODE >= 32)
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 32"))
         assertTrue(manifest.contains("\"multiFaithTraditionsCount\": 10"))
         assertTrue(manifest.contains("\"scriptureBooksStudyCount\": 73"))
-        assertEquals(32, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 32 })
         val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
-        assertTrue(policyHtml.contains("Version 32.0"))
         assertTrue(policyHtml.contains("All Faiths"))
         assertTrue(policyHtml.contains("Lectio Divina"))
+    }
+
+    @Test
+    fun v33_kids_cartoon_mode_movies_ebooks_crafts_and_encyclopedia_sync() {
+        // 1. Expanded Saints Delta (+218 more -> 1,000+ in saints_delta.json, 1,550+ in OfflineSaintsCompendium)
+        assertTrue(
+            "Expected >= 1,550 core+WebApp saints, got ${OfflineSaintsCompendium.allSaints.size}",
+            OfflineSaintsCompendium.allSaints.size >= 1550
+        )
+
+        // 2. V33 Enrichment Pack (Relics, Authors, Translations, Kids Movies, Mini-Ebooks, Crafts & Exercises)
+        val pack = com.example.data.offline.V33EnrichmentPackLoader.enrichmentPack
+        assertTrue("Expected >= 18 Sacred Relics & Shrines, got ${pack.relicsAndShrines.size}", pack.relicsAndShrines.size >= 18)
+        assertTrue("Expected >= 24 Great Sacred Authors, got ${pack.greatAuthorsAndTranslators.size}", pack.greatAuthorsAndTranslators.size >= 24)
+        assertTrue("Expected >= 12 Bible Translation & Interpretation Guides, got ${pack.bibleTranslationsAndInterpretations.size}", pack.bibleTranslationsAndInterpretations.size >= 12)
+        assertTrue("Expected >= 12 Offline Kids Animated Movies, got ${pack.kidsAnimatedMovies.size}", pack.kidsAnimatedMovies.size >= 12)
+        assertTrue("Every kids movie must have >= 4 animated scenes", pack.kidsAnimatedMovies.all { it.scenes.size >= 4 })
+        assertTrue("Expected >= 12 Kids Mini-Ebooks, got ${pack.kidsMiniEbooks.size}", pack.kidsMiniEbooks.size >= 12)
+        assertTrue("Every kids mini-ebook must have >= 3 chapters", pack.kidsMiniEbooks.all { it.chapters.size >= 3 })
+        assertTrue("Expected >= 12 Kids Crafts & Exercises, got ${pack.kidsCraftsAndExercises.size}", pack.kidsCraftsAndExercises.size >= 12)
+        assertTrue("Expected >= 16 Kids Interactive Exercises, got ${pack.kidsInteractiveExercises.size}", pack.kidsInteractiveExercises.size >= 16)
+
+        // 3. Music Composer Dossiers (28) & Ukulele/Mandolin/Piano Chords (72)
+        val musicPack = com.example.data.offline.V33EnrichmentPackLoader.musicDossiersAndChords
+        assertTrue("Expected >= 28 Composer Dossiers, got ${musicPack.creatorDossiers.size}", musicPack.creatorDossiers.size >= 28)
+        assertTrue("Expected >= 24 Ukulele Chords, got ${musicPack.ukuleleChords.size}", musicPack.ukuleleChords.size >= 24)
+        assertTrue("Expected >= 24 Mandolin Chords, got ${musicPack.mandolinChords.size}", musicPack.mandolinChords.size >= 24)
+        assertTrue("Expected >= 24 Piano Chords, got ${musicPack.pianoChords.size}", musicPack.pianoChords.size >= 24)
+
+        // 4. Synced Version 33.0, Manifest, Privacy Policy & Release Changelog
+        assertEquals(33, BuildConfig.VERSION_CODE)
+        assertEquals("33.0", BuildConfig.VERSION_NAME)
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 33"))
+        assertTrue(manifest.contains("\"kidsAnimatedMoviesCount\": 12"))
+        assertTrue(manifest.contains("\"relicsAndShrinesCount\": 18"))
+        assertEquals(33, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(policyHtml.contains("Version 33.0"))
+        assertTrue(policyHtml.contains("12 Offline Animated Kids Movies"))
+        assertTrue(policyHtml.contains("18 Sacred Relics"))
     }
 }

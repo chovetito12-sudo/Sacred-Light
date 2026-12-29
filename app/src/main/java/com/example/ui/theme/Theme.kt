@@ -311,6 +311,41 @@ private val WebAppRoyalVespersScheme = darkColorScheme(
     onErrorContainer = ErrorContainerLight
 )
 
+val LocalKidsCartoonMode = androidx.compose.runtime.compositionLocalOf { false }
+
+private val CartoonKidsScheme = lightColorScheme(
+    primary = Color(0xFFFF5E7E),          // Joyful Bubblegum Coral
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFE4EC),
+    onPrimaryContainer = Color(0xFF241E4E),
+    secondary = Color(0xFFFFA800),        // Sunshine Gold
+    onSecondary = Color(0xFF241E4E),
+    secondaryContainer = Color(0xFFFFF0B8),
+    onSecondaryContainer = Color(0xFF241E4E),
+    tertiary = Color(0xFF0EA5E9),         // Bright Sky Blue
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE0F5FF),
+    onTertiaryContainer = Color(0xFF172554),
+    background = Color(0xFFFFF9E6),       // Sunny Cream Storybook Canvas
+    onBackground = Color(0xFF241E4E),     // Crisp Deep Storybook Indigo Ink
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF241E4E),
+    surfaceVariant = Color(0xFFE6F7FF),   // Soft Sky Card Tint
+    onSurfaceVariant = Color(0xFF473F78),
+    outline = Color(0xFF2D2A5E),          // Chunky Cartoon Ink Outline
+    outlineVariant = Color(0xFF7DD3FC),
+    error = Color(0xFFE11D48),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE4E6),
+    onErrorContainer = Color(0xFF4C0519)
+)
+
+val CartoonKidsShapes = Shapes(
+    small = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(26.dp),
+    large = RoundedCornerShape(34.dp)
+)
+
 val SacredShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
@@ -343,43 +378,52 @@ fun SacredLightTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     themeStyle: AppThemeStyle = AppThemeStyle.SANCTUARY_PARCHMENT,
     guiLayout: AppGuiLayout = AppGuiLayout.FULL_SANCTUARY,
+    kidsCartoonMode: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when (themeStyle) {
-        AppThemeStyle.SANCTUARY_PARCHMENT -> if (darkTheme) CathedralMidnightScheme else SanctuaryParchmentScheme
-        AppThemeStyle.CATHEDRAL_MIDNIGHT -> CathedralMidnightScheme
-        AppThemeStyle.ASSISI_MEADOW -> AssisiMeadowScheme
-        AppThemeStyle.GUADALUPE_ROSE -> GuadalupeRoseScheme
-        AppThemeStyle.VATICAN_ROYAL -> VaticanRoyalScheme
-        AppThemeStyle.HIGH_CONTRAST_DAYLIGHT -> HighContrastDaylightScheme
-        AppThemeStyle.WEBAPP_HEAVENLY_GOLD -> WebAppHeavenlyGoldScheme
-        AppThemeStyle.WEBAPP_MARIAN_LAPIS -> WebAppMarianLapisScheme
-        AppThemeStyle.WEBAPP_MONASTIC_OAK -> WebAppMonasticOakScheme
-        AppThemeStyle.WEBAPP_OLIVE_GARDEN -> WebAppOliveGardenScheme
-        AppThemeStyle.WEBAPP_ROYAL_VESPERS -> WebAppRoyalVespersScheme
+    val colorScheme = if (kidsCartoonMode) {
+        CartoonKidsScheme
+    } else {
+        when (themeStyle) {
+            AppThemeStyle.SANCTUARY_PARCHMENT -> if (darkTheme) CathedralMidnightScheme else SanctuaryParchmentScheme
+            AppThemeStyle.CATHEDRAL_MIDNIGHT -> CathedralMidnightScheme
+            AppThemeStyle.ASSISI_MEADOW -> AssisiMeadowScheme
+            AppThemeStyle.GUADALUPE_ROSE -> GuadalupeRoseScheme
+            AppThemeStyle.VATICAN_ROYAL -> VaticanRoyalScheme
+            AppThemeStyle.HIGH_CONTRAST_DAYLIGHT -> HighContrastDaylightScheme
+            AppThemeStyle.WEBAPP_HEAVENLY_GOLD -> WebAppHeavenlyGoldScheme
+            AppThemeStyle.WEBAPP_MARIAN_LAPIS -> WebAppMarianLapisScheme
+            AppThemeStyle.WEBAPP_MONASTIC_OAK -> WebAppMonasticOakScheme
+            AppThemeStyle.WEBAPP_OLIVE_GARDEN -> WebAppOliveGardenScheme
+            AppThemeStyle.WEBAPP_ROYAL_VESPERS -> WebAppRoyalVespersScheme
+        }
     }
-    val typographyScale = when (guiLayout) {
-        AppGuiLayout.SIMPLE_CALM -> 1.12f
-        AppGuiLayout.COMPACT_SCHOLAR -> 0.94f
+    val typographyScale = when {
+        kidsCartoonMode -> 1.07f
+        guiLayout == AppGuiLayout.SIMPLE_CALM -> 1.12f
+        guiLayout == AppGuiLayout.COMPACT_SCHOLAR -> 0.94f
         else -> 1.0f
     }
-    val shapes = when (guiLayout) {
-        AppGuiLayout.SIMPLE_CALM -> Shapes(
+    val shapes = when {
+        kidsCartoonMode -> CartoonKidsShapes
+        guiLayout == AppGuiLayout.SIMPLE_CALM -> Shapes(
             small = RoundedCornerShape(16.dp),
             medium = RoundedCornerShape(24.dp),
             large = RoundedCornerShape(32.dp)
         )
-        AppGuiLayout.COMPACT_SCHOLAR -> Shapes(
+        guiLayout == AppGuiLayout.COMPACT_SCHOLAR -> Shapes(
             small = RoundedCornerShape(8.dp),
             medium = RoundedCornerShape(12.dp),
             large = RoundedCornerShape(18.dp)
         )
         else -> SacredShapes
     }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = scaledTypography(Typography, typographyScale),
-        shapes = shapes,
-        content = content
-    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalKidsCartoonMode provides kidsCartoonMode) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = scaledTypography(Typography, typographyScale),
+            shapes = shapes,
+            content = content
+        )
+    }
 }
