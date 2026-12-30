@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -259,12 +260,29 @@ fun MidiSequencerStudioPanel(
         arrangement = arrangement.copy(tracks = updated)
     }
 
+    var isSequencerFullscreen by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag("midi_sequencer_studio_panel"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (!isSequencerFullscreen) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                FullscreenActionChip(
+                    isEs = isEs,
+                    onClick = { isSequencerFullscreen = true },
+                    labelEn = "Fullscreen 4-Track Studio",
+                    labelEs = "Estudio 4 Pistas Pantalla Completa",
+                    testTag = "midi_sequencer_fullscreen_btn"
+                )
+            }
+        }
+
         // Real Choir & Symphony Audition Bar right inside the Studio
         Card(
             shape = RoundedCornerShape(22.dp),
@@ -1119,6 +1137,136 @@ fun MidiSequencerStudioPanel(
                         Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (isEs) "Exportar .MID" else "Export .MID", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+
+    if (isSequencerFullscreen) {
+        UniversalFullscreenStageDialog(
+            title = if (isEs) "Estudio MIDI de 4 Pistas (18 Instrumentos)" else "4-Track MIDI Arranger Studio (18 Instruments)",
+            subtitle = "${arrangement.title} • ${arrangement.bpm} BPM • ${arrangement.keySignature}",
+            isEs = isEs,
+            darkBackdrop = true,
+            onDismiss = { isSequencerFullscreen = false },
+            testTagPrefix = "midi_sequencer_fullscreen",
+            topActions = {
+                FilledTonalButton(
+                    onClick = {
+                        if (seqState.isPlaying) {
+                            MidiSequencerEngine.stop()
+                        } else {
+                            MidiSequencerEngine.play(arrangement)
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (seqState.isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (seqState.isPlaying) (if (isEs) "Detener" else "Stop") else (if (isEs) "Tocar" else "Play"))
+                }
+            }
+        ) { _, _ ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    arrangement.tracks.forEachIndexed { idx, trk ->
+                        FilterChip(
+                            selected = idx == safeTrackIdx,
+                            onClick = { selectedTrackIndex = idx },
+                            label = { Text("${idx + 1}: ${if (isEs) trk.role.labelEs else trk.role.labelEn}") }
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (m in 0 until totalMeasures) {
+                        FilterChip(
+                            selected = m == safeMeasure,
+                            onClick = { selectedMeasure = m },
+                            label = { Text("M${m + 1}") }
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = "${arrangement.bpm} BPM",
+                        color = CandleGoldGlow,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                // Full-width horizontal scrollable 16-step piano roll grid for active track
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    pitchRows.forEach { row ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = row.label,
+                                color = CandleGoldGlow,
+                                fontFamily = FontFamily.Monospace,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.width(34.dp)
+                            )
+                            for (step in measureStartStep until measureEndExclusive) {
+                                val currentMidi = activeTrack.steps.getOrElse(step) { 0 }
+                                val isActive = currentMidi == row.midi
+                                val isPlayhead = seqState.isPlaying && seqState.currentStep == step
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 36.dp, height = 32.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(
+                                            when {
+                                                isActive -> activeNoteAccent
+                                                isPlayhead -> Color(0xFF3A5B96)
+                                                step % 4 == 0 -> StudioCellBeat
+                                                else -> StudioCellIdle
+                                            }
+                                        )
+                                        .clickable {
+                                            updateActiveTrack { trk ->
+                                                val nextSteps = trk.steps.toMutableList()
+                                                while (nextSteps.size < arrangement.stepCount) nextSteps.add(0)
+                                                nextSteps[step] = if (nextSteps[step] == row.midi) 0 else row.midi
+                                                trk.copy(steps = nextSteps)
+                                            }
+                                            MidiSynthPlayer.playNote(row.midi, activeTrack.instrument)
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isActive) {
+                                        Text(
+                                            text = row.label,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = SanctuaryNavyDeep,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

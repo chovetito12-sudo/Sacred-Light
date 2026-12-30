@@ -71,6 +71,38 @@ object SacredLightReleaseChangelog {
         AppReleaseNote(
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            headlineEn = "Web v34.1 Full Feature Parity & Family Safety Upgrade (v34.0): Universal Fullscreen Mode & Portrait/Landscape Rotation across every media player & studio, 2,564+ Grand Sacred Art Archive (1,413+ Cleveland CC0 + Live Search), 61+ Ad-Free Family Cinema Films & Contextual Video Rails, 52 Real Choirs, Fullscreen Kids Art Studio, 8 Built-In 60fps Faith Arcade Games with Multi-Gamepad (1–4 BT/USB) & Strictly Moderated itch.io Portal (18+/violence/sexual/devils/demons/hell/profanity filtered; GameJolt removed), Real-Time Kindness Community Board (1 Thess 5:11), 1-Tap Offline Sanctuary Downloader & Printable 8.5×11 Bilingual QR Flyer!",
+            headlineEs = "¡Paridad Completa Web v34.1 y Seguridad Familiar (v34.0): Modo Pantalla Completa Universal y Rotación Vertical/Horizontal en toda la app, Gran Archivo de 2,564+ Obras Sagradas (1,413+ Cleveland CC0 + Buscador en Vivo), 61+ Películas Familiares sin Anuncios, 52 Coros Reales, Estudio de Arte Infantil Pantalla Completa, 8 Juegos Arcade de Fe a 60fps con Multi-Gamepad (1–4 BT/USB) y Portal itch.io Estrictamente Moderado (sin 18+/violencia/sexual/diablos/demonios/infierno/groserías y sin GameJolt), Tablón Comunitario de Bondad en Tiempo Real (1 Tes 5:11), Descargador Offline 1 Toque y Folleto Bilingüe 8.5×11 con QR!",
+            highlights = listOf(
+                ReleaseHighlightItem(
+                    titleEn = "Universal Fullscreen Mode, Landscape Rotation & 2,564+ Grand Sacred Art Museum",
+                    titleEs = "Pantalla Completa Universal, Rotación Horizontal y Gran Museo de 2,564+ Obras",
+                    detailEn = "Rotate freely between Portrait and Landscape across phones, tablets & foldables with compact landscape bars and Universal Fullscreen toggles on Videos, Choirs, Hymns Lyrics, MIDIs, 6-String Tabs, 4-Track Sequencer, Kids Sing-Alongs, Kids Arcade & Kids Art Studio. Explore 2,564+ public-domain artworks & relics (including 1,413+ Cleveland Museum of Art CC0 works + Live CC0 Search, 1×–5× zoom & auto-revolving story-matched banners).",
+                    detailEs = "Rota libremente entre vertical y horizontal con barras compactas y Pantalla Completa Universal en Videos, Coros, Letras de Himnos, MIDIs, Tablaturas de 6 Cuerdas, Secuenciador de 4 Pistas, Cantos, Arcade y Estudio de Arte Infantil. Explora 2,564+ obras y reliquias (incluyendo 1,413+ obras CC0 del Museo de Cleveland + búsqueda en vivo, zoom 1×–5× y banners automáticos)."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "61+ Ad-Free Family Cinema, 52 Real Choirs & Fullscreen Kids Art Studio",
+                    titleEs = "61+ Películas Familiares sin Anuncios, 52 Coros Reales y Estudio de Arte Infantil",
+                    detailEn = "Watch 61+ curated ad-free Bible cartoons, saints documentaries, concerts & homestead tutorials with multi-source mirrors (Internet Archive, Wikimedia & youtube-nocookie.com) plus contextual video rails across Stories, Music, Homeschool, Saints, Rosary & Earth. Listen to 52 real choir/symphony recordings with live alternate failover, and paint offline in the Fullscreen Kids Art Studio (6 brushes, 18 colors, 6 faith coloring templates, 16 stickers, Undo/Redo, PNG export & Community share).",
+                    detailEs = "Disfruta 61+ películas y caricaturas bíblicas sin anuncios, documentales de santos, conciertos y tutoriales con fuentes alternas y carriles contextuales. Escucha 52 coros y sinfonías reales con respaldo automático y pinta sin internet en el Estudio de Arte Infantil Pantalla Completa (6 pinceles, 18 colores, 6 plantillas, 16 stickers, Deshacer/Rehacer, PNG y compartir)."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "8 Built-In 60fps Faith Arcade Games, Multi-Gamepad (1–4) & Strictly Moderated itch.io Portal",
+                    titleEs = "8 Juegos Arcade de Fe a 60fps, Multi-Gamepad (1–4) y Portal itch.io Moderado",
+                    detailEn = "Play 8 brand-new offline 60fps Canvas Faith Arcade Games (Noah's Ark, David & Goliath, Jonah Ocean Swim, Good Shepherd, Star of Bethlehem, Daniel Starlight, Angels' 4-Lane Harp Rhythm Hero & St. Francis Bird Sanctuary) using Touch D-Pad/ABXY or 1–4 Bluetooth/USB Gamepads! Our optional browser games portal permanently removes GameJolt and strictly filters itch.io against 18+, sexual content, violence, horror, devils, demons, hell, occult & profanity.",
+                    detailEs = "Juega 8 nuevos Arcade Bíblicos a 60fps 100% sin conexión con cruceta táctil ABXY o 1–4 controles Bluetooth/USB (Xbox/PlayStation/Switch/Backbone). Nuestro portal de juegos web elimina GameJolt de forma permanente y filtra estrictamente itch.io contra contenido 18+, sexual, violencia, terror, diablos, demonios, infierno, ocultismo y lenguaje inapropiado."
+                ),
+                ReleaseHighlightItem(
+                    titleEn = "Real-Time Kindness Community Board, 1-Tap Offline Downloader & Printable 8.5×11 QR Flyer",
+                    titleEs = "Tablón de Bondad en Tiempo Real, Descargador Offline y Folleto Bilingüe 8.5×11 con QR",
+                    detailEn = "Share Kids Artwork, Prayers, Poems, Testimonies & Photos across Web + Android with our Kindness & Anti-Bullying Engine (10 bilingual cheer stickers, 1 Thess 5:11 coaching, email-free public names, Hide & Flag moderation). Plus 1-tap Offline Sanctuary audio caching and a Printable Bilingual 8.5×11 Promo Flyer with offline-generated QR codes in Studio Settings!",
+                    detailEs = "Comparte arte infantil, oraciones, poemas y testimonios entre Web y Android con nuestro Motor de Bondad y Anti-Acoso (10 stickers positivos, guía 1 Tes 5:11, nombres sin correo y reportes). Además, caché offline de coros en 1 toque y Folleto Promocional Bilingüe 8.5×11 imprimible con códigos QR offline en Ajustes de Estudio."
+                )
+            )
+        ),
+        AppReleaseNote(
+            versionCode = 33,
+            versionName = "33.0",
             headlineEn = "Whole-App Colorful Cartoony Kids Mode, Offline Kids Movies/Ebooks/Crafts & Complete Encyclopedia Sync (v33.0): Toggle Kids Mode to transform the ENTIRE app into a bright storybook-cartoon world with 12 Offline Animated Kids Movies, 12 Kids Mini-Ebooks, 12 Family Crafts, 16 Interactive Kids Quizzes, plus +218 more Saints/Martyrs/Blessed/Venerables, 18 Sacred Relics & Shrines, 24 Great Sacred Authors & Translators, 12 Bible Translation/Four-Senses Guides, and 28 Music Composer Dossiers + 72 Ukulele/Mandolin/Piano Chords!",
             headlineEs = "¡Modo Infantil Caricatura en Toda la App, Películas/Ebooks/Manualidades Offline y Enciclopedia Completa (v33.0): Activa el Modo Infantil para transformar TODA la app en un mundo colorido de caricatura con 12 Películas Animadas Offline, 12 Mini-Ebooks, 12 Manualidades Familiares, 16 Retos Interactivos, además de +218 Santos/Mártires/Beatos/Venerables, 18 Reliquias y Santuarios, 24 Grandes Autores y Traductores, 12 Guías de Traducción Bíblica y 28 Dossiers de Compositores + 72 Acordes de Ukelele/Mandolina/Piano!",
             highlights = listOf(

@@ -157,6 +157,7 @@ fun TreasuryScreen(
     onConsumeRequestedCommunitySubTab: () -> Unit = {},
     onSaveCommunityWritingToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit = { _, _, _, _ -> },
     onRequestSignIn: () -> Unit = {},
+    onOpenKidsArtStudio: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -177,7 +178,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 27)
+            selectedTab = requestedTab.coerceIn(0, 28)
             onConsumeRequestedTab()
         }
     }
@@ -327,6 +328,7 @@ fun TreasuryScreen(
                 val baseTabs = listOf(
                     TreasuryTabSpec(27, if (strings.isEs) "🎬 Cine, Quiz y Manualidades" else "🎬 Kids Movies, Quizzes & Crafts", "treasury_tab_kids_cinema", isKidsCartoonMode),
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${m.santoralSaintsCount})" else "Santoral (${m.santoralSaintsCount})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
+                    TreasuryTabSpec(28, if (strings.isEs) "🎬 Cine Familiar y Tutoriales (61+)" else "🎬 Family Cinema & Tutorials (61+)", "treasury_tab_family_cinema", true),
                     TreasuryTabSpec(26, if (strings.isEs) "✦ Reliquias, Autores y Acordes" else "✦ Relics, Authors & Chords", "treasury_tab_encyclopedia_v33", true),
                     TreasuryTabSpec(25, if (strings.isEs) "✦ Todas las Tradiciones (10)" else "✦ All Faiths Hub (10)", "treasury_tab_all_faiths_hub", true),
                     TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", !isKidsCartoonMode),
@@ -619,6 +621,15 @@ fun TreasuryScreen(
                                 onSpeak = onSpeak
                             )
                         }
+                        item(key = "rosary_video_rail") {
+                            com.example.ui.components.ContextualVideoRail(
+                                sectionTag = "rosary",
+                                titleEn = "Rosary & Prayer Films (Ad-Free)",
+                                titleEs = "Videos del Rosario y Oración (Sin Anuncios)",
+                                isEs = strings.isEs,
+                                kidsOnly = isKidsCartoonMode
+                            )
+                        }
                     }
 
                     9 -> {
@@ -811,6 +822,15 @@ fun TreasuryScreen(
                                 }
                             )
                         }
+                        item(key = "music_video_rail") {
+                            com.example.ui.components.ContextualVideoRail(
+                                sectionTag = "music",
+                                titleEn = "Sacred Concerts & Guitar Tutorials",
+                                titleEs = "Conciertos Sagrados y Tutoriales de Guitarra",
+                                isEs = strings.isEs,
+                                kidsOnly = isKidsCartoonMode
+                            )
+                        }
                     }
 
                     17 -> {
@@ -837,6 +857,15 @@ fun TreasuryScreen(
                                 initialViewMode = 2
                             )
                         }
+                        item(key = "saints_video_rail") {
+                            com.example.ui.components.ContextualVideoRail(
+                                sectionTag = "saints",
+                                titleEn = "Saints & Faith Documentaries",
+                                titleEs = "Documentales de Santos y Fe",
+                                isEs = strings.isEs,
+                                kidsOnly = isKidsCartoonMode
+                            )
+                        }
                     }
 
                     19 -> {
@@ -847,6 +876,15 @@ fun TreasuryScreen(
                                 onSpeak = onSpeak,
                                 onAskCompanion = onAskCompanion,
                                 onOpenDailyNews = { selectedTab = 20 }
+                            )
+                        }
+                        item(key = "earth_video_rail") {
+                            com.example.ui.components.ContextualVideoRail(
+                                sectionTag = "earth",
+                                titleEn = "Permaculture, Gardens & Earth-Care Tutorials",
+                                titleEs = "Tutoriales de Permacultura y Cuidado de la Tierra",
+                                isEs = strings.isEs,
+                                kidsOnly = isKidsCartoonMode
                             )
                         }
                     }
@@ -871,7 +909,8 @@ fun TreasuryScreen(
                                 onOpenMusicCreator = {
                                     musicInitialSubTab = 3
                                     selectedTab = 16
-                                }
+                                },
+                                onOpenKidsArtStudio = onOpenKidsArtStudio
                             )
                         }
                     }
@@ -883,6 +922,15 @@ fun TreasuryScreen(
                                 speakingId = speakingId,
                                 onSpeak = onSpeak,
                                 onAskCompanion = onAskCompanion
+                            )
+                        }
+                        item(key = "home_video_rail") {
+                            com.example.ui.components.ContextualVideoRail(
+                                sectionTag = "home",
+                                titleEn = "Practical Home, First Aid & Sewing Tutorials",
+                                titleEs = "Tutoriales Prácticos del Hogar, Primeros Auxilios y Costura",
+                                isEs = strings.isEs,
+                                kidsOnly = isKidsCartoonMode
                             )
                         }
                     }
@@ -952,6 +1000,15 @@ fun TreasuryScreen(
                                         onSpeak(active, "", OfflineKidsGardenData.juanDiegoVoice)
                                     }
                                 }
+                            )
+                        }
+                    }
+
+                    28 -> {
+                        item {
+                            com.example.ui.components.FamilyCinemaSection(
+                                isEs = strings.isEs,
+                                kidsOnly = isKidsCartoonMode
                             )
                         }
                     }

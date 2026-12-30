@@ -553,6 +553,7 @@ private fun AuthenticatedSacredLightShell(
     val isKidsCartoon = prefs.kidsMode || prefs.kidsOnlyMode
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
+        val isShortLandscape = maxHeight < 480.dp && maxWidth > maxHeight
 
         if (isKidsCartoon) {
             androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
@@ -591,17 +592,18 @@ private fun AuthenticatedSacredLightShell(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
+                    expandedHeight = if (isShortLandscape) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                     title = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(if (isShortLandscape) 6.dp else 10.dp)
                         ) {
                             Surface(
                                 shape = CircleShape,
                                 color = Color.White,
                                 border = BorderStroke(1.5.dp, CandleGoldBright),
                                 shadowElevation = 2.dp,
-                                modifier = Modifier.size(38.dp)
+                                modifier = Modifier.size(if (isShortLandscape) 30.dp else 38.dp)
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.img_app_icon_fg_1798035479590),
@@ -615,25 +617,27 @@ private fun AuthenticatedSacredLightShell(
                             Column {
                                 Text(
                                     text = if (isKidsCartoon) "✨ ${strings.appName} Kids" else strings.appName,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = if (isShortLandscape) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isKidsCartoon) Color(0xFF241E4E) else MaterialTheme.colorScheme.onBackground,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Text(
-                                    text = when {
-                                        prefs.kidsOnlyMode -> if (strings.isEs) "🌈 v${BuildConfig.VERSION_NAME} • Aventura Niños" else "🌈 v${BuildConfig.VERSION_NAME} • Kids Adventure"
-                                        prefs.kidsMode -> if (strings.isEs) "🎨 v${BuildConfig.VERSION_NAME} • Modo Caricatura" else "🎨 v${BuildConfig.VERSION_NAME} • Kids Cartoon Mode"
-                                        else -> "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (isKidsCartoon) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isKidsCartoon) Color(0xFFFF5E7E) else MaterialTheme.colorScheme.secondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.testTag("topbar_version_label")
-                                )
+                                if (!isShortLandscape) {
+                                    Text(
+                                        text = when {
+                                            prefs.kidsOnlyMode -> if (strings.isEs) "🌈 v${BuildConfig.VERSION_NAME} • Aventura Niños" else "🌈 v${BuildConfig.VERSION_NAME} • Kids Adventure"
+                                            prefs.kidsMode -> if (strings.isEs) "🎨 v${BuildConfig.VERSION_NAME} • Modo Caricatura" else "🎨 v${BuildConfig.VERSION_NAME} • Kids Cartoon Mode"
+                                            else -> "v${BuildConfig.VERSION_NAME} • ${prefs.activeTranslation.shortCode}"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (isKidsCartoon) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isKidsCartoon) Color(0xFFFF5E7E) else MaterialTheme.colorScheme.secondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.testTag("topbar_version_label")
+                                    )
+                                }
                             }
                         }
                     },
@@ -1108,6 +1112,10 @@ private fun AuthenticatedSacredLightShell(
                                 )
                             },
                             onRequestSignIn = onRequestSignIn,
+                            onOpenKidsArtStudio = {
+                                requestedKidsTab = 8
+                                currentDestination = SacredDestination.KIDS
+                            },
                             modifier = Modifier.fillMaxSize()
                         )
 
@@ -1151,6 +1159,7 @@ private fun AuthenticatedSacredLightShell(
                                 )
                             },
                             onOpenStudio = { showStudioSheet = true },
+                            onRequestSignIn = onRequestSignIn,
                             modifier = Modifier.fillMaxSize()
                         )
 

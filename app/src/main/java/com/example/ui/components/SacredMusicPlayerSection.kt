@@ -564,20 +564,58 @@ fun SacredMusicSanctuarySection(
             }
         }
 
+        // Complete 52 Real Choir, Chant, Symphony & Organ MP3 Deck with Multi-Source Failover & Fullscreen
+        RealChoirs52DeckCard(isEs = isEs)
+
+        var fullscreenLyricsHymn by remember { mutableStateOf<com.example.data.offline.PublicSacredMusicEntry?>(null) }
+
+        val allHymns70 = remember(context) {
+            val base = OfflineSacredMusicLibraryData.publicAccessHymns
+            val baseIds = base.map { it.id }.toSet()
+            val extra = com.example.data.music.V34MusicCatalogLoader.loadHymns70(context)
+                .filter { it.id !in baseIds }
+                .map { h ->
+                    val catEnum = when {
+                        h.categoryEn.contains("Marian", true) -> SacredMusicCategory.MARIAN_DEVOTION
+                        h.categoryEn.contains("Chant", true) || h.categoryEn.contains("Mass", true) -> SacredMusicCategory.CATHOLIC_MASS_CHANT
+                        h.categoryEn.contains("Spanish", true) || h.categoryEs.contains("Español", true) -> SacredMusicCategory.SPANISH_SACRED_CANTICLES
+                        h.categoryEn.contains("Kids", true) -> SacredMusicCategory.KIDS_FAMILY_PRAISE
+                        h.categoryEn.contains("Radio", true) -> SacredMusicCategory.FREE_RADIO_STREAMS
+                        else -> SacredMusicCategory.CLASSIC_HYMNS
+                    }
+                    com.example.data.offline.PublicSacredMusicEntry(
+                        id = h.id,
+                        titleEn = h.titleEn,
+                        titleEs = h.titleEs,
+                        composerAndEra = h.composerAndEra,
+                        category = catEnum,
+                        categoryEn = h.categoryEn,
+                        categoryEs = h.categoryEs,
+                        reflectionEn = h.reflectionEn,
+                        reflectionEs = h.reflectionEs,
+                        offlineLyricExcerpt = h.fullLyrics,
+                        matchingOfflineTrack = SacredMusicTrack.MARIAN_LULLABY,
+                        publicAccessSource = h.publicAccessSource.ifBlank { "Sacred Light Archive" },
+                        publicAccessUrl = h.publicAccessUrl.ifBlank { "https://sacred-light.ai.studio/" }
+                    )
+                }
+            base + extra
+        }
+
         var selectedCategory by remember { mutableStateOf(SacredMusicCategory.ALL) }
-        val filteredMusic = remember(selectedCategory) {
+        val filteredMusic = remember(selectedCategory, allHymns70) {
             if (selectedCategory == SacredMusicCategory.ALL) {
-                OfflineSacredMusicLibraryData.publicAccessHymns
+                allHymns70
             } else {
-                OfflineSacredMusicLibraryData.publicAccessHymns.filter { it.category == selectedCategory }
+                allHymns70.filter { it.category == selectedCategory }
             }
         }
 
         Text(
             text = if (isEs) {
-                "Música Católica y Cristiana de Acceso Gratuito (${filteredMusic.size}/${OfflineSacredMusicLibraryData.publicAccessHymns.size})"
+                "Música Católica y Cristiana de Acceso Gratuito (${filteredMusic.size}/${allHymns70.size})"
             } else {
-                "Free-Access Catholic & Christian Music (${filteredMusic.size}/${OfflineSacredMusicLibraryData.publicAccessHymns.size})"
+                "Free-Access Catholic & Christian Music (${filteredMusic.size}/${allHymns70.size})"
             },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground
@@ -699,13 +737,24 @@ fun SacredMusicSanctuarySection(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "“${entry.offlineLyricExcerpt}”",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontStyle = FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            modifier = Modifier.padding(10.dp)
-                        )
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "“${entry.offlineLyricExcerpt}”",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            FullscreenActionChip(
+                                isEs = isEs,
+                                onClick = { fullscreenLyricsHymn = entry },
+                                labelEn = "Fullscreen Lyrics Stage",
+                                labelEs = "Letra en Pantalla Completa",
+                                testTag = "hymn_fullscreen_lyrics_${entry.id}"
+                            )
+                        }
                     }
 
                     androidx.compose.material3.TextButton(
@@ -991,6 +1040,27 @@ fun SacredMusicSanctuarySection(
                     }
                 }
             }
+        }
+        fullscreenLyricsHymn?.let { h ->
+            val hPlaying = (isPlaying && activeTrack == h.matchingOfflineTrack) ||
+                (isPlayingRealAudio && playingRealHymnId == h.id)
+            FullscreenLyricsStageDialog(
+                title = if (isEs) h.titleEs else h.titleEn,
+                subtitle = h.composerAndEra,
+                lyrics = h.offlineLyricExcerpt,
+                reflection = if (isEs) h.reflectionEs else h.reflectionEn,
+                isEs = isEs,
+                isPlaying = hPlaying,
+                onTogglePlay = {
+                    if (hPlaying) {
+                        SacredMusicEngine.stop()
+                        OfflineRealMusicAudioRepository.stopRealAudio()
+                    } else {
+                        SacredMusicEngine.toggleTrack(h.matchingOfflineTrack)
+                    }
+                },
+                onDismiss = { fullscreenLyricsHymn = null }
+            )
         }
     }
 }

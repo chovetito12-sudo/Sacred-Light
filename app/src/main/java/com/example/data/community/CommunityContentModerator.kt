@@ -389,4 +389,217 @@ object CommunityContentModerator {
         }
         return ModerationResult(allowed = true)
     }
+
+    // --- V34.1 BILINGUAL KINDNESS, ANTI-BULLYING & KIDS ART MODERATION ENGINE ---
+
+    data class KindnessCheerSticker(
+        val id: String,
+        val emoji: String,
+        val labelEn: String,
+        val labelEs: String
+    )
+
+    val cheerStickers: List<KindnessCheerSticker> = listOf(
+        KindnessCheerSticker("pray", "🙏", "Praying for you!", "¡Orando por ti!"),
+        KindnessCheerSticker("art", "🎨", "Beautiful artwork!", "¡Hermosa obra de arte!"),
+        KindnessCheerSticker("music", "🎵", "Love your music!", "¡Me encanta tu música!"),
+        KindnessCheerSticker("bless", "✨", "God bless you!", "¡Dios te bendiga!"),
+        KindnessCheerSticker("creative", "💛", "You are so creative!", "¡Eres muy creativo!"),
+        KindnessCheerSticker("smile", "🌟", "This made me smile!", "¡Esto me hizo sonreír!"),
+        KindnessCheerSticker("peace", "🕊️", "Peace and joy to you!", "¡Paz y alegría para ti!"),
+        KindnessCheerSticker("amazing", "👏", "Amazing job, keep creating!", "¡Excelente trabajo, sigue creando!"),
+        KindnessCheerSticker("colors", "🌈", "What lovely colors!", "¡Qué colores tan lindos!"),
+        KindnessCheerSticker("thanks", "💖", "Thank you for sharing!", "¡Gracias por compartir!")
+    )
+
+    val kindWordStarterChipsEn: List<String> = listOf(
+        "Thank you for sharing this gift!",
+        "Your creativity brings so much joy!",
+        "Praying blessings over you and your family!",
+        "Such bright, joyful colors — keep creating!"
+    )
+
+    val kindWordStarterChipsEs: List<String> = listOf(
+        "¡Gracias por compartir este hermoso regalo!",
+        "¡Tu creatividad trae mucha alegría!",
+        "¡Orando bendiciones para ti y tu familia!",
+        "¡Qué colores tan alegres, sigue creando!"
+    )
+
+    private val kindnessAntiBullyingTerms: Set<String> = setOf(
+        // Insults, teasing, bullying & harsh critiques (EN)
+        "ugly", "stupid", "dumb", "idiot", "moron", "loser", "trash", "garbage", "sucks",
+        "cringe", "weirdo", "freak", "pathetic", "horrible", "awful", "terrible", "worst",
+        "boring", "messy", "sloppy", "lazy", "hate this", "i hate you", "shut up", "go away",
+        "cant draw", "can t draw", "cant sing", "can t sing", "looks bad", "sounds bad",
+        "out of tune", "off key", "dont like", "don t like", "no talent", "you suck", "lame",
+        "disgusting", "gross", "annoying", "dumbest", "ugliest", "crybaby", "dummy", "jerk",
+        // Insults, teasing & harsh critiques (ES)
+        "feo", "fea", "feisimo", "tonto", "tonta", "estupido", "estupida", "idiota", "perdedor",
+        "basura", "ridiculo", "ridicula", "horrible", "pesimo", "aburrido", "que feo", "que fea",
+        "no me gusta", "esta mal", "suena mal", "no sabes dibujar", "no sabes cantar", "callate",
+        "te odio", "que asco", "inutil", "bobo", "boba", "torpe", "desastre",
+        // Dark/demonic terms unsuitable for kids board
+        "devil", "demon", "demons", "satan", "satanic", "hell", "lucifer", "diablo", "demonio", "infierno"
+    )
+
+    private val strangerDangerPiiRegex = Regex(
+        "(@[a-zA-Z0-9_]{2,}|snapchat|tiktok|instagram|discord|whatsapp|telegram|dm me|text me|call me|my address|where do you live|my school is|mi direccion|donde vives|mandame mensaje|mi telefono)",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun normalizeKindness(raw: String): String {
+        val base = raw.lowercase()
+            .replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')
+            .replace('ñ', 'n').replace('ü', 'u')
+            .replace('0', 'o').replace('1', 'i').replace('3', 'e').replace('4', 'a')
+            .replace('5', 's').replace('7', 't').replace('@', 'a').replace('$', 's')
+        // Collapse repeated elongated letters (e.g. "baaaad" -> "bad", "ugggly" -> "ugly")
+        return base.replace(Regex("(.)\\1{2,}"), "$1")
+    }
+
+    private fun collapseSpacedLetters(norm: String): String {
+        // Detects spaced-out teasing like "u g l y" or "d u m b"
+        return norm.replace(Regex("\\b([a-z])\\s+(?=[a-z]\\b)"), "$1")
+    }
+
+    private fun isShoutingAllCaps(raw: String): Boolean {
+        val letters = raw.filter { it.isLetter() }
+        return letters.length >= 14 && letters.all { it.isUpperCase() }
+    }
+
+    private fun containsUnkindOrBullyingLanguage(raw: String): Boolean {
+        if (containsBlockedTerm(raw)) return true
+        val norm = normalizeKindness(raw)
+        val unspaced = collapseSpacedLetters(norm)
+        val tokens = (norm.split(Regex("[^a-z]+")) + unspaced.split(Regex("[^a-z]+")))
+            .filter { it.isNotBlank() }
+            .toSet()
+        for (term in kindnessAntiBullyingTerms) {
+            if (' ' in term) {
+                if (norm.contains(term) || unspaced.contains(term)) return true
+            } else {
+                if (tokens.contains(term)) return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * Strips raw email addresses so user emails are never shown publicly on the Community Board.
+     */
+    fun sanitizePublicDisplayName(rawName: String?, isEs: Boolean = false): String {
+        val trimmed = rawName?.trim().orEmpty()
+        val fallback = if (isEs) "Amigo de Fe" else "Faith Friend"
+        if (trimmed.isBlank()) return fallback
+        if (trimmed.contains("@")) {
+            val prefix = trimmed.substringBefore("@").replace(Regex("[^a-zA-Z0-9 ]"), " ").trim()
+            return if (prefix.length >= 2) prefix.take(36) else fallback
+        }
+        return trimmed.take(48)
+    }
+
+    fun moderateKindnessText(rawText: String, maxChars: Int = 6000): ModerationResult {
+        val clean = rawText.trim()
+        if (clean.length > maxChars) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please keep your message under $maxChars characters.",
+                reasonEs = "Por favor mantén tu mensaje con menos de $maxChars caracteres."
+            )
+        }
+        if (phoneOrLinkRegex.containsMatchIn(clean) || strangerDangerPiiRegex.containsMatchIn(clean)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "To protect children and families, please do not share emails, phone numbers, links, addresses, or social media handles.",
+                reasonEs = "Para proteger a niños y familias, no compartas correos, teléfonos, enlaces, direcciones ni redes sociales."
+            )
+        }
+        if (isShoutingAllCaps(clean)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Let's use a gentle, welcoming tone instead of ALL CAPS. \"Encourage one another and build each other up.\" (1 Thessalonians 5:11)",
+                reasonEs = "Usemos un tono amable en lugar de TODO EN MAYÚSCULAS. «Anímense unos a otros y edifíquense mutuamente.» (1 Tesalonicenses 5:11)"
+            )
+        }
+        if (containsUnkindOrBullyingLanguage(clean)) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Let's use warm, uplifting words! Unkind critiques, teasing, or harsh words aren't allowed here. \"Encourage one another and build each other up.\" (1 Thessalonians 5:11)",
+                reasonEs = "¡Usemos palabras amables y llenas de cariño! Aquí no se permiten burlas ni críticas hirientes. «Anímense unos a otros y edifíquense mutuamente.» (1 Tesalonicenses 5:11)"
+            )
+        }
+        return ModerationResult(allowed = true)
+    }
+
+    fun moderateKidsArtworkPost(
+        title: String,
+        caption: String,
+        artistNickname: String
+    ): ModerationResult {
+        val cleanTitle = title.trim()
+        val cleanCaption = caption.trim()
+        val cleanNick = artistNickname.trim()
+        if (cleanTitle.length < 2 || cleanTitle.length > 160) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please give your artwork a fun title (2 to 160 characters).",
+                reasonEs = "Por favor escribe un título bonito para tu dibujo (2 a 160 caracteres)."
+            )
+        }
+        if (cleanNick.contains("@")) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "For safety, please use a fun nickname instead of an email address.",
+                reasonEs = "Por seguridad, usa un apodo alegre en lugar de un correo electrónico."
+            )
+        }
+        val combined = "$cleanTitle $cleanCaption $cleanNick"
+        return moderateKindnessText(combined, maxChars = 1200)
+    }
+
+    fun moderateEncouragement(cheerId: String, note: String): ModerationResult {
+        if (cheerStickers.none { it.id == cheerId }) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please pick one of the positive cheer stickers first!",
+                reasonEs = "¡Por favor elige primero uno de los stickers de ánimo!"
+            )
+        }
+        val cleanNote = note.trim()
+        if (cleanNote.isEmpty()) return ModerationResult(allowed = true)
+        return moderateKindnessText(cleanNote, maxChars = 180)
+    }
+
+    fun moderateKindnessPost(
+        type: String,
+        title: String,
+        content: String,
+        authorName: String
+    ): ModerationResult {
+        if (type !in setOf("prayer", "testimony", "music", "kids-art")) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Unsupported community post category.",
+                reasonEs = "Categoría de publicación no válida."
+            )
+        }
+        val cleanTitle = title.trim()
+        val cleanContent = content.trim()
+        if (cleanTitle.length < 2 || cleanTitle.length > 160) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please add a title between 2 and 160 characters.",
+                reasonEs = "Por favor añade un título de 2 a 160 caracteres."
+            )
+        }
+        if (type != "kids-art" && cleanContent.length < 6) {
+            return ModerationResult(
+                allowed = false,
+                reasonEn = "Please share a warm message of at least 6 characters.",
+                reasonEs = "Por favor comparte un mensaje amable de al menos 6 caracteres."
+            )
+        }
+        return moderateKindnessText("$cleanTitle $cleanContent $authorName", maxChars = 6000)
+    }
 }

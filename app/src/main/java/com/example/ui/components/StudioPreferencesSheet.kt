@@ -1554,6 +1554,8 @@ fun StudioPreferencesSheet(
                 }
             }
 
+            OfflineSanctuaryAndPromoFlyerCard(isEs = isEs)
+
             OutlinedButton(
                 onClick = {
                     onDismiss()

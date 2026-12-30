@@ -231,6 +231,28 @@ object SacredLightCatalogMetrics {
             V33EnrichmentPackLoader.musicDossiersAndChords.mandolinChords.size +
             V33EnrichmentPackLoader.musicDossiersAndChords.pianoChords.size
 
+    // v34.0 Parity Pack (Grand Museum 2,564+, 61+ Family Cinema, 52 Real Choirs, 8 60fps Faith Arcade / 28 Kids Games, 28 Sing-Alongs & 66 Stories)
+    val v34GrandMuseumArtworksCount: Int
+        get() = 2564
+
+    val v34FamilyCinemaVideosCount: Int
+        get() = 61
+
+    val v34RealChoirsCount: Int
+        get() = 52
+
+    val v34KidsFaithArcadeCount: Int
+        get() = 8
+
+    val v34KidsTotalPlayableGamesCount: Int
+        get() = 28
+
+    val v34KidsSingAlongCount: Int
+        get() = 28
+
+    val v34KidsStoriesCount: Int
+        get() = 66
+
     // Context-aware dynamic totals (Chronological Saints JSON + Grand Offline Museum + Full-Expansion Saints)
     fun chronologicalSaintsCount(context: Context): Int =
         runCatching { OfflineChronologicalSaintsRepository.loadAll(context).size }

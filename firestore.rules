@@ -18,6 +18,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'chovetito12@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -285,6 +292,82 @@ service cloud.firestore {
              isValidTimestamp(data.updatedAt);
     }
 
+    // --- V34.1 REAL-TIME WEB+ANDROID COMMUNITY POSTS, CHEERS & REPORTS ---
+
+    function isValidCommunityBoardPost(data, postId) {
+      return data.id is string &&
+             data.id == postId &&
+             data.authorId is string &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 80 &&
+             data.type is string &&
+             data.type in ['prayer', 'testimony', 'music', 'kids-art'] &&
+             data.title is string &&
+             data.title.size() >= 2 &&
+             data.title.size() <= 160 &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 6000 &&
+             data.moderationStatus == 'approved' &&
+             data.ageGroup is string &&
+             data.ageGroup in ['family', 'kids'] &&
+             data.amenCount is int &&
+             data.amenCount == 0 &&
+             data.encouragementCount is int &&
+             data.encouragementCount == 0 &&
+             data.visibility == 'public' &&
+             (!('scriptureRef' in data) || (data.scriptureRef is string && data.scriptureRef.size() <= 120)) &&
+             (!('musicSummary' in data) || (data.musicSummary is string && data.musicSummary.size() <= 240)) &&
+             (!('artworkDataUrl' in data) || (data.artworkDataUrl is string && data.artworkDataUrl.size() <= 180000)) &&
+             (!('artworkSummary' in data) || (data.artworkSummary is string && data.artworkSummary.size() <= 160)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPostAmen(data, postId, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.postId is string &&
+             data.postId == postId &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPostEncouragement(data, postId, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.postId is string &&
+             data.postId == postId &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 48 &&
+             data.cheerId is string &&
+             data.cheerId in ['pray', 'art', 'music', 'bless', 'creative', 'smile', 'peace', 'amazing', 'colors', 'thanks'] &&
+             data.message is string &&
+             data.message.size() <= 180 &&
+             data.moderationStatus == 'approved' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommunityReport(data, reportId) {
+      return data.id is string &&
+             data.id == reportId &&
+             data.reporterId is string &&
+             data.reporterId == request.auth.uid &&
+             data.postId is string &&
+             isValidId(data.postId) &&
+             data.targetType == 'post' &&
+             data.reason is string &&
+             data.reason.size() >= 1 &&
+             data.reason.size() <= 240 &&
+             data.status == 'pending' &&
+             isValidTimestamp(data.createdAt);
+    }
+
     // --- USER-SCOPED SUBCOLLECTIONS ---
 
     match /users/{userId}/journalEntries/{entryId} {
@@ -509,6 +592,117 @@ service cloud.firestore {
 
         allow delete: if isOwner(voterId) && isValidId(writingId) && isValidId(voterId);
       }
+    }
+
+    // --- V34.1 UNIFIED KINDNESS & KIDS ART COMMUNITY BOARD (WEB + ANDROID PARITY) ---
+
+    match /communityPosts/{postId} {
+      allow list: if isSignedIn() &&
+                     existing().visibility == 'public' &&
+                     existing().moderationStatus == 'approved';
+      allow get: if isSignedIn() &&
+                    isValidId(postId) &&
+                    existing().visibility == 'public' &&
+                    existing().moderationStatus == 'approved';
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().keys().hasAll([
+                         'id', 'authorId', 'authorName', 'type', 'title', 'content',
+                         'moderationStatus', 'ageGroup', 'amenCount', 'encouragementCount',
+                         'visibility', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'id', 'authorId', 'authorName', 'type', 'title', 'content',
+                         'moderationStatus', 'ageGroup', 'amenCount', 'encouragementCount',
+                         'visibility', 'scriptureRef', 'musicSummary', 'musicPayload',
+                         'artworkDataUrl', 'artworkSummary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCommunityBoardPost(incoming(), postId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       existing().visibility == 'public' &&
+                       existing().moderationStatus == 'approved' &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['amenCount', 'updatedAt']) &&
+                           incoming().amenCount is int &&
+                           incoming().amenCount == existing().amenCount + 1 &&
+                           existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/amens/$(request.auth.uid))
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['encouragementCount', 'updatedAt']) &&
+                           incoming().encouragementCount is int &&
+                           incoming().encouragementCount == existing().encouragementCount + 1 &&
+                           existsAfter(/databases/$(database)/documents/communityPosts/$(postId)/encouragements/$(request.auth.uid))
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(postId) &&
+                       (existing().authorId == request.auth.uid || isAdmin());
+
+      match /amens/{userId} {
+        allow list: if isSignedIn() && isValidId(postId);
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(postId) &&
+                         isValidId(userId) &&
+                         incoming().keys().hasAll(['userId', 'postId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'postId', 'createdAt']) &&
+                         isValidPostAmen(incoming(), postId, userId);
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(postId) && isValidId(userId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /encouragements/{userId} {
+        allow list: if isSignedIn() &&
+                       isValidId(postId) &&
+                       existing().moderationStatus == 'approved';
+        allow get: if isSignedIn() &&
+                      isValidId(postId) &&
+                      isValidId(userId) &&
+                      existing().moderationStatus == 'approved';
+
+        allow create, update: if isOwner(userId) &&
+                                 isValidId(postId) &&
+                                 isValidId(userId) &&
+                                 incoming().keys().hasAll([
+                                   'userId', 'postId', 'authorName', 'cheerId',
+                                   'message', 'moderationStatus', 'createdAt', 'updatedAt'
+                                 ]) &&
+                                 incoming().keys().hasOnly([
+                                   'userId', 'postId', 'authorName', 'cheerId',
+                                   'message', 'moderationStatus', 'createdAt', 'updatedAt'
+                                 ]) &&
+                                 isValidPostEncouragement(incoming(), postId, userId);
+
+        allow delete: if isSignedIn() &&
+                         isValidId(postId) &&
+                         isValidId(userId) &&
+                         (
+                           isOwner(userId) ||
+                           get(/databases/$(database)/documents/communityPosts/$(postId)).data.authorId == request.auth.uid ||
+                           isAdmin()
+                         );
+      }
+    }
+
+    match /communityReports/{reportId} {
+      allow list: if isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().reporterId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().keys().hasAll(['id', 'reporterId', 'postId', 'targetType', 'reason', 'status', 'createdAt']) &&
+                       incoming().keys().hasOnly(['id', 'reporterId', 'postId', 'targetType', 'reason', 'status', 'createdAt']) &&
+                       isValidCommunityReport(incoming(), reportId);
+
+      allow update, delete: if isAdmin();
     }
   }
 }

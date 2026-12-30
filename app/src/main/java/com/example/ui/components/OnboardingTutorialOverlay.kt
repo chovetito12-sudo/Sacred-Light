@@ -676,6 +676,26 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     }
 
     FeatureHighlightCard(
+        icon = Icons.Rounded.VideogameAsset,
+        title = if (isEs) "NUEVO v34.0: Pantalla Completa Universal, 2,564+ Obras, 61+ Videos Familiares, 52 Coros, Arte Infantil y 8 Arcade 60fps" else "NEW v34.0: Universal Fullscreen, 2,564+ Artworks, 61+ Family Cinema, 52 Choirs, Kids Art Studio & 8 60fps Arcade Games",
+        body = if (isEs) {
+            "Rota libremente en vertical u horizontal y abre Pantalla Completa en Videos, Coros, Letras, Tablaturas, Secuenciador, Cantos, Arcade y el NUEVO Estudio de Arte Infantil Offline (6 pinceles, 18 colores, 6 plantillas, 16 stickers, PNG y compartir). Explora 2,564+ obras del Gran Museo (1,413+ Cleveland CC0 + buscador en vivo), 61+ videos de Cine Familiar sin anuncios, 52 coros reales, 66 cuentos infantiles, 28 cantos y 8 juegos Arcade de Fe a 60fps con cruceta táctil o 1–4 controles Bluetooth/USB—más un portal de juegos itch.io estrictamente moderado (sin contenido 18+, violencia, diablos/demonios/infierno ni GameJolt)."
+        } else {
+            "Rotate freely between Portrait & Landscape and open Universal Fullscreen on Videos, Choirs, Lyrics, 6-String Tabs, Sequencer, Sing-Alongs, Arcade & the NEW Offline Fullscreen Kids Art Studio (6 brushes, 18 colors, 6 coloring templates, 16 stickers, PNG export & share). Explore 2,564+ Grand Museum artworks (1,413+ Cleveland CC0 + live search), 61+ Ad-Free Family Cinema videos, 52 real choirs, 66 kids stories, 28 sing-alongs & 8 built-in 60fps Faith Arcade Games with Touch D-Pad/ABXY or 1–4 Bluetooth/USB Gamepads—plus a strictly moderated itch.io family portal (no 18+, violence, devils/demons/hell, profanity or GameJolt)."
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.CloudDone,
+        title = if (isEs) "Tablón de Bondad en Tiempo Real (Web + Android), Descargador Offline 1 Toque y Folleto QR" else "Real-Time Kindness Community Board (Web + Android), 1-Tap Offline Downloader & Printable QR Flyer",
+        body = if (isEs) {
+            "Comparte Arte Infantil, Oraciones, Poemas y Testimonios entre Web y Android con 10 Stickers de Ánimo Bilingües y Motor Anti-Acoso (1 Tes 5:11). En Ajustes de Estudio, descarga los 52 coros offline en 1 toque o imprime/guarda como PDF un Folleto Promocional Bilingüe 8.5×11 con códigos QR generados 100% sin conexión."
+        } else {
+            "Share Kids Artwork, Prayers, Poems & Testimonies across Web + Android with 10 Bilingual Positive Cheer Stickers and our Anti-Bullying Kindness Engine (1 Thess 5:11). Inside Studio Settings, tap once to cache all 52 real choirs offline or print/save a Bilingual 8.5×11 Promo Flyer with 100% offline-generated scannable QR codes!"
+        }
+    )
+
+    FeatureHighlightCard(
         icon = Icons.Rounded.Favorite,
         title = if (isEs) "Estudio de Oración Única IA, Chats al Diario, Comunidad ↔ Diario y ${m.familyHowToHandbooksCount} Manuales del Hogar" else "AI One-of-a-Kind Prayer Studio, Save AI Chats, Community ↔ Journal & ${m.familyHowToHandbooksCount} Home Handbooks",
         body = if (isEs) {

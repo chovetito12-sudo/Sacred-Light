@@ -612,6 +612,280 @@ class CommunityBoardRepository(context: Context) {
             amenRef.set(data).await()
         }
     }
+
+    // --- V34.1 REAL-TIME WEB+ANDROID PARITY: /communityPosts, /amens, /encouragements, /communityReports ---
+
+    fun observeCommunityPosts(): Flow<Result<List<CommunityBoardPost>>> = callbackFlow {
+        val reg = db.collection("communityPosts")
+            .whereEqualTo("visibility", "public")
+            .whereEqualTo("moderationStatus", "approved")
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(80)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observeCommunityPosts error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    CommunityBoardPost.fromDocument(doc)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun observePostEncouragements(postId: String): Flow<Result<List<CommunityPostEncouragement>>> = callbackFlow {
+        val reg = db.collection("communityPosts")
+            .document(postId)
+            .collection("encouragements")
+            .whereEqualTo("moderationStatus", "approved")
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .limit(60)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    Log.e("CommunityRepo", "observePostEncouragements error: ${err.message}", err)
+                    trySend(Result.failure(err))
+                    return@addSnapshotListener
+                }
+                val list = snap?.documents?.mapNotNull { doc ->
+                    CommunityPostEncouragement.fromDocument(doc)
+                } ?: emptyList()
+                trySend(Result.success(list))
+            }
+        awaitClose { reg.remove() }
+    }
+
+    suspend fun publishCommunityPost(
+        type: String,
+        title: String,
+        content: String,
+        artistNickname: String = "",
+        artworkDataUrl: String? = null,
+        artworkSummary: String? = null,
+        scriptureRef: String? = null,
+        ageGroup: String = "family",
+        isEs: Boolean = false
+    ): Result<String> {
+        val displayAuthor = CommunityContentModerator.sanitizePublicDisplayName(
+            artistNickname.ifBlank { currentDisplayName() },
+            isEs = isEs
+        ).take(80)
+        val check = if (type == "kids-art") {
+            CommunityContentModerator.moderateKidsArtworkPost(title, content, displayAuthor)
+        } else {
+            CommunityContentModerator.moderateKindnessPost(type, title, content, displayAuthor)
+        }
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        if (artworkDataUrl != null && artworkDataUrl.length > 180_000) {
+            return Result.failure(IllegalArgumentException(if (isEs) "La imagen es demasiado grande." else "Artwork image exceeds size limit."))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val postId = "post_${UUID.randomUUID().toString().replace("-", "").take(18)}"
+            val safeAgeGroup = if (ageGroup == "kids") "kids" else "family"
+            val data = hashMapOf<String, Any>(
+                "id" to postId,
+                "authorId" to uid,
+                "authorName" to displayAuthor,
+                "type" to type,
+                "title" to title.trim().take(160),
+                "content" to content.trim().ifBlank { title.trim() }.take(6000),
+                "moderationStatus" to "approved",
+                "ageGroup" to safeAgeGroup,
+                "amenCount" to 0,
+                "encouragementCount" to 0,
+                "visibility" to "public",
+                "createdAt" to FieldValue.serverTimestamp(),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            scriptureRef?.trim()?.takeIf { it.isNotBlank() }?.let {
+                data["scriptureRef"] = it.take(120)
+            }
+            artworkDataUrl?.takeIf { it.isNotBlank() }?.let {
+                data["artworkDataUrl"] = it
+            }
+            artworkSummary?.trim()?.takeIf { it.isNotBlank() }?.let {
+                data["artworkSummary"] = it.take(160)
+            }
+            db.collection("communityPosts").document(postId).set(data).await()
+            postId
+        }
+    }
+
+    suspend fun prayAmenOnPost(postId: String): Result<Unit> = runCatching {
+        val uid = requireUid()
+        val postRef = db.collection("communityPosts").document(postId)
+        val amenRef = postRef.collection("amens").document(uid)
+        val existingAmen = runCatching { amenRef.get().await() }.getOrNull()
+        if (existingAmen != null && existingAmen.exists()) {
+            return@runCatching
+        }
+        val batch = db.batch()
+        batch.set(
+            amenRef,
+            hashMapOf<String, Any>(
+                "userId" to uid,
+                "postId" to postId,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+        )
+        batch.update(
+            postRef,
+            mapOf(
+                "amenCount" to FieldValue.increment(1),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+        )
+        batch.commit().await()
+    }
+
+    suspend fun sendPostEncouragement(
+        postId: String,
+        cheerId: String,
+        message: String,
+        isEs: Boolean
+    ): Result<Unit> {
+        val check = CommunityContentModerator.moderateEncouragement(cheerId, message)
+        if (!check.allowed) {
+            return Result.failure(IllegalArgumentException(if (isEs) check.reasonEs else check.reasonEn))
+        }
+        return runCatching {
+            val uid = requireUid()
+            val postRef = db.collection("communityPosts").document(postId)
+            val encRef = postRef.collection("encouragements").document(uid)
+            val existed = runCatching { encRef.get().await().exists() }.getOrDefault(false)
+            val authorName = CommunityContentModerator.sanitizePublicDisplayName(currentDisplayName(), isEs).take(48)
+            val payload = hashMapOf<String, Any>(
+                "userId" to uid,
+                "postId" to postId,
+                "authorName" to authorName,
+                "cheerId" to cheerId,
+                "message" to message.trim().take(180),
+                "moderationStatus" to "approved",
+                "createdAt" to FieldValue.serverTimestamp(),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (existed) {
+                encRef.set(payload).await()
+            } else {
+                val batch = db.batch()
+                batch.set(encRef, payload)
+                batch.update(
+                    postRef,
+                    mapOf(
+                        "encouragementCount" to FieldValue.increment(1),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                batch.commit().await()
+            }
+        }
+    }
+
+    suspend fun deletePostEncouragement(postId: String, targetUserId: String): Result<Unit> = runCatching {
+        requireUid()
+        db.collection("communityPosts")
+            .document(postId)
+            .collection("encouragements")
+            .document(targetUserId)
+            .delete()
+            .await()
+    }
+
+    suspend fun deleteCommunityPost(postId: String): Result<Unit> = runCatching {
+        requireUid()
+        db.collection("communityPosts").document(postId).delete().await()
+    }
+
+    suspend fun reportCommunityPost(postId: String, reason: String): Result<String> = runCatching {
+        val uid = requireUid()
+        val reportId = "rep_${UUID.randomUUID().toString().replace("-", "").take(18)}"
+        val data = hashMapOf<String, Any>(
+            "id" to reportId,
+            "reporterId" to uid,
+            "postId" to postId,
+            "targetType" to "post",
+            "reason" to reason.trim().ifBlank { "Flagged for Kindness Review" }.take(240),
+            "status" to "pending",
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        db.collection("communityReports").document(reportId).set(data).await()
+        reportId
+    }
+}
+
+/**
+ * Manually parsed from DocumentSnapshot (NO @DocumentId) so Web v34.1 documents containing
+ * an explicit "id" field never collide with CustomClassMapper!
+ */
+data class CommunityBoardPost(
+    val id: String,
+    val authorId: String,
+    val authorName: String,
+    val type: String, // "prayer" | "testimony" | "music" | "kids-art"
+    val title: String,
+    val content: String,
+    val moderationStatus: String,
+    val ageGroup: String,
+    val amenCount: Int,
+    val encouragementCount: Int,
+    val visibility: String,
+    val scriptureRef: String = "",
+    val artworkDataUrl: String? = null,
+    val artworkSummary: String = "",
+    val createdAt: Timestamp? = null
+) {
+    companion object {
+        fun fromDocument(doc: DocumentSnapshot): CommunityBoardPost? {
+            if (!doc.exists()) return null
+            val title = doc.getString("title").orEmpty()
+            val content = doc.getString("content").orEmpty()
+            if (title.isBlank() && content.isBlank()) return null
+            return CommunityBoardPost(
+                id = doc.id,
+                authorId = doc.getString("authorId").orEmpty(),
+                authorName = CommunityContentModerator.sanitizePublicDisplayName(doc.getString("authorName")),
+                type = doc.getString("type") ?: "prayer",
+                title = title,
+                content = content,
+                moderationStatus = doc.getString("moderationStatus") ?: "approved",
+                ageGroup = doc.getString("ageGroup") ?: "family",
+                amenCount = (doc.getLong("amenCount") ?: 0L).toInt().coerceAtLeast(0),
+                encouragementCount = (doc.getLong("encouragementCount") ?: 0L).toInt().coerceAtLeast(0),
+                visibility = doc.getString("visibility") ?: "public",
+                scriptureRef = doc.getString("scriptureRef").orEmpty(),
+                artworkDataUrl = doc.getString("artworkDataUrl"),
+                artworkSummary = doc.getString("artworkSummary").orEmpty(),
+                createdAt = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            )
+        }
+    }
+}
+
+data class CommunityPostEncouragement(
+    val userId: String,
+    val postId: String,
+    val authorName: String,
+    val cheerId: String,
+    val message: String,
+    val createdAt: Timestamp? = null
+) {
+    companion object {
+        fun fromDocument(doc: DocumentSnapshot): CommunityPostEncouragement? {
+            if (!doc.exists()) return null
+            return CommunityPostEncouragement(
+                userId = doc.getString("userId") ?: doc.id,
+                postId = doc.getString("postId").orEmpty(),
+                authorName = CommunityContentModerator.sanitizePublicDisplayName(doc.getString("authorName")),
+                cheerId = doc.getString("cheerId") ?: "bless",
+                message = doc.getString("message").orEmpty(),
+                createdAt = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            )
+        }
+    }
 }
 
 enum class SuggestionCategory(

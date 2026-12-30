@@ -734,5 +734,156 @@ test("Community prayers & writings enforce auth, moderationPassed=true, valid wr
   await assertSucceeds(aliceDb.collection("communityWritings").doc("wrt_1").delete());
 });
 
+// --- V34.1 UNIFIED KINDNESS & KIDS ART COMMUNITY POSTS, CHEERS & REPORTS ---
+
+test("CommunityPosts enforce Web+Android parity schema, atomic Amen/Encouragement counters, author/parent delete, and strict report privacy", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const adminDb = testEnv
+    .authenticatedContext("admin_uid_1", {
+      email: "chovetito12@gmail.com",
+      email_verified: true,
+    })
+    .firestore();
+  const now = new Date(Date.now() - 1000);
+
+  const validKidsArt = {
+    id: "post_art_1",
+    authorId: ALICE_UID,
+    authorName: "Little Artist Maya",
+    type: "kids-art",
+    title: "Noah's Rainbow Ark",
+    content: "Painted with stained-glass symmetry!",
+    moderationStatus: "approved",
+    ageGroup: "kids",
+    amenCount: 0,
+    encouragementCount: 0,
+    visibility: "public",
+    artworkDataUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+    artworkSummary: "Marker • 8x Kaleidoscope",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  // Unauthenticated read/write denied
+  await assertFails(
+    unauthDb
+      .collection("communityPosts")
+      .where("visibility", "==", "public")
+      .where("moderationStatus", "==", "approved")
+      .get()
+  );
+  await assertFails(
+    unauthDb.collection("communityPosts").doc("post_art_1").set(validKidsArt)
+  );
+
+  // Reject oversized artwork (> 180,000 chars) or non-zero starting counters
+  await assertFails(
+    aliceDb.collection("communityPosts").doc("post_big").set({
+      ...validKidsArt,
+      id: "post_big",
+      amenCount: 99,
+    })
+  );
+
+  // Valid kids-art publish succeeds
+  await assertSucceeds(
+    aliceDb.collection("communityPosts").doc("post_art_1").set(validKidsArt)
+  );
+
+  // Bob reads public approved posts matching Kotlin observeCommunityPosts()
+  await assertSucceeds(
+    bobDb
+      .collection("communityPosts")
+      .where("visibility", "==", "public")
+      .where("moderationStatus", "==", "approved")
+      .orderBy("createdAt", "desc")
+      .get()
+  );
+
+  // Bob CANNOT arbitrarily mutate title or jump amenCount without atomic amen doc
+  await assertFails(
+    bobDb.collection("communityPosts").doc("post_art_1").update({
+      title: "Tampered",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+  await assertFails(
+    bobDb.collection("communityPosts").doc("post_art_1").update({
+      amenCount: 1,
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Atomic batch Amen succeeds
+  const amenBatch = bobDb.batch();
+  amenBatch.set(
+    bobDb.collection("communityPosts").doc("post_art_1").collection("amens").doc(BOB_UID),
+    { userId: BOB_UID, postId: "post_art_1", createdAt: now }
+  );
+  amenBatch.update(bobDb.collection("communityPosts").doc("post_art_1"), {
+    amenCount: 1,
+    updatedAt: new Date(Date.now() - 400),
+  });
+  await assertSucceeds(amenBatch.commit());
+
+  // Atomic batch Encouragement (cheer sticker + kind note <= 180 chars) succeeds
+  const encBatch = bobDb.batch();
+  encBatch.set(
+    bobDb
+      .collection("communityPosts")
+      .doc("post_art_1")
+      .collection("encouragements")
+      .doc(BOB_UID),
+    {
+      userId: BOB_UID,
+      postId: "post_art_1",
+      authorName: "Brother Bob",
+      cheerId: "art",
+      message: "What joyful rainbow colors! Keep painting!",
+      moderationStatus: "approved",
+      createdAt: now,
+      updatedAt: now,
+    }
+  );
+  encBatch.update(bobDb.collection("communityPosts").doc("post_art_1"), {
+    encouragementCount: 1,
+    updatedAt: new Date(Date.now() - 300),
+  });
+  await assertSucceeds(encBatch.commit());
+
+  // Parent post author (Alice) can moderate & delete Bob's encouragement on her child's post
+  await assertSucceeds(
+    aliceDb
+      .collection("communityPosts")
+      .doc("post_art_1")
+      .collection("encouragements")
+      .doc(BOB_UID)
+      .delete()
+  );
+
+  // Bob submits a Kindness Report — readable ONLY by Bob and verified Admin, NOT by Alice
+  await assertSucceeds(
+    bobDb.collection("communityReports").doc("rep_1").set({
+      id: "rep_1",
+      reporterId: BOB_UID,
+      postId: "post_art_1",
+      targetType: "post",
+      reason: "Please review for kindness",
+      status: "pending",
+      createdAt: now,
+    })
+  );
+  await assertSucceeds(bobDb.collection("communityReports").doc("rep_1").get());
+  await assertSucceeds(adminDb.collection("communityReports").doc("rep_1").get());
+  await assertFails(aliceDb.collection("communityReports").doc("rep_1").get());
+
+  // Bob cannot delete Alice's post; Alice can
+  await assertFails(bobDb.collection("communityPosts").doc("post_art_1").delete());
+  await assertSucceeds(aliceDb.collection("communityPosts").doc("post_art_1").delete());
+});
+
+
 
 

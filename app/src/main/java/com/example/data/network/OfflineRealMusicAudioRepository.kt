@@ -20,7 +20,7 @@ import java.net.URLEncoder
 
 private const val REAL_MUSIC_TAG = "OfflineRealMusicAudio"
 private const val WIKIMEDIA_USER_AGENT =
-    "SacredLightAndroid/33.0 (https://sacred-light.ai.studio/; mailto:chovetito12@gmail.com)"
+    "SacredLightAndroid/34.0 (https://sacred-light.ai.studio/; mailto:chovetito12@gmail.com)"
 
 data class RealSacredAudioSource(
     val hymnId: String,
@@ -882,6 +882,137 @@ object OfflineRealMusicAudioRepository {
             }
         }
         return current
+    }
+
+    /**
+     * Streams or plays locally cached MP3/OGG for any of the 52 Real Choir, Chant, Symphony & Organ
+     * recordings (m1..m52), using local offline cache -> primary `/api/music/stream/{id}` ->
+     * live `/api/music/live-resolve` alternate source resolver -> Wikimedia/Archive failover.
+     */
+    suspend fun playOrStreamChoir52(
+        context: Context,
+        track: com.example.data.music.RealChoirTrack52
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val local = localAudioFile(context, track.id)
+        if (local != null) {
+            return@withContext withContext(Dispatchers.Main) {
+                if (togglePlayOfflineFile(context, track.id)) {
+                    Result.success(Unit)
+                } else {
+                    Result.failure(IllegalStateException("Could not play cached audio."))
+                }
+            }
+        }
+        val candidates = mutableListOf<String>()
+        if (track.streamUrl.startsWith("https://")) candidates.add(track.streamUrl)
+        resolveLiveAlternateChoirUrl(track.title, track.composer)?.let { candidates.add(it) }
+        candidates.add(fallbackCuratedSymphonyUrlFor("${track.title} ${track.composer}"))
+
+        for (rawUrl in candidates.distinct()) {
+            val resolved = resolveFinalRedirectUrl(rawUrl) ?: rawUrl
+            val playRes = withContext(Dispatchers.Main) {
+                tryStreamDirectUrl(context, track.id, resolved)
+            }
+            if (playRes.isSuccess) return@withContext playRes
+        }
+        Result.failure(IllegalStateException("Real choral stream currently unreachable; please try offline cache or retry."))
+    }
+
+    /**
+     * Caches any of the 52 Real Choir recordings 100% offline into app-private storage.
+     */
+    suspend fun downloadChoir52Offline(
+        context: Context,
+        track: com.example.data.music.RealChoirTrack52
+    ): Result<File> = withContext(Dispatchers.IO) {
+        val existing = localAudioFile(context, track.id)
+        if (existing != null) return@withContext Result.success(existing)
+        val dir = musicDir(context)
+        val candidates = mutableListOf<String>()
+        if (track.streamUrl.startsWith("https://")) candidates.add(track.streamUrl)
+        resolveLiveAlternateChoirUrl(track.title, track.composer)?.let { candidates.add(it) }
+        candidates.add(fallbackCuratedSymphonyUrlFor("${track.title} ${track.composer}"))
+
+        updateProgress(track.id, 0.08f)
+        try {
+            for (url in candidates.distinct()) {
+                val ext = detectExtension(url, "mp3")
+                val file = downloadAudioFromUrl(
+                    urlStr = url,
+                    targetFile = File(dir, "${track.id}.$ext"),
+                    onProgress = { pct -> updateProgress(track.id, pct) }
+                )
+                if (file != null) {
+                    refreshSavedInventory(context)
+                    return@withContext Result.success(file)
+                }
+            }
+            Result.failure(IllegalStateException("Could not cache ${track.title} offline right now."))
+        } finally {
+            clearProgress(track.id)
+        }
+    }
+
+    private fun resolveLiveAlternateChoirUrl(title: String, composer: String): String? {
+        return runCatching {
+            val q = URLEncoder.encode("$title $composer", "UTF-8")
+            val conn = (URL("https://sacred-light.ai.studio/api/music/live-resolve?q=$q").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8_000
+                readTimeout = 8_000
+                setRequestProperty("User-Agent", WIKIMEDIA_USER_AGENT)
+                setRequestProperty("Accept", "application/json")
+            }
+            try {
+                if (conn.responseCode !in 200..299) return@runCatching null
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val json = JSONObject(body)
+                val url = json.optString("url", "").ifBlank { json.optString("audioUrl", "") }
+                if (url.startsWith("https://")) url else null
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+    }
+
+    private fun tryStreamDirectUrl(context: Context, trackId: String, resolvedUrl: String): Result<Unit> {
+        synchronized(playerLock) {
+            stopRealAudioInternal()
+            SacredMusicEngine.stop()
+            _playingHymnId.value = trackId
+            _isBufferingStream.value = true
+            return try {
+                val mp = MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    val headers = mapOf("User-Agent" to WIKIMEDIA_USER_AGENT)
+                    setDataSource(context.applicationContext, Uri.parse(resolvedUrl), headers)
+                    setOnPreparedListener { player ->
+                        _isBufferingStream.value = false
+                        _isPlayingRealAudio.value = true
+                        _isStreamingLive.value = true
+                        player.start()
+                    }
+                    setOnCompletionListener {
+                        synchronized(playerLock) { stopRealAudioInternal() }
+                    }
+                    setOnErrorListener { _, _, _ ->
+                        synchronized(playerLock) { stopRealAudioInternal() }
+                        true
+                    }
+                    prepareAsync()
+                }
+                mediaPlayer = mp
+                Result.success(Unit)
+            } catch (e: Exception) {
+                Log.w(REAL_MUSIC_TAG, "Stream failed for $resolvedUrl", e)
+                stopRealAudioInternal()
+                Result.failure(e)
+            }
+        }
     }
 
     fun stopRealAudio() {

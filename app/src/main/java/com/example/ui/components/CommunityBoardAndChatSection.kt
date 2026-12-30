@@ -53,6 +53,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.rounded.Brush
+import com.example.data.community.CommunityBoardPost
 import com.example.data.community.CommunityBoardRepository
 import com.example.data.community.CommunityCategory
 import com.example.data.community.CommunityChatMessage
@@ -72,8 +74,9 @@ fun CommunityBoardAndChatSection(
     isEs: Boolean,
     onRequestSignIn: () -> Unit,
     onOpenMusicCreator: () -> Unit = {},
+    onOpenKidsArtStudio: () -> Unit = {},
     onSaveWritingToJournal: (title: String, content: String, scriptureRef: String?, isPrayer: Boolean) -> Unit = { _, _, _, _ -> },
-    initialSubTab: Int = 0,
+    initialSubTab: Int = 6,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -81,7 +84,7 @@ fun CommunityBoardAndChatSection(
     val currentUser = Firebase.auth.currentUser
     val repo = remember(context) { CommunityBoardRepository(context) }
 
-    var subTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab) } // 0 = Bulletin Board, 1 = Fellowship Rooms, 2 = Direct Chat, 3 = Feedback & Polls, 4 = Shared Music
+    var subTab by remember(initialSubTab) { mutableIntStateOf(initialSubTab) } // 6 = Kids Art & Kindness Board (Web+Android Live), 0..5 existing tabs
     var statusNotice by remember { mutableStateOf<String?>(null) }
     var isErrorNotice by remember { mutableStateOf(false) }
 
@@ -169,6 +172,7 @@ fun CommunityBoardAndChatSection(
         val myUid = currentUser.uid
 
         // Live Firestore Collections
+        var kindnessPosts by remember(myUid) { mutableStateOf<List<CommunityBoardPost>>(emptyList()) }
         var topics by remember(myUid) { mutableStateOf<List<CommunityTopic>>(emptyList()) }
         var writings by remember(myUid) { mutableStateOf<List<CommunityWriting>>(emptyList()) }
         var sharedSongs by remember(myUid) { mutableStateOf<List<CommunitySharedSong>>(emptyList()) }
@@ -184,6 +188,11 @@ fun CommunityBoardAndChatSection(
         }
 
         LaunchedEffect(myUid) {
+            launch {
+                repo.observeCommunityPosts().collect { res ->
+                    res.onSuccess { kindnessPosts = it }
+                }
+            }
             launch {
                 repo.observeTopics().collect { res ->
                     res.onSuccess { topics = it }
@@ -234,6 +243,19 @@ fun CommunityBoardAndChatSection(
         }
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = subTab == 6,
+                    onClick = {
+                        subTab = 6
+                        activeTopic = null
+                        activeChatRoom = null
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.Brush, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    label = { Text(if (isEs) "🎨 Arte Infantil y Bondad (${kindnessPosts.size})" else "🎨 Kids Art & Kindness (${kindnessPosts.size})") },
+                    modifier = Modifier.testTag("community_subtab_kids_art_kindness")
+                )
+            }
             item {
                 FilterChip(
                     selected = subTab == 0,
@@ -356,6 +378,20 @@ fun CommunityBoardAndChatSection(
         }
 
         when (subTab) {
+            6 -> {
+                KindnessCommunityPostsTab(
+                    posts = kindnessPosts,
+                    myUid = myUid,
+                    repo = repo,
+                    isEs = isEs,
+                    onOpenKidsArtStudio = onOpenKidsArtStudio,
+                    onNotice = { msg, err ->
+                        statusNotice = msg
+                        isErrorNotice = err
+                    }
+                )
+            }
+
             5 -> {
                 CommunityPrayersAndWritingsView(
                     writings = writings,

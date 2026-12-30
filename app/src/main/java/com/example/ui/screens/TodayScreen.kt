@@ -543,6 +543,16 @@ fun TodayScreen(
                     )
                 }
 
+                // Auto-Revolving Story-Matched Sacred Artwork Banner (2,564+ Grand Museum Archive)
+                item {
+                    com.example.ui.components.AutoRevolvingSacredArtBanner(
+                        isEs = strings.isEs,
+                        matchQuery = "${devotional.title} ${devotional.scriptureReference}",
+                        kidsStorybookMode = false,
+                        onOpenMuseum = { onOpenTreasuryTab(1) }
+                    )
+                }
+
                 // Front-Page Daily News Preview (Earth, Science, Space & Multi-Perspective Faith News)
                 item {
                     FrontPageDailyNewsPreviewCard(

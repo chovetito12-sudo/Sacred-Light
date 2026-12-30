@@ -268,6 +268,72 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["writingId", "voterId", "updatedAt"]
+    },
+    "CommunityBoardPost": {
+      "title": "CommunityBoardPost",
+      "description": "Unified real-time Web+Android Kindness & Kids Art Community Board post supporting kids-art, prayer, testimony, and music.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["prayer", "testimony", "music", "kids-art"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["approved"] },
+        "ageGroup": { "type": "string", "enum": ["family", "kids"] },
+        "amenCount": { "type": "integer" },
+        "encouragementCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "scriptureRef": { "type": "string" },
+        "artworkDataUrl": { "type": "string" },
+        "artworkSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorName", "type", "title", "content", "moderationStatus", "ageGroup", "amenCount", "encouragementCount", "visibility", "createdAt", "updatedAt"]
+    },
+    "CommunityPostAmen": {
+      "title": "CommunityPostAmen",
+      "description": "Per-user Amen vote document inside /communityPosts/{postId}/amens/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "CommunityPostEncouragement": {
+      "title": "CommunityPostEncouragement",
+      "description": "Positive bilingual cheer sticker & guided kind note (<= 180 chars) inside /communityPosts/{postId}/encouragements/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "cheerId": { "type": "string", "enum": ["pray", "art", "music", "bless", "creative", "smile", "peace", "amazing", "colors", "thanks"] },
+        "message": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["approved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "authorName", "cheerId", "message", "moderationStatus", "createdAt", "updatedAt"]
+    },
+    "CommunityReport": {
+      "title": "CommunityReport",
+      "description": "Kindness review flag submitted by a signed-in user for admin moderation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "postId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["post"] },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "postId", "targetType", "reason", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -318,6 +384,22 @@
     "/communityWritings/{writingId}/amens/{voterId}": {
       "schema": { "$ref": "#/entities/CommunityWritingAmen" },
       "description": "Per-user 'Amen / Praying With You' support toggle on shared prayers and testimonies."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityBoardPost" },
+      "description": "Real-time Web+Android Kindness & Kids Art Community Board posts."
+    },
+    "/communityPosts/{postId}/amens/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityPostAmen" },
+      "description": "Per-user Amen vote on a community post."
+    },
+    "/communityPosts/{postId}/encouragements/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityPostEncouragement" },
+      "description": "Per-user positive cheer sticker and kind note on a community post."
+    },
+    "/communityReports/{reportId}": {
+      "schema": { "$ref": "#/entities/CommunityReport" },
+      "description": "Kindness review report readable only by reporter or verified admin."
     }
   }
 }

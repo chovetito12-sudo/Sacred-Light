@@ -96,6 +96,27 @@ enum class MuseumArtCategory(
         articQuery = "stained glass byzantine icon altar gold",
         metQuery = "stained glass saint icon"
     ),
+    ILLUMINATED_MANUSCRIPTS(
+        labelEn = "Illuminated Manuscripts",
+        labelEs = "Manuscritos Iluminados",
+        commonsCategory = "Category:Illuminated_Bibles",
+        articQuery = "illuminated manuscript folio psalter book of hours bible",
+        metQuery = "illuminated manuscript leaf"
+    ),
+    ANGELS(
+        labelEn = "Angels & Archangels",
+        labelEs = "Ángeles y Arcángeles",
+        commonsCategory = "Category:Paintings_of_angels",
+        articQuery = "archangel michael gabriel raphael guardian angel",
+        metQuery = "angel archangel"
+    ),
+    DEVOTIONAL(
+        labelEn = "Devotional Gallery",
+        labelEs = "Galería Devocional",
+        commonsCategory = "Category:Christian_devotional_art",
+        articQuery = "rosary sacred heart divine mercy prayer devotion",
+        metQuery = "devotional prayer cross"
+    ),
     CATHEDRALS(
         labelEn = "Cathedrals & Altars",
         labelEs = "Catedrales y Altares",
@@ -107,8 +128,8 @@ enum class MuseumArtCategory(
 
 /**
  * Unified artwork item displayed in the Sacred Art Museum (supports both offline curated
- * pieces and live open-access museum items from Wikimedia Commons, Art Institute of Chicago,
- * and The Metropolitan Museum of Art).
+ * pieces and live open-access museum items from Cleveland Museum of Art CC0, Wikimedia Commons,
+ * Art Institute of Chicago, and The Metropolitan Museum of Art).
  */
 data class LiveMuseumArtwork(
     val id: String,
@@ -153,20 +174,18 @@ data class ManuscriptPagesBatch(
 
 /**
  * Zero-API-key client querying world-class open-access cultural heritage repositories:
- * 1. Wikimedia Commons MediaWiki API (tens of thousands of relics, statues, cathedral photos,
- *    paintings, and full page-by-page digitized Bible & illuminated manuscript scans).
- * 2. Art Institute of Chicago Open Access API (100,000+ works with IIIF high-resolution images).
- * 3. The Metropolitan Museum of Art Open Access API (400,000+ public-domain objects).
+ * 1. Cleveland Museum of Art Open Access CC0 API (37,000+ CC0 public-domain works).
+ * 2. Wikimedia Commons MediaWiki API (relics, cathedral statues, paintings, and digitized codices).
+ * 3. Art Institute of Chicago Open Access API (100,000+ works with IIIF high-resolution images).
  */
 object SacredMuseumApiService {
 
-    private const val USER_AGENT = "SacredLightAndroidApp/13.0 (https://sacredlight.app; chovetito12@gmail.com)"
+    private const val USER_AGENT = "SacredLightAndroidApp/34.0 (https://sacred-light.ai.studio; chovetito12@gmail.com)"
     private const val TIMEOUT_MS = 12_000
 
     /**
-     * Fetches paginated real public-domain sacred artworks from Wikimedia Commons &
-     * Art Institute of Chicago (giving users access to thousands of paintings, relics,
-     * statues, icons, stained glass windows, and altarpieces).
+     * Fetches paginated real public-domain sacred artworks from Cleveland Museum of Art CC0,
+     * Wikimedia Commons, and Art Institute of Chicago.
      */
     suspend fun fetchLiveMuseumGallery(
         category: MuseumArtCategory,
@@ -180,7 +199,22 @@ object SacredMuseumApiService {
         var totalEst = 0
         var lastErr: String? = null
 
-        // Source 1: Wikimedia Commons (richest for actual photos of relics, cathedral statues, icons, and biblical paintings)
+        // Source 1: Cleveland Museum of Art Open Access (CC0)
+        try {
+            val cmaQuery = if (trimmed.isNotEmpty()) trimmed else category.metQuery
+            val cmaResult = fetchClevelandMuseumCc0(
+                query = cmaQuery,
+                category = category,
+                skip = (pageIndex - 1) * 20,
+                limit = 20
+            )
+            combined.addAll(cmaResult.items)
+            totalEst += cmaResult.totalAvailableEstimate
+        } catch (t: Throwable) {
+            lastErr = t.message
+        }
+
+        // Source 2: Wikimedia Commons (richest for actual photos of relics, cathedral statues, icons, and biblical paintings)
         try {
             val commonsResult = if (trimmed.isNotEmpty()) {
                 fetchWikimediaSearchImages(
@@ -201,10 +235,10 @@ object SacredMuseumApiService {
             nextToken = commonsResult.nextPageToken
             totalEst += commonsResult.totalAvailableEstimate
         } catch (t: Throwable) {
-            lastErr = t.message
+            if (lastErr == null) lastErr = t.message
         }
 
-        // Source 2: Art Institute of Chicago IIIF Open Access (super clean paintings, sculptures, medieval reliquaries)
+        // Source 3: Art Institute of Chicago IIIF Open Access (super clean paintings, sculptures, medieval reliquaries)
         try {
             val articQuery = if (trimmed.isNotEmpty()) trimmed else category.articQuery
             val articResult = fetchArtInstituteOfChicago(
@@ -528,6 +562,73 @@ object SacredMuseumApiService {
         )
     }
 
+    private fun fetchClevelandMuseumCc0(
+        query: String,
+        category: MuseumArtCategory,
+        skip: Int,
+        limit: Int
+    ): MuseumPageResult {
+        val encodedQ = URLEncoder.encode(query, "UTF-8")
+        val endpoint = "https://openaccess-api.clevelandart.org/api/artworks/" +
+            "?cc0&has_image=1&q=$encodedQ&limit=$limit&skip=$skip"
+        val jsonText = httpGet(endpoint)
+        val root = JSONObject(jsonText)
+        val total = root.optJSONObject("info")?.optInt("total", 0) ?: 0
+        val dataArr = root.optJSONArray("data") ?: return MuseumPageResult(emptyList(), total, null, false)
+        val results = mutableListOf<LiveMuseumArtwork>()
+        for (i in 0 until dataArr.length()) {
+            val obj = dataArr.optJSONObject(i) ?: continue
+            val images = obj.optJSONObject("images")
+            val webUrl = images?.optJSONObject("web")?.optString("url").orEmpty()
+            if (!isSupportedImageUrl(webUrl)) continue
+            val idVal = obj.optInt("id", i)
+            val title = obj.optString("title", "Sacred Masterwork").trim()
+            val creatorsArr = obj.optJSONArray("creators")
+            val artist = buildString {
+                if (creatorsArr != null && creatorsArr.length() > 0) {
+                    append(creatorsArr.optJSONObject(0)?.optString("description").orEmpty())
+                }
+            }.trim().take(100)
+            val date = obj.optString("creation_date", "").trim()
+            val technique = obj.optString("technique", "").trim()
+            val measurements = obj.optString("measurements", "").trim()
+            val wallDesc = obj.optString("wall_description", "").trim()
+            val department = obj.optString("department", "").trim()
+            val pageUrl = obj.optString("url", "https://www.clevelandart.org/art/$idVal")
+
+            val byline = listOf(artist, date).filter { it.isNotBlank() }.joinToString(" • ")
+                .ifBlank { "Cleveland Museum of Art" }
+            val notes = buildString {
+                if (wallDesc.isNotBlank()) append(wallDesc)
+                val meta = listOf(department, technique, measurements).filter { it.isNotBlank() }.joinToString(" • ")
+                if (meta.isNotBlank()) {
+                    if (isNotEmpty()) append("\n\n")
+                    append(meta)
+                }
+                if (isEmpty()) append("CC0 Public Domain sacred artwork from the Cleveland Museum of Art Open Access archive.")
+            }
+
+            results.add(
+                LiveMuseumArtwork(
+                    id = "cma_live_$idVal",
+                    title = title,
+                    artistAndDate = byline,
+                    institution = "Cleveland Museum of Art (CC0 Public Domain)",
+                    mediumOrNotes = notes,
+                    imageUrl = webUrl,
+                    sourcePageUrl = pageUrl,
+                    category = category
+                )
+            )
+        }
+        return MuseumPageResult(
+            items = results,
+            totalAvailableEstimate = total,
+            nextPageToken = null,
+            hasMore = (skip + limit) < total
+        )
+    }
+
     private fun categoryKeywordHint(category: MuseumArtCategory): String = when (category) {
         MuseumArtCategory.ALL -> "christian sacred art"
         MuseumArtCategory.HOLY_MOTHER_MARY -> "virgin mary madonna annunciation"
@@ -540,6 +641,9 @@ object SacredMuseumApiService {
         MuseumArtCategory.STATUES -> "statue sculpture saint virgin"
         MuseumArtCategory.PAINTINGS -> "painting bible saint"
         MuseumArtCategory.ICONS_GLASS -> "icon stained glass"
+        MuseumArtCategory.ILLUMINATED_MANUSCRIPTS -> "illuminated manuscript folio codex"
+        MuseumArtCategory.ANGELS -> "archangel michael gabriel raphael angel"
+        MuseumArtCategory.DEVOTIONAL -> "devotional rosary sacred heart cross"
         MuseumArtCategory.CATHEDRALS -> "cathedral altar basilica"
     }
 

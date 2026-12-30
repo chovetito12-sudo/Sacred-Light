@@ -403,6 +403,41 @@ fun SacredMidiSanctuaryTab(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.secondary
                                 )
+                                var showMidiFullscreen by remember(piece.id) { mutableStateOf(false) }
+                                FullscreenActionChip(
+                                    isEs = isEs,
+                                    onClick = { showMidiFullscreen = true },
+                                    labelEn = "Fullscreen Score & Tab",
+                                    labelEs = "Partitura y Tab Pantalla Completa",
+                                    testTag = "midi_fullscreen_btn_${piece.id}"
+                                )
+                                if (showMidiFullscreen) {
+                                    val midiPlayId = "midi_lib_${piece.id}"
+                                    val playingMidi = playback.isPlaying && playback.playingId == midiPlayId
+                                    FullscreenTablatureViewerDialog(
+                                        title = if (isEs) piece.titleEs else piece.titleEn,
+                                        subtitle = "${piece.composerEra} • ${piece.keySignature} • ${piece.bpm} BPM",
+                                        chords = piece.chordsLine,
+                                        guitarTab = piece.guitarTab,
+                                        pianoNotes = piece.pianoNotes,
+                                        isEs = isEs,
+                                        isPlaying = playingMidi,
+                                        onTogglePlay = {
+                                            if (playingMidi) {
+                                                MidiSynthPlayer.stop()
+                                            } else {
+                                                SacredMusicEngine.stop()
+                                                MidiSynthPlayer.playSequence(
+                                                    id = midiPlayId,
+                                                    events = piece.toMidiEvents(),
+                                                    bpm = piece.bpm,
+                                                    instrument = playback.instrument
+                                                )
+                                            }
+                                        },
+                                        onDismiss = { showMidiFullscreen = false }
+                                    )
+                                }
                             }
                         }
                     }
@@ -838,6 +873,40 @@ fun UniversalTablatureStudioTab(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.secondary
                             )
+                            var showTabFullscreen by remember(tab.id) { mutableStateOf(false) }
+                            FullscreenActionChip(
+                                isEs = isEs,
+                                onClick = { showTabFullscreen = true },
+                                labelEn = "Fullscreen 6-String Tab",
+                                labelEs = "Tablatura 6 Cuerdas Pantalla Completa",
+                                testTag = "tab_fullscreen_btn_${tab.id}"
+                            )
+                            if (showTabFullscreen) {
+                                FullscreenTablatureViewerDialog(
+                                    title = if (isEs) tab.titleEs else tab.titleEn,
+                                    subtitle = "${tab.artistOrTradition} • ${tab.keySignature} • ${tab.capo}",
+                                    chords = transposedChords,
+                                    guitarTab = renderedInstrumentTab,
+                                    pianoNotes = tab.pianoNotes,
+                                    isEs = isEs,
+                                    isPlaying = isThisPlaying,
+                                    onTogglePlay = {
+                                        if (isThisPlaying) {
+                                            MidiSynthPlayer.stop()
+                                        } else {
+                                            val events = MidiSynthPlayer.parseNoteStringToMidi(tab.playableNoteString)
+                                            SacredMusicEngine.stop()
+                                            MidiSynthPlayer.playSequence(
+                                                id = playId,
+                                                events = events,
+                                                bpm = 96,
+                                                instrument = playback.instrument
+                                            )
+                                        }
+                                    },
+                                    onDismiss = { showTabFullscreen = false }
+                                )
+                            }
                         }
                     }
                 }

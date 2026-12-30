@@ -4,16 +4,141 @@ import android.content.Context
 import com.example.R
 import com.example.data.museum.LiveMuseumArtwork
 import com.example.data.museum.MuseumArtCategory
+import org.json.JSONArray
+import java.io.BufferedReader
+import java.io.InputStreamReader
 
 /**
- * Unified 100% Offline Grand Sacred Art Museum & Relics Catalog.
- * Aggregates ALL bundled offline museum masterworks, relics, statues, devotional galleries
- * (Holy Mother Mary, Jesus Christ, Our Father, The Holy Spirit, Earth & Creation, The Saints),
+ * Unified 100% Offline Grand Sacred Art Museum & Relics Catalog (2,564+ Distinct Works).
+ * Aggregates ALL bundled offline museum masterworks, relics, statues, devotional galleries,
  * 550+ real public-domain Saint & Apparition portraits, classical Bible paintings,
- * antique Holy Land maps, and illuminated manuscript plates — providing 800+ genuine,
- * distinct, non-duplicated offline artworks with full history, source links & HD zoom!
+ * antique Holy Land maps, illuminated manuscript plates, AND all 1,413+ verified
+ * Cleveland Museum of Art Open Access (CC0) works loaded from grand_museum_2564.json!
  */
 object OfflineGrandMuseumCatalog {
+
+    @Volatile
+    private var cachedArchiveEn: List<LiveMuseumArtwork>? = null
+
+    @Volatile
+    private var cachedArchiveEs: List<LiveMuseumArtwork>? = null
+
+    private fun mapCategoryString(raw: String): MuseumArtCategory {
+        return when (raw.uppercase()) {
+            "RELICS" -> MuseumArtCategory.RELICS
+            "STATUES" -> MuseumArtCategory.STATUES
+            "PAINTINGS", "BIBLICAL_SCENES", "STORYBOOK_ART" -> MuseumArtCategory.PAINTINGS
+            "SAINTS_PORTRAITS", "THE_SAINTS" -> MuseumArtCategory.THE_SAINTS
+            "HOLY_MOTHER_MARY", "MARIAN_APPARITIONS" -> MuseumArtCategory.HOLY_MOTHER_MARY
+            "JESUS_CHRIST" -> MuseumArtCategory.JESUS_CHRIST
+            "GOD_THE_FATHER" -> MuseumArtCategory.GOD_THE_FATHER
+            "THE_HOLY_SPIRIT" -> MuseumArtCategory.THE_HOLY_SPIRIT
+            "EARTH_AND_CREATION", "EARTH_CREATION" -> MuseumArtCategory.EARTH_CREATION
+            "ILLUMINATED_MANUSCRIPTS" -> MuseumArtCategory.ILLUMINATED_MANUSCRIPTS
+            "STAINED_GLASS", "ICONS_AND_ALTARS", "ICONS_GLASS" -> MuseumArtCategory.ICONS_GLASS
+            "ANGELS_AND_SAINTS", "ANGELS" -> MuseumArtCategory.ANGELS
+            "CATHEDRALS" -> MuseumArtCategory.CATHEDRALS
+            else -> MuseumArtCategory.DEVOTIONAL
+        }
+    }
+
+    private fun loadBundledGrandMuseum2564(context: Context, isEs: Boolean): List<LiveMuseumArtwork> {
+        val list = ArrayList<LiveMuseumArtwork>(2600)
+        try {
+            val stream = context.assets.open("offline_data/webapp_sync/grand_museum_2564.json")
+            val jsonText = BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { it.readText() }
+            val arr = JSONArray(jsonText)
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optString("id", "gm_$i")
+                val title = if (isEs) {
+                    o.optString("titleEs", "").ifBlank { o.optString("titleEn", "Sacred Artwork") }
+                } else {
+                    o.optString("titleEn", "Sacred Artwork")
+                }
+                val artist = o.optString("artist", "").trim()
+                val year = o.optString("year", "").trim()
+                val byline = listOf(artist, year).filter { it.isNotBlank() }.joinToString(" • ")
+                    .ifBlank { "Public Domain Archive" }
+                val location = if (isEs) {
+                    o.optString("locationEs", "").ifBlank { o.optString("locationEn", "") }
+                } else {
+                    o.optString("locationEn", "")
+                }
+                val source = o.optString("source", "Sacred Light Archive")
+                val institution = listOf(location, source).filter { it.isNotBlank() }.joinToString(" • ")
+                val medium = if (isEs) {
+                    o.optString("mediumEs", "").ifBlank { o.optString("mediumEn", "") }
+                } else {
+                    o.optString("mediumEn", "")
+                }
+                val story = if (isEs) {
+                    o.optString("storyEs", "").ifBlank { o.optString("storyEn", "") }
+                } else {
+                    o.optString("storyEn", "")
+                }
+                val symbolism = if (isEs) {
+                    o.optString("symbolismEs", "").ifBlank { o.optString("symbolismEn", "") }
+                } else {
+                    o.optString("symbolismEn", "")
+                }
+                val dimensions = o.optString("dimensions", "").trim()
+                val provenance = o.optString("provenance", "").trim()
+                val notes = buildString {
+                    if (story.isNotBlank()) append(story)
+                    if (symbolism.isNotBlank()) {
+                        if (isNotEmpty()) append("\n\n")
+                        append(if (isEs) "Simbolismo: " else "Symbolism: ")
+                        append(symbolism)
+                    }
+                    val tech = listOf(medium, dimensions, provenance).filter { it.isNotBlank() }.joinToString(" • ")
+                    if (tech.isNotBlank()) {
+                        if (isNotEmpty()) append("\n\n")
+                        append(tech)
+                    }
+                    if (isEmpty()) {
+                        append(if (isEs) "Obra sagrada histórica de dominio público." else "Historic public-domain sacred masterwork.")
+                    }
+                }
+                var imageUrl = o.optString("imageUrl", "").trim()
+                if (imageUrl.startsWith("/api/android-asset/app/src/main/assets/")) {
+                    val rel = imageUrl.removePrefix("/api/android-asset/app/src/main/assets/")
+                    imageUrl = "file:///android_asset/$rel"
+                } else if (imageUrl.startsWith("/api/")) {
+                    imageUrl = "https://sacred-light.ai.studio$imageUrl"
+                }
+                val sourceUrl = o.optString("sourceUrl", "").ifBlank {
+                    "https://commons.wikimedia.org/w/index.php?search=${title.replace(" ", "+")}"
+                }
+                val rawCat = o.optString("category", "PAINTINGS")
+                val cat = mapCategoryString(rawCat)
+                list.add(
+                    LiveMuseumArtwork(
+                        id = id,
+                        title = title,
+                        artistAndDate = byline,
+                        institution = institution,
+                        mediumOrNotes = notes,
+                        imageUrl = imageUrl,
+                        sourcePageUrl = sourceUrl,
+                        category = cat,
+                        fallbackDrawableRes = fallbackDrawableForCategory(cat),
+                        isOfflineBundled = true
+                    )
+                )
+            }
+        } catch (_: Throwable) {
+            // Gracefully fall back to Kotlin-compiled offline collections if JSON unavailable in pure JVM test
+        }
+        return list
+    }
+
+    private fun fallbackDrawableForCategory(cat: MuseumArtCategory): Int = when (cat) {
+        MuseumArtCategory.HOLY_MOTHER_MARY -> R.drawable.img_hero_sanctuary_1798035482719
+        MuseumArtCategory.ANGELS -> R.drawable.img_kids_angels_chorus_1798052168993
+        MuseumArtCategory.EARTH_CREATION -> R.drawable.img_kids_ark_wonder_1798037955431
+        else -> R.drawable.img_classical_good_shepherd_1798037955611
+    }
 
     private fun matchesTheme(art: LiveMuseumArtwork, cat: MuseumArtCategory): Boolean {
         if (cat == MuseumArtCategory.ALL) return true
@@ -46,8 +171,8 @@ object OfflineGrandMuseumCatalog {
             MuseumArtCategory.THE_SAINTS ->
                 "saint" in text || "san " in text || "santa " in text || "blessed" in text ||
                     "beato" in text || "martyr" in text || "mártir" in text || "apostle" in text ||
-                    "apóstol" in text || "archangel" in text || "arcángel" in text || "francis" in text ||
-                    "therese" in text || "augustine" in text || "aquinas" in text || "juan diego" in text
+                    "apóstol" in text || "francis" in text || "therese" in text ||
+                    "augustine" in text || "aquinas" in text || "juan diego" in text
             MuseumArtCategory.EARTH_CREATION ->
                 "earth" in text || "tierra" in text || "creation" in text || "creación" in text ||
                     "garden" in text || "jardín" in text || "eden" in text || "edén" in text ||
@@ -55,21 +180,35 @@ object OfflineGrandMuseumCatalog {
                     "birds" in text || "aves" in text || "sea" in text || "mar" in text ||
                     "holy land" in text || "tierra santa" in text || "map" in text || "mapa" in text ||
                     "animals" in text || "animales" in text || "mountain" in text || "monte" in text
+            MuseumArtCategory.ILLUMINATED_MANUSCRIPTS ->
+                "manuscript" in text || "manuscrito" in text || "folio" in text || "codex" in text ||
+                    "códice" in text || "psalter" in text || "book of hours" in text || "illuminated" in text
+            MuseumArtCategory.ANGELS ->
+                "angel" in text || "ángel" in text || "archangel" in text || "arcángel" in text ||
+                    "michael" in text || "gabriel" in text || "raphael" in text || "cherub" in text ||
+                    "seraph" in text
+            MuseumArtCategory.DEVOTIONAL ->
+                "devotional" in text || "devocional" in text || "rosary" in text || "rosario" in text ||
+                    "sacred heart" in text || "prayer" in text || "oración" in text || "altar" in text
             else -> false
         }
     }
 
     /**
-     * Builds the complete 100% offline master list of artworks across all bundled sources
-     * (Curated Museum + Relics + Statues + Devotional Galleries + 550+ Bundled Saint/Apparition
-     * Paintings + Classical Bible Art + Antique Maps + Illuminated Manuscript Miniatures).
+     * Builds the complete 100% offline master list of 2,564+ distinct artworks across all bundled
+     * sources (Grand Museum 2,564 archive incl. 1,413 Cleveland Museum of Art CC0 items +
+     * Curated Museum + Relics + Statues + Devotional Galleries + 550+ Saint/Apparition portraits +
+     * Classical Bible Art + Antique Maps + Illuminated Manuscript Folios).
      */
     fun buildAllOfflineArtworks(context: Context, isEs: Boolean): List<LiveMuseumArtwork> {
-        val out = ArrayList<LiveMuseumArtwork>(860)
-        val seenKeys = HashSet<String>(1024)
+        val cached = if (isEs) cachedArchiveEs else cachedArchiveEn
+        if (cached != null) return cached
+
+        val out = ArrayList<LiveMuseumArtwork>(2700)
+        val seenKeys = HashSet<String>(4096)
 
         fun addUnique(item: LiveMuseumArtwork) {
-            val key = item.imageUrl.ifBlank { item.id }
+            val key = item.id.ifBlank { item.imageUrl }
             if (seenKeys.add(key)) {
                 out.add(item)
             }
@@ -80,7 +219,7 @@ object OfflineGrandMuseumCatalog {
             addUnique(art.toLiveArtwork(isEs, context))
         }
 
-        // 2. All Dedicated Devotional Gallery Artworks (Mary, Jesus, Father, Holy Spirit, Earth, Saints)
+        // 2. All Dedicated Devotional Gallery Artworks
         OfflineDevotionalArtGalleryData.allDevotionalArtworks.forEach { dev ->
             val mappedCategory = when (dev.theme) {
                 DevotionalArtTheme.HOLY_MOTHER_MARY -> MuseumArtCategory.HOLY_MOTHER_MARY
@@ -89,7 +228,7 @@ object OfflineGrandMuseumCatalog {
                 DevotionalArtTheme.THE_HOLY_SPIRIT -> MuseumArtCategory.THE_HOLY_SPIRIT
                 DevotionalArtTheme.EARTH_AND_CREATION -> MuseumArtCategory.EARTH_CREATION
                 DevotionalArtTheme.THE_SAINTS -> MuseumArtCategory.THE_SAINTS
-                DevotionalArtTheme.ALL -> MuseumArtCategory.PAINTINGS
+                DevotionalArtTheme.ALL -> MuseumArtCategory.DEVOTIONAL
             }
             val wikiQuery = dev.titleEn.replace(" ", "+")
             addUnique(
@@ -108,14 +247,18 @@ object OfflineGrandMuseumCatalog {
             )
         }
 
-        // 3. All Bundled Historical Apparition & Stigmata Artworks (Marian, Jesus, Angels, Saints)
+        // 3. Full 2,564+ Grand Museum Archive (includes 1,413 Cleveland Museum of Art CC0 works,
+        //    387 Illuminated Manuscript folios, 547 Saints/Apparitions, 45 Storybook Plates, 22 Maps)
+        loadBundledGrandMuseum2564(context, isEs).forEach { addUnique(it) }
+
+        // 4. All Bundled Historical Apparition & Stigmata Artworks
         OfflineApparitionsCompendiumData.allApparitions.forEach { app ->
             val assetUri = OfflineBundledArtResolver.saintAssetUri(context, app.id) ?: return@forEach
             val subjectKind = OfflineApparitionsAndStigmataExpansion.subjectKindFor(app)
             val cat = when (subjectKind) {
                 ApparitionSubjectKind.MARIAN -> MuseumArtCategory.HOLY_MOTHER_MARY
                 ApparitionSubjectKind.JESUS -> MuseumArtCategory.JESUS_CHRIST
-                ApparitionSubjectKind.ANGEL -> MuseumArtCategory.THE_HOLY_SPIRIT
+                ApparitionSubjectKind.ANGEL -> MuseumArtCategory.ANGELS
                 ApparitionSubjectKind.SAINT -> MuseumArtCategory.THE_SAINTS
                 ApparitionSubjectKind.ALL -> MuseumArtCategory.PAINTINGS
             }
@@ -135,7 +278,7 @@ object OfflineGrandMuseumCatalog {
             )
         }
 
-        // 4. All 550+ Real Bundled Saint, Blessed, Martyr & Venerable Historical Paintings & Portraits!
+        // 5. All Bundled Saint, Blessed, Martyr & Venerable Historical Paintings & Portraits
         OfflineSaintsCompendium.allSaints.forEach { saint ->
             val assetUri = OfflineBundledArtResolver.saintAssetUri(context, saint.id) ?: return@forEach
             val feastStr = "${saint.month}/${saint.day}"
@@ -155,7 +298,7 @@ object OfflineGrandMuseumCatalog {
             )
         }
 
-        // 5. All 45 Classical Public-Domain Bible Masterwork Illustrations (Gustave Doré / Tissot / Old Masters)
+        // 6. All Classical Public-Domain Bible Masterwork Illustrations
         OfflineBundledArtResolver.allKidsIllustrationEntries(context).forEach { (key, uri) ->
             val niceTitle = key.removePrefix("kids_")
                 .split("_")
@@ -189,7 +332,7 @@ object OfflineGrandMuseumCatalog {
             )
         }
 
-        // 6. All 22 Antique Holy Land & Creation Cartography Plates
+        // 7. All Antique Holy Land & Creation Cartography Plates
         OfflineBiblicalMapsData.allMaps.forEach { mapItem ->
             val uri = OfflineBundledArtResolver.mapAssetUri(context, mapItem.id) ?: return@forEach
             addUnique(
@@ -208,7 +351,7 @@ object OfflineGrandMuseumCatalog {
             )
         }
 
-        // 7. All 86 Digitized Illuminated Manuscript Miniatures & Gold-Leaf Folios
+        // 8. All Digitized Illuminated Manuscript Miniatures & Gold-Leaf Folios
         OfflineSacredMuseumAndManuscriptsData.historicalManuscripts.forEach { codex ->
             val bundledScans = OfflineBundledArtResolver.rawBundledScansForCodex(context, codex.id)
             bundledScans.forEachIndexed { idx, folio ->
@@ -221,7 +364,7 @@ object OfflineGrandMuseumCatalog {
                         mediumOrNotes = if (isEs) folio.captionEs.ifBlank { codex.summaryEs } else folio.captionEn.ifBlank { codex.summaryEn },
                         imageUrl = folio.imageUrl,
                         sourcePageUrl = folio.sourcePageUrl.ifBlank { codex.officialArchiveUrl },
-                        category = MuseumArtCategory.ICONS_GLASS,
+                        category = MuseumArtCategory.ILLUMINATED_MANUSCRIPTS,
                         fallbackDrawableRes = codex.coverDrawableRes,
                         isOfflineBundled = true
                     )
@@ -229,7 +372,59 @@ object OfflineGrandMuseumCatalog {
             }
         }
 
+        if (isEs) cachedArchiveEs = out else cachedArchiveEn = out
         return out
+    }
+
+    /**
+     * Returns an auto-revolving list of story-matched sacred artworks for Today's Daily Reflection
+     * or age-appropriate storybook artworks for Kids Garden.
+     */
+    fun revolvingArtworksFor(
+        context: Context,
+        isEs: Boolean,
+        topicHint: String,
+        kidsOnly: Boolean,
+        maxItems: Int = 12
+    ): List<LiveMuseumArtwork> {
+        val all = buildAllOfflineArtworks(context, isEs)
+        if (kidsOnly) {
+            val kidsArt = all.filter { art ->
+                art.id.startsWith("art_bible_") ||
+                    art.id.startsWith("kids_") ||
+                    art.institution.contains("Storybook", ignoreCase = true) ||
+                    art.category == MuseumArtCategory.EARTH_CREATION ||
+                    art.title.contains("Noah", ignoreCase = true) ||
+                    art.title.contains("Shepherd", ignoreCase = true) ||
+                    art.title.contains("Angel", ignoreCase = true) ||
+                    art.title.contains("Francis", ignoreCase = true)
+            }.filter { it.imageUrl.isNotBlank() }
+            return kidsArt.take(maxItems).ifEmpty { all.take(maxItems) }
+        }
+
+        val keywords = topicHint.lowercase()
+            .split(Regex("[^a-zA-Záéíóúñ]+"))
+            .filter { it.length >= 4 }
+            .distinct()
+        val matched = if (keywords.isNotEmpty()) {
+            all.filter { art ->
+                art.imageUrl.isNotBlank() && keywords.any { kw ->
+                    art.title.contains(kw, ignoreCase = true) ||
+                        art.mediumOrNotes.contains(kw, ignoreCase = true)
+                }
+            }
+        } else {
+            emptyList()
+        }
+        val fallback = all.filter {
+            it.imageUrl.isNotBlank() && (
+                it.category == MuseumArtCategory.JESUS_CHRIST ||
+                    it.category == MuseumArtCategory.HOLY_MOTHER_MARY ||
+                    it.category == MuseumArtCategory.PAINTINGS ||
+                    it.category == MuseumArtCategory.RELICS
+                )
+        }
+        return (matched + fallback).distinctBy { it.id }.take(maxItems)
     }
 
     fun filterArtworks(

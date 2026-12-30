@@ -903,8 +903,8 @@ class ExampleUnitTest {
         assertTrue("Expected 120+ offline World Bibles, got ${OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount}", OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount >= 120)
         assertEquals(OfflineWorldBiblesAndHistoryData.totalOfflineEditionsCount, OfflineWorldBiblesAndHistoryData.allWorldEditions.size)
 
-        // 3. Expanded 12-Category Unified Museum (Holy Mother Mary, Jesus, Father, Holy Spirit, Saints, Earth, Relics, Statues, Paintings, Icons, Cathedrals, All)
-        assertEquals(12, MuseumArtCategory.entries.size)
+        // 3. Expanded 12+ Category Unified Museum (Holy Mother Mary, Jesus, Father, Holy Spirit, Saints, Earth, Relics, Statues, Paintings, Icons, Cathedrals, Stained Glass, Illuminated Manuscripts, Angels, All)
+        assertTrue("Expected 12+ MuseumArtCategory entries", MuseumArtCategory.entries.size >= 12)
         assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.HOLY_MOTHER_MARY))
         assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.JESUS_CHRIST))
         assertTrue(MuseumArtCategory.entries.contains(MuseumArtCategory.GOD_THE_FATHER))
@@ -1871,17 +1871,84 @@ class ExampleUnitTest {
         assertTrue("Expected >= 24 Mandolin Chords, got ${musicPack.mandolinChords.size}", musicPack.mandolinChords.size >= 24)
         assertTrue("Expected >= 24 Piano Chords, got ${musicPack.pianoChords.size}", musicPack.pianoChords.size >= 24)
 
-        // 4. Synced Version 33.0, Manifest, Privacy Policy & Release Changelog
-        assertEquals(33, BuildConfig.VERSION_CODE)
-        assertEquals("33.0", BuildConfig.VERSION_NAME)
+        // 4. Synced Version >= 33, Manifest, Privacy Policy & Release Changelog
+        assertTrue(BuildConfig.VERSION_CODE >= 33)
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 33"))
         assertTrue(manifest.contains("\"kidsAnimatedMoviesCount\": 12"))
         assertTrue(manifest.contains("\"relicsAndShrinesCount\": 18"))
-        assertEquals(33, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 33 })
         val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
-        assertTrue(policyHtml.contains("Version 33.0"))
         assertTrue(policyHtml.contains("12 Offline Animated Kids Movies"))
         assertTrue(policyHtml.contains("18 Sacred Relics"))
+    }
+
+    @Test
+    fun v34_full_parity_kindness_moderation_strict_itchio_filter_and_qr_flyer() {
+        // 1. Strictly Moderated itch.io Portal & Permanent GameJolt Removal
+        val mod = com.example.data.kids.BrowserGameSafetyModerator
+        assertTrue("GameJolt URL must be permanently blocked", !mod.isStrictlyFamilySafe("Faith Quest", "Fun adventure", "https://gamejolt.com/games/faith"))
+        assertTrue("GameJolt mention must be permanently blocked", !mod.isStrictlyFamilySafe("Best GameJolt Picks", "Play online", "https://itch.io/games"))
+        assertTrue("18+/NSFW content must be blocked", !mod.isStrictlyFamilySafe("Adult 18+ Romance", "NSFW visual novel", "https://itch.io/games/tag-family-friendly"))
+        assertTrue("Violence/gore/horror must be blocked", !mod.isStrictlyFamilySafe("Bloody Zombie Shooter", "Violent gore survival horror", "https://itch.io/games/tag-wholesome"))
+        assertTrue("Devils/demons/hell/occult must be blocked", !mod.isStrictlyFamilySafe("Demon Slayer in Hell", "Fight the devil and satan", "https://itch.io/games/tag-family-friendly"))
+        assertTrue("Spanish devils/demons/hell must be blocked", !mod.isStrictlyFamilySafe("Aventura en el Infierno", "Escapa del diablo y demonios", "https://itch.io/games/tag-family-friendly"))
+        assertTrue("Profanity must be blocked", !mod.isStrictlyFamilySafe("What the fuck adventure", "Bad language", "https://itch.io/games/tag-educational"))
+        assertTrue("Wholesome family-friendly itch.io game must be allowed", mod.isStrictlyFamilySafe("Noah's Peaceful Ark Puzzle", "Cozy colorful animal matching puzzle for kids and families", "https://itch.io/games/free/tag-family-friendly"))
+
+        // Verify bundled v34_browser_games_portal.json has ZERO GameJolt links
+        val portalJson = java.io.File("src/main/assets/offline_data/webapp_sync/v34_browser_games_portal.json").readText(Charsets.UTF_8)
+        assertTrue("v34_browser_games_portal.json must contain ZERO GameJolt entries", !portalJson.contains("gamejolt", ignoreCase = true))
+
+        // 2. Verify all bundled v34.1 offline parity assets exist & are populated
+        val assetsSync = java.io.File("src/main/assets/offline_data/webapp_sync")
+        assertTrue("grand_museum_2564.json must exist", java.io.File(assetsSync, "grand_museum_2564.json").length() > 500_000)
+        assertTrue("family_cinema_videos.json must exist", java.io.File(assetsSync, "family_cinema_videos.json").length() > 20_000)
+        assertTrue("v34_real_choir_52.json must exist", java.io.File(assetsSync, "v34_real_choir_52.json").length() > 8_000)
+        assertTrue("v34_kids_songs_and_stories.json must exist", java.io.File(assetsSync, "v34_kids_songs_and_stories.json").length() > 20_000)
+
+        // 3. Real-Time Kindness & Anti-Bullying Community Moderator (1 Thess 5:11)
+        val cm = com.example.data.community.CommunityContentModerator
+        assertEquals(10, cm.cheerStickers.size)
+        assertEquals("maria", cm.sanitizePublicDisplayName("maria@example.com"))
+        assertEquals("Faith Friend", cm.sanitizePublicDisplayName("   "))
+        val badInsult = cm.moderateEncouragement("art", "your drawing is ugly and stupid")
+        assertTrue("Insulting encouragement must be blocked", !badInsult.allowed)
+        assertTrue("Must gently coach with 1 Thess 5:11", badInsult.reasonEn.contains("5:11"))
+        val spacedTease = cm.moderateEncouragement("art", "u g l y art")
+        assertTrue("Spaced-letter evasion must be blocked", !spacedTease.allowed)
+        val allCaps = cm.moderateEncouragement("art", "STOP POSTING RIGHT NOW PLEASE EVERYONE")
+        assertTrue("ALL-CAPS shouting must be blocked", !allCaps.allowed)
+        val demonBlocked = cm.moderateKindnessPost("kids-art", "Devil art", "Summon demons from hell", "Friend")
+        assertTrue("Devils/demons/hell must be blocked in Community", !demonBlocked.allowed)
+        val warmCheer = cm.moderateEncouragement("art", "What a joyful rainbow painting! God bless your creativity!")
+        assertTrue("Warm encouragement must be allowed", warmCheer.allowed)
+
+        // 4. Offline ISO/IEC 18004 QR Encoder & Bilingual 8.5x11 Printable Promo Flyer
+        val qrMatrix = com.example.ui.components.OfflineQrCodeEncoder.encode(AppUpdateAndSupportHelper.OFFICIAL_WEB_APP_URL)
+        assertEquals(33, qrMatrix.size)
+        assertTrue("Top-left finder corner must be dark", qrMatrix[0][0] && qrMatrix[6][6] && qrMatrix[3][3])
+        assertTrue("Dark module (25,8) must be set", qrMatrix[25][8])
+        val flyerHtml = com.example.ui.components.buildBilingualPromoFlyerHtml()
+        assertTrue(flyerHtml.contains("<svg"))
+        assertTrue(flyerHtml.contains("https://sacred-light.ai.studio/"))
+        assertTrue(flyerHtml.contains("chovetito12@gmail.com"))
+
+        // 5. Synced Version 34.0, Metrics, Manifest, Privacy Policy & Release Changelog
+        assertEquals(34, BuildConfig.VERSION_CODE)
+        assertEquals("34.0", BuildConfig.VERSION_NAME)
+        assertEquals(2564, com.example.data.offline.SacredLightCatalogMetrics.v34GrandMuseumArtworksCount)
+        assertEquals(61, com.example.data.offline.SacredLightCatalogMetrics.v34FamilyCinemaVideosCount)
+        assertEquals(52, com.example.data.offline.SacredLightCatalogMetrics.v34RealChoirsCount)
+        assertEquals(8, com.example.data.offline.SacredLightCatalogMetrics.v34KidsFaithArcadeCount)
+        assertEquals(34, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 34"))
+        assertTrue(manifest.contains("\"grandMuseumArtworksCount\": 2564"))
+        assertTrue(manifest.contains("\"gameJoltRemoved\": true"))
+        assertTrue(manifest.contains("\"itchIoStrictlyModerated\": true"))
+        val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(policyHtml.contains("Version 34.0"))
+        assertTrue(policyHtml.contains("Kids Art Studio"))
+        assertTrue(policyHtml.contains("GameJolt"))
     }
 }

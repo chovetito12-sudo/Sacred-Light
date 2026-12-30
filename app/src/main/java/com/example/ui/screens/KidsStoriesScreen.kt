@@ -124,6 +124,11 @@ import com.example.ui.components.KidsSingAlongSongsSection
 import com.example.ui.components.KidsWebAppGamesSuiteSection
 import com.example.ui.components.KidsWebAppStoriesAndAngelsSection
 import com.example.ui.components.KnownArtworkGalleryPanel
+import com.example.data.kids.V34KidsContentLoader
+import com.example.ui.components.AutoRevolvingSacredArtBanner
+import com.example.ui.components.ContextualVideoRail
+import com.example.ui.components.KidsArtStudioScreen
+import com.example.ui.components.KidsEightFaithArcadeGamesHub
 import com.example.ui.components.SacredLiaisonId
 import com.example.ui.components.SectionLiaisonCard
 import com.example.ui.components.VirtueMatchMemoryGame
@@ -150,6 +155,7 @@ fun KidsStoriesScreen(
     onToggleBookmark: (itemId: String, type: BookmarkType, title: String, subtitle: String) -> Unit,
     onAskCompanion: (String) -> Unit,
     onOpenStudio: () -> Unit = {},
+    onRequestSignIn: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -175,17 +181,18 @@ fun KidsStoriesScreen(
     val weeklyKidsArtById = remember(weeklyKidsRecords) {
         weeklyKidsRecords.associate { it.id to it.artPathOrUri }
     }
-    val stories = remember(prefs.language, weeklyKidsRecords) {
+    val stories = remember(prefs.language, weeklyKidsRecords, context) {
         weeklyKidsRecords.map { WeeklyAutoStoryRepository.toKidsStory(it, isEs) } +
-            OfflineKidsGardenData.allKidsStoriesFor(prefs.language)
+            V34KidsContentLoader.loadAllKidsStories66(context, prefs.language)
     }
+    val kidsSongsCount = remember(context) { V34KidsContentLoader.loadAllSingAlongSongs28(context).size }
     var selectedTab by remember { mutableIntStateOf(0) }
     var activeStoryId by remember { mutableStateOf<String?>(null) }
     var activeHd2dGame by remember { mutableStateOf<ActiveHd2dGame?>(null) }
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 7)
+            selectedTab = requestedTab.coerceIn(0, 8)
             activeStoryId = null
             activeHd2dGame = null
             onConsumeRequestedTab()
@@ -367,19 +374,19 @@ fun KidsStoriesScreen(
                     .fillMaxSize()
                     .widthIn(max = 720.dp)
             ) {
-                val visibleKidsTabs = remember(isEs, stories.size, prefs.disabledFeatures) {
+                val visibleKidsTabs = remember(isEs, stories.size, kidsSongsCount, prefs.disabledFeatures) {
                     data class KidsTabSpec(val id: Int, val label: String, val tag: String, val visible: Boolean)
                     val booksCount = OfflineKidsFaithBooksData.allBooks.size
                     val kidsPrayersCount = OfflineKidsPrayersAndSongsData.kidsPrayers.size
-                    val kidsSongsCount = OfflineKidsPrayersAndSongsData.kidsSingAlongSongs.size
                     val homeschoolCount = com.example.data.offline.SacredLightCatalogMetrics.homeschoolLessonsCount
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(8, if (isEs) "🎨 Estudio de Arte" else "🎨 Kids Art Studio", "garden_tab_art_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(1, if (isEs) "🎮 Juegos y Quiz (28)" else "🎮 Games & Quiz (28)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(7, if (isEs) "🎬 Películas, Quiz y Manualidades" else "🎬 Movies, Quizzes & Crafts", "garden_tab_movies_crafts", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(4, if (isEs) "Libros de Fe ($booksCount)" else "Faith Books ($booksCount)", "garden_tab_faith_books", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(1, if (isEs) "Juegos y Quiz (24)" else "Games & Quiz (24)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(2, if (isEs) "Biblia y Ángeles (48+)" else "Bible & Angels (48+)", "garden_tab_lessons", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(3, if (isEs) "Escuela K–6 ($homeschoolCount)" else "K–6 Homeschool ($homeschoolCount)", "garden_tab_homeschool", prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL))
                     ).filter { it.visible }.ifEmpty {
@@ -653,6 +660,24 @@ fun KidsStoriesScreen(
                             }
 
                             item {
+                                AutoRevolvingSacredArtBanner(
+                                    isEs = isEs,
+                                    kidsStorybookMode = true,
+                                    matchQuery = "noah angels shepherd garden mary jesus"
+                                )
+                            }
+
+                            item {
+                                ContextualVideoRail(
+                                    sectionTag = "stories",
+                                    isEs = isEs,
+                                    kidsOnly = true,
+                                    titleEn = "Kid-Safe Bible Cartoons & Animated Stories",
+                                    titleEs = "Caricaturas Bíblicas e Historias Animadas para Niños"
+                                )
+                            }
+
+                            item {
                                 Card(
                                     shape = RoundedCornerShape(22.dp),
                                     colors = CardDefaults.cardColors(
@@ -852,6 +877,13 @@ fun KidsStoriesScreen(
 
                         1 -> {
                             item {
+                                KidsEightFaithArcadeGamesHub(
+                                    isEs = isEs,
+                                    onEarnVirtue = onEarnVirtue,
+                                    onRecordPoints = onRecordArcadeProgress
+                                )
+                            }
+                            item {
                                 KidsHd2dArcadeHub(
                                     isEs = isEs,
                                     totalPoints = prefs.arcadeTotalPoints,
@@ -930,6 +962,15 @@ fun KidsStoriesScreen(
 
                         3 -> {
                             item {
+                                ContextualVideoRail(
+                                    sectionTag = "homeschool",
+                                    isEs = isEs,
+                                    kidsOnly = true,
+                                    titleEn = "Homeschool & Faith Learning Videos (Ad-Free)",
+                                    titleEs = "Videos Educativos y Escuela en Casa (Sin Anuncios)"
+                                )
+                            }
+                            item {
                                 HomeschoolAcademySection(
                                     isEs = isEs,
                                     selectedGradeIndex = prefs.selectedHomeschoolGrade,
@@ -985,6 +1026,17 @@ fun KidsStoriesScreen(
                                             onSpeak(active, "", OfflineKidsGardenData.juanDiegoVoice)
                                         }
                                     }
+                                )
+                            }
+                        }
+
+                        8 -> {
+                            item {
+                                KidsArtStudioScreen(
+                                    isEs = isEs,
+                                    openDirectlyFullscreen = true,
+                                    onRequestSignIn = onRequestSignIn,
+                                    onExitStudio = { selectedTab = 0 }
                                 )
                             }
                         }

@@ -65,7 +65,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.kids.V34KidsContentLoader
 import com.example.data.offline.KidsSingAlongSong
 import com.example.data.offline.OfflineKidsGardenData
 import com.example.data.offline.OfflineKidsPrayersAndSongsData
@@ -290,9 +293,11 @@ fun KidsSingAlongSongsSection(
     isEs: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val songs = OfflineKidsPrayersAndSongsData.kidsSingAlongSongs
-    var selectedSong by remember { mutableStateOf(songs.first()) }
+    val context = LocalContext.current
+    val songs = remember(context) { V34KidsContentLoader.loadAllSingAlongSongs28(context) }
+    var selectedSong by remember(songs) { mutableStateOf(songs.first()) }
     var showTablature by remember { mutableStateOf(true) }
+    var isFullscreenLyrics by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     val playback by MidiSynthPlayer.state.collectAsStateWithLifecycle()
 
@@ -373,6 +378,16 @@ fun KidsSingAlongSongsSection(
                             text = "${if (isEs) selectedSong.categoryEs else selectedSong.categoryEn} • ${selectedSong.keySignature} • ${selectedSong.bpm} BPM",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(
+                        onClick = { isFullscreenLyrics = true },
+                        modifier = Modifier.testTag("kids_singalong_fullscreen_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Fullscreen,
+                            contentDescription = if (isEs) "Pantalla Completa" else "Fullscreen Sing-Along Stage",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -705,5 +720,37 @@ fun KidsSingAlongSongsSection(
                 }
             }
         }
+    }
+
+    if (isFullscreenLyrics) {
+        FullscreenLyricsStageDialog(
+            title = if (isEs) selectedSong.titleEs else selectedSong.titleEn,
+            subtitle = "${if (isEs) selectedSong.categoryEs else selectedSong.categoryEn} • ${selectedSong.keySignature} • ${selectedSong.bpm} BPM",
+            lyrics = if (isEs) selectedSong.fullLyricsEs else selectedSong.fullLyricsEn,
+            reflection = "${if (isEs) selectedSong.descriptionEs else selectedSong.descriptionEn}\n\n${selectedSong.guitarTab}",
+            isEs = isEs,
+            isPlaying = isThisSongPlaying,
+            onTogglePlay = {
+                if (isThisSongPlaying) {
+                    MidiSynthPlayer.stop()
+                } else {
+                    val events = selectedSong.steps.map { s ->
+                        MidiNoteEvent(
+                            midiNote = s.midiNote,
+                            beats = s.beats,
+                            harmonyNote = if (s.midiNote > 55) s.midiNote - 12 else 0
+                        )
+                    }
+                    MidiSynthPlayer.playSequence(
+                        id = activeSongId,
+                        events = events,
+                        bpm = selectedSong.bpm,
+                        instrument = playback.instrument,
+                        loop = false
+                    )
+                }
+            },
+            onDismiss = { isFullscreenLyrics = false }
+        )
     }
 }
