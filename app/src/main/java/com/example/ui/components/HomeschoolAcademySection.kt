@@ -79,6 +79,7 @@ fun HomeschoolAcademySection(
     modifier: Modifier = Modifier
 ) {
     val activeGrade = remember(selectedGradeIndex) { HomeschoolGrade.fromIndex(selectedGradeIndex) }
+    var homeschoolSubTab by remember { mutableIntStateOf(0) } // 0 = Lessons, 1 = 8 Visual Diagrams, 2 = Parents Guide & Offline PDFs
     var selectedSubject by remember { mutableStateOf<HomeschoolSubject?>(null) }
     var activeLesson by remember { mutableStateOf<HomeschoolLesson?>(null) }
 
@@ -160,14 +161,42 @@ fun HomeschoolAcademySection(
                     }
                     Text(
                         text = if (isEs) {
-                            "Currículo completo 100% offline de Kínder a 6.º Grado en las 7 materias clave (Biblia, Lectura, Matemáticas, Ciencias y Creación, Historia y Santos, Arte Sagrado y Música, Compasión y Cuidado de la Tierra) con proyectos prácticos, quizzes y tutores de voz IA."
+                            "Currículo completo 100% offline de Kínder a 6.º Grado en 8 materias clave (Lectura y Fonética, Gramática y Escritura, Matemáticas, Ciencias, Historia y Geografía, Biblia y Fe, Música Sagrada, Carácter y Virtudes) con ${OfflineHomeschoolCurriculumData.allLessons.size} lecciones, 8 Diagramas Visuales, Plan de 36 Semanas y exportación PDF sin conexión."
                         } else {
-                            "Complete 100% offline Kindergarten through 6th Grade curriculum across all 7 core subjects (Bible & Faith, Reading, Math, Creation Science, History & Saints, Sacred Art & Music, Compassion & Earth Care) with hands-on projects, quizzes & live AI tutors."
+                            "Complete 100% offline K–6 curriculum across 8 core subjects (Reading & Phonics, Grammar & Writing, Math, Science & Nature, History & Geography, Bible & Faith, Sacred Music, Character & Virtues) with ${OfflineHomeschoolCurriculumData.allLessons.size} lessons, 8 Visual Diagrams, 36-Week Plan & 1-tap offline PDF export."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+        }
+
+        // Homeschool Sub-Tab Switcher: Lessons / 8 Visual Diagrams / Parents & Teachers Guide + Offline PDFs
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = homeschoolSubTab == 0,
+                    onClick = { homeschoolSubTab = 0 },
+                    label = { Text(if (isEs) "Lecciones (${OfflineHomeschoolCurriculumData.allLessons.size})" else "Lessons (${OfflineHomeschoolCurriculumData.allLessons.size})") },
+                    modifier = Modifier.testTag("homeschool_subtab_lessons")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = homeschoolSubTab == 1,
+                    onClick = { homeschoolSubTab = 1 },
+                    label = { Text(if (isEs) "8 Diagramas Visuales" else "8 Visual Diagrams") },
+                    modifier = Modifier.testTag("homeschool_subtab_diagrams")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = homeschoolSubTab == 2,
+                    onClick = { homeschoolSubTab = 2 },
+                    label = { Text(if (isEs) "Guía Padres/Maestros y PDFs" else "Parents Guide & Offline PDFs") },
+                    modifier = Modifier.testTag("homeschool_subtab_guides_pdf")
+                )
             }
         }
 
@@ -242,13 +271,29 @@ fun HomeschoolAcademySection(
             }
         }
 
+        if (homeschoolSubTab == 1) {
+            HomeschoolVisualDiagramsTab(
+                isEs = isEs,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            return
+        }
+        if (homeschoolSubTab == 2) {
+            HomeschoolParentsGuideAndPdfTab(
+                activeGrade = activeGrade,
+                isEs = isEs
+            )
+            return
+        }
+
         // Subject Filter Row
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 FilterChip(
                     selected = selectedSubject == null,
                     onClick = { selectedSubject = null },
-                    label = { Text(if (isEs) "Todas las Materias (7)" else "All 7 Subjects") },
+                    label = { Text(if (isEs) "Todas las Materias (${HomeschoolSubject.entries.size})" else "All ${HomeschoolSubject.entries.size} Subjects") },
                     modifier = Modifier.testTag("homeschool_subject_all")
                 )
             }

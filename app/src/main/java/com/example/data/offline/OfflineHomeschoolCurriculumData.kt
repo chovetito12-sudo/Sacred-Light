@@ -36,12 +36,13 @@ enum class HomeschoolSubject(
     val tutorMode: CompanionMode
 ) {
     BIBLE_FAITH("Bible & Faith", "Biblia y Fe", R.drawable.img_kids_stories_banner_1798035484369, CompanionMode.JESUS),
-    READING_LITERATURE("Reading & Language", "Lectura y Lenguaje", R.drawable.img_homeschool_academy_banner, CompanionMode.MARY),
-    MATHEMATICS("Math & Patterns", "Matemáticas", R.drawable.img_homeschool_academy_banner, CompanionMode.JUAN_DIEGO),
+    READING_LITERATURE("Reading & Phonics", "Lectura y Fonética", R.drawable.img_homeschool_academy_banner, CompanionMode.MARY),
+    GRAMMAR_WRITING("Grammar & Writing", "Gramática y Escritura", R.drawable.img_homeschool_academy_banner, CompanionMode.MARY),
+    MATHEMATICS("Math", "Matemáticas", R.drawable.img_homeschool_academy_banner, CompanionMode.JUAN_DIEGO),
     CREATION_SCIENCE("Science & Nature", "Ciencias y Naturaleza", R.drawable.img_homeschool_earth_care, CompanionMode.JUAN_DIEGO),
-    HISTORY_GEOGRAPHY("History & Saints", "Historia y Santos", R.drawable.img_ancient_bibles_codex, CompanionMode.BOTH),
-    SACRED_ART_MUSIC("Sacred Art & Music", "Arte Sagrado y Música", R.drawable.img_sacred_library_banner, CompanionMode.MARY),
-    COMPASSION_EARTH_SKILLS("Compassion & Earth Care", "Amor y Cuidado de la Tierra", R.drawable.img_homeschool_earth_care, CompanionMode.BOTH)
+    HISTORY_GEOGRAPHY("History & Geography", "Historia y Geografía", R.drawable.img_ancient_bibles_codex, CompanionMode.BOTH),
+    SACRED_ART_MUSIC("Sacred Music", "Música Sagrada", R.drawable.img_sacred_library_banner, CompanionMode.MARY),
+    COMPASSION_EARTH_SKILLS("Character & Virtues", "Carácter y Virtudes", R.drawable.img_homeschool_earth_care, CompanionMode.BOTH)
 }
 
 data class HomeschoolLesson(
@@ -1221,7 +1222,8 @@ object OfflineHomeschoolCurriculumData {
     )
 
     val allLessons: List<HomeschoolLesson> by lazy {
-        (coreLessons + WebAppCatalogSyncLoader.homeschoolDelta).distinctBy { it.id }
+        (coreLessons + HomeschoolCurriculum224Expansion.buildQuarterlyLessons() + WebAppCatalogSyncLoader.homeschoolDelta)
+            .distinctBy { it.id }
     }
 
     fun lessonsFor(grade: HomeschoolGrade, subject: HomeschoolSubject? = null): List<HomeschoolLesson> =

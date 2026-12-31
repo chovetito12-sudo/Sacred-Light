@@ -32,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +40,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -301,6 +303,32 @@ fun OfflineSanctuaryAndPromoFlyerCard(
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var showFlyerPreview by remember { mutableStateOf(false) }
 
+    // Selective 100% Offline Sanctuary Preferences (Yes/No per section + EN/ES/Both language picker)
+    val offlinePrefs = remember(context) {
+        context.getSharedPreferences("sacred_light_selective_offline_v36", Context.MODE_PRIVATE)
+    }
+    var offlineLangMode by remember {
+        mutableStateOf(offlinePrefs.getString("offline_lang_mode", "BOTH") ?: "BOTH")
+    }
+    val sectionSpecs = remember(isEs) {
+        listOf(
+            Triple("sec_bibles", if (isEs) "229 Biblias Mundiales e Historia" else "229 World Bibles & History", true),
+            Triple("sec_saints", if (isEs) "4,600+ Santos, Mártires y Apariciones" else "4,600+ Saints, Martyrs & Apparitions", true),
+            Triple("sec_prayers_latin", if (isEs) "Oraciones Originales y 6 Consagraciones en Latín" else "Original-Language Prayers & 6 Latin Consecrations", true),
+            Triple("sec_museum_amulets", if (isEs) "Gran Museo (2,564+) y 36 Amuletos Sagrados" else "Grand Museum (2,564+) & 36 Sacred Amulets", true),
+            Triple("sec_choirs_audio", if (isEs) "Audio Real de 52 Coros y Orquestas (MP3/OGG)" else "52 Real Choirs & Symphony Audio (MP3/OGG)", true),
+            Triple("sec_cinema_guides", if (isEs) "61+ Guías de Cine Familiar y Espejos" else "61+ Family Cinema Guides & Mirror Links", true),
+            Triple("sec_homeschool", if (isEs) "Escuela K–6 (224+ Lecciones, 8 Diagramas y PDFs)" else "K–6 Homeschool (224+ Lessons, 8 Diagrams & PDFs)", true),
+            Triple("sec_kids_suite", if (isEs) "Arte (50), Música (96), Cuentos (66) y 31 Juegos" else "Kids Art (50), Music (96), Stories (66) & 31 Games", true)
+        )
+    }
+    var sectionSelections by remember {
+        mutableStateOf(
+            sectionSpecs.associate { (key, _, def) -> key to offlinePrefs.getBoolean(key, def) }
+        )
+    }
+    var showSelectivePicker by remember { mutableStateOf(false) }
+
     Card(
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -324,7 +352,7 @@ fun OfflineSanctuaryAndPromoFlyerCard(
                     modifier = Modifier.size(22.dp)
                 )
                 Text(
-                    text = if (isEs) "Santuario 100% Offline y Folleto Imprimible" else "1-Tap Full Offline Sanctuary & Printable Flyer",
+                    text = if (isEs) "Descargador Selectivo 100% Offline y Folleto QR" else "Selective 100% Offline Sanctuary & Printable Flyer",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -360,9 +388,9 @@ fun OfflineSanctuaryAndPromoFlyerCard(
                     }
                     Text(
                         text = if (isEs) {
-                            "• ${SacredLightCatalogMetrics.offlineBiblesCount} Biblias Mundiales • 4,600+ Santos • 2,564+ Obras de Museo y Reliquias\n• 66 Cuentos Infantiles • 28 Cantos • 28 Juegos y Arcade (8 Canvas 60fps) • Estudio de Arte Infantil\n• 70 Himnos • 68 MIDIs • 46 Tablaturas 6 Cuerdas • 61 Guías de Cine Familiar • 224 Lecciones K–6"
+                            "• ${SacredLightCatalogMetrics.offlineBiblesCount} Biblias • 4,600+ Santos • 2,564+ Obras y 36 Amuletos Sagrados\n• Oraciones en Idioma Original + 6 Consagraciones en Latín • 66 Cuentos • 28 Cantos • 31 Juegos (3 Carreras + 8 Arcade 60fps)\n• Arte Infantil (50 Páginas / 14 Herramientas) • Estudio Musical (7 Instrumentos / 96 Canciones) • Escuela K–6 (224+ Lecciones, 8 Diagramas y PDFs)"
                         } else {
-                            "• ${SacredLightCatalogMetrics.offlineBiblesCount} World Bibles • 4,600+ Saints • 2,564+ Sacred Artworks & Relics\n• 66 Kids Stories • 28 Sing-Alongs • 28 Kids Games (8 60fps Arcade) • Kids Art Studio\n• 70 Hymns • 68 MIDIs • 46 6-String Tabs • 61 Family Cinema Guides • 224 K–6 Lessons"
+                            "• ${SacredLightCatalogMetrics.offlineBiblesCount} World Bibles • 4,600+ Saints • 2,564+ Artworks & 36 Sacred Amulets\n• Original-Language Prayers + 6 Solemn Latin Consecrations • 66 Stories • 28 Sing-Alongs • 31 Kids Games (3 Racing + 8 60fps Arcade)\n• Kids Art Studio (50 Pages / 14 Tools) • Kids Music Studio (7 Instruments / 96 Songs) • K–6 Homeschool (224+ Lessons, 8 Diagrams & Offline PDFs)"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -370,7 +398,96 @@ fun OfflineSanctuaryAndPromoFlyerCard(
                 }
             }
 
-            // 1-Tap Offline Choir MP3 Sanctuary Downloader
+            // Preferred Offline Language Selector (English / Español / Both)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = if (isEs) "Idioma preferido para tu Paquete Offline:" else "Preferred Language for Offline Sanctuary Pack:",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        "EN" to "English",
+                        "ES" to "Español",
+                        "BOTH" to (if (isEs) "Ambos (EN+ES)" else "Both (EN+ES)")
+                    ).forEach { (code, label) ->
+                        FilterChip(
+                            selected = offlineLangMode == code,
+                            onClick = {
+                                offlineLangMode = code
+                                offlinePrefs.edit().putString("offline_lang_mode", code).apply()
+                            },
+                            label = { Text(label) },
+                            modifier = Modifier.testTag("offline_lang_${code.lowercase()}")
+                        )
+                    }
+                }
+            }
+
+            // Selective Yes/No Section Picker (expandable)
+            OutlinedButton(
+                onClick = { showSelectivePicker = !showSelectivePicker },
+                modifier = Modifier.fillMaxWidth().testTag("offline_selective_sections_toggle")
+            ) {
+                val enabledCount = sectionSelections.values.count { it }
+                Text(
+                    if (showSelectivePicker) {
+                        if (isEs) "Ocultar Selección por Sección ($enabledCount/${sectionSpecs.size} SÍ)" else "Hide Per-Section Yes/No Picker ($enabledCount/${sectionSpecs.size} YES)"
+                    } else {
+                        if (isEs) "Elegir Secciones Offline (Sí/No: $enabledCount/${sectionSpecs.size})" else "Choose Offline Sections (Yes/No: $enabledCount/${sectionSpecs.size})"
+                    }
+                )
+            }
+
+            if (showSelectivePicker) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        sectionSpecs.forEach { (key, label, _) ->
+                            val enabled = sectionSelections[key] ?: true
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = if (enabled) (if (isEs) "SÍ" else "YES") else "NO",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Switch(
+                                        checked = enabled,
+                                        onCheckedChange = { checked ->
+                                            sectionSelections = sectionSelections.toMutableMap().apply { put(key, checked) }
+                                            offlinePrefs.edit().putBoolean(key, checked).apply()
+                                        },
+                                        modifier = Modifier.testTag("offline_switch_$key")
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Selective Offline Choir MP3 & Pack Downloader
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = if (isEs) {
@@ -410,7 +527,20 @@ fun OfflineSanctuaryAndPromoFlyerCard(
                     if (!isDownloading) {
                         Button(
                             onClick = {
-                                if (choirs52.isEmpty()) return@Button
+                                val includeChoirs = sectionSelections["sec_choirs_audio"] ?: true
+                                val activeCount = sectionSelections.values.count { it }
+                                offlinePrefs.edit()
+                                    .putString("offline_lang_mode", offlineLangMode)
+                                    .putLong("last_selective_sync_ms", System.currentTimeMillis())
+                                    .apply()
+                                if (!includeChoirs || choirs52.isEmpty()) {
+                                    Toast.makeText(
+                                        context,
+                                        if (isEs) "✓ $activeCount secciones offline guardadas ($offlineLangMode)" else "✓ $activeCount offline sections ready ($offlineLangMode)",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    return@Button
+                                }
                                 isDownloading = true
                                 downloadProgress = 0
                                 downloadTotal = choirs52.size
@@ -425,7 +555,8 @@ fun OfflineSanctuaryAndPromoFlyerCard(
                                     isDownloading = false
                                     Toast.makeText(
                                         context,
-                                        if (isEs) "Santuario Offline listo: $newlySaved coros guardados" else "Offline Sanctuary ready: $newlySaved choirs cached",
+                                        if (isEs) "Santuario Offline ($offlineLangMode) listo: $activeCount secciones y $newlySaved coros guardados"
+                                        else "Offline Sanctuary ($offlineLangMode) ready: $activeCount sections & $newlySaved choirs cached",
                                         Toast.LENGTH_LONG
                                     ).show()
                                 }
@@ -436,7 +567,7 @@ fun OfflineSanctuaryAndPromoFlyerCard(
                         ) {
                             Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isEs) "Descargar Coros Offline (1 Toque)" else "1-Tap Download Choir Audio")
+                            Text(if (isEs) "Sincronizar Selección Offline" else "Download Selected Offline Pack")
                         }
                     } else {
                         OutlinedButton(

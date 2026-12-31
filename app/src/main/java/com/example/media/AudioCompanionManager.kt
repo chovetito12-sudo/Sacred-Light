@@ -58,6 +58,8 @@ sealed interface VoiceProfile {
         get() = false
     val spanishAccentRegion: SpanishAccentRegion
         get() = SpanishAccentRegion.MEXICAN
+    val overrideLocaleTag: String?
+        get() = null
 
     data object Narrator : VoiceProfile {
         override val pitch = 1.0f
@@ -125,7 +127,9 @@ sealed interface VoiceProfile {
         override val preferFemale: Boolean?,
         override val isChildVoice: Boolean = false,
         override val isChildBoyVoice: Boolean = false,
-        override val spanishAccentRegion: SpanishAccentRegion = SpanishAccentRegion.MEXICAN
+        override val spanishAccentRegion: SpanishAccentRegion = SpanishAccentRegion.MEXICAN,
+        override val characterOverrideKey: String? = null,
+        override val overrideLocaleTag: String? = null
     ) : VoiceProfile
 }
 
@@ -510,8 +514,41 @@ class AudioCompanionManager(context: Context) {
         var matchedRequestedGender = false
         var chosen: Voice? = null
 
+        val requestedOverrideTag = profile.overrideLocaleTag
+        if (!requestedOverrideTag.isNullOrBlank()) {
+            val targetLocale = Locale.forLanguageTag(requestedOverrideTag)
+            val targetLangPrefix = targetLocale.language.lowercase(Locale.ROOT)
+            val matchingOverrideVoices = try {
+                engine.voices
+                    ?.filter { v ->
+                        v.locale?.language?.lowercase(Locale.ROOT) == targetLangPrefix &&
+                            (!v.isNetworkConnectionRequired || online)
+                    }
+                    ?.sortedByDescending { voiceNaturalnessScore(it, online, false) }
+                    .orEmpty()
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (matchingOverrideVoices.isNotEmpty()) {
+                chosen = matchingOverrideVoices.first()
+                matchedRequestedGender = true
+            } else {
+                val res = engine.setLanguage(targetLocale)
+                if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
+                    engine.setPitch(profile.pitch.coerceIn(0.84f, 1.08f))
+                    val rate = if (signLanguageSyncEnabled) {
+                        (profile.rate * 0.80f).coerceIn(0.68f, 0.84f)
+                    } else {
+                        profile.rate.coerceIn(0.82f, 0.96f)
+                    }
+                    engine.setSpeechRate(rate)
+                    return rate
+                }
+            }
+        }
+
         // 0. If French-accented masculine voice is requested and an installed French male voice exists, prefer it!
-        if (wantsFrenchAccent && frenchMaleVoices.isNotEmpty()) {
+        if (chosen == null && wantsFrenchAccent && frenchMaleVoices.isNotEmpty()) {
             chosen = frenchMaleVoices.first()
             matchedRequestedGender = true
         }

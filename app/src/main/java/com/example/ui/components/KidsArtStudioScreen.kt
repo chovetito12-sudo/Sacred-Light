@@ -101,7 +101,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.community.CommunityBoardRepository
 import com.example.data.community.CommunityContentModerator
+import com.example.data.kids.ColoringPageCategory
 import com.example.data.kids.KidsArtStudioRepository
+import com.example.data.kids.KidsColoringPages50Catalog
 import com.example.data.kids.SavedKidsArtwork
 import com.example.media.MidiInstrument
 import com.example.media.MidiSynthPlayer
@@ -121,15 +123,20 @@ private const val CANVAS_H = 660
 private const val MAX_UNDO = 20
 
 enum class ArtTool(val emoji: String, val labelEn: String, val labelEs: String) {
-    MARKER("🖊️", "Marker", "Marcador"),
+    BRUSH("🖌️", "Brush", "Pincel"),
     CRAYON("🖍️", "Crayon", "Crayón"),
-    WATERCOLOR("💧", "Watercolor", "Acuarela"),
+    MARKER("🖊️", "Marker", "Marcador"),
+    CALLIGRAPHY("✒️", "Calligraphy", "Caligrafía"),
+    AIRBRUSH("💨", "Airbrush", "Aerógrafo"),
+    NEON_GLOW("⚡", "Neon Glow", "Neón"),
     RAINBOW("🌈", "Rainbow", "Arcoíris"),
+    WATERCOLOR("💧", "Watercolor", "Acuarela"),
     SPARKLE("✨", "Sparkle", "Brillos"),
-    BUCKET("🪣", "Fill", "Relleno"),
-    SHAPE("⭐", "Shapes", "Formas"),
+    ERASER("🧽", "Eraser", "Borrador"),
+    BUCKET("🪣", "Fill Bucket", "Relleno"),
     STICKER("🕊️", "Stickers", "Stickers"),
-    ERASER("🧽", "Eraser", "Borrador")
+    LINE("📏", "Line", "Línea"),
+    SHAPE("⭐", "Shapes", "Formas")
 }
 
 enum class ArtSymmetry(val labelEn: String, val labelEs: String) {
@@ -227,6 +234,8 @@ fun KidsArtStudioScreen(
     var rainbowHue by remember { mutableFloatStateOf(0f) }
 
     var showCustomColorDialog by remember { mutableStateOf(false) }
+    var show50ColoringPagesDialog by remember { mutableStateOf(false) }
+    var selectedColoringCategory by remember { mutableStateOf(ColoringPageCategory.OUR_LORD_JESUS) }
     var showGalleryDialog by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
     var shareTargetBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -308,6 +317,64 @@ fun KidsArtStudioScreen(
         val transformedPairs = buildSymmetryPairs(p0, p1, activeSymmetry)
         transformedPairs.forEach { (a, b) ->
             when (activeTool) {
+                ArtTool.BRUSH -> {
+                    val softPaint = Paint(paint).apply {
+                        alpha = 215
+                        strokeWidth = width * 1.15f
+                    }
+                    canvas.drawLine(a.x, a.y, b.x, b.y, softPaint)
+                }
+                ArtTool.CALLIGRAPHY -> {
+                    val nibPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = drawColor
+                        style = Paint.Style.FILL
+                    }
+                    val dx = width * 0.55f
+                    val dy = width * 0.24f
+                    val ribbon = Path().apply {
+                        moveTo(a.x - dx, a.y + dy)
+                        lineTo(a.x + dx, a.y - dy)
+                        lineTo(b.x + dx, b.y - dy)
+                        lineTo(b.x - dx, b.y + dy)
+                        close()
+                    }
+                    canvas.drawPath(ribbon, nibPaint)
+                }
+                ArtTool.AIRBRUSH -> {
+                    val mistPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = drawColor
+                        style = Paint.Style.FILL
+                        alpha = 64
+                    }
+                    repeat(22) {
+                        val angle = Random.nextFloat() * 2f * PI.toFloat()
+                        val dist = Random.nextFloat() * width * 1.35f
+                        canvas.drawCircle(
+                            b.x + cos(angle) * dist,
+                            b.y + sin(angle) * dist,
+                            max(1.5f, width * 0.09f),
+                            mistPaint
+                        )
+                    }
+                }
+                ArtTool.NEON_GLOW -> {
+                    val outerGlow = Paint(paint).apply {
+                        strokeWidth = width * 1.85f
+                        alpha = 65
+                    }
+                    val midGlow = Paint(paint).apply {
+                        strokeWidth = width * 1.15f
+                        alpha = 145
+                    }
+                    val core = Paint(paint).apply {
+                        color = AndroidColor.WHITE
+                        strokeWidth = max(3f, width * 0.34f)
+                        alpha = 240
+                    }
+                    canvas.drawLine(a.x, a.y, b.x, b.y, outerGlow)
+                    canvas.drawLine(a.x, a.y, b.x, b.y, midGlow)
+                    canvas.drawLine(a.x, a.y, b.x, b.y, core)
+                }
                 ArtTool.CRAYON -> {
                     canvas.drawLine(a.x, a.y, b.x, b.y, paint)
                     val speckPaint = Paint(paint).apply { style = Paint.Style.FILL; alpha = 150 }
@@ -582,19 +649,24 @@ fun KidsArtStudioScreen(
                                 }
                             }
                             .pointerInput(activeTool, activeSymmetry, activeColor, brushSizeIndex, activeShape) {
+                                var lineEndPt: Offset? = null
                                 detectDragGestures(
                                     onDragStart = { start ->
                                         if (activeTool != ArtTool.BUCKET && activeTool != ArtTool.STICKER) {
                                             pushUndoSnapshot()
                                             val pt = mapTouchToCanvas(start)
                                             lastCanvasPt = pt
-                                            if (activeTool != ArtTool.SHAPE) {
+                                            lineEndPt = pt
+                                            if (activeTool != ArtTool.SHAPE && activeTool != ArtTool.LINE) {
                                                 paintSegment(pt, Offset(pt.x + 0.5f, pt.y + 0.5f))
                                             }
                                         }
                                     },
                                     onDrag = { change, _ ->
-                                        if (activeTool != ArtTool.BUCKET && activeTool != ArtTool.STICKER && activeTool != ArtTool.SHAPE) {
+                                        if (activeTool == ArtTool.LINE) {
+                                            change.consume()
+                                            lineEndPt = mapTouchToCanvas(change.position)
+                                        } else if (activeTool != ArtTool.BUCKET && activeTool != ArtTool.STICKER && activeTool != ArtTool.SHAPE) {
                                             change.consume()
                                             val curr = mapTouchToCanvas(change.position)
                                             val prev = lastCanvasPt ?: curr
@@ -603,14 +675,25 @@ fun KidsArtStudioScreen(
                                         }
                                     },
                                     onDragEnd = {
-                                        if (activeTool == ArtTool.SHAPE) {
+                                        if (activeTool == ArtTool.LINE) {
+                                            val s = lastCanvasPt
+                                            val e = lineEndPt
+                                            if (s != null && e != null) {
+                                                paintSegment(s, e)
+                                                playGentleChime(2)
+                                            }
+                                        } else if (activeTool == ArtTool.SHAPE) {
                                             lastCanvasPt?.let { startPt ->
                                                 stampAt(startPt)
                                             }
                                         }
                                         lastCanvasPt = null
+                                        lineEndPt = null
                                     },
-                                    onDragCancel = { lastCanvasPt = null }
+                                    onDragCancel = {
+                                        lastCanvasPt = null
+                                        lineEndPt = null
+                                    }
                                 )
                             }
                             .testTag("kids_art_canvas"),
@@ -753,8 +836,22 @@ fun KidsArtStudioScreen(
                             }
                         }
 
-                        // 12 Paper Backgrounds & Bible Coloring Pages
+                        // 50 Sacred Coloring Pages (8 Categories) + Paper Backgrounds
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item {
+                                FilterChip(
+                                    selected = activeBackgroundId.startsWith("cp_"),
+                                    onClick = { show50ColoringPagesDialog = true },
+                                    label = {
+                                        Text(
+                                            if (isEs) "📖 50 Páginas para Colorear (8 Cat.)"
+                                            else "📖 50 Coloring Pages (8 Categories)",
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("art_50_coloring_pages_btn")
+                                )
+                            }
                             items(ArtBackgroundOptions) { bg ->
                                 FilterChip(
                                     selected = activeBackgroundId == bg.id,
@@ -813,6 +910,60 @@ fun KidsArtStudioScreen(
         ) {
             studioBody(false)
         }
+    }
+
+    if (show50ColoringPagesDialog) {
+        val catPages = KidsColoringPages50Catalog.all50Pages.filter { it.category == selectedColoringCategory }
+        AlertDialog(
+            onDismissRequest = { show50ColoringPagesDialog = false },
+            title = {
+                Text(
+                    if (isEs) "📖 50 Páginas Sagradas para Colorear (8 Categorías)"
+                    else "📖 50 Sacred Coloring Pages (8 Categories)",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(380.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(ColoringPageCategory.entries) { cat ->
+                            val cCount = KidsColoringPages50Catalog.all50Pages.count { it.category == cat }
+                            FilterChip(
+                                selected = selectedColoringCategory == cat,
+                                onClick = { selectedColoringCategory = cat },
+                                label = { Text("${cat.emoji} ${if (isEs) cat.labelEs else cat.labelEn} ($cCount)") },
+                                modifier = Modifier.testTag("coloring_cat_${cat.name.lowercase()}")
+                            )
+                        }
+                    }
+                    catPages.forEach { page ->
+                        OutlinedButton(
+                            onClick = {
+                                applyBackground(page.id)
+                                show50ColoringPagesDialog = false
+                                statusBanner = if (isEs) "🎨 Lista para colorear: ${page.titleEs}" else "🎨 Ready to color: ${page.titleEn}"
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("coloring_page_${page.id}")
+                        ) {
+                            Text("${page.emoji} ${if (isEs) page.titleEs else page.titleEn}")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { show50ColoringPagesDialog = false }) {
+                    Text(if (isEs) "Cerrar" else "Close")
+                }
+            }
+        )
     }
 
     // Custom Color Picker Dialog
@@ -1163,6 +1314,10 @@ private fun createCanvasWithBackground(bgId: String): Bitmap {
 }
 
 private fun drawBackgroundOntoCanvas(canvas: AndroidCanvas, bgId: String) {
+    KidsColoringPages50Catalog.byId(bgId)?.let { sacredPage ->
+        KidsColoringPages50Catalog.drawColoringPageOnto(canvas, sacredPage, CANVAS_W.toFloat(), CANVAS_H.toFloat())
+        return
+    }
     val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = AndroidColor.rgb(24, 24, 34)
         strokeWidth = 7f

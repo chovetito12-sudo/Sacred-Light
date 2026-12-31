@@ -275,7 +275,8 @@ fun FullRosaryGuideAndChapletsPanel(
     isEs: Boolean,
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    globalOriginalLanguage: Boolean = false
 ) {
     var showFullRosaryManual by remember { mutableStateOf(false) }
     val steps = if (isEs) OfflineConsecrationsAndFullRosariesData.fullRosaryStepByStepEs else OfflineConsecrationsAndFullRosariesData.fullRosaryStepByStepEn
@@ -577,6 +578,16 @@ fun FullRosaryGuideAndChapletsPanel(
                                     )
                                 }
                             }
+                            OriginalLanguagePerCardSection(
+                                itemId = "chaplet_${guide.id}",
+                                titleEn = guide.titleEn,
+                                titleEs = guide.titleEs,
+                                categoryHint = guide.originEn,
+                                globalOriginalEnabled = globalOriginalLanguage,
+                                isEs = isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak
+                            )
                             OutlinedButton(
                                 onClick = { showFullscreenChaplet = true },
                                 modifier = Modifier.fillMaxWidth()
@@ -601,7 +612,19 @@ fun FullRosaryGuideAndChapletsPanel(
                     isSpeaking = isSpeaking,
                     onToggleSpeak = { onSpeak(audioId, "$title. $fullPrayers", VoiceProfile.Narrator) },
                     onDismiss = { showFullscreenChaplet = false },
-                    extraNote = desc
+                    extraNote = desc,
+                    originalLanguageContent = {
+                        OriginalLanguagePerCardSection(
+                            itemId = "chaplet_modal_${guide.id}",
+                            titleEn = guide.titleEn,
+                            titleEs = guide.titleEs,
+                            categoryHint = guide.originEn,
+                            globalOriginalEnabled = globalOriginalLanguage,
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
+                    }
                 )
             }
         }
@@ -613,7 +636,8 @@ fun ConsecrationsLibrarySection(
     isEs: Boolean,
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    globalOriginalLanguage: Boolean = false
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val all = OfflineConsecrationsAndFullRosariesData.allConsecrations
@@ -659,6 +683,12 @@ fun ConsecrationsLibrarySection(
                 )
             }
         }
+
+        SolemnLatinConsecrationsShowcase(
+            isEs = isEs,
+            speakingId = speakingId,
+            onSpeak = onSpeak
+        )
 
         OutlinedTextField(
             value = searchQuery,
@@ -856,6 +886,16 @@ fun ConsecrationsLibrarySection(
                                     )
                                 }
                             }
+                            OriginalLanguagePerCardSection(
+                                itemId = "cons_${item.id}",
+                                titleEn = item.titleEn,
+                                titleEs = item.titleEs,
+                                categoryHint = item.traditionEn,
+                                globalOriginalEnabled = globalOriginalLanguage,
+                                isEs = isEs,
+                                speakingId = speakingId,
+                                onSpeak = onSpeak
+                            )
                             OutlinedButton(
                                 onClick = { showFullscreenCons = true },
                                 modifier = Modifier.fillMaxWidth()
@@ -866,6 +906,16 @@ fun ConsecrationsLibrarySection(
                             }
                         }
                     } else {
+                        OriginalLanguagePerCardSection(
+                            itemId = "cons_preview_${item.id}",
+                            titleEn = item.titleEn,
+                            titleEs = item.titleEs,
+                            categoryHint = item.traditionEn,
+                            globalOriginalEnabled = globalOriginalLanguage,
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
                         OutlinedButton(
                             onClick = { expanded = true },
                             modifier = Modifier.fillMaxWidth()
@@ -889,7 +939,19 @@ fun ConsecrationsLibrarySection(
                     isSpeaking = isSpeaking,
                     onToggleSpeak = { onSpeak(audioId, "$title. $fullPrayer", VoiceProfile.Narrator) },
                     onDismiss = { showFullscreenCons = false },
-                    extraNote = steps.joinToString("\n• ", prefix = "• ")
+                    extraNote = steps.joinToString("\n• ", prefix = "• "),
+                    originalLanguageContent = {
+                        OriginalLanguagePerCardSection(
+                            itemId = "cons_modal_${item.id}",
+                            titleEn = item.titleEn,
+                            titleEs = item.titleEs,
+                            categoryHint = item.traditionEn,
+                            globalOriginalEnabled = globalOriginalLanguage,
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
+                    }
                 )
             }
         }

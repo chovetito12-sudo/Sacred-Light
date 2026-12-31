@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -537,7 +538,8 @@ private fun FamilyCinemaVideoCard(
                     Spacer(Modifier.width(6.dp))
                     Text(if (isEs) "Ver en Pantalla Completa" else "Watch Fullscreen")
                 }
-                val mirrorCount = video.allPlayableSources().size
+                val allSources = video.allPlayableSources()
+                val mirrorCount = allSources.size
                 if (mirrorCount > 1) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -549,6 +551,40 @@ private fun FamilyCinemaVideoCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+            val mirrorSources = video.allPlayableSources()
+            if (mirrorSources.isNotEmpty()) {
+                val cardCtx = LocalContext.current
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(mirrorSources.size) { idx ->
+                        val src = mirrorSources[idx]
+                        AssistChip(
+                            onClick = {
+                                runCatching {
+                                    cardCtx.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(src.url))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            },
+                            label = {
+                                Text(
+                                    text = if (idx == 0) {
+                                        if (isEs) "Fuente 1: ${src.label}" else "Source 1: ${src.label}"
+                                    } else {
+                                        if (isEs) "Respaldo ${idx + 1}: ${src.label}" else "Mirror ${idx + 1}: ${src.label}"
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            modifier = Modifier.testTag("cinema_card_mirror_${video.id}_$idx")
                         )
                     }
                 }

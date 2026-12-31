@@ -264,6 +264,13 @@ fun KidsEightFaithArcadeGamesHub(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // 3 Smooth 60fps 2.5D Faith Racing Games (Chariot of Light, Bethlehem Star Dash, Noah's Ark River Run)
+        KidsFaithRacingShowcaseSection(
+            isEs = isEs,
+            onEarnVirtue = onEarnVirtue,
+            onRecordPoints = onRecordPoints
+        )
+
         // Header Card for the 8 Built-in 60fps Faith Arcade Games
         Card(
             shape = RoundedCornerShape(24.dp),

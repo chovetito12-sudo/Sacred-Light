@@ -64,7 +64,8 @@ fun FullscreenPrayerReaderDialog(
     isSpeaking: Boolean,
     onToggleSpeak: () -> Unit,
     onDismiss: () -> Unit,
-    extraNote: String? = null
+    extraNote: String? = null,
+    originalLanguageContent: (@Composable () -> Unit)? = null
 ) {
     var fontSizeSp by remember { mutableFloatStateOf(22f) }
 
@@ -181,6 +182,8 @@ fun FullscreenPrayerReaderDialog(
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onBackground
                     )
+
+                    originalLanguageContent?.invoke()
 
                     if (!extraNote.isNullOrBlank()) {
                         Surface(

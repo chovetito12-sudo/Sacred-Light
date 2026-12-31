@@ -127,8 +127,11 @@ import com.example.ui.components.KnownArtworkGalleryPanel
 import com.example.data.kids.V34KidsContentLoader
 import com.example.ui.components.AutoRevolvingSacredArtBanner
 import com.example.ui.components.ContextualVideoRail
+import com.example.data.music.UserCreatedMusicRepository
 import com.example.ui.components.KidsArtStudioScreen
 import com.example.ui.components.KidsEightFaithArcadeGamesHub
+import com.example.ui.components.KidsInteractiveMusicStudioScreen
+import com.example.ui.components.MidiSequencerStudioPanel
 import com.example.ui.components.SacredLiaisonId
 import com.example.ui.components.SectionLiaisonCard
 import com.example.ui.components.VirtueMatchMemoryGame
@@ -192,7 +195,7 @@ fun KidsStoriesScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 8)
+            selectedTab = requestedTab.coerceIn(0, 10)
             activeStoryId = null
             activeHd2dGame = null
             onConsumeRequestedTab()
@@ -381,8 +384,10 @@ fun KidsStoriesScreen(
                     val homeschoolCount = com.example.data.offline.SacredLightCatalogMetrics.homeschoolLessonsCount
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(8, if (isEs) "🎨 Estudio de Arte" else "🎨 Kids Art Studio", "garden_tab_art_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(1, if (isEs) "🎮 Juegos y Quiz (28)" else "🎮 Games & Quiz (28)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
+                        KidsTabSpec(8, if (isEs) "🎨 Estudio de Arte (50)" else "🎨 Art Studio (50)", "garden_tab_art_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(9, if (isEs) "🎹 Estudio Musical (96)" else "🎹 Music Studio (96)", "garden_tab_music_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(10, if (isEs) "🎼 Secuenciador 64-Pasos" else "🎼 64-Step Sequencer", "garden_tab_midi_sequencer", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(1, if (isEs) "🎮 Juegos y Carreras (31)" else "🎮 Games & Racing (31)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(7, if (isEs) "🎬 Películas, Quiz y Manualidades" else "🎬 Movies, Quizzes & Crafts", "garden_tab_movies_crafts", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
@@ -1040,6 +1045,28 @@ fun KidsStoriesScreen(
                                 )
                             }
                         }
+
+                        9 -> {
+                            item {
+                                KidsInteractiveMusicStudioScreen(
+                                    isEs = isEs,
+                                    speakingId = speakingId,
+                                    onSpeak = onSpeak,
+                                    onRequestSignIn = onRequestSignIn
+                                )
+                            }
+                        }
+
+                        10 -> {
+                            item {
+                                MidiSequencerStudioPanel(
+                                    isEs = isEs,
+                                    onArrangementSaved = { savedSong ->
+                                        UserCreatedMusicRepository.saveSong(context, savedSong)
+                                    }
+                                )
+                            }
+                        }
                     }
 
                     item { Spacer(Modifier.height(100.dp)) }
@@ -1296,10 +1323,63 @@ private fun InteractiveStoryPlayer(
                     isEs = strings.isEs
                 )
 
+            val matchedStoryVoice = remember(story.id, story.title) {
+                val low = "${story.id} ${story.title}".lowercase()
+                when {
+                    "mary" in low || "maría" in low || "esther" in low || "ruth" in low || "therese" in low || "clare" in low || "joan" in low || "bernadette" in low ->
+                        VoiceProfile.Character(
+                            speakerLabelEn = "Storyteller Mary",
+                            speakerLabelEs = "Narradora María",
+                            voiceTagEn = "Warm Storyteller",
+                            voiceTagEs = "Narradora Cálida",
+                            pitch = 1.12f,
+                            rate = 0.93f,
+                            preferFemale = true
+                        )
+                    "angel" in low || "ángel" in low || "gabriel" in low || "michael" in low || "seraph" in low ->
+                        VoiceProfile.Character(
+                            speakerLabelEn = "Guardian Angel",
+                            speakerLabelEs = "Ángel de la Guarda",
+                            voiceTagEn = "Bright Angelic Voice",
+                            voiceTagEs = "Voz Angelical Alegre",
+                            pitch = 1.20f,
+                            rate = 0.95f,
+                            preferFemale = true,
+                            isChildVoice = true
+                        )
+                    "david" in low || "samuel" in low || "boy" in low || "niño" in low || "zacchaeus" in low ->
+                        VoiceProfile.Character(
+                            speakerLabelEn = "Young Storyteller",
+                            speakerLabelEs = "Pequeño Narrador",
+                            voiceTagEn = "Lively Boy Voice",
+                            voiceTagEs = "Voz Alegre de Niño",
+                            pitch = 1.24f,
+                            rate = 0.98f,
+                            preferFemale = false,
+                            isChildVoice = true,
+                            isChildBoyVoice = true
+                        )
+                    else -> OfflineKidsGardenData.juanDiegoVoice
+                }
+            }
+            val fullStoryAudioId = "kids_full_story_${story.id}"
+            val isSpeakingFull = speakingId == fullStoryAudioId
+            val fullStoryScript = remember(story.id, story.title, story.scenes) {
+                buildString {
+                    append(story.title).append(". ")
+                    story.scenes.forEach { sc ->
+                        append(sc.heading).append(". ")
+                        append(sc.narration).append(" ")
+                        if (sc.speakerNote.isNotBlank()) append(sc.speakerNote).append(" ")
+                    }
+                }
+            }
+
             Card(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -1309,6 +1389,7 @@ private fun InteractiveStoryPlayer(
                     Text(
                         text = scene.heading,
                         style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
@@ -1317,7 +1398,7 @@ private fun InteractiveStoryPlayer(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1327,6 +1408,38 @@ private fun InteractiveStoryPlayer(
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(14.dp)
                         )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                val readText = "${scene.heading}. ${scene.narration} ${scene.speakerNote}"
+                                onSpeak(audioId, readText, matchedStoryVoice)
+                            },
+                            modifier = Modifier.weight(1f).testTag("kids_story_read_chapter_btn")
+                        ) {
+                            Icon(
+                                imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (isSpeaking) strings.stop else if (strings.isEs) "Leer Capítulo" else "Read Chapter")
+                        }
+                        Button(
+                            onClick = { onSpeak(fullStoryAudioId, fullStoryScript, matchedStoryVoice) },
+                            modifier = Modifier.weight(1f).testTag("kids_story_read_full_btn")
+                        ) {
+                            Icon(
+                                imageVector = if (isSpeakingFull) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (isSpeakingFull) strings.stop else if (strings.isEs) "Leer Historia Completa" else "Read Full Story")
+                        }
                     }
                 }
             }

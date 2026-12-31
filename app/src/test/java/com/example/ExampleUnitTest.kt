@@ -128,7 +128,7 @@ class ExampleUnitTest {
 
         // Complete K–6 Faith-Based Homeschool Academy (7 Grades × 7 Subjects × 4 Quarters = 224 Offline Lessons)
         assertEquals(7, HomeschoolGrade.entries.size)
-        assertEquals(7, HomeschoolSubject.entries.size)
+        assertTrue("Expected >= 7 homeschool subjects, got ${HomeschoolSubject.entries.size}", HomeschoolSubject.entries.size >= 7)
         assertTrue("Expected 224+ K-6 homeschool lessons", OfflineHomeschoolCurriculumData.allLessons.size >= 224)
         HomeschoolGrade.entries.forEach { grade ->
             assertTrue("Expected 7+ subjects/lessons for ${grade.name}", OfflineHomeschoolCurriculumData.lessonsFor(grade).size >= 7)
@@ -1933,22 +1933,85 @@ class ExampleUnitTest {
         assertTrue(flyerHtml.contains("https://sacred-light.ai.studio/"))
         assertTrue(flyerHtml.contains("chovetito12@gmail.com"))
 
-        // 5. Synced Version 34.0, Metrics, Manifest, Privacy Policy & Release Changelog
-        assertEquals(34, BuildConfig.VERSION_CODE)
-        assertEquals("34.0", BuildConfig.VERSION_NAME)
+        // 5. Synced Version >= 34.0, Metrics, Manifest, Privacy Policy & Release Changelog
+        assertTrue(BuildConfig.VERSION_CODE >= 34)
         assertEquals(2564, com.example.data.offline.SacredLightCatalogMetrics.v34GrandMuseumArtworksCount)
         assertEquals(61, com.example.data.offline.SacredLightCatalogMetrics.v34FamilyCinemaVideosCount)
         assertEquals(52, com.example.data.offline.SacredLightCatalogMetrics.v34RealChoirsCount)
         assertEquals(8, com.example.data.offline.SacredLightCatalogMetrics.v34KidsFaithArcadeCount)
-        assertEquals(34, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 34 })
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 34"))
         assertTrue(manifest.contains("\"grandMuseumArtworksCount\": 2564"))
         assertTrue(manifest.contains("\"gameJoltRemoved\": true"))
         assertTrue(manifest.contains("\"itchIoStrictlyModerated\": true"))
         val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
-        assertTrue(policyHtml.contains("Version 34.0"))
         assertTrue(policyHtml.contains("Kids Art Studio"))
         assertTrue(policyHtml.contains("GameJolt"))
+    }
+
+    @Test
+    fun v36_additive_parity_original_prayers_amulets_homeschool_art_music_racing_avatars_and_sync() {
+        // 1. Original-Language Prayer Reader + 6 Solemn Latin Consecrations + Latin Treasury
+        val origData = com.example.data.offline.OfflineOriginalLanguagePrayersData
+        assertEquals(6, origData.solemnLatinConsecrations.size)
+        assertTrue("Expected rich Latin Treasury entries", origData.latinTreasuryEntries.size >= 14)
+        val ourFatherOrig = origData.resolveOriginalFor("our_father", "Our Father", "Padre Nuestro")
+        assertTrue("Our Father must resolve to Koine Greek & Syriac-Aramaic", ourFatherOrig.languageNameEn.contains("Greek", ignoreCase = true))
+        val shemaOrig = origData.resolveOriginalFor("shema_yisrael", "Shema Yisrael", "Shemá Israel")
+        assertTrue("Hebrew prayer must enable RTL display", shemaOrig.isRtl)
+        val divineMercyOrig = origData.resolveOriginalFor("divine_mercy", "Divine Mercy Chaplet", "Coronilla de la Divina Misericordia")
+        assertTrue("Divine Mercy must resolve to Polish", divineMercyOrig.languageNameEn.contains("Polish", ignoreCase = true))
+        val guadalupeOrig = origData.resolveOriginalFor("guadalupe", "Our Lady of Guadalupe", "Nuestra Señora de Guadalupe")
+        assertTrue("Guadalupe must resolve to Classical Nahuatl", guadalupeOrig.languageNameEn.contains("Nahuatl", ignoreCase = true))
+
+        // 2. Grand Museum 36 Known & Lesser-Known Sacred Amulets, Medals & Blessed Holy Items
+        val amulets = com.example.data.offline.OfflineSacredAmuletsData.all36Amulets
+        assertEquals(36, amulets.size)
+        assertEquals("All 36 amulet IDs must be unique", 36, amulets.map { it.id }.toSet().size)
+        assertTrue("Must include St. Benedict Medal with VRSNSMV inscription", amulets.any { it.inscriptionOriginal.contains("V.R.S.N.S.M.V.") })
+        assertTrue("Must include lesser-known historical amulets like P.Oxy. 1077", amulets.any { it.isLesserKnown && it.titleEn.contains("1077") })
+
+        // 3. Complete K-6 Homeschool (7 Grades x 8 Subjects = 224+ lessons, 8 Visual Diagrams, 36-Week Scope & Guide)
+        assertEquals(7, HomeschoolGrade.entries.size)
+        assertEquals(8, HomeschoolSubject.entries.size)
+        assertTrue("Expected >= 224 lessons across 7x8 grid", OfflineHomeschoolCurriculumData.allLessons.size >= 224)
+        assertEquals(8, com.example.data.offline.HomeschoolVisualDiagramsAndPdfExporter.all8VisualDiagrams.size)
+        assertTrue("Expected 36-week scope coverage", com.example.data.offline.HomeschoolVisualDiagramsAndPdfExporter.scopeAndSequence36Weeks.size >= 4)
+
+        // 4. Kids Art Studio (50 Coloring Pages across 8 Categories & 14 Art Tools)
+        assertEquals(50, com.example.data.kids.KidsColoringPages50Catalog.all50Pages.size)
+        assertEquals(8, com.example.data.kids.ColoringPageCategory.entries.size)
+        assertEquals(14, com.example.data.offline.SacredLightCatalogMetrics.v36KidsArtToolsCount)
+
+        // 5. Interactive Kids Music Studio (7 Playable Instruments, 4 Piano Voices, 96 Preset Songs)
+        assertEquals(7, com.example.media.KidsStudioInstrument.entries.size)
+        assertEquals(4, com.example.media.KidsPianoVoiceType.entries.size)
+        assertEquals(96, com.example.data.offline.SacredLightCatalogMetrics.v36KidsMusicPresetSongsCount)
+
+        // 6. 3 Smooth 2.5D Faith Racing Games -> 31 Total Kids Games
+        assertEquals(3, com.example.ui.components.FaithRacingGameId.entries.size)
+        assertEquals(31, com.example.data.offline.SacredLightCatalogMetrics.v36TotalKidsGamesCount)
+
+        // 7. All 42 ASL/LSM Avatars with Distinct Preset Character Voices
+        val avatars = com.example.data.model.SignLanguageAvatarCatalog.allSignLanguageAvatars
+        assertEquals(42, avatars.size)
+        assertTrue("Every avatar must have bilingual voice style label", avatars.all { it.voiceStyleLabelEn.isNotBlank() && it.voiceStyleLabelEs.isNotBlank() })
+        val presetVoice = com.example.data.model.SignLanguageAvatarCatalog.toPresetVoiceProfile(avatars[1])
+        assertTrue("Preset voice rate must be calm ~0.8x cadence", presetVoice.rate in 0.70f..0.90f)
+
+        // 8. Synced Version 36.0, Release Notes, Manifest & Privacy Policy
+        assertEquals(36, BuildConfig.VERSION_CODE)
+        assertEquals("36.0", BuildConfig.VERSION_NAME)
+        assertEquals(36, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 36"))
+        assertTrue(manifest.contains("\"solemnLatinConsecrationsCount\": 6"))
+        assertTrue(manifest.contains("\"sacredAmuletsAndMedalsCount\": 36"))
+        assertTrue(manifest.contains("\"kidsColoringPagesCount\": 50"))
+        assertTrue(manifest.contains("\"kidsTotalPlayableGamesCount\": 31"))
+        val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(policyHtml.contains("Version 36.0"))
+        assertTrue(policyHtml.contains("36 Known &amp; Lesser-Known Sacred Amulets"))
+        assertTrue(policyHtml.contains("Kids Music Studio"))
     }
 }

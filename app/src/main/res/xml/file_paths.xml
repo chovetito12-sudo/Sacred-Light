@@ -2,4 +2,7 @@
 <paths>
     <cache-path name="midi_exports" path="midi_exports/" />
     <files-path name="saved_midi" path="midi_exports/" />
+    <cache-path name="homeschool_pdfs" path="homeschool_pdfs/" />
+    <files-path name="kids_art_exports" path="kids_art_exports/" />
+    <files-path name="kids_recordings" path="kids_recordings/" />
 </paths>

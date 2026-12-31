@@ -111,6 +111,7 @@ fun SacredArtMuseumSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    var showAmuletsTab by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf(MuseumArtCategory.ALL) }
     var searchInput by remember { mutableStateOf("") }
     var activeSearchQuery by remember { mutableStateOf("") }
@@ -258,6 +259,46 @@ fun SacredArtMuseumSection(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
+        }
+
+        // Top-level Museum Wing Switcher: Grand Gallery vs Sacred Amulets & Blessed Holy Items (36)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = !showAmuletsTab,
+                    onClick = { showAmuletsTab = false },
+                    label = {
+                        Text(
+                            if (isEs) "Gran Galería (${allOfflineMasterworks.size}+ obras)"
+                            else "Grand Gallery (${allOfflineMasterworks.size}+ works)"
+                        )
+                    },
+                    modifier = Modifier.testTag("museum_wing_gallery")
+                )
+            }
+            item {
+                FilterChip(
+                    selected = showAmuletsTab,
+                    onClick = { showAmuletsTab = true },
+                    label = {
+                        Text(
+                            if (isEs) "Amuletos Sagrados y Artículos Benditos (36)"
+                            else "Sacred Amulets & Blessed Holy Items (36)"
+                        )
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("museum_wing_sacred_amulets")
+                )
+            }
+        }
+
+        if (showAmuletsTab) {
+            SacredAmuletsMuseumTab(
+                isEs = isEs,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            return
         }
 
         // Museum Search Bar (searches 800+ offline + thousands of live archive artworks!)

@@ -978,6 +978,10 @@ private fun AuthenticatedSacredLightShell(
                                 requestedKidsTab = 0
                                 currentDestination = SacredDestination.KIDS
                             },
+                            onOpenKidsTab = { tabIdx ->
+                                requestedKidsTab = tabIdx
+                                currentDestination = SacredDestination.KIDS
+                            },
                             onOpenHomeschoolAcademy = {
                                 requestedKidsTab = 3
                                 currentDestination = SacredDestination.KIDS

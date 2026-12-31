@@ -147,6 +147,7 @@ fun TodayScreen(
     onReflectInJournal: (scriptureRef: String, suggestedTitle: String) -> Unit,
     onOpenConverse: () -> Unit,
     onOpenKidsStories: () -> Unit,
+    onOpenKidsTab: (Int) -> Unit = { onOpenKidsStories() },
     onOpenHomeschoolAcademy: () -> Unit = onOpenKidsStories,
     onOpenTreasuryTab: (Int) -> Unit,
     onOpenStudio: () -> Unit,
@@ -345,6 +346,75 @@ fun TodayScreen(
                                     ) {
                                         Text(if (strings.isEs) "🏫 Escuela Divertida K–6" else "🏫 Fun K–6 Academy")
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Front-Page Quick-Launch Buttons Hub (1-Tap access to every flagship v36.0 studio & treasury wing)
+            item(key = "v36_front_page_quick_launch_hub") {
+                val isEs = strings.isEs
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    border = BorderStroke(1.5.dp, SanctuaryBorderGold.copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("front_page_quick_launch_hub")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (isEs) "⚡ Acceso Rápido al Santuario" else "⚡ Quick-Launch Sanctuary Hub",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = "v${BuildConfig.VERSION_NAME}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                        val quickLinks = remember(isEs) {
+                            listOf(
+                                Triple(if (isEs) "🕊️ Oraciones y Latín" else "🕊️ Original & Latin Prayers", "ql_prayers") { onOpenTreasuryTab(8) },
+                                Triple(if (isEs) "🏛️ Museo y 36 Amuletos" else "🏛️ Museum & 36 Amulets", "ql_museum_amulets") { onOpenTreasuryTab(1) },
+                                Triple(if (isEs) "🎨 Arte Infantil (50)" else "🎨 Kids Art Studio (50)", "ql_kids_art") { onOpenKidsTab(8) },
+                                Triple(if (isEs) "🎹 Estudio Musical (96)" else "🎹 Kids Music Studio (96)", "ql_kids_music") { onOpenKidsTab(9) },
+                                Triple(if (isEs) "🏁 31 Juegos y Carreras" else "🏁 31 Games & Racing", "ql_kids_games") { onOpenKidsTab(1) },
+                                Triple(if (isEs) "🏫 Escuela K–6 + PDFs" else "🏫 K–6 Homeschool + PDFs", "ql_homeschool") { onOpenKidsTab(3) },
+                                Triple(if (isEs) "🎬 Cine Familiar (61+)" else "🎬 Family Cinema (61+)", "ql_cinema") { onOpenTreasuryTab(28) },
+                                Triple(if (isEs) "🎵 Música y 52 Coros" else "🎵 Sacred Music & 52 Choirs", "ql_music") { onOpenTreasuryTab(16) },
+                                Triple(if (isEs) "📖 229 Biblias Offline" else "📖 229 Offline Bibles", "ql_bibles") { onOpenTreasuryTab(3) },
+                                Triple(if (isEs) "✨ Santos y Ángeles" else "✨ Saints & Angels", "ql_saints") { onOpenTreasuryTab(0) },
+                                Triple(if (isEs) "💬 Comunidad y Chat" else "💬 Kindness Community", "ql_community") { onOpenTreasuryTab(21) },
+                                Triple(if (isEs) "🎼 Secuenciador 64-Pasos" else "🎼 64-Step Sequencer", "ql_sequencer") { onOpenKidsTab(10) }
+                            )
+                        }
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(quickLinks) { (label, tag, action) ->
+                                FilledTonalButton(
+                                    onClick = action,
+                                    shape = RoundedCornerShape(16.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                    modifier = Modifier.testTag(tag)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }

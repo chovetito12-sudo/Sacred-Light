@@ -79,7 +79,8 @@ fun PrayersRosaryNovenaContent(
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var subMode by remember { mutableIntStateOf(0) } // 0 = Prayers, 1 = Holy Rosary & Chaplets, 2 = 9-Day Novenas, 3 = All Consecrations
+    var subMode by remember { mutableIntStateOf(0) } // 0 = Prayers, 1 = Holy Rosary & Chaplets, 2 = 9-Day Novenas, 3 = All Consecrations, 4 = Latin Treasury
+    var globalOriginalLanguage by remember { mutableStateOf(false) }
     val prayerCount = OfflinePrayersAndRosaryData.prayers.size
     val novenaCount = OfflinePrayersAndRosaryData.novenas.size
     val consecrationCount = OfflineConsecrationsAndFullRosariesData.allConsecrations.size
@@ -88,6 +89,12 @@ fun PrayersRosaryNovenaContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        OriginalLanguageGlobalToggleBar(
+            enabled = globalOriginalLanguage,
+            onToggle = { globalOriginalLanguage = it },
+            isEs = isEs
+        )
+
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 FilterChip(
@@ -129,23 +136,59 @@ fun PrayersRosaryNovenaContent(
                     modifier = Modifier.testTag("prayers_subtab_consecrations")
                 )
             }
+            item {
+                FilterChip(
+                    selected = subMode == 4,
+                    onClick = { subMode = 4 },
+                    label = { Text(if (isEs) "Tesoro en Latín (6 Consagr.)" else "Latin Treasury (6 Consecr.)") },
+                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    modifier = Modifier.testTag("prayers_subtab_latin_treasury")
+                )
+            }
         }
 
         CompactMoodMusicBar(
             recommendedTrack = when (subMode) {
                 1 -> SacredMusicTrack.MARIAN_LULLABY
                 2 -> SacredMusicTrack.CATHEDRAL_CHORALE
-                3 -> SacredMusicTrack.MARIAN_LULLABY
+                3, 4 -> SacredMusicTrack.MARIAN_LULLABY
                 else -> SacredMusicTrack.DAWN_HARP
             },
             isEs = isEs
         )
 
         when (subMode) {
-            0 -> PrayersLibraryList(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
-            1 -> InteractiveRosaryCompanion(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
-            2 -> InteractiveNovenasList(prefs = prefs, isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
-            else -> ConsecrationsLibrarySection(isEs = isEs, speakingId = speakingId, onSpeak = onSpeak)
+            0 -> PrayersLibraryList(
+                isEs = isEs,
+                globalOriginalLanguage = globalOriginalLanguage,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            1 -> InteractiveRosaryCompanion(
+                prefs = prefs,
+                isEs = isEs,
+                globalOriginalLanguage = globalOriginalLanguage,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            2 -> InteractiveNovenasList(
+                prefs = prefs,
+                isEs = isEs,
+                globalOriginalLanguage = globalOriginalLanguage,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            3 -> ConsecrationsLibrarySection(
+                isEs = isEs,
+                globalOriginalLanguage = globalOriginalLanguage,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
+            else -> LatinPrayersTreasurySubTab(
+                isEs = isEs,
+                speakingId = speakingId,
+                onSpeak = onSpeak
+            )
         }
     }
 }
@@ -154,6 +197,7 @@ fun PrayersRosaryNovenaContent(
 private fun InteractiveRosaryCompanion(
     prefs: UserPreferencesState,
     isEs: Boolean,
+    globalOriginalLanguage: Boolean,
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
 ) {
@@ -423,6 +467,21 @@ private fun InteractiveRosaryCompanion(
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 }
+                val activeBeadKey = when (beadStep) {
+                    0 -> "pr_our_father"
+                    in 1..10 -> "pr_hail_mary"
+                    else -> "pr_glory_be"
+                }
+                OriginalLanguagePerCardSection(
+                    itemId = "rosary_bead_${selectedSet.name}_${decadeIndex}_$beadStep",
+                    titleEn = "$activeBeadKey ${currentMystery.titleEn}",
+                    titleEs = currentMystery.titleEs,
+                    categoryHint = activeBeadKey,
+                    globalOriginalEnabled = globalOriginalLanguage,
+                    isEs = isEs,
+                    speakingId = speakingId,
+                    onSpeak = onSpeak
+                )
                 OutlinedButton(
                     onClick = { showFullscreenRosary = true },
                     modifier = Modifier
@@ -438,6 +497,11 @@ private fun InteractiveRosaryCompanion(
 
         if (showFullscreenRosary) {
             val audioId = "rosary_${selectedSet.name}_$decadeIndex"
+            val activeBeadKey = when (beadStep) {
+                0 -> "pr_our_father"
+                in 1..10 -> "pr_hail_mary"
+                else -> "pr_glory_be"
+            }
             FullscreenPrayerReaderDialog(
                 title = "${decadeIndex + 1}. $mysteryTitle",
                 subtitle = "${if (isEs) selectedSet.titleEs else selectedSet.titleEn} • ${currentMystery.scriptureRef} • $activeBeadTitle",
@@ -450,12 +514,25 @@ private fun InteractiveRosaryCompanion(
                     onSpeak(audioId, "$mysteryTitle. $reflection $activePrayerBody", VoiceProfile.Mary(prefs.maryVoice))
                 },
                 onDismiss = { showFullscreenRosary = false },
-                extraNote = if (isEs) "Fruto del Misterio: $fruitLabel" else "Fruit of the Mystery: $fruitLabel"
+                extraNote = if (isEs) "Fruto del Misterio: $fruitLabel" else "Fruit of the Mystery: $fruitLabel",
+                originalLanguageContent = {
+                    OriginalLanguagePerCardSection(
+                        itemId = "rosary_modal_${selectedSet.name}_${decadeIndex}_$beadStep",
+                        titleEn = "$activeBeadKey ${currentMystery.titleEn}",
+                        titleEs = currentMystery.titleEs,
+                        categoryHint = activeBeadKey,
+                        globalOriginalEnabled = globalOriginalLanguage,
+                        isEs = isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak
+                    )
+                }
             )
         }
 
         FullRosaryGuideAndChapletsPanel(
             isEs = isEs,
+            globalOriginalLanguage = globalOriginalLanguage,
             speakingId = speakingId,
             onSpeak = onSpeak
         )
@@ -466,6 +543,7 @@ private fun InteractiveRosaryCompanion(
 private fun InteractiveNovenasList(
     prefs: UserPreferencesState,
     isEs: Boolean,
+    globalOriginalLanguage: Boolean,
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
 ) {
@@ -780,6 +858,17 @@ private fun InteractiveNovenasList(
                         onSpeak = onSpeak
                     )
 
+                    OriginalLanguagePerCardSection(
+                        itemId = "novena_${novena.id}",
+                        titleEn = novena.titleEn,
+                        titleEs = novena.titleEs,
+                        categoryHint = novena.patronEn,
+                        globalOriginalEnabled = globalOriginalLanguage,
+                        isEs = isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak
+                    )
+
                     OutlinedButton(
                         onClick = { showFullscreenNovena = true },
                         modifier = Modifier
@@ -823,6 +912,7 @@ private fun InteractiveNovenasList(
 @Composable
 private fun PrayersLibraryList(
     isEs: Boolean,
+    globalOriginalLanguage: Boolean,
     speakingId: String?,
     onSpeak: (id: String, text: String, profile: VoiceProfile) -> Unit
 ) {
@@ -966,6 +1056,16 @@ private fun PrayersLibraryList(
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    OriginalLanguagePerCardSection(
+                        itemId = prayer.id,
+                        titleEn = prayer.titleEn,
+                        titleEs = prayer.titleEs,
+                        categoryHint = prayer.originEn,
+                        globalOriginalEnabled = globalOriginalLanguage,
+                        isEs = isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak
+                    )
                     OutlinedButton(
                         onClick = { showFullscreenPrayer = true },
                         modifier = Modifier
@@ -989,7 +1089,19 @@ private fun PrayersLibraryList(
                     isEs = isEs,
                     isSpeaking = isSpeaking,
                     onToggleSpeak = { onSpeak(audioId, "$title. $body", VoiceProfile.Narrator) },
-                    onDismiss = { showFullscreenPrayer = false }
+                    onDismiss = { showFullscreenPrayer = false },
+                    originalLanguageContent = {
+                        OriginalLanguagePerCardSection(
+                            itemId = "modal_${prayer.id}",
+                            titleEn = prayer.titleEn,
+                            titleEs = prayer.titleEs,
+                            categoryHint = prayer.originEn,
+                            globalOriginalEnabled = globalOriginalLanguage,
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak
+                        )
+                    }
                 )
             }
         }

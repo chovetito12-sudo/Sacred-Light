@@ -16,6 +16,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -621,6 +622,14 @@ fun SignLanguageAvatarPickerStrip(
                             textAlign = TextAlign.Center,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Text(
+                            text = if (isEs) option.voiceStyleLabelEs else option.voiceStyleLabelEn,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (darkSurface) CandleGoldLight.copy(alpha = 0.85f) else MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -641,18 +650,18 @@ fun SignLanguageCompanionCanvas(
     handsFocusZoom: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    // Word-synchronized gesture stroke: immediately restarts a clean 0->1->0.45 signing stroke
-    // on every spoken word transition so hands stay locked to what is being spoken right now!
+    // Word-synchronized 0.8x natural ASL/LSM cadence gesture stroke:
+    // calmer, clearer 0.8x speed (525ms stroke + 450ms settle) locked to every spoken word!
     val wordStroke = remember { Animatable(0f) }
     LaunchedEffect(concept, spokenWord) {
         wordStroke.snapTo(0.05f)
         wordStroke.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = 525, easing = FastOutSlowInEasing)
         )
         wordStroke.animateTo(
             targetValue = 0.25f,
-            animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing)
         )
     }
 
@@ -661,7 +670,7 @@ fun SignLanguageCompanionCanvas(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1250, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1560, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "sign_wave"
@@ -671,7 +680,7 @@ fun SignLanguageCompanionCanvas(
         initialValue = 0f,
         targetValue = (Math.PI * 2.0).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = androidx.compose.animation.core.LinearEasing),
+            animation = tween(durationMillis = 2750, easing = androidx.compose.animation.core.LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "sign_orbit"
@@ -686,6 +695,46 @@ fun SignLanguageCompanionCanvas(
         label = "blink_cycle"
     )
     val eyeOpenFactor = if (blinkCycle > 0.94f) 0.15f else 1.0f
+
+    // Phoneme-driven lip-sync viseme parameters derived from the active spoken word + live speech pulse
+    val isSpeakingActive = spokenWord.isNotBlank()
+    val phonemePair = remember(spokenWord, wave) {
+        if (spokenWord.isBlank()) {
+            0.12f to 0.55f // gentle resting closed smile
+        } else {
+            val clean = spokenWord.lowercase()
+            val vowelOpen = when {
+                'a' in clean || 'á' in clean -> 0.92f
+                'o' in clean || 'ó' in clean -> 0.80f
+                'e' in clean || 'é' in clean -> 0.62f
+                'u' in clean || 'ú' in clean -> 0.58f
+                'i' in clean || 'í' in clean -> 0.44f
+                else -> 0.35f
+            }
+            val mouthRound = when {
+                'o' in clean || 'u' in clean || 'w' in clean -> 0.38f
+                'e' in clean || 'i' in clean -> 0.88f
+                else -> 0.66f
+            }
+            val dynamicOpen = (vowelOpen * (0.45f + 0.55f * wordStroke.value)).coerceIn(0.14f, 0.96f)
+            dynamicOpen to mouthRound
+        }
+    }
+    val lipOpen = phonemePair.first
+    val lipWidthFactor = phonemePair.second
+
+    // Concept-aware facial expression & natural upper-body posture sway
+    val browLift = when (concept) {
+        SignConcept.JOY, SignConcept.LIGHT, SignConcept.WELCOME, SignConcept.THANK_YOU -> 0.16f + wave * 0.06f
+        SignConcept.COMFORT, SignConcept.FORGIVE, SignConcept.HEAL -> -0.04f
+        else -> 0.05f + gentleWave * 0.04f
+    }
+    val postureLeanX = when (concept) {
+        SignConcept.LOVE, SignConcept.FORGIVE, SignConcept.KINDNESS -> (gentleWave - 0.5f) * 0.032f
+        SignConcept.WELCOME, SignConcept.JOY -> (wave - 0.5f) * 0.04f
+        else -> (gentleWave - 0.5f) * 0.018f
+    }
+    val breathLiftY = (gentleWave - 0.5f) * 0.016f
 
     val pose = when (concept) {
         SignConcept.LOVE -> SignPoseSpec(
@@ -950,11 +999,13 @@ fun SignLanguageCompanionCanvas(
                     center = Offset(cx, h * 0.30f)
                 )
 
-                // 2. Sculpted Shoulders & Tunic Torso tinted to match the chosen Avatar / Liaison!
+                // 2. Sculpted Shoulders & Tunic Torso tinted to match the chosen Avatar / Liaison + breathing posture!
+                val bodyCx = cx + unit * postureLeanX
+                val bodyTopY = h * (0.50f - breathLiftY)
                 val torsoPath = Path().apply {
                     moveTo(cx - unit * 0.34f, h * 0.99f)
-                    quadraticTo(cx - unit * 0.30f, h * 0.54f, cx, h * 0.50f)
-                    quadraticTo(cx + unit * 0.30f, h * 0.54f, cx + unit * 0.34f, h * 0.99f)
+                    quadraticTo(bodyCx - unit * 0.30f, h * (0.54f - breathLiftY), bodyCx, bodyTopY)
+                    quadraticTo(bodyCx + unit * 0.30f, h * (0.54f - breathLiftY), cx + unit * 0.34f, h * 0.99f)
                     close()
                 }
                 drawPath(
@@ -965,7 +1016,7 @@ fun SignLanguageCompanionCanvas(
                             Color(0xFF1D303F),
                             Color(0xFF111E28)
                         ),
-                        start = Offset(cx - unit * 0.24f, h * 0.52f),
+                        start = Offset(bodyCx - unit * 0.24f, bodyTopY),
                         end = Offset(cx + unit * 0.26f, h * 0.96f)
                     )
                 )
@@ -975,41 +1026,56 @@ fun SignLanguageCompanionCanvas(
                     startAngle = 20f,
                     sweepAngle = 140f,
                     useCenter = false,
-                    topLeft = Offset(cx - unit * 0.12f, h * 0.46f),
+                    topLeft = Offset(bodyCx - unit * 0.12f, h * (0.46f - breathLiftY)),
                     size = Size(unit * 0.24f, unit * 0.12f),
                     style = Stroke(width = unit * 0.02f, cap = StrokeCap.Round)
                 )
 
-                // 3. Classic Vector Head (drawn when using Classic HD Signer; otherwise bespoke Avatar portrait renders above!)
+                // 3. Classic Vector Head with Expressive Eyebrows & Phoneme-Driven Lip-Syncing!
                 if (!hasPortrait) {
                     drawRoundRect(
                         color = Color(0xFFDDA983),
-                        topLeft = Offset(cx - unit * 0.048f, h * 0.39f),
+                        topLeft = Offset(bodyCx - unit * 0.048f, h * (0.39f - breathLiftY)),
                         size = Size(unit * 0.096f, h * 0.13f),
                         cornerRadius = CornerRadius(unit * 0.035f, unit * 0.035f)
                     )
 
-                    val headCenter = Offset(cx, h * 0.26f)
+                    val headCenter = Offset(bodyCx, h * (0.26f - breathLiftY * 1.1f))
                     val headRadius = unit * 0.145f
                     drawCircle(
                         color = Color(0xFF281D19),
                         radius = headRadius * 1.16f,
-                        center = Offset(cx, headCenter.y - headRadius * 0.10f)
+                        center = Offset(bodyCx, headCenter.y - headRadius * 0.10f)
                     )
                     drawCircle(
                         brush = Brush.radialGradient(
                             colors = listOf(Color(0xFFF7D5B7), Color(0xFFE6B58E), Color(0xFFC68E68)),
-                            center = Offset(cx - headRadius * 0.22f, headCenter.y - headRadius * 0.22f),
+                            center = Offset(bodyCx - headRadius * 0.22f, headCenter.y - headRadius * 0.22f),
                             radius = headRadius * 1.25f
                         ),
                         radius = headRadius,
                         center = headCenter
                     )
 
+                    // Expressive eyebrows reacting to sign emotion
+                    val browY = headCenter.y - headRadius * (0.25f + browLift * 0.45f)
+                    listOf(-1f, 1f).forEach { side ->
+                        val bx = bodyCx + side * headRadius * 0.34f
+                        val browPath = Path().apply {
+                            moveTo(bx - headRadius * 0.16f, browY + headRadius * 0.03f)
+                            quadraticTo(bx, browY - headRadius * 0.05f, bx + headRadius * 0.16f, browY + headRadius * 0.03f)
+                        }
+                        drawPath(
+                            path = browPath,
+                            color = Color(0xFF3E261A),
+                            style = Stroke(width = unit * 0.014f, cap = StrokeCap.Round)
+                        )
+                    }
+
                     val eyeY = headCenter.y - headRadius * 0.05f
                     val eyeW = headRadius * 0.23f
                     val eyeH = headRadius * 0.17f * eyeOpenFactor
-                    listOf(cx - headRadius * 0.34f, cx + headRadius * 0.34f).forEach { ex ->
+                    listOf(bodyCx - headRadius * 0.34f, bodyCx + headRadius * 0.34f).forEach { ex ->
                         drawOval(
                             color = Color(0xFFFDF8F4),
                             topLeft = Offset(ex - eyeW * 0.55f, eyeY - eyeH * 0.55f),
@@ -1021,20 +1087,38 @@ fun SignLanguageCompanionCanvas(
                         }
                     }
 
-                    val smilePath = Path().apply {
-                        moveTo(cx - headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
-                        quadraticTo(cx, headCenter.y + headRadius * 0.55f, cx + headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+                    // Phoneme-driven animated lip-sync mouth
+                    val mouthCenterY = headCenter.y + headRadius * 0.40f
+                    val mouthW = headRadius * (0.46f * lipWidthFactor)
+                    val mouthH = headRadius * (0.30f * lipOpen)
+                    if (isSpeakingActive && lipOpen > 0.22f) {
+                        drawOval(
+                            color = Color(0xFF6B2823),
+                            topLeft = Offset(bodyCx - mouthW * 0.5f, mouthCenterY - mouthH * 0.42f),
+                            size = Size(mouthW, mouthH)
+                        )
+                        drawOval(
+                            color = Color(0xFFBF645B),
+                            topLeft = Offset(bodyCx - mouthW * 0.5f, mouthCenterY - mouthH * 0.42f),
+                            size = Size(mouthW, mouthH),
+                            style = Stroke(width = unit * 0.012f)
+                        )
+                    } else {
+                        val smilePath = Path().apply {
+                            moveTo(bodyCx - headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+                            quadraticTo(bodyCx, headCenter.y + headRadius * 0.55f, bodyCx + headRadius * 0.30f, headCenter.y + headRadius * 0.36f)
+                        }
+                        drawPath(
+                            path = smilePath,
+                            color = Color(0xFF8C493E),
+                            style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
+                        )
                     }
-                    drawPath(
-                        path = smilePath,
-                        color = Color(0xFF8C493E),
-                        style = Stroke(width = unit * 0.018f, cap = StrokeCap.Round)
-                    )
 
                     val hairBangPath = Path().apply {
-                        moveTo(cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
-                        quadraticTo(cx - headRadius * 0.25f, headCenter.y - headRadius * 1.10f, cx + headRadius * 0.95f, headCenter.y - headRadius * 0.26f)
-                        quadraticTo(cx + headRadius * 0.2f, headCenter.y - headRadius * 0.65f, cx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
+                        moveTo(bodyCx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
+                        quadraticTo(bodyCx - headRadius * 0.25f, headCenter.y - headRadius * 1.10f, bodyCx + headRadius * 0.95f, headCenter.y - headRadius * 0.26f)
+                        quadraticTo(bodyCx + headRadius * 0.2f, headCenter.y - headRadius * 0.65f, bodyCx - headRadius * 0.95f, headCenter.y - headRadius * 0.22f)
                         close()
                     }
                     drawPath(path = hairBangPath, color = Color(0xFF281D19))
@@ -1127,19 +1211,51 @@ fun SignLanguageCompanionCanvas(
             )
         }
 
-        // Framed Avatar / Section Liaison Portrait medallion when a custom in-app signer is selected!
+        // Framed Avatar / Section Liaison Portrait medallion with live posture bob + phoneme lip-sync glow ring!
         if (!handsFocusZoom && signer.portraitRes != null) {
-            Image(
-                painter = painterResource(id = signer.portraitRes),
-                contentDescription = signer.nameEn,
-                contentScale = ContentScale.Crop,
+            val bobDp = (breathLiftY * 140f).dp
+            val swayDp = (postureLeanX * 140f).dp
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .offset(y = portraitTopOffset)
-                    .size(portraitSize)
-                    .clip(CircleShape)
-                    .border(2.2.dp, haloGlow, CircleShape)
-            )
+                    .offset(x = swayDp, y = portraitTopOffset - bobDp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Image(
+                    painter = painterResource(id = signer.portraitRes),
+                    contentDescription = signer.nameEn,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(portraitSize)
+                        .clip(CircleShape)
+                        .border(if (isSpeakingActive) (2.2f + lipOpen * 1.8f).dp else 2.2.dp, haloGlow, CircleShape)
+                )
+                // Phoneme-synced live vocal resonance mouth bar for all 41 portrait avatars
+                if (isSpeakingActive) {
+                    Surface(
+                        color = Color(0xCC0D1B2A),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, haloGlow.copy(alpha = 0.8f)),
+                        modifier = Modifier.padding(bottom = 2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            listOf(0.55f, 1.0f, 0.72f).forEach { mult ->
+                                Box(
+                                    modifier = Modifier
+                                        .width(3.dp)
+                                        .height((4f + lipOpen * 9f * mult).dp)
+                                        .clip(CircleShape)
+                                        .background(haloGlow)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

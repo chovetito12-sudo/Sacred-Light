@@ -676,6 +676,26 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     }
 
     FeatureHighlightCard(
+        icon = Icons.Rounded.Translate,
+        title = if (isEs) "NUEVO v36.0: Oraciones en Idioma Original, 6 Consagraciones en Latín, 36 Amuletos y Escuela K–6 con PDFs" else "NEW v36.0: Original-Language Prayers, 6 Latin Consecrations, 36 Sacred Amulets & K–6 PDF Workbooks",
+        body = if (isEs) {
+            "Activa «Idioma Original» en TODAS las Oraciones, Rosarios, Coronillas, Misterios, Novenas y Consagraciones (Griego Koiné, Arameo, Hebreo RTL, Náhuatl, Polaco, Francés, Italiano, Castellano, Portugués, Irlandés Antiguo y Latín) con transliteración, pronunciación y audio TTS. Explora 36 Amuletos Sagrados en el Gran Museo y descarga gratis en 1 toque la Guía de Padres, Cuaderno Escolar y 8 Diagramas Visuales K–6 en PDF sin conexión."
+        } else {
+            "Toggle “Original Language” across EVERY Prayer, Rosary/Chaplet bead, Mystery, Novena & Consecration (Koine Greek, Aramaic, Hebrew RTL, Nahuatl, Polish, French, Italian, Castilian, Portuguese, Old Irish & Latin) with transliteration, pronunciation & Listen Original TTS. Discover 36 Sacred Amulets & Medals in the Grand Museum and export K–6 Teacher Guides, Student Workbooks & 8 Interactive Visual Diagrams as offline PDFs!"
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.MusicNote,
+        title = if (isEs) "NUEVO v36.0: 50 Páginas de Arte, Estudio Musical Infantil (7 Instrumentos / 96 Canciones), 3 Carreras 2.5D y 42 Avatares Lip-Sync" else "NEW v36.0: 50 Coloring Pages, Kids Music Studio (7 Instruments / 96 Songs), 3 Faith Racing Games & 42 Lip-Synced Avatars",
+        body = if (isEs) {
+            "Pinta 50 Páginas Sagradas con 14 herramientas creativas, toca 7 instrumentos en el Estudio Musical Infantil con Voces Cantantes, grabadora Mic + Instrumento, Rack FX, 96 canciones y Secuenciador de 64 pasos, compite en 3 Juegos de Carreras 2.5D de Fe (31 juegos infantiles en total), usa los Accesos Rápidos de Portada, disfruta 42 avatares ASL/LSM con lip-sync y voces únicas, y elige exactamente qué secciones descargar offline (Sí/No + EN/ES/Ambos)."
+        } else {
+            "Color 50 Sacred Coloring Pages with 14 creative art tools, jam on 7 live instruments in the Kids Music Studio with Singing Character Voices, Mic + Instrument recording, FX Rack, all 96 Preset Songs & Kids 64-Step MIDI Sequencer, race in 3 smooth 2.5D Faith Racing Games (31 total kids games!), jump anywhere via Front-Page Quick-Launch Buttons, enjoy 42 articulate lip-synced ASL/LSM avatars with distinct voices, and customize your Selective Offline Sanctuary pack (Yes/No + EN/ES/Both)!"
+        }
+    )
+
+    FeatureHighlightCard(
         icon = Icons.Rounded.VideogameAsset,
         title = if (isEs) "NUEVO v34.0: Pantalla Completa Universal, 2,564+ Obras, 61+ Videos Familiares, 52 Coros, Arte Infantil y 8 Arcade 60fps" else "NEW v34.0: Universal Fullscreen, 2,564+ Artworks, 61+ Family Cinema, 52 Choirs, Kids Art Studio & 8 60fps Arcade Games",
         body = if (isEs) {

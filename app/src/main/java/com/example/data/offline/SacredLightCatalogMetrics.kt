@@ -253,6 +253,39 @@ object SacredLightCatalogMetrics {
     val v34KidsStoriesCount: Int
         get() = 66
 
+    // v36.0 Parity Pack (Original-Language Prayers, 6 Solemn Latin Consecrations, 36 Sacred Amulets,
+    // 8 Homeschool Subjects / 8 Diagrams / PDF Export, 50 Coloring Pages / 14 Art Tools,
+    // Kids Music Studio 7 Instruments / 96 Songs, 3 Faith Racing Games / 31 Total Kids Games, 42 Articulate Avatars)
+    val v36SolemnLatinConsecrationsCount: Int
+        get() = OfflineOriginalLanguagePrayersData.solemnLatinConsecrations.size
+
+    val v36SacredAmuletsCount: Int
+        get() = OfflineSacredAmuletsData.all36Amulets.size
+
+    val v36HomeschoolSubjectsCount: Int
+        get() = HomeschoolSubject.entries.size
+
+    val v36HomeschoolVisualDiagramsCount: Int
+        get() = HomeschoolVisualDiagramsAndPdfExporter.all8VisualDiagrams.size
+
+    val v36KidsColoringPagesCount: Int
+        get() = com.example.data.kids.KidsColoringPages50Catalog.all50Pages.size
+
+    val v36KidsArtToolsCount: Int
+        get() = 14
+
+    val v36KidsMusicInstrumentsCount: Int
+        get() = com.example.media.KidsStudioInstrument.entries.size
+
+    val v36KidsMusicPresetSongsCount: Int
+        get() = 96
+
+    val v36FaithRacingGamesCount: Int
+        get() = 3
+
+    val v36TotalKidsGamesCount: Int
+        get() = 31
+
     // Context-aware dynamic totals (Chronological Saints JSON + Grand Offline Museum + Full-Expansion Saints)
     fun chronologicalSaintsCount(context: Context): Int =
         runCatching { OfflineChronologicalSaintsRepository.loadAll(context).size }
