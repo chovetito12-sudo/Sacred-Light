@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -140,7 +141,8 @@ private enum class SacredDestination(
     CONVERSE(Icons.Rounded.Forum, Icons.Outlined.Forum, "nav_converse"),
     TREASURY(Icons.Rounded.AutoStories, Icons.Outlined.AutoStories, "nav_treasury"),
     KIDS(Icons.Rounded.ChildCare, Icons.Outlined.ChildCare, "nav_kids"),
-    JOURNAL(Icons.Rounded.EditNote, Icons.Outlined.EditNote, "nav_journal");
+    JOURNAL(Icons.Rounded.EditNote, Icons.Outlined.EditNote, "nav_journal"),
+    SETTINGS(Icons.Rounded.Tune, Icons.Outlined.Tune, "nav_settings");
 
     fun label(strings: AppStrings): String = when (this) {
         TODAY -> strings.navToday
@@ -148,7 +150,18 @@ private enum class SacredDestination(
         TREASURY -> strings.navTreasury
         KIDS -> strings.navKids
         JOURNAL -> strings.navJournal
+        SETTINGS -> if (strings.isEs) "Ajustes" else "Settings"
     }
+
+    val guideSectionKey: String
+        get() = when (this) {
+            TODAY -> "today"
+            CONVERSE -> "converse"
+            TREASURY -> "treasury"
+            KIDS -> "kids"
+            JOURNAL -> "journal"
+            SETTINGS -> "settings"
+        }
 }
 
 @Composable
@@ -327,11 +340,11 @@ private fun AuthenticatedSacredLightShell(
 
     val visibleDestinations = remember(prefs.kidsOnlyMode, prefs.disabledFeatures) {
         if (prefs.kidsOnlyMode) {
-            listOf(SacredDestination.KIDS, SacredDestination.CONVERSE, SacredDestination.TODAY)
+            listOf(SacredDestination.KIDS, SacredDestination.CONVERSE, SacredDestination.TODAY, SacredDestination.SETTINGS)
         } else {
             SacredDestination.entries.filter { dest ->
                 when (dest) {
-                    SacredDestination.TODAY, SacredDestination.TREASURY -> true
+                    SacredDestination.TODAY, SacredDestination.TREASURY, SacredDestination.SETTINGS -> true
                     SacredDestination.CONVERSE -> prefs.isFeatureEnabled(AppFeatureModule.CONVERSE_AI)
                     SacredDestination.KIDS -> prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN) ||
                         prefs.isFeatureEnabled(AppFeatureModule.HOMESCHOOL) ||
@@ -341,6 +354,9 @@ private fun AuthenticatedSacredLightShell(
             }
         }
     }
+
+    remember(context) { com.example.data.repository.FloatingGuideAndParentalStore.load(context) }
+    val floatingGuideState by com.example.data.repository.FloatingGuideAndParentalStore.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(prefs.kidsOnlyMode, visibleDestinations) {
         if (currentDestination !in visibleDestinations) {
@@ -884,6 +900,29 @@ private fun AuthenticatedSacredLightShell(
                             }
                         }
                     }
+                    if (isKidsCartoon && floatingGuideState.isInBedtimeQuietHours()) {
+                        Surface(
+                            color = Color(0xFF1A237E),
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.5.dp, Color(0xFFFFD54F)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .testTag("kids_bedtime_quiet_hours_banner")
+                        ) {
+                            Text(
+                                text = if (strings.isEs) {
+                                    "🌙 Horario Nocturno Activo (${floatingGuideState.bedtimeStartHour}:00–${floatingGuideState.bedtimeEndHour}:00) • ¡Es hora de una oración tranquila y dormir!"
+                                } else {
+                                    "🌙 Bedtime Quiet Hours (${floatingGuideState.bedtimeStartHour}:00–${floatingGuideState.bedtimeEndHour}:00) • Time for a gentle bedtime prayer & sweet rest!"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFFFFF8E1),
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
                     if (isOnline && (prefs.autoCheckUpdatesOnline || prefs.autoUpdateEnabled) && !dismissedOnlineUpdateBanner) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
@@ -996,6 +1035,10 @@ private fun AuthenticatedSacredLightShell(
                                 if (enabled) {
                                     currentDestination = SacredDestination.KIDS
                                 }
+                            },
+                            onAskCompanionPrompt = { prompt ->
+                                currentDestination = SacredDestination.CONVERSE
+                                viewModel.handleSpokenVoiceInput(prompt)
                             },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -1215,7 +1258,96 @@ private fun AuthenticatedSacredLightShell(
                             },
                             modifier = Modifier.fillMaxSize()
                         )
+
+                        SacredDestination.SETTINGS -> StudioPreferencesSheet(
+                            prefs = prefs,
+                            speakingId = speakingId,
+                            onDismiss = { currentDestination = homeDestination },
+                            onSelectLanguage = { viewModel.setLanguage(it) },
+                            onSelectTranslation = { viewModel.setTranslation(it) },
+                            onSelectInterpretation = { viewModel.setInterpretationLens(it) },
+                            onSelectJesusVoice = { viewModel.setJesusVoice(it) },
+                            onSelectMaryVoice = { viewModel.setMaryVoice(it) },
+                            onToggleSubtitles = { viewModel.toggleSubtitles(it) },
+                            onToggleSignLanguage = { viewModel.toggleSignLanguage(it) },
+                            onSelectSignLanguageAvatar = { viewModel.setSignLanguageAvatar(it) },
+                            onToggleAutoSpeak = { viewModel.toggleAutoSpeak(it) },
+                            onToggleContinuousListening = { viewModel.toggleContinuousListening(it) },
+                            onToggleKidsMode = { viewModel.toggleKidsMode(it) },
+                            onToggleKidsOnlyMode = { enabled ->
+                                viewModel.setKidsOnlyMode(enabled)
+                                if (enabled) {
+                                    currentDestination = SacredDestination.KIDS
+                                }
+                            },
+                            onSelectAgeGroup = { viewModel.setUserAgeGroup(it) },
+                            onSetDailyReminder = { enabled, hour, minute ->
+                                viewModel.setDailyReminder(enabled, hour, minute)
+                            },
+                            availableDeviceVoices = audioManager.availableVoicesFor(prefs.language),
+                            onSetCustomVoiceOverride = { charKey, lang, voiceId ->
+                                viewModel.setCustomVoiceOverride(charKey, lang, voiceId)
+                            },
+                            isOnline = isOnline,
+                            onToggleAutoCheckUpdates = { viewModel.setAutoCheckUpdatesOnline(it) },
+                            onToggleAutoUpdate = { viewModel.setAutoUpdateEnabled(it) },
+                            onOpenWhatsNew = { showWhatsNewManual = true },
+                            onSelectThemeStyle = { viewModel.setThemeStyle(it) },
+                            onSelectGuiLayout = { viewModel.setGuiLayout(it) },
+                            onToggleFeatureModule = { featureId, enabled ->
+                                viewModel.setFeatureEnabled(featureId, enabled)
+                            },
+                            onApplyCustomizationPreset = { preset ->
+                                viewModel.applyCustomizationPreset(preset)
+                            },
+                            onToggleShowSectionLiaisons = { enabled ->
+                                viewModel.setShowSectionLiaisons(enabled)
+                            },
+                            onToggleLiaison = { liaisonId, enabled ->
+                                viewModel.setLiaisonEnabled(liaisonId, enabled)
+                            },
+                            onReplayTutorial = { showOnboardingReplay = true },
+                            onPreviewVoice = { id, text, profile, lang ->
+                                audioManager.speak(id, text, profile, lang)
+                            },
+                            asBottomSheet = false
+                        )
                     }
+
+                    // Active Floating Interactive Tutorial Guide Overlay (Mary/Sarah in Sanctuary; Charlie/Mike in Kids Mode)
+                    com.example.ui.components.FloatingInteractiveGuideOverlay(
+                        guideState = floatingGuideState,
+                        isKidsContext = isKidsCartoon || currentDestination == SacredDestination.KIDS,
+                        activeSectionKey = currentDestination.guideSectionKey,
+                        isEs = strings.isEs,
+                        speakingId = speakingId,
+                        onSpeak = { id, text, profile ->
+                            audioManager.speak(id, text, profile, prefs.language)
+                        },
+                        onSwitchGuide = { newGuideId ->
+                            if (isKidsCartoon || currentDestination == SacredDestination.KIDS) {
+                                com.example.data.repository.FloatingGuideAndParentalStore.setKidsCherub(context, newGuideId)
+                            } else {
+                                com.example.data.repository.FloatingGuideAndParentalStore.setMainGuide(context, newGuideId)
+                            }
+                        },
+                        onTogglePinned = { pinned ->
+                            com.example.data.repository.FloatingGuideAndParentalStore.setFloatingGuidePinned(context, pinned)
+                        },
+                        onHideGuide = {
+                            com.example.data.repository.FloatingGuideAndParentalStore.setFloatingGuideEnabled(context, false)
+                        },
+                        onChatWithGuide = { guidePersona ->
+                            currentDestination = SacredDestination.CONVERSE
+                            val prompt = if (strings.isEs) {
+                                "¡Hola ${guidePersona.nameEs}! ¿Puedes darme una palabra de luz y guía para hoy?"
+                            } else {
+                                "Hello ${guidePersona.nameEn}! Could you share a gentle word of light and guidance for today?"
+                            }
+                            viewModel.handleSpokenVoiceInput(prompt)
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
 
                     // Live synchronized subtitles & Sign Language Companion Avatar dock
                     LiveSubtitlesAndSignOverlay(

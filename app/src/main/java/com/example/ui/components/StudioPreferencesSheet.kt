@@ -142,7 +142,8 @@ fun StudioPreferencesSheet(
     onToggleShowSectionLiaisons: (Boolean) -> Unit = {},
     onToggleLiaison: (liaisonId: String, enabled: Boolean) -> Unit = { _, _ -> },
     onReplayTutorial: () -> Unit,
-    onPreviewVoice: (id: String, text: String, profile: VoiceProfile, language: AppLanguage) -> Unit
+    onPreviewVoice: (id: String, text: String, profile: VoiceProfile, language: AppLanguage) -> Unit,
+    asBottomSheet: Boolean = true
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -178,10 +179,7 @@ fun StudioPreferencesSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState
-    ) {
+    val renderBody: @Composable () -> Unit = {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -190,10 +188,21 @@ fun StudioPreferencesSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = if (isEs) "Estudio de Idioma, Biblia y Voces" else "Language, Bible & Voice Studio",
+                text = if (isEs) "Estudio de Idioma, Biblia, Voces y Control Parental" else "Settings, Bible, Voices & Parental Studio",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
+
+            // v37.0 Floating Guides (Mary/Sarah/Charlie/Mike), 30 Section Liaisons, Parental Controls PIN/Limits & 100% Offline Vault Status
+            ParentalControlsAndOfflineVaultPanel(
+                prefs = prefs,
+                isOnline = isOnline,
+                speakingId = speakingId,
+                onToggleKidsOnlyMode = onToggleKidsOnlyMode,
+                onPreviewVoice = onPreviewVoice
+            )
+
+            HorizontalDivider()
 
             // 1. LANGUAGE SELECTOR
             StudioSectionHeader(
@@ -1574,8 +1583,19 @@ fun StudioPreferencesSheet(
                 Text(if (isEs) "Repetir Tutorial de Bienvenida" else "Replay Beginner's Welcome Tutorial")
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(96.dp))
         }
+    }
+
+    if (asBottomSheet) {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = sheetState
+        ) {
+            renderBody()
+        }
+    } else {
+        renderBody()
     }
 
     if (showPrivacyPolicy) {

@@ -208,6 +208,8 @@ fun ConverseScreen(
     var showSummonGuide by remember { mutableStateOf(false) }
     var showPrayerStudio by remember { mutableStateOf(false) }
     var micPermissionNotice by remember { mutableStateOf<String?>(null) }
+    var selectedUnifiedPersona by remember { mutableStateOf<com.example.data.model.UnifiedCompanionPersona?>(null) }
+    var latestOfflinePersonaReply by remember { mutableStateOf<com.example.data.ai.OfflineCompanionAiPersonaEngine.OfflinePersonaReply?>(null) }
     val listState = rememberLazyListState()
     val kidsMode = prefs.kidsMode
     val autoSpeakReplies = prefs.autoSpeakReplies
@@ -660,6 +662,88 @@ fun ConverseScreen(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
             )
 
+            // 54+ Unified Offline Personas Picker (Floating Guides, 9 Kids Friends, 30 Section Liaisons & Extra Companions)
+            com.example.ui.components.AllPersonasCompanionPickerCard(
+                isEs = strings.isEs,
+                isKidsMode = kidsMode || prefs.kidsOnlyMode,
+                selectedPersona = selectedUnifiedPersona,
+                speakingId = speakingId,
+                onSelectPersona = { persona ->
+                    selectedUnifiedPersona = persona
+                    if (persona == null) latestOfflinePersonaReply = null
+                },
+                onSpeakPersona = onSpeakMessage,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+            )
+
+            latestOfflinePersonaReply?.let { reply ->
+                val p = reply.persona
+                val replySpeakId = "offline_persona_reply_${p.id}"
+                val isReplySpeaking = speakingId == replySpeakId
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)),
+                    border = BorderStroke(1.5.dp, Color(p.accentHex).copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .testTag("offline_persona_reply_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "${p.emoji} ${if (strings.isEs) p.nameEs else p.nameEn} • ${if (strings.isEs) "IA 100% Offline" else "100% Offline AI"}",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = {
+                                    onSpeakMessage(replySpeakId, reply.fullMessage, p.toVoiceProfile(strings.isEs))
+                                },
+                                modifier = Modifier.testTag("offline_persona_speak_btn")
+                            ) {
+                                Icon(
+                                    imageVector = if (isReplySpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = if (strings.isEs) "Escuchar respuesta" else "Listen to reply",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    onSaveChatToJournal(
+                                        "${if (strings.isEs) p.nameEs else p.nameEn} • ${reply.scriptureRef}",
+                                        reply.fullMessage,
+                                        reply.scriptureRef,
+                                        true
+                                    )
+                                },
+                                modifier = Modifier.testTag("offline_persona_save_journal_btn")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.BookmarkAdd,
+                                    contentDescription = if (strings.isEs) "Guardar en Diario" else "Save to Journal",
+                                    tint = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                        }
+                        Text(
+                            text = reply.fullMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+
             // Messages Stream
             Box(
                 modifier = Modifier
@@ -900,6 +984,23 @@ fun ConverseScreen(
                             val toSend = inputText.trim()
                             if (toSend.isNotEmpty()) {
                                 inputText = ""
+                                val activePersona = selectedUnifiedPersona
+                                if (activePersona != null) {
+                                    val offlineReply = com.example.data.ai.OfflineCompanionAiPersonaEngine.generateReply(
+                                        persona = activePersona,
+                                        userPrompt = toSend,
+                                        language = prefs.language,
+                                        isKidsMode = kidsMode || prefs.kidsOnlyMode
+                                    )
+                                    latestOfflinePersonaReply = offlineReply
+                                    if (autoSpeakReplies) {
+                                        onSpeakMessage(
+                                            "offline_persona_reply_${activePersona.id}",
+                                            offlineReply.fullMessage,
+                                            activePersona.toVoiceProfile(strings.isEs)
+                                        )
+                                    }
+                                }
                                 onSendMessage(toSend)
                             }
                         },

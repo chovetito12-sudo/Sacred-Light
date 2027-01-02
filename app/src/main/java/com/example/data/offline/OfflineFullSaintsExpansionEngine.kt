@@ -285,6 +285,110 @@ object OfflineFullSaintsExpansionEngine {
     fun countChronologicalEntriesInRawJson(rawJson: String): Int =
         Regex("\"n\":\"").findAll(rawJson).count()
 
+    /**
+     * Resolves an authentic, role- and gender-matched bundled offline portrait painting
+     * (`file:///android_asset/offline_art/saints/...`) for ANY of the 34,250+ records.
+     */
+    fun resolvePortraitUriForRecord(context: Context, record: ChronologicalSaintRecord): String? {
+        val pools = ensurePortraitPools(context)
+        val isFemale = inferIsFemale(record.name, record.patronageOrRole)
+        val isMartyr = record.statusCode == "M" || record.patronageOrRole.contains("martyr", ignoreCase = true)
+        return pickRoleMatchedPortraitUri(
+            pools = pools,
+            seed = "${record.id}_${record.name}",
+            isFemale = isFemale,
+            isMartyr = isMartyr,
+            nameAndRole = "${record.name} ${record.patronageOrRole}"
+        )
+    }
+
+    /**
+     * Lazily builds a complete, richly illustrated bilingual `CompendiumSaint` dossier
+     * (story, biography, historical origin details, feast day, patronage, witness quote,
+     * voice metadata & matched bundled painting/portrait) on demand for ANY of the 34,250+
+     * Universal Archive Saints, Martyrs, Blessed & Venerables!
+     */
+    fun buildCompendiumSaintForRecord(
+        context: Context,
+        record: ChronologicalSaintRecord
+    ): CompendiumSaint {
+        val pools = ensurePortraitPools(context)
+        val isFemale = inferIsFemale(record.name, record.patronageOrRole)
+        val isMartyr = record.statusCode == "M" || record.patronageOrRole.contains("martyr", ignoreCase = true)
+        val canonStatus = when (record.statusCode) {
+            "B" -> CanonizationStatus.BEATIFIED
+            "V" -> CanonizationStatus.NON_CANONIZED
+            else -> CanonizationStatus.CANONIZED
+        }
+        val category = inferCategory(record.name, record.patronageOrRole, record.statusCode, record.century)
+        val (month, day) = parseFeastDate(record.feastDay, "${record.id}_${record.name}")
+
+        val displayNameEn = formatTitledName(record.name, record.statusCode, isFemale, isEs = false)
+        val displayNameEs = if (!record.nameEs.isNullOrBlank()) {
+            record.nameEs
+        } else {
+            formatTitledName(record.name, record.statusCode, isFemale, isEs = true)
+        }
+        val (titleEn, titleEs) = buildRoleTitles(record.statusCode, isMartyr, isFemale, record.century, record.patronageOrRole)
+        val eraEn = buildEraString(record.birthDisplay, record.deathDisplay, record.century, isEs = false)
+        val eraEs = buildEraString(record.birthDisplay, record.deathDisplay, record.century, isEs = true)
+        val patronageEn = record.patronageOrRole.ifBlank { defaultPatronage(category, isMartyr, isFemale, isEs = false) }
+        val patronageEs = if (record.patronageOrRole.isNotBlank()) {
+            "Patronazgo y vocación: ${record.patronageOrRole}"
+        } else {
+            defaultPatronage(category, isMartyr, isFemale, isEs = true)
+        }
+        val originNoteEn = if (record.historicalNote.isNotBlank()) " Archive source: ${record.historicalNote}." else ""
+        val originNoteEs = if (record.historicalNote.isNotBlank()) " Registro histórico: ${record.historicalNote}." else ""
+        val bioEn = buildRichBio(displayNameEn, titleEn, eraEn, record.feastDay, patronageEn, record.statusCode, isMartyr, record.century, isEs = false) + originNoteEn
+        val bioEs = buildRichBio(displayNameEs, titleEs, eraEs, record.feastDay, patronageEs, record.statusCode, isMartyr, record.century, isEs = true) + originNoteEs
+        val seedIdx = abs(record.id.hashCode())
+        val (quoteEn, quoteEs) = buildWitnessQuote(record.statusCode, isMartyr, category, seedIdx)
+        val fallbackRes = when {
+            isMartyr -> R.drawable.img_saint_martyrs_crown
+            "pope" in record.name.lowercase() || "bishop" in patronageEn.lowercase() -> R.drawable.img_saint_patrick_bishop
+            isFemale -> R.drawable.img_saint_therese_roses
+            record.century <= 3 -> R.drawable.img_saint_peter_paul
+            else -> R.drawable.img_saint_padre_pio_friar
+        }
+        val matchedAssetUri = pickRoleMatchedPortraitUri(
+            pools = pools,
+            seed = "${record.id}_${record.name}",
+            isFemale = isFemale,
+            isMartyr = isMartyr,
+            nameAndRole = "${record.name} ${record.patronageOrRole}"
+        )
+
+        return CompendiumSaint(
+            id = "univ_profile_${record.id}",
+            nameEn = displayNameEn,
+            nameEs = displayNameEs,
+            titleEn = titleEn,
+            titleEs = titleEs,
+            month = month,
+            day = day,
+            yearDied = record.deathYearNumeric,
+            eraPlaceEn = eraEn,
+            eraPlaceEs = eraEs,
+            isMartyr = isMartyr,
+            isFemale = isFemale,
+            category = category,
+            patronageEn = patronageEn,
+            patronageEs = patronageEs,
+            bioEn = bioEn,
+            bioEs = bioEs,
+            animatedSceneEn = "Illuminated sacred portrait of $displayNameEn ($eraEn) witnessing faithfully to Christ's love and mercy.",
+            animatedSceneEs = "Retrato sagrado iluminado de $displayNameEs ($eraEs) dando testimonio fiel del amor y misericordia de Cristo.",
+            quoteEn = quoteEn,
+            quoteEs = quoteEs,
+            artworkRes = fallbackRes,
+            wikiSlugEn = record.wikipediaSlug.ifBlank { record.name.replace(" ", "_") },
+            wikiSlugEs = record.wikipediaSlug.ifBlank { record.name.replace(" ", "_") },
+            canonizationStatus = canonStatus,
+            artworkUrl = matchedAssetUri
+        )
+    }
+
     private fun ensurePortraitPools(context: Context): RolePortraitPools {
         cachedRolePortraits?.let { return it }
         val entries = OfflineBundledArtResolver.allSaintAssetEntries(context)

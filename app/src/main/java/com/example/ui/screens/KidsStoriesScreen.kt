@@ -384,10 +384,10 @@ fun KidsStoriesScreen(
                     val homeschoolCount = com.example.data.offline.SacredLightCatalogMetrics.homeschoolLessonsCount
                     listOf(
                         KidsTabSpec(0, if (isEs) "Historias (${stories.size})" else "Stories (${stories.size})", "garden_tab_stories", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(8, if (isEs) "🎨 Estudio de Arte (50)" else "🎨 Art Studio (50)", "garden_tab_art_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
+                        KidsTabSpec(8, if (isEs) "🎨 Arte y Animación (50+)" else "🎨 Art & Animation (50+)", "garden_tab_art_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(9, if (isEs) "🎹 Estudio Musical (96)" else "🎹 Music Studio (96)", "garden_tab_music_studio", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(10, if (isEs) "🎼 Secuenciador 64-Pasos" else "🎼 64-Step Sequencer", "garden_tab_midi_sequencer", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
-                        KidsTabSpec(1, if (isEs) "🎮 Juegos y Carreras (31)" else "🎮 Games & Racing (31)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
+                        KidsTabSpec(1, if (isEs) "🎮 Juegos y Carreras (33+)" else "🎮 Games & Racing (33+)", "garden_tab_games", prefs.isFeatureEnabled(AppFeatureModule.ARCADE_GAMES)),
                         KidsTabSpec(7, if (isEs) "🎬 Películas, Quiz y Manualidades" else "🎬 Movies, Quizzes & Crafts", "garden_tab_movies_crafts", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(5, if (isEs) "Oraciones ($kidsPrayersCount)" else "Kids Prayers ($kidsPrayersCount)", "garden_tab_prayers", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
                         KidsTabSpec(6, if (isEs) "Cantos y Tabs ($kidsSongsCount)" else "Sing-Along ($kidsSongsCount)", "garden_tab_singalong", prefs.isFeatureEnabled(AppFeatureModule.KIDS_GARDEN)),
@@ -585,6 +585,23 @@ fun KidsStoriesScreen(
                             isEs = isEs,
                             speakingId = speakingId,
                             onSpeak = onSpeak
+                        )
+                    }
+
+                    // All 9 Kids Garden AI Avatar Friends (incl. Priscilly Lilly, Rosita Axolotl, Leo & Maya in joyful wheelchairs)
+                    item(key = "kids_garden_friends_bar_9") {
+                        com.example.ui.components.KidsGardenFriendsBar(
+                            isEs = isEs,
+                            speakingId = speakingId,
+                            onSpeak = onSpeak,
+                            onChatWithFriend = { persona ->
+                                val prompt = if (isEs) {
+                                    "¡Hola ${persona.nameEs}! ¿Me cuentas algo alegre y amable hoy?"
+                                } else {
+                                    "Hi ${persona.nameEn}! Can you share something joyful and kind with me today?"
+                                }
+                                onAskCompanion(prompt)
+                            }
                         )
                     }
 
@@ -881,6 +898,15 @@ fun KidsStoriesScreen(
                         }
 
                         1 -> {
+                            item(key = "kids_coaster_and_gokart_games") {
+                                com.example.ui.components.KidsRollerCoasterAndGoKartShowcase(
+                                    isEs = isEs,
+                                    onScoreSaved = { gameId, pts, score, stage ->
+                                        onRecordArcadeProgress(gameId, pts, score, stage)
+                                        onEarnVirtue(if (isEs) "Campeón Alegre" else "Joyful Racer")
+                                    }
+                                )
+                            }
                             item {
                                 KidsEightFaithArcadeGamesHub(
                                     isEs = isEs,
@@ -1036,13 +1062,39 @@ fun KidsStoriesScreen(
                         }
 
                         8 -> {
-                            item {
-                                KidsArtStudioScreen(
-                                    isEs = isEs,
-                                    openDirectlyFullscreen = true,
-                                    onRequestSignIn = onRequestSignIn,
-                                    onExitStudio = { selectedTab = 0 }
-                                )
+                            item(key = "kids_art_and_animation_switcher") {
+                                var artSubMode by remember { mutableIntStateOf(0) }
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        FilterChip(
+                                            selected = artSubMode == 0,
+                                            onClick = { artSubMode = 0 },
+                                            label = { Text(if (isEs) "🎨 Dibujo y Coloreo" else "🎨 Drawing & Coloring") },
+                                            modifier = Modifier.testTag("kids_art_mode_draw")
+                                        )
+                                        FilterChip(
+                                            selected = artSubMode == 1,
+                                            onClick = { artSubMode = 1 },
+                                            label = { Text(if (isEs) "🎬 Estudio de Animación" else "🎬 Frame Animation Studio") },
+                                            modifier = Modifier.testTag("kids_art_mode_animate")
+                                        )
+                                    }
+                                    if (artSubMode == 0) {
+                                        KidsArtStudioScreen(
+                                            isEs = isEs,
+                                            openDirectlyFullscreen = true,
+                                            onRequestSignIn = onRequestSignIn,
+                                            onExitStudio = { selectedTab = 0 }
+                                        )
+                                    } else {
+                                        com.example.ui.components.KidsFrameAnimationStudio(
+                                            isEs = isEs
+                                        )
+                                    }
+                                }
                             }
                         }
 

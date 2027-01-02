@@ -178,7 +178,7 @@ fun TreasuryScreen(
 
     LaunchedEffect(requestedTab) {
         if (requestedTab != null) {
-            selectedTab = requestedTab.coerceIn(0, 28)
+            selectedTab = requestedTab.coerceIn(0, 29)
             onConsumeRequestedTab()
         }
     }
@@ -329,6 +329,7 @@ fun TreasuryScreen(
                     TreasuryTabSpec(27, if (strings.isEs) "🎬 Cine, Quiz y Manualidades" else "🎬 Kids Movies, Quizzes & Crafts", "treasury_tab_kids_cinema", isKidsCartoonMode),
                     TreasuryTabSpec(0, if (strings.isEs) "Santoral (${m.santoralSaintsCount})" else "Santoral (${m.santoralSaintsCount})", "treasury_tab_saints", prefs.isFeatureEnabled(AppFeatureModule.SAINTS_COMPENDIUM)),
                     TreasuryTabSpec(28, if (strings.isEs) "🎬 Cine Familiar y Tutoriales (61+)" else "🎬 Family Cinema & Tutorials (61+)", "treasury_tab_family_cinema", true),
+                    TreasuryTabSpec(29, if (strings.isEs) "🎮 Videojuegos de Fe (115+)" else "🎮 Faith Video Games (115+)", "treasury_tab_faith_video_games", !isKidsCartoonMode),
                     TreasuryTabSpec(26, if (strings.isEs) "✦ Reliquias, Autores y Acordes" else "✦ Relics, Authors & Chords", "treasury_tab_encyclopedia_v33", true),
                     TreasuryTabSpec(25, if (strings.isEs) "✦ Todas las Tradiciones (10)" else "✦ All Faiths Hub (10)", "treasury_tab_all_faiths_hub", true),
                     TreasuryTabSpec(20, if (strings.isEs) "★ Noticias Diarias • Fe y Tierra" else "★ Daily Faith & Earth News", "treasury_tab_sacred_news", !isKidsCartoonMode),
@@ -410,6 +411,17 @@ fun TreasuryScreen(
                 }
             }
 
+            if (selectedTab == 29 && !isKidsCartoonMode) {
+                com.example.ui.components.FaithVideoGamesArchiveSection(
+                    isEs = strings.isEs,
+                    speakingId = speakingId,
+                    onSpeak = onSpeak,
+                    onAskCompanion = onAskCompanion,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+            } else {
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -1013,6 +1025,7 @@ fun TreasuryScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

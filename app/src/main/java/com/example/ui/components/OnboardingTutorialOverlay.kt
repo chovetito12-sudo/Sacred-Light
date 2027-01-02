@@ -676,6 +676,26 @@ private fun FeaturesTourStepContent(isEs: Boolean) {
     }
 
     FeatureHighlightCard(
+        icon = Icons.Rounded.AutoAwesome,
+        title = if (isEs) "NUEVO v37.0: Guías Flotantes (María/Sara y Charlie/Mike), 54+ Avatares IA Offline y 9 Amigos del Jardín" else "NEW v37.0: Floating Guides (Mary/Sarah & Charlie/Mike), 54+ Offline AI Personas & 9 Kids Friends",
+        body = if (isEs) {
+            "Toca a tu Ángel Guía flotante (María o Sara en el Santuario; Querubines Charlie o Mike en Modo Infantil) para escuchar recorridos guiados de cada pantalla, cambiar de guía o fijarlo. Conversa 100% sin internet con 54+ Santos, 30 Guías de Sección y 9 Amigos Infantiles incluyendo a Priscilly Lilly, Rosita el Ajolote Rosa, Leo y Maya en sillas de ruedas llenas de alegría."
+        } else {
+            "Tap your Floating Tutorial Guide (Guardian Angels Mary or Sarah in the Sanctuary; Cherubims Charlie or Mike in Kids Mode) for spoken tours of every screen, quick switching, or pinning. Chat 100% offline with 54+ Saints, 30 Section Liaisons & 9 Kids Garden Friends including Priscilly Lilly, Rosita the Pink Axolotl, Leo & Maya in joyful decorated wheelchairs!"
+        }
+    )
+
+    FeatureHighlightCard(
+        icon = Icons.Rounded.VideogameAsset,
+        title = if (isEs) "NUEVO v37.0: 115+ Videojuegos de Fe, Montaña Rusa, Go-Karts, Animación Cuadro por Cuadro y Control Parental" else "NEW v37.0: 115+ Faith Games Archive, Roller Coaster, Go-Karts, Animation Studio & Parental Controls",
+        body = if (isEs) {
+            "Explora 115+ Videojuegos de Fe con San Carlo Acutis en Tesoro (oculto automáticamente en Modo Infantil). Los niños disfrutan la Montaña Rusa Sagrada (4 pistas), Campeonato de Go-Karts (6 paletas + récords = 33+ juegos infantiles) y el Estudio de Animación Cuadro por Cuadro con papel cebolla y exportación PNG. En la nueva 6ª Pestaña de Ajustes, configura PIN Parental de 4 dígitos, límite diario, Horario Nocturno y revisa la Bóveda 100% Offline."
+        } else {
+            "Explore 115+ curated Faith Video Games with St. Carlo Acutis in Treasury (strictly hidden in Kids Mode!). Kids get a 60fps Theme Park Roller Coaster (4 sacred tracks), Top-Down Go-Kart Championship (6 palettes + leaderboard = 33+ kids games), and a Frame-by-Frame Animation Studio with onion skinning & PNG export. Visit the new 6th Settings tab for 4-digit Parental PIN, daily limits, Bedtime Quiet Hours & Offline Vault status!"
+        }
+    )
+
+    FeatureHighlightCard(
         icon = Icons.Rounded.Translate,
         title = if (isEs) "NUEVO v36.0: Oraciones en Idioma Original, 6 Consagraciones en Latín, 36 Amuletos y Escuela K–6 con PDFs" else "NEW v36.0: Original-Language Prayers, 6 Latin Consecrations, 36 Sacred Amulets & K–6 PDF Workbooks",
         body = if (isEs) {

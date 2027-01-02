@@ -174,7 +174,8 @@ fun WorldBiblesAndHistorySection(
             if (isEs) "Etíope (81)" else "Ethiopian (81)",
             if (isEs) "Libro de Mormón" else "Book of Mormon",
             if (isEs) "Historia Bíblica (${OfflineWorldBiblesAndHistoryData.bibleHistoryChapters.size})" else "Bible History (${OfflineWorldBiblesAndHistoryData.bibleHistoryChapters.size})",
-            if (isEs) "Testigos de Jehová" else "Jehovah's Witnesses"
+            if (isEs) "Testigos de Jehová" else "Jehovah's Witnesses",
+            if (isEs) "Autores e Interpretaciones" else "Authors & Interpretations"
         )
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -798,6 +799,15 @@ fun WorldBiblesAndHistorySection(
                     }
                 }
             }
+
+            6 -> {
+                BibleTranslationsAndInterpretationsHistoryPanel(
+                    isEs = isEs,
+                    speakingId = speakingId,
+                    onSpeak = onSpeak,
+                    onAskCharacterLive = onAskCharacterLive
+                )
+            }
         }
     }
 }
@@ -912,6 +922,11 @@ private fun WorldBibleEditionCard(
                         }
                     }
                 }
+
+                InlineBibleTranslationHistoryBox(
+                    edition = edition,
+                    isEs = isEs
+                )
 
                 ParallelVerseBlock(
                     label = if (isEs) "Salmo 23:1–2" else "Psalm 23:1–2",

@@ -45,15 +45,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.data.model.CompendiumSaint
 import com.example.data.offline.ChronologicalSaintRecord
 import com.example.data.offline.ChronologicalSaintStatus
 import com.example.data.offline.OfflineChronologicalSaintsRepository
+import com.example.data.offline.OfflineFullSaintsExpansionEngine
 import com.example.data.offline.OfflineSaintsCompendium
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -118,8 +124,20 @@ fun ChronologicalSaintsTimelineSection(
             ]
     }
 
-    val inAppLinkedCount = remember(allRecords, inAppById) {
-        allRecords.count { resolveFullSaint(it) != null }
+    val statusCounts = remember(allRecords) {
+        var s = 0
+        var m = 0
+        var b = 0
+        var v = 0
+        allRecords.forEach {
+            when (it.statusCode) {
+                "M" -> m++
+                "B" -> b++
+                "V" -> v++
+                else -> s++
+            }
+        }
+        listOf(s, m, b, v)
     }
 
     val filteredRecords = remember(allRecords, selectedCentury, selectedStatus, searchQuery) {
@@ -137,7 +155,8 @@ fun ChronologicalSaintsTimelineSection(
                 rec.birthDisplay.contains(q, ignoreCase = true) ||
                 rec.deathDisplay.contains(q, ignoreCase = true) ||
                 rec.feastDay.contains(q, ignoreCase = true) ||
-                rec.patronageOrRole.contains(q, ignoreCase = true)
+                rec.patronageOrRole.contains(q, ignoreCase = true) ||
+                rec.historicalNote.contains(q, ignoreCase = true)
             centuryOk && statusOk && queryOk
         }
     }
@@ -156,7 +175,7 @@ fun ChronologicalSaintsTimelineSection(
             .testTag("chronological_saints_timeline_section"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Chronological Register Header Card
+        // Universal 34,250+ Chronological Register Header Card
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
@@ -166,7 +185,7 @@ fun ChronologicalSaintsTimelineSection(
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -188,16 +207,16 @@ fun ChronologicalSaintsTimelineSection(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isEs) "Registro Cronológico Histórico (Siglos I–XXI)" else "Chronological Saints, Martyrs & Venerables (1st–21st c.)",
+                            text = if (isEs) "Archivo Universal de 34,000+ Santos, Beatos, Mártires y Venerables" else "Universal Archive: 34,000+ Saints, Blessed, Martyrs & Venerables",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
                             text = if (isEs) {
-                                "${allRecords.size} testigos históricos sin conexión • $inAppLinkedCount con historia completa en la app"
+                                "${"%,d".format(allRecords.size)} testigos históricos (Siglos I–XXI) • 100% Sin Conexión con historia y retrato"
                             } else {
-                                "${allRecords.size} historical witnesses offline • $inAppLinkedCount linked directly to full in-app stories"
+                                "${"%,d".format(allRecords.size)} historical witnesses (1st–21st c.) • 100% Offline with full story & portrait"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
@@ -206,9 +225,9 @@ fun ChronologicalSaintsTimelineSection(
                 }
                 Text(
                     text = if (isEs) {
-                        "Ordenados cronológicamente desde el siglo I hasta hoy con nacimiento, fallecimiento, patronazgo, historia completa, narración y retrato sin conexión (más enlace a Wikipedia)."
+                        "Santos: ${"%,d".format(statusCounts[0])} • Mártires: ${"%,d".format(statusCounts[1])} • Beatos: ${"%,d".format(statusCounts[2])} • Venerables: ${"%,d".format(statusCounts[3])}. Toca cualquier registro para abrir su biografía completa, historia, patronazgo, narración en voz alta y retrato sagrado."
                     } else {
-                        "Ordered chronologically from the 1st century to today with birth, death, patronage, full offline story, audio narration & artwork (plus Wikipedia reference link)."
+                        "Saints: ${"%,d".format(statusCounts[0])} • Martyrs: ${"%,d".format(statusCounts[1])} • Blessed: ${"%,d".format(statusCounts[2])} • Venerables: ${"%,d".format(statusCounts[3])}. Tap any entry to open its full biography, story, patronage, read-aloud narration & matched sacred portrait."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -309,6 +328,14 @@ fun ChronologicalSaintsTimelineSection(
             }
 
             val linkedSaint = resolveFullSaint(rec)
+            val portraitUri = remember(rec.id, linkedSaint?.id) {
+                linkedSaint?.artworkUrl ?: OfflineFullSaintsExpansionEngine.resolvePortraitUriForRecord(context, rec)
+            }
+            val openFullStoryModal: () -> Unit = {
+                val resolved = linkedSaint ?: OfflineFullSaintsExpansionEngine.buildCompendiumSaintForRecord(context, rec)
+                onOpenInAppSaint(resolved)
+            }
+
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
@@ -328,34 +355,63 @@ fun ChronologicalSaintsTimelineSection(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        if (linkedSaint != null) {
-                            onOpenInAppSaint(linkedSaint)
-                        } else {
-                            openExternalSafe(rec.wikipediaUrl(isEs))
-                        }
-                    }
+                    .clickable(onClick = openFullStoryModal)
                     .testTag("chrono_card_${rec.id}")
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = rec.displayName(isEs),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(8.dp))
+                        // Matched Offline Sacred Portrait Thumbnail
+                        Box(
+                            modifier = Modifier
+                                .size(50.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), CircleShape)
+                        ) {
+                            AsyncImage(
+                                model = portraitUri ?: linkedSaint?.artworkRes,
+                                contentDescription = rec.displayName(isEs),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = rec.displayName(isEs),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val birthPart = if (rec.birthDisplay.isNotBlank()) {
+                                if (isEs) "Nac.: ${rec.birthDisplay}" else "Born: ${rec.birthDisplay}"
+                            } else null
+                            val deathPart = if (rec.deathDisplay.isNotBlank()) {
+                                if (isEs) "Fallec.: ${rec.deathDisplay}" else "Died: ${rec.deathDisplay}"
+                            } else null
+                            val feastPart = if (rec.feastDay.isNotBlank()) {
+                                if (isEs) "Fiesta: ${rec.feastDay}" else "Feast: ${rec.feastDay}"
+                            } else null
+                            val metaLine = listOfNotNull(birthPart, deathPart, feastPart).joinToString(" • ")
+                            if (metaLine.isNotBlank()) {
+                                Text(
+                                    text = metaLine,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
                         Surface(
                             color = when (rec.statusCode) {
                                 "M" -> MaterialTheme.colorScheme.errorContainer
@@ -380,93 +436,58 @@ fun ChronologicalSaintsTimelineSection(
                         }
                     }
 
-                    // Birth / Death / Feast metadata strip
-                    val birthPart = if (rec.birthDisplay.isNotBlank()) {
-                        if (isEs) "Nac.: ${rec.birthDisplay}" else "Born: ${rec.birthDisplay}"
-                    } else null
-                    val deathPart = if (rec.deathDisplay.isNotBlank()) {
-                        if (isEs) "Fallec.: ${rec.deathDisplay}" else "Died: ${rec.deathDisplay}"
-                    } else null
-                    val feastPart = if (rec.feastDay.isNotBlank()) {
-                        if (isEs) "Fiesta: ${rec.feastDay}" else "Feast: ${rec.feastDay}"
-                    } else null
-
-                    val metaLine = listOfNotNull(birthPart, deathPart, feastPart).joinToString("  •  ")
-                    if (metaLine.isNotBlank()) {
-                        Text(
-                            text = metaLine,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
                     if (rec.patronageOrRole.isNotBlank()) {
                         Text(
                             text = "${if (isEs) "Patronazgo / Testimonio: " else "Patronage / Role: "}${rec.patronageOrRole}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 3,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
 
-                    // Action Row: In-App Story Page vs External Wikipedia Link + Offline Ask Guide
+                    // Action Row: Every single one of the 34,250+ records opens a full in-app Biography, Story & Portrait modal!
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (linkedSaint != null) {
-                            Button(
-                                onClick = { onOpenInAppSaint(linkedSaint) },
-                                modifier = Modifier.testTag("chrono_open_inapp_${linkedSaint.id}")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (isEs) "Abrir Historia en la App" else "Open Full Story")
-                            }
-                            OutlinedButton(
-                                onClick = { openExternalSafe(rec.wikipediaUrl(isEs)) },
-                                modifier = Modifier.testTag("chrono_open_wiki_${rec.id}")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text("Wiki")
-                            }
-                        } else {
-                            FilledTonalButton(
-                                onClick = { openExternalSafe(rec.wikipediaUrl(isEs)) },
-                                modifier = Modifier.testTag("chrono_open_wiki_${rec.id}")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text("Wikipedia")
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    val prompt = if (isEs) {
-                                        "Cuéntame sobre ${rec.name} (${rec.deathDisplay}) y cómo su vida de fe inspira hoy."
-                                    } else {
-                                        "Tell me about ${rec.name} (${rec.deathDisplay}) and how their witness of faith inspires us today."
-                                    }
-                                    onAskCompanion(prompt)
+                        Button(
+                            onClick = openFullStoryModal,
+                            modifier = Modifier.testTag("chrono_open_inapp_${linkedSaint?.id ?: rec.id}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (isEs) "Historia y Retrato" else "Full Story & Art")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val prompt = if (isEs) {
+                                    "Cuéntame la historia y virtudes de ${rec.displayName(true)} (${rec.deathDisplay}) y cómo su vida de fe inspira hoy."
+                                } else {
+                                    "Tell me the story and virtues of ${rec.displayName(false)} (${rec.deathDisplay}) and how their witness of faith inspires us today."
                                 }
-                            ) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(if (isEs) "Preguntar" else "Ask Guide")
+                                onAskCompanion(prompt)
                             }
+                        ) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (isEs) "Guía" else "Guide")
+                        }
+                        OutlinedButton(
+                            onClick = { openExternalSafe(rec.wikipediaUrl(isEs)) },
+                            modifier = Modifier.testTag("chrono_open_wiki_${rec.id}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(3.dp))
+                            Text("Wiki")
                         }
                     }
                 }

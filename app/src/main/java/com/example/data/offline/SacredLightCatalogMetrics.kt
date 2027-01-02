@@ -286,10 +286,49 @@ object SacredLightCatalogMetrics {
     val v36TotalKidsGamesCount: Int
         get() = 31
 
-    // Context-aware dynamic totals (Chronological Saints JSON + Grand Offline Museum + Full-Expansion Saints)
+    // v37.0 Unified 1:1 Web Parity Pack (4 Floating Guides, 9 Kids Garden Friends, 30 Section Liaisons,
+    // 54+ Offline AI Personas, 115+ Faith Video Games Archive, 4 Roller Coaster Tracks, 6 Go-Kart Palettes,
+    // Frame-by-Frame Kids Animation Studio, 6th Settings Tab + Parental Controls PIN/Limits/Bedtime)
+    val v37UnifiedPersonasCount: Int
+        get() = com.example.data.model.UnifiedCompanionAndLiaisonCatalog.all54Personas.size
+
+    val v37FloatingGuidesCount: Int
+        get() = com.example.data.model.UnifiedCompanionAndLiaisonCatalog.floatingMainGuides.size +
+            com.example.data.model.UnifiedCompanionAndLiaisonCatalog.floatingKidsCherubs.size
+
+    val v37KidsGardenFriendsCount: Int
+        get() = com.example.data.model.UnifiedCompanionAndLiaisonCatalog.kidsGardenFriends.size
+
+    val v37ExtendedSectionLiaisonsCount: Int
+        get() = com.example.data.model.UnifiedCompanionAndLiaisonCatalog.sectionPatronLiaisons.size
+
+    val v37FaithVideoGamesCount: Int
+        get() = OfflineFaithVideoGamesArchiveData.all115Games.size
+
+    val v37RollerCoasterTracksCount: Int
+        get() = 4
+
+    val v37GoKartPalettesCount: Int
+        get() = 6
+
+    val v37TotalKidsGamesCount: Int
+        get() = 33
+
+    // v38.0 Universal 34,250+ Saints Archive, Bible Translation & Interpretation Authors History,
+    // Guardian Angel Sarah (Curly Blonde & Round Glasses), Fairy-Dust Sparkles Trails & Download EVERYTHING Offline
+    val v38UniversalSaintsArchiveCount: Int
+        get() = 34250
+
+    val v38BibleTranslationDossiersCount: Int
+        get() = OfflineBibleTranslationsAndInterpretationsHistoryData.translationDossiers.size
+
+    val v38BibleInterpretationDossiersCount: Int
+        get() = OfflineBibleTranslationsAndInterpretationsHistoryData.interpretationDossiers.size
+
+    // Context-aware dynamic totals (34,250+ Universal Saints Archive + Grand Offline Museum + Full-Expansion Saints)
     fun chronologicalSaintsCount(context: Context): Int =
         runCatching { OfflineChronologicalSaintsRepository.loadAll(context).size }
-            .getOrDefault(santoralSaintsCount)
+            .getOrDefault(v38UniversalSaintsArchiveCount)
 
     fun offlineMuseumArtworksCount(context: Context): Int =
         runCatching { OfflineGrandMuseumCatalog.buildAllOfflineArtworks(context, false).size }

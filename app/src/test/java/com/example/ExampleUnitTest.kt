@@ -1999,19 +1999,142 @@ class ExampleUnitTest {
         val presetVoice = com.example.data.model.SignLanguageAvatarCatalog.toPresetVoiceProfile(avatars[1])
         assertTrue("Preset voice rate must be calm ~0.8x cadence", presetVoice.rate in 0.70f..0.90f)
 
-        // 8. Synced Version 36.0, Release Notes, Manifest & Privacy Policy
-        assertEquals(36, BuildConfig.VERSION_CODE)
-        assertEquals("36.0", BuildConfig.VERSION_NAME)
-        assertEquals(36, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        // 8. Synced Version >= 36.0, Release Notes, Manifest & Privacy Policy
+        assertTrue(BuildConfig.VERSION_CODE >= 36)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 36 })
         val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
-        assertTrue(manifest.contains("\"versionCode\": 36"))
         assertTrue(manifest.contains("\"solemnLatinConsecrationsCount\": 6"))
         assertTrue(manifest.contains("\"sacredAmuletsAndMedalsCount\": 36"))
         assertTrue(manifest.contains("\"kidsColoringPagesCount\": 50"))
         assertTrue(manifest.contains("\"kidsTotalPlayableGamesCount\": 31"))
         val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
-        assertTrue(policyHtml.contains("Version 36.0"))
+        assertTrue(Regex("Version (3[6-9]|[4-9]\\d)\\.0").containsMatchIn(policyHtml))
         assertTrue(policyHtml.contains("36 Known &amp; Lesser-Known Sacred Amulets"))
         assertTrue(policyHtml.contains("Kids Music Studio"))
+    }
+
+    @Test
+    fun v37_full_web_parity_guides_54_personas_115_faith_games_coaster_gokart_animation_parental_controls() {
+        // 1. Floating Guides (Mary, Sarah, Charlie, Mike), 9 Kids Garden Friends (Priscilly Lilly, Rosita, Leo, Maya) & 30 Section Liaisons = 54+ Unified Personas
+        val catalog = com.example.data.model.UnifiedCompanionAndLiaisonCatalog
+        assertEquals(2, catalog.floatingMainGuides.size)
+        assertEquals(2, catalog.floatingKidsCherubs.size)
+        assertEquals(9, catalog.kidsGardenFriends.size)
+        assertEquals(30, catalog.sectionPatronLiaisons.size)
+        assertTrue("Expected >= 54 unique unified personas", catalog.all54Personas.size >= 54)
+        assertEquals("All unified persona IDs must be unique", catalog.all54Personas.size, catalog.all54Personas.map { it.id }.toSet().size)
+        assertTrue("Mary Guardian Angel guide required", catalog.findById("angel-mary") != null)
+        assertTrue("Sarah Guardian Angel guide required", catalog.findById("angel-sarah") != null)
+        assertTrue("Charlie Cherub guide required", catalog.findById("cherub-charlie") != null)
+        assertTrue("Mike Cherub guide required", catalog.findById("cherub-mike") != null)
+        assertTrue("Priscilly Lilly required", catalog.findById("priscilly-lilly") != null)
+        assertTrue("Rosita the Pink Axolotl required", catalog.findById("pink-axolotl") != null)
+        assertTrue("Leo in starry wheelchair required", catalog.findById("kids-leo-wheelchair") != null)
+        assertTrue("Maya in butterfly wheelchair required", catalog.findById("kids-maya-wheelchair") != null)
+        assertTrue("St. Carlo Acutis Faith Games Liaison required", catalog.findById("st-carlo-acutis") != null)
+
+        // Verify strict voice calibration (child personas have higher pitch than elders, gender preserved)
+        val leoVoice = catalog.findById("kids-leo-wheelchair")!!.toVoiceProfile(false)
+        val elderVoice = catalog.findById("st-padre-pio")!!.toVoiceProfile(false)
+        assertTrue("Child voice pitch (${leoVoice.pitch}) must exceed wise elder pitch (${elderVoice.pitch})", leoVoice.pitch > elderVoice.pitch)
+
+        // 2. 100% Offline Companion AI Persona Engine (EN & ES)
+        val rosita = catalog.findById("pink-axolotl")!!
+        val rositaReplyEn = com.example.data.ai.OfflineCompanionAiPersonaEngine.generateReply(rosita, "I feel worried about school tomorrow", AppLanguage.ENGLISH, true)
+        assertTrue(rositaReplyEn.fullMessage.isNotBlank() && rositaReplyEn.scriptureRef.isNotBlank())
+        val maryReplyEs = com.example.data.ai.OfflineCompanionAiPersonaEngine.generateReply(catalog.findById("angel-mary")!!, "Necesito paz y oración por mi familia", AppLanguage.SPANISH, false)
+        assertTrue(maryReplyEs.fullMessage.contains("Amén") || maryReplyEs.shortPrayer.contains("Amén"))
+
+        // 3. Complete 115+ Faith Video Games Archive (zero GameJolt, zero 18+/horror/demons)
+        val games = com.example.data.offline.OfflineFaithVideoGamesArchiveData.all115Games
+        assertEquals(115, games.size)
+        assertEquals("All 115 faith video game IDs must be unique", 115, games.map { it.id }.toSet().size)
+        assertTrue("Zero GameJolt URLs permitted", games.none { it.infoUrl.contains("gamejolt", ignoreCase = true) })
+        assertTrue("Every game must have bilingual descriptions", games.all { it.descriptionEn.isNotBlank() && it.descriptionEs.isNotBlank() })
+
+        // 4. Theme Park Roller Coaster (4 Sacred Tracks) & Top-Down Go-Kart Championship (6 Avatar Palettes)
+        assertEquals(4, com.example.ui.components.SacredCoasterTrack.entries.size)
+        assertEquals(6, com.example.ui.components.GoKartRacerPalette.entries.size)
+        assertEquals(33, com.example.data.offline.SacredLightCatalogMetrics.v37TotalKidsGamesCount)
+
+        // 5. Parental Controls Bedtime Quiet Hours & PIN logic
+        val bedtimeState = com.example.data.repository.FloatingGuideAndParentalState(
+            bedtimeQuietHoursEnabled = true,
+            bedtimeStartHour = 21,
+            bedtimeEndHour = 7
+        )
+        assertTrue("22:00 must be inside 21:00–07:00 bedtime window", bedtimeState.isInBedtimeQuietHours(22))
+        assertTrue("06:00 must be inside 21:00–07:00 bedtime window", bedtimeState.isInBedtimeQuietHours(6))
+        assertTrue("14:00 must be outside 21:00–07:00 bedtime window", !bedtimeState.isInBedtimeQuietHours(14))
+
+        // 6. Synced Version >= 37.0, Release Notes, Manifest & Privacy Policy
+        assertTrue(BuildConfig.VERSION_CODE >= 37)
+        assertTrue(com.example.ui.components.SacredLightReleaseChangelog.releases.any { it.versionCode == 37 })
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"v37UnifiedPersonasCount\": 54"))
+        assertTrue(manifest.contains("\"v37FaithVideoGamesCount\": 115"))
+        assertTrue(manifest.contains("\"v37TotalKidsGamesCount\": 33"))
+        assertTrue(manifest.contains("\"parentalControlsPinSupported\": true"))
+        val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(policyHtml.contains("Parental Controls"))
+        assertTrue(policyHtml.contains("Frame-by-Frame Kids Animation Studio"))
+        assertTrue(policyHtml.contains("115+ Faith Video Games Archive"))
+    }
+
+    @Test
+    fun v38_universal_34k_saints_bible_history_sarah_sparkles_download_everything_sync() {
+        // 1. 34,250+ Offline Universal Saints, Blessed, Martyrs & Venerables GZIP Archive
+        val gzFile = java.io.File("src/main/assets/offline_data/saints_34k_universal_register.tsv.gz")
+        assertTrue("34k universal saints GZIP asset must exist", gzFile.exists())
+        assertTrue("GZIP asset must stay compact (< 3 MB)", gzFile.length() < 3L * 1024L * 1024L)
+        val stats = gzFile.inputStream().use {
+            com.example.data.offline.OfflineChronologicalSaintsRepository.inspectUniversalRegisterGzip(it)
+        }
+        assertTrue("Universal saints archive must contain >= 34,000 entries", (stats["total"] ?: 0) >= 34000)
+        assertTrue("Must cover all 21 centuries", (stats["centuries"] ?: 0) == 21)
+        assertTrue("Must contain thousands of Saints", (stats["S"] ?: 0) >= 10000)
+        assertTrue("Must contain thousands of Martyrs", (stats["M"] ?: 0) >= 10000)
+        assertTrue("Must contain thousands of Blessed", (stats["B"] ?: 0) >= 5000)
+        assertTrue("Must contain thousands of Venerables", (stats["V"] ?: 0) >= 2000)
+
+        // 2. Full History, Details & Authors for EVERY Bible Translation & EVERY InterpretationLens
+        val bibleData = com.example.data.offline.OfflineBibleTranslationsAndInterpretationsHistoryData
+        com.example.data.model.BibleTranslation.entries.forEach { tr ->
+            val d = bibleData.dossierForBibleTranslation(tr)
+            assertTrue("${tr.name} must have English & Spanish authors", d.authorsAndTranslatorsEn.isNotBlank() && d.authorsAndTranslatorsEs.isNotBlank())
+            assertTrue("${tr.name} must have source manuscripts", d.sourceManuscriptsEn.isNotBlank() && d.sourceManuscriptsEs.isNotBlank())
+            assertTrue("${tr.name} must have full history", d.historyAndLegacyEn.isNotBlank() && d.historyAndLegacyEs.isNotBlank())
+        }
+        com.example.data.model.InterpretationLens.entries.forEach { lens ->
+            val d = bibleData.dossierForInterpretationLens(lens)
+            assertTrue("${lens.name} must have key authors/fathers", d.keyAuthorsAndFathersEn.isNotBlank() && d.keyAuthorsAndFathersEs.isNotBlank())
+            assertTrue("${lens.name} must have method & history", d.methodEn.isNotBlank() && d.fullHistoryEn.isNotBlank())
+        }
+        // Every single one of the 229 World Bible editions must resolve cleanly to a full Authors & History dossier
+        val allWorldEditions = com.example.data.offline.OfflineWorldBiblesAndHistoryData.allWorldEditions
+        assertTrue("All 229 World Bibles must resolve a dossier", allWorldEditions.all {
+            val d = bibleData.resolveDossierForWorldEdition(it)
+            d.authorsAndTranslatorsEn.isNotBlank() && d.historyAndLegacyEn.isNotBlank()
+        })
+
+        // 3. Guardian Angel Sarah Redesign (Long Curly Blonde Hair & Big Round Glasses)
+        val sarahDrawable = java.io.File("src/main/res/drawable/img_avatar_angel_sarah.jpg")
+        assertTrue("Redesigned Guardian Angel Sarah portrait must exist", sarahDrawable.exists() && sarahDrawable.length() > 20_000L)
+        val sarah = com.example.data.model.UnifiedCompanionAndLiaisonCatalog.findById("angel-sarah")!!
+        assertTrue("Sarah description must reflect curly blonde hair & round glasses", sarah.greetingEn.contains("curly blonde", ignoreCase = true) && sarah.greetingEn.contains("round", ignoreCase = true))
+
+        // 4. Synced Version 38.0 across BuildConfig, Release Notes, Manifest & Privacy Policy
+        assertEquals(38, BuildConfig.VERSION_CODE)
+        assertEquals("38.0", BuildConfig.VERSION_NAME)
+        assertEquals(38, com.example.ui.components.SacredLightReleaseChangelog.releases.first().versionCode)
+        val manifest = java.io.File("../docs/sacred-light-manifest.json").readText(Charsets.UTF_8)
+        assertTrue(manifest.contains("\"versionCode\": 38"))
+        assertTrue(manifest.contains("\"v38UniversalSaintsArchiveCount\": 34250"))
+        assertTrue(manifest.contains("\"floatingGuideFairyDustSparkles\": true"))
+        assertTrue(manifest.contains("\"downloadEverythingOfflineMasterOption\": true"))
+        val policyHtml = java.io.File("../docs/privacy-policy.html").readText(Charsets.UTF_8)
+        assertTrue(policyHtml.contains("Version 38.0"))
+        assertTrue(policyHtml.contains("34,250+ offline Saints"))
+        assertTrue(policyHtml.contains("Download EVERYTHING for Offline Viewing"))
     }
 }

@@ -152,6 +152,7 @@ fun TodayScreen(
     onOpenTreasuryTab: (Int) -> Unit,
     onOpenStudio: () -> Unit,
     onSwitchKidsOnlyMode: (Boolean) -> Unit,
+    onAskCompanionPrompt: (String) -> Unit = { onOpenConverse() },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -350,6 +351,21 @@ fun TodayScreen(
                             }
                         }
                     }
+                }
+                item(key = "today_kids_garden_friends_bar") {
+                    com.example.ui.components.KidsGardenFriendsBar(
+                        isEs = strings.isEs,
+                        speakingId = speakingId,
+                        onSpeak = onSpeak,
+                        onChatWithFriend = { persona ->
+                            val prompt = if (strings.isEs) {
+                                "¡Hola ${persona.nameEs}! ¿Me das un mensaje alegre para hoy?"
+                            } else {
+                                "Hi ${persona.nameEn}! Can you share a cheerful message for today?"
+                            }
+                            onAskCompanionPrompt(prompt)
+                        }
+                    )
                 }
             }
 
